@@ -1,0 +1,4 @@
+a80f62f8cccf308c406b97897a04af0d9307f1a0 W11 combined gate: one real browser case-context + local layout + real save/restart acceptance harness (synthetic)
+c998fdb53c92e750de8e4d5f9f5fda2fba51826e W11 candidate: stable transitive mixed-time ordering in ECFC auto-layout
+760d2c6c1ab912c893fdfb58d000c7a35a97acfc W11 candidate: local ECFC auto-layout (§4.9.2), display coordinates only
+9db441f899aee951f259865a57245c75161683ca W11: carry ?case through the shell for the ECFC route (caseContext whitelist only)

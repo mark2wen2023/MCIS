@@ -1,0 +1,494 @@
+diff --git a/tests_acceptance/w11-combined-gate/run.py b/tests_acceptance/w11-combined-gate/run.py
+new file mode 100644
+index 0000000..a9fd6df
+--- /dev/null
++++ b/tests_acceptance/w11-combined-gate/run.py
+@@ -0,0 +1,166 @@
++"""W11 combined gate on one candidate (case-context fix + local display auto-layout) at fixed base 875ccc50.
++Real sandboxed Chrome -> existing Vite -> real loopback FastAPI + real C# CLI (MCIS_DOTNET) -> temporary SQLite.
++Evidence page -> sidebar ECFC -> preview -> one auto-layout toggle -> one explicit save -> restart service on the same DB
++-> evidence page of the same case -> sidebar ECFC -> read back. No API doubles, no /api interception. Fictional data only.
++Layout persistence is recorded as observed, not asserted. Not source-link/archive/replay/other-case-write acceptance."""
++import hashlib,json,os,re,socket,sqlite3,subprocess,sys,tempfile,time,urllib.request
++from pathlib import Path
++from playwright.sync_api import sync_playwright
++ROOT=Path(__file__).resolve().parents[2];HERE=Path(__file__).parent
++OUT=Path(os.environ.get('W11_GATE_OUT','/tmp/w11-gate-out'));OUT.mkdir(parents=True,exist_ok=True)
++PY=os.environ['W11_SERVICE_PYTHON'];CHROME=os.environ.get('MCIS_BROWSER_BIN','/opt/google/chrome/google-chrome')
++CID='W11-GATE-FICTIONAL';DEMO='CASE-2026-DEMO-LILY-MARY';SVG='svg[aria-label="人工 ECFC 假设示意图"]'
++receipt={'chrome':CHROME,'sandbox':'chromium_sandbox=True, no --no-sandbox','apiDoubles':False,'checks':{},'failed':[],'steps':[],'phases':{},'pageerrors':[],'blockedExternal':[],'observed':{}}
++def check(v,label):
++ receipt['checks'][label]=bool(v)
++ if not v:receipt['failed'].append(label)
++data=Path(tempfile.mkdtemp(prefix='w11-gate-'));receipt['tempData']=str(data)
++def q(sql):
++ with sqlite3.connect(data/'mcis.db') as s:return s.execute(sql).fetchall()
++def counts():return [q('select count(*) from '+t)[0][0] for t in ('ecfc_drafts','ecfc_draft_audit','ecfc_draft_requests')]
++def evidence_rows():return q('select * from evidence_items order by 1,2')
++log=open(OUT/'services.log','w');procs={}
++def free():
++ s=socket.socket();s.bind(('127.0.0.1',0));p=s.getsockname()[1];s.close();return p
++apiport,webport=free(),free()
++def wait(port,path,p):
++ for _ in range(600):
++  if p.poll() is not None:raise RuntimeError(f'owned process exited {p.returncode}')
++  try:urllib.request.urlopen(f'http://127.0.0.1:{port}{path}',timeout=1);return
++  except Exception:time.sleep(.1)
++ raise RuntimeError('owned server unavailable')
++def start_api(tag):
++ l=socket.socket();l.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1);l.bind(('127.0.0.1',apiport));l.listen(128)
++ p=subprocess.Popen([PY,'-B',str(HERE/'server.py')],env={**os.environ,'PYTHONPATH':str(ROOT/'service'),'W11_GATE_DATA':str(data),'W11_GATE_FD':str(l.fileno())},pass_fds=(l.fileno(),),stdout=log,stderr=subprocess.STDOUT);l.close();procs['api']=p
++ wait(apiport,'/api/v1/health',p);receipt['phases'][tag]={'apiPid':p.pid}
++def stop(n):
++ p=procs.pop(n,None)
++ if p and p.poll() is None:
++  p.terminate()
++  try:p.wait(10)
++  except subprocess.TimeoutExpired:p.kill();p.wait()
++ return p.returncode if p else None
++code=1;page=None
++try:
++ start_api('first')
++ procs['web']=subprocess.Popen(['node','node_modules/vite/bin/vite.js','--host','127.0.0.1','--port',str(webport),'--strictPort'],cwd=ROOT/'web',env={**os.environ,'MCIS_API':f'http://127.0.0.1:{apiport}'},stdout=log,stderr=subprocess.STDOUT)
++ wait(webport,'/',procs['web']);origin=f'http://127.0.0.1:{webport}'
++ ev0=evidence_rows();receipt['evidenceRowsBefore']=ev0
++ with sync_playwright() as pw:
++  browser=pw.chromium.launch(executable_path=CHROME,headless=True,chromium_sandbox=True);receipt['browserVersion']=browser.version
++  api=[];bodies=[]
++  def context():
++   c=browser.new_context(viewport={'width':1280,'height':900})
++   c.add_init_script("localStorage.setItem('mcis.role','LeadInvestigator');localStorage.setItem('mcis.operator','Synthetic W11 Gate')")
++   def guard(r):
++    if r.request.url.startswith(origin+'/'):r.continue_()
++    else:receipt['blockedExternal'].append(r.request.url);r.abort()
++   c.route('**/*',guard)
++   pg=c.new_page();pg.set_default_timeout(30000)
++   pg.on('pageerror',lambda e:receipt['pageerrors'].append(str(e)))
++   pg.on('response',lambda r:api.append({'method':r.request.method,'path':r.url.split(origin)[-1],'status':r.status}) if '/api/' in r.url else None)
++   pg.on('request',lambda r:bodies.append({'path':r.url.split(origin)[-1],'body':r.post_data_json}) if r.method=='POST' and '/ecfc/' in r.url else None)
++   return c,pg
++  mark=[0]
++  def step(pg,name,shot):
++   pg.wait_for_function("()=>{const f=document.querySelector('.sidebar-foot span:last-child');return f&&!f.textContent.includes('…')}",timeout=20000)
++   pg.wait_for_load_state('networkidle');pg.wait_for_timeout(300)
++   m=re.search(r'[?&]case=([^&]+)',pg.url);uc=urllib.request.unquote(m.group(1)) if m else None
++   chip=pg.locator('.case-chip b').inner_text();foot=pg.locator('.sidebar-foot span:last-child').inner_text()
++   new=api[mark[0]:];mark[0]=len(api)
++   ids=sorted({x.group(1) for a in new for x in [re.match(r'/api/v1/cases/([^/?:]+)',a['path'])] if x})
++   receipt['steps'].append({'step':name,'url':pg.url.split(origin)[-1],'urlCase':uc,'headerCase':chip,'footer':foot,'caseScopedIds':ids,'requests':new})
++   pg.screenshot(path=str(OUT/shot),full_page=True)
++   check(uc==CID and chip==CID,f'{name}: URL and header case are {CID}')
++   check(ids in ([CID],[]),f'{name}: case-scoped API requests only name {CID}')
++   check(DEMO not in json.dumps(new),f'{name}: no demo-case request')
++   check('ONLINE' in foot and 'OFFLINE' not in foot,f'{name}: footer ONLINE')
++  def nav(pg,label):pg.locator('nav.nav a',has_text=label).first.click()
++  def pos(pg):return pg.eval_on_selector_all(SVG+' g[data-node-id]','gs=>Object.fromEntries(gs.map(g=>[g.dataset.nodeId,[+g.dataset.x,+g.dataset.y]]))')
++  def titles(pg):return pg.eval_on_selector_all(SVG+' title','ts=>ts.map(t=>t.textContent)')
++  def preview(pg):pg.get_by_role('button',name='预览结构与方法提示（不保存）',exact=True).click();pg.get_by_role('heading',name='结构已接受 · 方法提示单列',exact=True).wait_for();pg.locator(SVG).wait_for()
++  def server_draft(pg):return pg.evaluate("async(u)=>{const r=await fetch(u,{headers:{'X-MCIS-Role':'LeadInvestigator','X-MCIS-Operator':'Synthetic W11 Gate'},cache:'no-store'});return {status:r.status,body:await r.json()}}",f'/api/v1/cases/{CID}/ecfc/draft')
++  # phase 1
++  ctx,page=context()
++  page.goto(origin+'/#/evidence?case='+CID);step(page,'1 evidence page (entry)','01-evidence.png')
++  nav(page,'ECFC 因果链');page.get_by_label('调查范围 / 假设说明',exact=True).wait_for();step(page,'2 sidebar -> ECFC','02-ecfc.png')
++  check(counts()==[0,0,0],'empty before any action')
++  page.get_by_label('调查范围 / 假设说明',exact=True).fill('W11 fictional combined gate hypothesis')
++  add=lambda:page.get_by_role('button',name='添加人工节点',exact=True).click()
++  add();page.get_by_label('节点描述 1',exact=True).fill('Fictional vessel alters course')
++  add();page.get_by_label('节点描述 2',exact=True).fill('Fictional lookout sights target')
++  add();page.get_by_label('节点类型 3',exact=True).select_option('Condition');page.get_by_label('节点描述 3',exact=True).fill('Fictional restricted visibility');page.get_by_label('泳道 3',exact=False).fill('-1')
++  edge=lambda:page.get_by_role('button',name='添加人工连线',exact=True).click()
++  edge();page.get_by_label('起点 ID 1',exact=True).fill('N1');page.get_by_label('终点 ID 1',exact=True).fill('N2')
++  edge();page.get_by_label('起点 ID 2',exact=True).fill('N3');page.get_by_label('终点 ID 2',exact=True).fill('N2')
++  page.locator('.ecfc-source input').check();page.get_by_label('标记为核心事故候选',exact=False).first.check()
++  preview(page);check(counts()==[0,0,0],'preview through real CLI is zero-write')
++  check(page.get_by_role('status').filter(has_text='本地自动布局').count()==0,'before layout change: input-order schematic shown')
++  p_in,t_in=pos(page),titles(page);receipt['positionsInputOrder']=p_in
++  page.screenshot(path=str(OUT/'03-preview-input-order.png'),full_page=True)
++  page.get_by_role('button',name='自动布局（仅调整显示坐标）',exact=True).click()
++  page.get_by_role('button',name='恢复输入顺序示意布局',exact=True).wait_for()
++  p_auto,t_auto=pos(page),titles(page);receipt['positionsAutoLayout']=p_auto
++  receipt['layoutStatus']=page.get_by_role('status').filter(has_text='本地自动布局').inner_text()
++  page.screenshot(path=str(OUT/'04-after-auto-layout.png'),full_page=True)
++  check(p_in['N3'][0]!=p_auto['N3'][0] and p_auto['N3'][0]==p_auto['N2'][0] and p_auto['N3'][1]<p_auto['N2'][1],'one layout change: condition N3 moves to its target N2 column, above it')
++  check(p_in['N1']==p_auto['N1'] or p_auto['N1'][0]<p_auto['N2'][0],'primary sequence N1 before N2 kept')
++  check(t_in==t_auto,'layout change keeps node/edge titles (text, lane, time) unchanged')
++  check(counts()==[0,0,0],'layout change is zero-write')
++  check(page.get_by_label('节点描述 1',exact=False).input_value()=='Fictional vessel alters course' and page.get_by_label('终点 ID 2',exact=True).input_value()=='N2' and page.get_by_label('泳道 3',exact=False).input_value()=='-1','form draft unchanged after layout')
++  page.get_by_label('我了解保存后整个案件暂不能导出',exact=False).check()
++  page.get_by_role('button',name='保存 ECFC 人工草稿',exact=True).click();page.get_by_text('此请求的保存回执已核验。',exact=False).wait_for()
++  check(counts()==[1,1,1],'one explicit save commits exactly once')
++  page.screenshot(path=str(OUT/'05-saved-receipt.png'),full_page=True)
++  pv=[b for b in bodies if b['path'].endswith('/preview')];sv=[b for b in bodies if b['path'].endswith('/save')]
++  receipt['postBodies']=bodies
++  check(len(sv)==1 and pv and sv[0]['body'].get('draft')==pv[-1]['body'].get('draft'),'saved draft equals previewed draft (layout did not alter it)')
++  saved=server_draft(page);receipt['savedEnvelope']=saved
++  d0=saved['body']['document']
++  check(saved['status']==200 and d0['revision']==1 and d0['caseId']==CID,'saved revision 1 for the same case')
++  check(d0['draft']==sv[0]['body']['draft'],'server draft equals the save request draft')
++  receipt['observed']['coreIssues']=[(i['code'],i['isError']) for i in d0['validation']['issues']]
++  check(not [i for i in d0['validation']['issues'] if i['isError']],'real core: no error-level issue in the saved draft')
++  receipt['observed']['savedDocumentKeys']=sorted(d0.keys());receipt['observed']['savedDraftKeys']=sorted(d0['draft'].keys())
++  receipt['observed']['savedNodeKeys']=sorted({k for n in d0['draft']['nodes'] for k in n})
++  ctx.close()
++  receipt['phases']['first']['apiExit']=stop('api');receipt['dbSha256BetweenRestarts']=hashlib.sha256((data/'mcis.db').read_bytes()).hexdigest()
++  # phase 2
++  start_api('restart');check(receipt['phases']['restart']['apiPid']!=receipt['phases']['first']['apiPid'],'service process restarted on the same DB')
++  ctx,page=context();mark[0]=len(api)
++  page.goto(origin+'/#/evidence?case='+CID);step(page,'6 after restart: evidence page','06-evidence-after-restart.png')
++  nav(page,'ECFC 因果链');page.get_by_text('已读取保存版本 1。',exact=False).wait_for();step(page,'7 after restart: sidebar -> ECFC readback','07-ecfc-readback.png')
++  back=server_draft(page);receipt['reopenedEnvelope']=back;d1=back['body']['document']
++  check(d1['revision']==d0['revision']==1 and d1['digest']==d0['digest'],'same revision and digest after restart')
++  check(d1['draft']==d0['draft'] and d1['sources']==d0['sources'],'same draft and sources after restart')
++  check(d1['caseId']==CID and d1.get('status')==d0.get('status') and d1.get('strength')==d0.get('strength'),'same case and pending (to-be-verified) status')
++  receipt['observed']['readbackStatus']={'status':d1.get('status'),'strength':d1.get('strength')}
++  check(page.get_by_label('节点描述 2',exact=False).input_value()=='Fictional lookout sights target' and page.get_by_label('起点 ID 2',exact=True).input_value()=='N3','page shows saved nodes and edges')
++  preview(page);p_re=pos(page);receipt['positionsAfterRestart']=p_re
++  receipt['observed']['layoutAfterRestart']={'autoButtonPressed':page.get_by_role('button',name='自动布局（仅调整显示坐标）',exact=True).count()==0,'equalsInputOrder':p_re==p_in,'equalsAutoLayout':p_re==p_auto,'layoutKeysInSavedDocument':[k for k in receipt['observed']['savedDocumentKeys'] if 'layout' in k.lower() or 'position' in k.lower()]}
++  page.screenshot(path=str(OUT/'08-readback-preview.png'),full_page=True)
++  check(counts()==[1,1,1],'re-preview after restart is zero-write')
++  page.get_by_role('button',name='读取审计摘要',exact=True).click();page.get_by_text('版本 1 ·',exact=False).wait_for()
++  check(page.get_by_text('版本 1 ·',exact=False).count()==1 and page.get_by_text('版本 2 ·',exact=False).count()==0,'audit summary shows exactly one save')
++  page.screenshot(path=str(OUT/'09-audit.png'),full_page=True)
++  cols=[c[1] for c in q('pragma table_info(ecfc_draft_audit)')];rows=[dict(zip(cols,r)) for r in q('select * from ecfc_draft_audit')];receipt['auditRows']=rows
++  check(len(rows)==1 and CID in json.dumps(rows,default=str),'database audit has exactly one row for the case')
++  ctx.close();browser.close()
++ receipt['apiResponses']=api
++ check(len([a for a in api if a['method']=='POST' and a['path'].endswith('/save')])==1,'exactly one save POST across both phases')
++ check(not [a for a in api if a['method']=='POST' and not a['path'].endswith(('/save','/preview'))] and not [a for a in api if a['method'] not in ('GET','POST')],'only GET, preview and the one save')
++ check(evidence_rows()==ev0,'evidence rows unchanged')
++ check(not receipt['pageerrors'] and not receipt['blockedExternal'],'no page errors, no external requests')
++ receipt['non2xx']=[a for a in api if a['status']>=400];receipt['finalCounts']=counts()
++ code=0 if not receipt['failed'] else 1
++except Exception as e:
++ receipt['exception']=repr(e);code=2
++ try:
++  if page:page.screenshot(path=str(OUT/'99-failure.png'),full_page=True);receipt['failureLabels']=page.eval_on_selector_all('label','ls=>ls.map(l=>l.textContent.slice(0,60))')[:60]
++ except Exception as e2:receipt['failureCapture']=repr(e2)
++finally:
++ receipt['phases'].setdefault('restart',{})['apiExit']=stop('api');receipt['webExit']=stop('web');log.close();receipt['exitCode']=code
++ receipt['screenshots']={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(OUT.glob('*.png'))}
++ (OUT/'receipt.json').write_text(json.dumps(receipt,ensure_ascii=False,indent=1,default=str))
++ print(json.dumps({'passed':sum(receipt['checks'].values()),'total':len(receipt['checks']),'failed':receipt['failed'],'exception':receipt.get('exception'),'observed':receipt['observed'],'exit':code},ensure_ascii=False))
++sys.exit(code)
+diff --git a/tests_acceptance/w11-combined-gate/server.py b/tests_acceptance/w11-combined-gate/server.py
+new file mode 100644
+index 0000000..e38eb2a
+--- /dev/null
++++ b/tests_acceptance/w11-combined-gate/server.py
+@@ -0,0 +1,19 @@
++"""Owned synthetic-only loopback service for the W11 combined gate (case context + local layout + real save).
++Seeds the fictional case only when the temporary SQLite has none, so a restart reuses the same database untouched."""
++import os
++from pathlib import Path
++from mcis_service.main import create_app
++from mcis_service.config import Settings
++from mcis_service.db import get_doc, put_doc
++from mcis_service.cases.models import CaseRow
++from mcis_service.evidence.models import EvidenceRow
++CID='W11-GATE-FICTIONAL'
++root=Path(os.environ['W11_GATE_DATA'])
++app=create_app(Settings(data_dir=root,db_url=f"sqlite:///{root / 'mcis.db'}",seed_demo=False))
++with app.state.db.session() as s:
++ if get_doc(s,CaseRow,CID,CID) is None:
++  put_doc(s,CaseRow,CID,CID,{'caseId':CID,'title':'W11 fictional combined gate','schemaVersion':'1.0.0','accidentType':'Collision','isFictionalDemo':True,'caseEpochUtc':'2026-01-01T00:00:00Z','incidentTimeUtc':'2026-01-01T00:00:00Z','incidentLocation':{'lonDeg':121,'latDeg':31},'displayTimeZoneOffsetMinutes':0})
++  put_doc(s,EvidenceRow,CID,'EV-901',{'caseId':CID,'evidenceId':'EV-901','title':'Fictional synthetic source (not a real case file)','sha256':'b'*64,'confidentiality':'Restricted'})
++if __name__=='__main__':
++ import uvicorn
++ uvicorn.run(app,fd=int(os.environ['W11_GATE_FD']),log_level='warning')
+diff --git a/web/src/caseContext.ts b/web/src/caseContext.ts
+index f15efd4..6f05f7d 100644
+--- a/web/src/caseContext.ts
++++ b/web/src/caseContext.ts
+@@ -1,5 +1,5 @@
+ /** Only routes that actually bind their reads/writes to ?case may retain context. */
+-export const CASE_CONTEXT_ROUTES = new Set(['agents', 'whatif', 'systemic', 'hf', 'access', 'case', 'track', 'colreg', 'analysis', 'report', 'evidence', 'recs', 'interview', 'ships', 'env'])
++export const CASE_CONTEXT_ROUTES = new Set(['agents', 'whatif', 'systemic', 'hf', 'access', 'case', 'track', 'colreg', 'analysis', 'report', 'evidence', 'recs', 'interview', 'ships', 'env', 'ecfc'])
+ 
+ export function supportsCaseContext(pathname: string): boolean {
+   return CASE_CONTEXT_ROUTES.has(pathname.replace(/\/$/, '').split('/').pop() || '')
+diff --git a/web/src/ecfcDrafts/Graph.tsx b/web/src/ecfcDrafts/Graph.tsx
+index 7a68c9c..3d37335 100644
+--- a/web/src/ecfcDrafts/Graph.tsx
++++ b/web/src/ecfcDrafts/Graph.tsx
+@@ -1,4 +1,5 @@
+-import {useId} from 'react'
++import {useId,useState} from 'react'
+ import type {Draft,Validation,Edge} from './model'
++import {autoLayout} from './layout'
+ /** Schematic only: horizontal spacing does not encode elapsed time. */
+-export function Graph({draft,validation,selectedEdge,onSelectEdge}:{draft:Draft;validation:Validation;selectedEdge?:string|null;onSelectEdge?:(edge:Edge)=>void}){const marker=useId().replaceAll(':','');const lanes=[...new Set(draft.nodes.map(n=>n.lane))].sort((a,b)=>a-b);const positions=new Map<string,{x:number;y:number}>();let width=600;lanes.forEach((lane,row)=>{const nodes=draft.nodes.filter(n=>n.lane===lane);nodes.forEach((n,column)=>positions.set(n.id,{x:160+column*290,y:100+row*170}));width=Math.max(width,nodes.length*290+50)});return <div className="ecfc-graph"><p>示意布局：节点按输入顺序排列，水平间距不代表时间。矩形＝事件，椭圆＝条件；全部虚线边框＝推定项，★＝核心事故候选。实线箭头仅表事件序列，虚线箭头是人工条件关联，均不证明因果。</p><svg role="img" aria-label="人工 ECFC 假设示意图" viewBox={`0 0 ${width} ${Math.max(220,lanes.length*170+40)}`} style={{minWidth:width}}><defs><marker id={marker} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/></marker></defs>{validation.edges.map(e=>{const a=positions.get(e.from)!,b=positions.get(e.to)!,same=a.y===b.y,direction=b.x>a.x?1:-1;return <g key={e.id} onClick={onSelectEdge?()=>onSelectEdge(e):undefined} style={onSelectEdge?{cursor:'pointer'}:undefined}><title>{`${e.id}: ${e.from} → ${e.to} · ${e.kind}`}</title><line x1={same?a.x+direction*120:a.x} y1={same?a.y:a.y+(b.y>a.y?45:-45)} x2={same?b.x-direction*125:b.x} y2={same?b.y:b.y+(a.y>b.y?50:-50)} stroke="currentColor" strokeWidth={selectedEdge===e.id?6:e.bold?4:2} strokeDasharray={e.kind==='Influence'?'7 5':undefined} markerEnd={`url(#${marker})`}/></g>})}{draft.nodes.map(n=>{const p=positions.get(n.id)!;return <g key={n.id}><title>{`${n.id}：${n.text}，待核验假设；泳道 ${n.lane}；相对秒 ${n.timeSeconds??'未知'}`}</title>{n.kind==='Event'?<rect x={p.x-120} y={p.y-40} width="240" height="80" fill="#16283e" stroke="currentColor" strokeDasharray="6 4"/>:<ellipse cx={p.x} cy={p.y} rx="120" ry="45" fill="#16283e" stroke="currentColor" strokeDasharray="6 4"/>}<text x={p.x} y={p.y-16} textAnchor="middle" fill="currentColor">{n.id.length>12?n.id.slice(0,12)+'…':n.id} · {n.kind==='Event'?'事件':'条件'}{n.isPrimaryIncident?' ★':''}</text><text x={p.x} y={p.y+7} textAnchor="middle" fill="currentColor">{Array.from(n.text).slice(0,15).join('')}{Array.from(n.text).length>15?'…':''}</text><text x={p.x} y={p.y+29} style={{fontSize:11}} textAnchor="middle" fill="currentColor">泳道 {n.lane} · {n.timeSeconds===null?'时间未知':`${n.timeSeconds} 相对秒`}</text></g>})}</svg>{onSelectEdge&&<nav aria-label="选择连线查看出处">{validation.edges.map(e=><button type="button" key={e.id} aria-pressed={selectedEdge===e.id} onClick={()=>onSelectEdge(e)}>{e.id}：{e.from} → {e.to}</button>)}</nav>}</div>}
++export function Graph({draft,validation,selectedEdge,onSelectEdge}:{draft:Draft;validation:Validation;selectedEdge?:string|null;onSelectEdge?:(edge:Edge)=>void}){const marker=useId().replaceAll(':','');const [auto,setAuto]=useState(false);const lanes=[...new Set(draft.nodes.map(n=>n.lane))].sort((a,b)=>a-b);let positions=new Map<string,{x:number;y:number}>();let width=600;lanes.forEach((lane,row)=>{const nodes=draft.nodes.filter(n=>n.lane===lane);nodes.forEach((n,column)=>positions.set(n.id,{x:160+column*290,y:100+row*170}));width=Math.max(width,nodes.length*290+50)});const layout=auto?autoLayout(draft):null;if(layout?.status==='laid-out'){positions=layout.positions;width=Math.max(600,...[...positions.values()].map(p=>p.x+180))}return <div className="ecfc-graph"><button type="button" aria-pressed={auto} onClick={()=>setAuto(a=>!a)}>{auto?'恢复输入顺序示意布局':'自动布局（仅调整显示坐标）'}</button>{layout?.status==='invalid'&&<p role="alert">{layout.reason}</p>}{layout?.status==='laid-out'&&<p role="status">已按本地自动布局显示（§4.9.2）：主序列有时间按时间、无时间按连线拓扑序；次序列事件对齐其指向的主事件；条件置于关联节点附近。仅改显示坐标，案号、节点、连线、时间、引用与证据不变，不证明因果。</p>}{layout?.status==='laid-out'&&layout.pending.length>0&&<ul aria-label="布局待核">{layout.pending.map(p=><li key={p.nodeId}>{p.nodeId}：{p.reason}</li>)}</ul>}<p>{layout?.status==='laid-out'?'自动布局：':'示意布局：节点按输入顺序排列，'}水平间距不代表时间。矩形＝事件，椭圆＝条件；全部虚线边框＝推定项，★＝核心事故候选。实线箭头仅表事件序列，虚线箭头是人工条件关联，均不证明因果。</p><svg role="img" aria-label="人工 ECFC 假设示意图" viewBox={`0 0 ${width} ${Math.max(220,lanes.length*170+40,...[...positions.values()].map(p=>p.y+110))}`} style={{minWidth:width}}><defs><marker id={marker} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/></marker></defs>{validation.edges.map(e=>{const a=positions.get(e.from)!,b=positions.get(e.to)!,same=a.y===b.y,direction=b.x>a.x?1:-1;return <g key={e.id} onClick={onSelectEdge?()=>onSelectEdge(e):undefined} style={onSelectEdge?{cursor:'pointer'}:undefined}><title>{`${e.id}: ${e.from} → ${e.to} · ${e.kind}`}</title><line x1={same?a.x+direction*120:a.x} y1={same?a.y:a.y+(b.y>a.y?45:-45)} x2={same?b.x-direction*125:b.x} y2={same?b.y:b.y+(a.y>b.y?50:-50)} stroke="currentColor" strokeWidth={selectedEdge===e.id?6:e.bold?4:2} strokeDasharray={e.kind==='Influence'?'7 5':undefined} markerEnd={`url(#${marker})`}/></g>})}{draft.nodes.map(n=>{const p=positions.get(n.id)!;return <g key={n.id} data-node-id={n.id} data-x={p.x} data-y={p.y}><title>{`${n.id}：${n.text}，待核验假设；泳道 ${n.lane}；相对秒 ${n.timeSeconds??'未知'}`}</title>{n.kind==='Event'?<rect x={p.x-120} y={p.y-40} width="240" height="80" fill="#16283e" stroke="currentColor" strokeDasharray="6 4"/>:<ellipse cx={p.x} cy={p.y} rx="120" ry="45" fill="#16283e" stroke="currentColor" strokeDasharray="6 4"/>}<text x={p.x} y={p.y-16} textAnchor="middle" fill="currentColor">{n.id.length>12?n.id.slice(0,12)+'…':n.id} · {n.kind==='Event'?'事件':'条件'}{n.isPrimaryIncident?' ★':''}</text><text x={p.x} y={p.y+7} textAnchor="middle" fill="currentColor">{Array.from(n.text).slice(0,15).join('')}{Array.from(n.text).length>15?'…':''}</text><text x={p.x} y={p.y+29} style={{fontSize:11}} textAnchor="middle" fill="currentColor">泳道 {n.lane} · {n.timeSeconds===null?'时间未知':`${n.timeSeconds} 相对秒`}</text></g>})}</svg>{onSelectEdge&&<nav aria-label="选择连线查看出处">{validation.edges.map(e=><button type="button" key={e.id} aria-pressed={selectedEdge===e.id} onClick={()=>onSelectEdge(e)}>{e.id}：{e.from} → {e.to}</button>)}</nav>}</div>}
+diff --git a/web/src/ecfcDrafts/layout.ts b/web/src/ecfcDrafts/layout.ts
+new file mode 100644
+index 0000000..0cbb4e4
+--- /dev/null
++++ b/web/src/ecfcDrafts/layout.ts
+@@ -0,0 +1,79 @@
++import {validateDraft,type Draft,type Node} from './model'
++
++/**
++ * Local ECFC auto-layout (ARCHITECTURE §4.9.2), display coordinates only.
++ * Never mutates or returns a modified draft: case id, nodes, edge endpoints, times,
++ * text, evidence and causal content are untouched. Spacing does not encode elapsed time.
++ * - Main sequence (lane 0 events): all timed -> existing rule (time, then id);
++ *   otherwise topological order of event sequence edges; among simultaneously ready nodes,
++ *   untimed nodes keep their input slot and timed nodes fill the remaining slots by time then id
++ *   (stable, transitive); untimed tied nodes are reported as pending (time never guessed).
++ * - Secondary-lane events align x with the main event they point to.
++ * - Conditions sit in their own lane row nearest to the node they point to (greedy free slot).
++ * - Supplied manual positions are kept as given and never overwritten.
++ * - Invalid or cyclic input is not laid out and is reported, not shown as completed.
++ */
++export type Point={x:number;y:number}
++export type Pending={nodeId:string;reason:string}
++export type AutoLayout=
++ |{status:'laid-out';positions:Map<string,Point>;pending:Pending[];manualKept:string[]}
++ |{status:'invalid';reason:string}
++export const COLUMN=290,ROW=170,ORIGIN_X=160,ORIGIN_Y=100
++
++const byTimeThenId=(a:Node,b:Node)=>(a.timeSeconds as number)-(b.timeSeconds as number)||(a.id<b.id?-1:a.id>b.id?1:0)
++
++export function autoLayout(draft:Draft,manual:ReadonlyMap<string,Point>=new Map()):AutoLayout{
++ try{validateDraft(structuredClone(draft))}catch{return {status:'invalid',reason:'输入不合法或存在循环，未自动布局；保留原示意布局，不算完成。'}}
++ const index=new Map(draft.nodes.map((n,i)=>[n.id,i])),node=new Map(draft.nodes.map(n=>[n.id,n]))
++ const lanes=[...new Set(draft.nodes.map(n=>n.lane))].sort((a,b)=>a-b),row=new Map(lanes.map((l,i)=>[l,i]))
++ const out=(id:string)=>draft.edges.filter(e=>e.from===id).map(e=>e.to)
++ const pending:Pending[]=[],column=new Map<string,number>(),occupied=new Set<string>()
++ const take=(id:string,c:number)=>{column.set(id,c);occupied.add(`${node.get(id)!.lane}:${c}`)}
++ const free=(id:string,c:number)=>!occupied.has(`${node.get(id)!.lane}:${c}`)
++ // Main sequence
++ const main=draft.nodes.filter(n=>n.kind==='Event'&&n.lane===0)
++ let order:Node[]
++ if(main.every(n=>n.timeSeconds!==null))order=[...main].sort(byTimeThenId)
++ else{
++  const mainIds=new Set(main.map(n=>n.id)),indeg=new Map(main.map(n=>[n.id,0]))
++  const seq=draft.edges.filter(e=>mainIds.has(e.from)&&mainIds.has(e.to))
++  for(const e of seq)indeg.set(e.to,indeg.get(e.to)!+1)
++  const ready=main.filter(n=>indeg.get(n.id)===0),flagged=new Set<string>();order=[]
++  // Stable, transitive arrangement of the ready set: keep input slots; timed nodes are
++  // re-sorted by time then id among the slots timed nodes occupy; untimed nodes keep their slots.
++  const arrange=(set:Node[])=>{const slots=[...set].sort((a,b)=>index.get(a.id)!-index.get(b.id)!);const timedSorted=slots.filter(n=>n.timeSeconds!==null).sort(byTimeThenId);let t=0;return slots.map(n=>n.timeSeconds!==null?timedSorted[t++]!:n)}
++  while(ready.length){
++   ready.splice(0,ready.length,...arrange(ready))
++   if(ready.length>1&&ready.some(n=>n.timeSeconds===null))for(const n of ready)if(n.timeSeconds===null&&!flagged.has(n.id)){flagged.add(n.id);pending.push({nodeId:n.id,reason:'主序列先后无法由连线或时间确定，按输入顺序暂排，待核'})}
++   const n=ready.shift()!;order.push(n)
++   for(const e of seq)if(e.from===n.id){indeg.set(e.to,indeg.get(e.to)!-1);if(indeg.get(e.to)===0)ready.push(node.get(e.to)!)}
++  }
++ }
++ order.forEach((n,i)=>take(n.id,i))
++ const mainColumn=(id:string)=>node.get(id)!.kind==='Event'&&node.get(id)!.lane===0?column.get(id):undefined
++ // Secondary-lane events
++ const secondary=draft.nodes.filter(n=>n.kind==='Event'&&n.lane!==0).map(n=>{const targets=out(n.id).map(mainColumn).filter((c):c is number=>c!==undefined);return {n,target:targets.length?Math.min(...targets):undefined}})
++ secondary.sort((a,b)=>(a.target??Infinity)-(b.target??Infinity)||index.get(a.n.id)!-index.get(b.n.id)!)
++ const nextFree=(id:string,from:number)=>{let c=Math.max(0,from);while(!free(id,c))c++;return c}
++ const nearestFree=(id:string,c0:number)=>{for(let d=0;;d++){if(free(id,c0+d))return c0+d;if(c0-d>=0&&free(id,c0-d))return c0-d}}
++ for(const {n,target} of secondary){
++  if(target===undefined){take(n.id,nextFree(n.id,order.length));pending.push({nodeId:n.id,reason:'次序列事件未指向主序列事件，横向位置待核'});continue}
++  const c=nextFree(n.id,target);take(n.id,c);if(c!==target)pending.push({nodeId:n.id,reason:'对齐位置已被占用，右移避让，对齐待核'})
++ }
++ // Conditions near the node they point to
++ let rest=draft.nodes.filter(n=>n.kind==='Condition')
++ for(let progress=true;rest.length&&progress;){
++  progress=false
++  for(const n of [...rest]){
++   const targets=out(n.id)
++   if(!targets.length)continue
++   const anchors=targets.map(t=>column.get(t)).filter((c):c is number=>c!==undefined)
++   if(anchors.length!==targets.length)continue
++   take(n.id,nearestFree(n.id,Math.min(...anchors)));rest=rest.filter(r=>r!==n);progress=true
++  }
++ }
++ for(const n of rest){take(n.id,nextFree(n.id,0));pending.push({nodeId:n.id,reason:'条件未关联到可定位节点，位置待核'})}
++ const positions=new Map<string,Point>(),manualKept:string[]=[]
++ for(const n of draft.nodes){const m=manual.get(n.id);if(m){positions.set(n.id,{x:m.x,y:m.y});manualKept.push(n.id)}else positions.set(n.id,{x:ORIGIN_X+column.get(n.id)!*COLUMN,y:ORIGIN_Y+row.get(n.lane)!*ROW})}
++ return {status:'laid-out',positions,pending,manualKept}
++}
+diff --git a/web/tests/case-context.test.ts b/web/tests/case-context.test.ts
+index a3a0d56..ea06e1e 100644
+--- a/web/tests/case-context.test.ts
++++ b/web/tests/case-context.test.ts
+@@ -2,7 +2,7 @@ import { caseForLocation, navigationForCase } from '../src/caseContext'
+ const demo = 'CASE-2026-DEMO-LILY-MARY', real = 'CJK-2024-1230-YangZe22-VegaDream'
+ let count = 0
+ function equal(a: string, b: string) { if (a !== b) throw new Error(`${a} != ${b}`); count++ }
+-for (const route of ['report', 'colreg', 'analysis', 'evidence', 'recs', 'interview']) {
++for (const route of ['report', 'colreg', 'analysis', 'evidence', 'recs', 'interview', 'ecfc']) {
+   equal(caseForLocation('/' + route, '?case=' + real, demo), real)
+   equal(caseForLocation('/' + route, '', demo), demo)
+   equal(navigationForCase(route, real, demo), '/' + route + '?case=' + real)
+diff --git a/web/tests/ecfc-auto-layout.browser.py b/web/tests/ecfc-auto-layout.browser.py
+new file mode 100644
+index 0000000..70c5cd2
+--- /dev/null
++++ b/web/tests/ecfc-auto-layout.browser.py
+@@ -0,0 +1,79 @@
++"""One real sandboxed Chrome pass over the existing candidate ECFC editor: load a synthetic saved draft
++(API doubles, loopback only), preview (persisted:false), press the explicit auto-layout control once.
++Zero write: any save POST fails the run. Not real-service or professional acceptance; not W11 whole package."""
++import hashlib,json,os,subprocess,sys,time,urllib.request
++from pathlib import Path
++from playwright.sync_api import sync_playwright
++ROOT=Path(__file__).resolve().parents[2];OUT=Path(os.environ.get('MCIS_EVIDENCE_DIR','/tmp/ecfc-auto-layout-out'));OUT.mkdir(parents=True,exist_ok=True)
++CHROME=os.environ.get('MCIS_BROWSER_BIN','/opt/google/chrome/google-chrome');PORT=15874;BASE=f'http://127.0.0.1:{PORT}'
++PROFILE='MCIS-ECFC-DRAFT-1';HEADERS={'Cache-Control':'no-store','Content-Type':'application/json'};CID='SYNTHETIC-A'
++SRC=[{'evidenceId':'EV-001','title':'合成证据（非真实案卷）','sha256':'0'*64}]
++def ev(i,lane=0,t=None,evid=()):return {'id':i,'kind':'Event','text':f'合成事件 {i}','timeSeconds':t,'lane':lane,'isPrimaryIncident':i=='A','evidenceIds':list(evid)}
++DRAFT={'scope':'合成未定时 Z→A 布局验收','nodes':[ev('A',0,None,['EV-001']),ev('M'),ev('Z'),ev('S',1),{'id':'C1','kind':'Condition','text':'合成条件 C1','timeSeconds':None,'lane':-1,'isPrimaryIncident':False,'evidenceIds':[]}],'edges':[{'id':'e1','from':'Z','to':'M'},{'id':'e2','from':'M','to':'A'},{'id':'e3','from':'S','to':'A'},{'id':'e4','from':'C1','to':'M'}]}
++def validation(d):
++ by={n['id']:n for n in d['nodes']}
++ return {'coreVersion':'mcis-ecfc-draft/1','nodes':[{**n,'isPresumptive':True} for n in d['nodes']],'edges':[{**e,'kind':'Sequence' if by[e['from']]['kind']=='Event' else 'Influence','bold':by[e['from']]['kind']=='Event' and by[e['from']]['lane']==0 and by[e['to']]['lane']==0} for e in d['edges']],'issues':[]}
++DOC={'caseId':CID,'revision':1,'digest':'1'*64,'draft':DRAFT,'sources':SRC,'validation':validation(DRAFT),'status':'Draft','strength':'ToBeVerified','origin':'Investigator','savedBy':'Synthetic UI','savedRole':'LeadInvestigator','savedUtc':'2026-11-28T09:00:00Z'}
++receipt={'chrome':CHROME,'sandbox':'default (no --no-sandbox)','base':BASE,'requests':[],'blocked':[],'console':[],'pageerrors':[],'posts':{'preview':0,'save':0},'checks':{}}
++log=open(OUT/'browser.log','w')
++server=subprocess.Popen(['node','node_modules/vite/bin/vite.js','--host','127.0.0.1','--port',str(PORT),'--strictPort'],cwd=ROOT/'web',stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
++code=1
++try:
++ for _ in range(150):
++  try:urllib.request.urlopen(BASE,timeout=1);break
++  except Exception:time.sleep(.1)
++ with sync_playwright() as pw:
++  browser=pw.chromium.launch(executable_path=CHROME,headless=True,chromium_sandbox=True)
++  receipt['browserVersion']=browser.version
++  page=browser.new_page(viewport={'width':1280,'height':900});page.set_default_timeout(10000)
++  page.add_init_script("localStorage.setItem('mcis.role','LeadInvestigator');localStorage.setItem('mcis.operator','Synthetic UI')")
++  page.on('console',lambda m:receipt['console'].append(f'{m.type}: {m.text}'));page.on('pageerror',lambda e:receipt['pageerrors'].append(str(e)))
++  def guard(r):
++   u=r.request.url
++   if u.startswith(BASE+'/'):r.continue_();return
++   receipt['blocked'].append(u);r.abort()
++  page.route('**/*',guard)
++  def fulfill(r,v,s=200):r.fulfill(status=s,body=json.dumps(v,ensure_ascii=False),headers=HEADERS)
++  def api(r):
++   action=r.request.url.rsplit('/',1)[1];receipt['requests'].append(f'{r.request.method} {action}')
++   if action=='context':fulfill(r,{'profile':PROFILE,'caseId':CID,'sources':SRC,'writeAllowed':True,'identityMode':'local-role-header','sourceBinding':'registered-metadata-only','archiveSupported':False})
++   elif action=='draft' and r.request.method=='GET':fulfill(r,{'profile':PROFILE,'caseId':CID,'document':DOC,'sourceStatus':'unchanged','persisted':True,'identityMode':'local-role-header'})
++   elif action=='preview':
++    receipt['posts']['preview']+=1;b=r.request.post_data_json;receipt['previewDraftEqualsSaved']=b['draft']==DRAFT
++    fulfill(r,{'profile':PROFILE,'caseId':CID,'draft':b['draft'],'validation':validation(b['draft']),'persisted':False})
++   else:receipt['posts']['save']+=1;fulfill(r,{'code':'SYNTHETIC_NO_WRITE'},403)
++  page.route(f'{BASE}/api/v1/cases/**/ecfc/*',api)
++  page.goto(BASE+'/tests/ecfc-harness.html')
++  page.get_by_role('button',name='预览结构与方法提示（不保存）',exact=True).click()
++  svg=page.get_by_role('img',name='人工 ECFC 假设示意图');svg.wait_for()
++  pos=lambda:page.eval_on_selector_all('svg[aria-label="人工 ECFC 假设示意图"] g[data-node-id]','gs=>Object.fromEntries(gs.map(g=>[g.dataset.nodeId,[+g.dataset.x,+g.dataset.y]]))')
++  dom=lambda:page.eval_on_selector_all('svg[aria-label="人工 ECFC 假设示意图"] g title','ts=>ts.map(t=>t.textContent)')
++  before,titles_before=pos(),dom()
++  page.screenshot(path=str(OUT/'01-before-schematic.png'),full_page=True);svg.screenshot(path=str(OUT/'01b-before-graph.png'))
++  btn=page.get_by_role('button',name='自动布局（仅调整显示坐标）',exact=True);btn.click()
++  page.get_by_role('button',name='恢复输入顺序示意布局',exact=True).wait_for()
++  after,titles_after=pos(),dom()
++  page.screenshot(path=str(OUT/'02-after-auto-layout.png'),full_page=True);svg.screenshot(path=str(OUT/'02b-after-graph.png'))
++  status=page.get_by_role('status').filter(has_text='本地自动布局').inner_text()
++  pending=page.locator('ul[aria-label="布局待核"]').count()
++  c=receipt['checks']
++  c['beforeInputOrder_A_M_Z']=before['A'][0]<before['M'][0]<before['Z'][0]
++  c['afterTopological_Z_M_A']=after['Z'][0]<after['M'][0]<after['A'][0] and after['Z'][1]==after['M'][1]==after['A'][1]
++  c['secondaryS_alignedWithA']=after['S'][0]==after['A'][0] and after['S'][1]!=after['A'][1]
++  c['conditionC1_atM_above']=after['C1'][0]==after['M'][0] and after['C1'][1]<after['M'][1]
++  c['nodeTitlesUnchanged']=titles_before==titles_after
++  c['noPendingShown']=pending==0
++  c['zeroSave']=receipt['posts']['save']==0
++  c['noPageErrors']=not receipt['pageerrors']
++  receipt.update(before=before,after=after,statusText=status)
++  browser.close()
++ code=0 if all(receipt['checks'].values()) and receipt.get('previewDraftEqualsSaved') else 1
++except Exception as e:
++ receipt['exception']=repr(e);code=1
++finally:
++ os.killpg(server.pid,15);server.wait(10);log.close()
++ receipt['exitCode']=code
++ for f in sorted(OUT.glob('*.png')):receipt.setdefault('files',{})[f.name]=hashlib.sha256(f.read_bytes()).hexdigest()
++ (OUT/'receipt.json').write_text(json.dumps(receipt,ensure_ascii=False,indent=1))
++ print(json.dumps(receipt['checks'],ensure_ascii=False));print('EXIT',code)
++sys.exit(code)
+diff --git a/web/tests/ecfc-auto-layout.test.tsx b/web/tests/ecfc-auto-layout.test.tsx
+new file mode 100644
+index 0000000..0d89e1d
+--- /dev/null
++++ b/web/tests/ecfc-auto-layout.test.tsx
+@@ -0,0 +1,70 @@
++// Deterministic regression for the local ECFC auto-layout candidate (§4.9.2). Synthetic data only.
++import {renderToStaticMarkup} from 'react-dom/server'
++import {autoLayout,COLUMN,ORIGIN_X,ORIGIN_Y,ROW,type Point} from '../src/ecfcDrafts/layout'
++import {Graph} from '../src/ecfcDrafts/Graph'
++import {equal,type Draft,type Node,type Validation} from '../src/ecfcDrafts/model'
++let passed=0
++const ok=(c:unknown,m:string)=>{if(!c)throw Error('FAIL: '+m);passed++}
++const freeze=<T,>(v:T):T=>{if(v&&typeof v==='object'){Object.freeze(v);for(const k of Object.keys(v))freeze((v as Record<string,unknown>)[k])}return v}
++const ev=(id:string,lane=0,timeSeconds:number|null=null,evidenceIds:string[]=[]):Node=>({id,kind:'Event',text:`合成事件 ${id}`,timeSeconds,lane,isPrimaryIncident:false,evidenceIds})
++const co=(id:string,lane:number):Node=>({id,kind:'Condition',text:`合成条件 ${id}`,timeSeconds:null,lane,isPrimaryIncident:false,evidenceIds:[]})
++const col=(p:Point)=>(p.x-ORIGIN_X)/COLUMN
++const laid=(d:Draft,m?:Map<string,Point>)=>{const r=autoLayout(d,m);if(r.status!=='laid-out')throw Error('expected laid-out');return r}
++const validation=(d:Draft):Validation=>({coreVersion:'mcis-ecfc-draft/1',nodes:d.nodes.map(n=>({...n,isPresumptive:true as const})),edges:d.edges.map(e=>{const a=d.nodes.find(n=>n.id===e.from)!,b=d.nodes.find(n=>n.id===e.to)!;return {...e,kind:a.kind==='Event'?'Sequence' as const:'Influence' as const,bold:a.kind==='Event'&&a.lane===0&&b.lane===0}}),issues:[]})
++
++// 1. Untimed Z->A: topological, not alphabetical or input order; secondary event pointing at A aligns with A.
++const zToA:Draft={scope:'合成未定时 Z→A 布局回归',nodes:[{...ev('A',0,null,['EV-001']),isPrimaryIncident:true},ev('M'),ev('Z'),ev('S',1),co('C1',-1)],edges:[{id:'e1',from:'Z',to:'M'},{id:'e2',from:'M',to:'A'},{id:'e3',from:'S',to:'A'},{id:'e4',from:'C1',to:'M'}]}
++const doc=freeze({caseId:'SYNTHETIC-LAYOUT',revision:3,draft:zToA,sources:[{evidenceId:'EV-001',title:'合成证据',sha256:'0'.repeat(64)}]})
++const before=JSON.stringify(doc),snapshot=structuredClone(doc)
++const r1=laid(doc.draft),p=r1.positions
++ok(col(p.get('Z')!)===0&&col(p.get('M')!)===1&&col(p.get('A')!)===2,'main sequence Z,M,A topological (alphabetical/input would be A,M,Z)')
++ok(p.get('Z')!.y===p.get('M')!.y&&p.get('M')!.y===p.get('A')!.y,'main sequence on one row')
++ok(p.get('S')!.x===p.get('A')!.x,'secondary event S x aligned with A')
++ok(p.get('S')!.y===ORIGIN_Y+2*ROW&&p.get('A')!.y===ORIGIN_Y+ROW,'lane rows: -1,0,1 ordered')
++ok(p.get('C1')!.x===p.get('M')!.x&&p.get('C1')!.y<p.get('M')!.y,'condition sits above the event it influences')
++ok(r1.pending.length===0&&r1.manualKept.length===0,'no pending for fully determined chain')
++ok(JSON.stringify(doc)===before&&equal(doc,snapshot),'case id, nodes, edge endpoints, times, text, evidence unchanged')
++ok(zToA.nodes.every(n=>n.timeSeconds===null),'no time guessed')
++ok(equal(laid(doc.draft).positions,r1.positions)&&JSON.stringify([...laid(doc.draft).positions])===JSON.stringify([...p]),'deterministic repeat')
++// 2. Timed main sequence keeps existing time-then-id rule.
++const timed:Draft={scope:'合成定时',nodes:[ev('T3',0,30),ev('T2',0,10),ev('T1',0,10)],edges:[]}
++const r2=laid(freeze(timed))
++ok(col(r2.positions.get('T1')!)===0&&col(r2.positions.get('T2')!)===1&&col(r2.positions.get('T3')!)===2,'timed: time then id')
++ok(timed.nodes.map(n=>n.timeSeconds).join()==='30,10,10','times retained')
++// 3. Undeterminable order stays pending.
++const amb=laid(freeze({scope:'合成不确定',nodes:[ev('P'),ev('Q')],edges:[]}))
++ok(amb.pending.map(x=>x.nodeId).join()==='P,Q'&&amb.pending.every(x=>x.reason.includes('待核')),'untimed unrelated nodes pending, not guessed')
++// 4. Mixed: timed ready node and untimed ready node -> untimed flagged.
++const mix=laid(freeze({scope:'合成混合',nodes:[ev('U'),ev('K',0,5)],edges:[]}))
++ok(mix.pending.some(x=>x.nodeId==='U'),'mixed untimed tie pending')
++// 5. Secondary event without main target pending.
++const orphan=laid(freeze({scope:'合成孤立',nodes:[ev('A'),ev('X',2)],edges:[]}))
++ok(orphan.pending.some(x=>x.nodeId==='X'),'secondary without main target pending')
++// 6. Manual positions never overwritten; others identical.
++const manual=new Map([['M',{x:5,y:7}]]),r6=laid(doc.draft,manual)
++ok(r6.positions.get('M')!.x===5&&r6.positions.get('M')!.y===7&&r6.manualKept.join()==='M','manual position kept')
++ok(['Z','A','S','C1'].every(id=>equal(r6.positions.get(id),p.get(id))),'other nodes unchanged by manual')
++ok(manual.get('M')!.x===5&&manual.size===1,'manual map not mutated')
++// 7. Cycle and invalid input are not shown as completed.
++const cyc=autoLayout(freeze({scope:'合成循环',nodes:[ev('A'),ev('Z')],edges:[{id:'c1',from:'Z',to:'A'},{id:'c2',from:'A',to:'Z'}]}))
++ok(cyc.status==='invalid'&&!('positions' in cyc),'cycle -> invalid, no layout')
++const bad=autoLayout(freeze({scope:'合成非法',nodes:[ev('A')],edges:[{id:'b1',from:'A',to:'NOPE'}]}))
++ok(bad.status==='invalid','dangling edge -> invalid')
++const bad2=autoLayout({scope:'合成非法2',nodes:[ev('A'),ev('A')],edges:[]})
++ok(bad2.status==='invalid','duplicate id -> invalid')
++// 9. Mixed times without topology: A=30s, U unknown, B=10s (input A,U,B) -> B before A, U pending; stable across input orders.
++const mixed=(order:string[])=>{const all:Record<string,Node>={A:ev('A',0,30),U:ev('U'),B:ev('B',0,10)};const d=freeze({scope:'合成混合时间',nodes:order.map(id=>all[id]!),edges:[]}) as Draft;return {d,r:laid(d)}}
++const m1=mixed(['A','U','B'])
++ok(col(m1.r.positions.get('B')!)<col(m1.r.positions.get('A')!),'mixed A,U,B: 10s B before 30s A')
++ok(m1.r.pending.map(x=>x.nodeId).join()==='U'&&m1.d.nodes.find(n=>n.id==='U')!.timeSeconds===null,'mixed: U pending, time not guessed')
++const perms=[['A','U','B'],['A','B','U'],['U','A','B'],['U','B','A'],['B','A','U'],['B','U','A']]
++ok(perms.every(o=>{const r=mixed(o).r;return col(r.positions.get('B')!)<col(r.positions.get('A')!)&&r.pending.map(x=>x.nodeId).join()==='U'}),'mixed: B before A and U pending for every input order')
++ok(perms.every(o=>{const a=mixed(o).r,b=mixed(o).r;return JSON.stringify([...a.positions])===JSON.stringify([...b.positions])}),'mixed: deterministic repeat per input order')
++// 10. Topology still overrides time: A(30s)->B(10s) keeps A before B.
++const topo=laid(freeze({scope:'合成拓扑优先',nodes:[ev('A',0,30),ev('U'),ev('B',0,10)],edges:[{id:'t1',from:'A',to:'B'}]}))
++ok(col(topo.positions.get('A')!)<col(topo.positions.get('B')!),'topological constraint A->B preserved over time order')
++// 8. Existing candidate UI: default stays input-order schematic, explicit control present.
++const html=renderToStaticMarkup(<Graph draft={doc.draft} validation={validation(doc.draft)}/>)
++ok(html.includes('自动布局（仅调整显示坐标）')&&html.includes('aria-pressed="false"'),'explicit layout control rendered, off by default')
++ok(html.includes('示意布局：节点按输入顺序排列')&&html.includes('data-node-id="A" data-x="160"'),'default schematic unchanged (A first by input order)')
++console.log(`ECFC auto-layout deterministic checks passed: ${passed}`)
+diff --git a/web/tests/run-ecfc-auto-layout.sh b/web/tests/run-ecfc-auto-layout.sh
+new file mode 100755
+index 0000000..d2f97f6
+--- /dev/null
++++ b/web/tests/run-ecfc-auto-layout.sh
+@@ -0,0 +1,9 @@
++#!/usr/bin/env sh
++# Deterministic ECFC auto-layout regression plus the existing ECFC model suite. No network, no install.
++set -eu
++cd "$(dirname "$0")/.."
++./node_modules/.bin/esbuild tests/ecfc-auto-layout.test.tsx --bundle --platform=node --format=cjs --outfile=tests/.tmp-ecfc-auto-layout.cjs --jsx=automatic --log-level=warning
++node tests/.tmp-ecfc-auto-layout.cjs
++./node_modules/.bin/esbuild tests/ecfc-model.test.tsx --bundle --platform=node --format=cjs --outfile=tests/.tmp-ecfc-model.cjs --jsx=automatic --log-level=warning
++node tests/.tmp-ecfc-model.cjs
++rm -f tests/.tmp-ecfc-auto-layout.cjs tests/.tmp-ecfc-model.cjs

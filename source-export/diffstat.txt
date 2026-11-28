@@ -1,0 +1,10 @@
+ tests_acceptance/w11-combined-gate/run.py    | 166 +++++++++++++++++++++++++++
+ tests_acceptance/w11-combined-gate/server.py |  19 +++
+ web/src/caseContext.ts                       |   2 +-
+ web/src/ecfcDrafts/Graph.tsx                 |   5 +-
+ web/src/ecfcDrafts/layout.ts                 |  79 +++++++++++++
+ web/tests/case-context.test.ts               |   2 +-
+ web/tests/ecfc-auto-layout.browser.py        |  79 +++++++++++++
+ web/tests/ecfc-auto-layout.test.tsx          |  70 +++++++++++
+ web/tests/run-ecfc-auto-layout.sh            |   9 ++
+ 9 files changed, 427 insertions(+), 4 deletions(-)

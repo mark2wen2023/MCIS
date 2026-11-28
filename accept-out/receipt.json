@@ -1,0 +1,1179 @@
+{
+ "chrome": "/opt/google/chrome/google-chrome",
+ "sandbox": "chromium_sandbox=True, no --no-sandbox",
+ "apiDoubles": false,
+ "checks": {
+  "1 evidence page (entry): URL and header case are W11-GATE-FICTIONAL": true,
+  "1 evidence page (entry): case-scoped API requests only name W11-GATE-FICTIONAL": true,
+  "1 evidence page (entry): no demo-case request": true,
+  "1 evidence page (entry): footer ONLINE": true,
+  "2 sidebar -> ECFC: URL and header case are W11-GATE-FICTIONAL": true,
+  "2 sidebar -> ECFC: case-scoped API requests only name W11-GATE-FICTIONAL": true,
+  "2 sidebar -> ECFC: no demo-case request": true,
+  "2 sidebar -> ECFC: footer ONLINE": true,
+  "empty before any action": true,
+  "preview through real CLI is zero-write": true,
+  "before layout change: input-order schematic shown": true,
+  "one layout change: condition N3 moves to its target N2 column, above it": true,
+  "primary sequence N1 before N2 kept": true,
+  "layout change keeps node/edge titles (text, lane, time) unchanged": true,
+  "layout change is zero-write": true,
+  "form draft unchanged after layout": true,
+  "one explicit save commits exactly once": true,
+  "saved draft equals previewed draft (layout did not alter it)": true,
+  "saved revision 1 for the same case": true,
+  "server draft equals the save request draft": true,
+  "real core: no error-level issue in the saved draft": true,
+  "service process restarted on the same DB": true,
+  "6 after restart: evidence page: URL and header case are W11-GATE-FICTIONAL": true,
+  "6 after restart: evidence page: case-scoped API requests only name W11-GATE-FICTIONAL": true,
+  "6 after restart: evidence page: no demo-case request": true,
+  "6 after restart: evidence page: footer ONLINE": true,
+  "7 after restart: sidebar -> ECFC readback: URL and header case are W11-GATE-FICTIONAL": true,
+  "7 after restart: sidebar -> ECFC readback: case-scoped API requests only name W11-GATE-FICTIONAL": true,
+  "7 after restart: sidebar -> ECFC readback: no demo-case request": true,
+  "7 after restart: sidebar -> ECFC readback: footer ONLINE": true,
+  "same revision and digest after restart": true,
+  "same draft and sources after restart": true,
+  "same case and pending (to-be-verified) status": true,
+  "page shows saved nodes and edges": true,
+  "re-preview after restart is zero-write": true,
+  "audit summary shows exactly one save": true,
+  "database audit has exactly one row for the case": true,
+  "exactly one save POST across both phases": true,
+  "only GET, preview and the one save": true,
+  "evidence rows unchanged": true,
+  "no page errors, no external requests": true
+ },
+ "failed": [],
+ "steps": [
+  {
+   "step": "1 evidence page (entry)",
+   "url": "/#/evidence?case=W11-GATE-FICTIONAL",
+   "urlCase": "W11-GATE-FICTIONAL",
+   "headerCase": "W11-GATE-FICTIONAL",
+   "footer": "● ONLINE",
+   "caseScopedIds": [
+    "W11-GATE-FICTIONAL"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/timeline",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/conflicts",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/access-policy",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/custody:verify-chain",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/evidence",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/tracks",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/custody:verify-chain",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/timeline",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/access-policy",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/tracks",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/evidence",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/conflicts",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/evidence/EV-901/custody",
+     "status": 200
+    }
+   ]
+  },
+  {
+   "step": "2 sidebar -> ECFC",
+   "url": "/#/ecfc?case=W11-GATE-FICTIONAL",
+   "urlCase": "W11-GATE-FICTIONAL",
+   "headerCase": "W11-GATE-FICTIONAL",
+   "footer": "● ONLINE",
+   "caseScopedIds": [
+    "W11-GATE-FICTIONAL"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/ecfc/context",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/ecfc/draft",
+     "status": 200
+    }
+   ]
+  },
+  {
+   "step": "6 after restart: evidence page",
+   "url": "/#/evidence?case=W11-GATE-FICTIONAL",
+   "urlCase": "W11-GATE-FICTIONAL",
+   "headerCase": "W11-GATE-FICTIONAL",
+   "footer": "● ONLINE",
+   "caseScopedIds": [
+    "W11-GATE-FICTIONAL"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/access-policy",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/evidence",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/custody:verify-chain",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/timeline",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/conflicts",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/tracks",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/access-policy",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/evidence",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/custody:verify-chain",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/tracks",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/conflicts",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/timeline",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/evidence/EV-901/custody",
+     "status": 200
+    }
+   ]
+  },
+  {
+   "step": "7 after restart: sidebar -> ECFC readback",
+   "url": "/#/ecfc?case=W11-GATE-FICTIONAL",
+   "urlCase": "W11-GATE-FICTIONAL",
+   "headerCase": "W11-GATE-FICTIONAL",
+   "footer": "● ONLINE",
+   "caseScopedIds": [
+    "W11-GATE-FICTIONAL"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/ecfc/context",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-GATE-FICTIONAL/ecfc/draft",
+     "status": 200
+    }
+   ]
+  }
+ ],
+ "phases": {
+  "first": {
+   "apiPid": 946101,
+   "apiExit": -15
+  },
+  "restart": {
+   "apiPid": 946404,
+   "apiExit": -15
+  }
+ },
+ "pageerrors": [],
+ "blockedExternal": [],
+ "observed": {
+  "coreIssues": [
+   [
+    "ECFC-W02",
+    false
+   ],
+   [
+    "ECFC-W03",
+    false
+   ],
+   [
+    "ECFC-W02",
+    false
+   ],
+   [
+    "ECFC-W03",
+    false
+   ],
+   [
+    "ECFC-W05",
+    false
+   ],
+   [
+    "ECFC-W03",
+    false
+   ]
+  ],
+  "savedDocumentKeys": [
+   "caseId",
+   "digest",
+   "draft",
+   "origin",
+   "revision",
+   "savedBy",
+   "savedRole",
+   "savedUtc",
+   "sources",
+   "status",
+   "strength",
+   "validation"
+  ],
+  "savedDraftKeys": [
+   "edges",
+   "nodes",
+   "scope"
+  ],
+  "savedNodeKeys": [
+   "evidenceIds",
+   "id",
+   "isPrimaryIncident",
+   "kind",
+   "lane",
+   "text",
+   "timeSeconds"
+  ],
+  "readbackStatus": {
+   "status": "Draft",
+   "strength": "ToBeVerified"
+  },
+  "layoutAfterRestart": {
+   "autoButtonPressed": false,
+   "equalsInputOrder": true,
+   "equalsAutoLayout": false,
+   "layoutKeysInSavedDocument": []
+  }
+ },
+ "tempData": "/tmp/w11-gate-_p1p55q8",
+ "evidenceRowsBefore": [
+  [
+   1,
+   "W11-GATE-FICTIONAL",
+   "EV-901",
+   "{\"caseId\": \"W11-GATE-FICTIONAL\", \"evidenceId\": \"EV-901\", \"title\": \"Fictional synthetic source (not a real case file)\", \"sha256\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\", \"confidentiality\": \"Restricted\"}",
+   "2026-11-28T13:23:16Z",
+   "2026-11-28T13:23:16Z"
+  ]
+ ],
+ "browserVersion": "156.0.8078.47",
+ "positionsInputOrder": {
+  "N1": [
+   160,
+   270
+  ],
+  "N2": [
+   450,
+   270
+  ],
+  "N3": [
+   160,
+   100
+  ]
+ },
+ "positionsAutoLayout": {
+  "N1": [
+   160,
+   270
+  ],
+  "N2": [
+   450,
+   270
+  ],
+  "N3": [
+   450,
+   100
+  ]
+ },
+ "layoutStatus": "已按本地自动布局显示（§4.9.2）：主序列有时间按时间、无时间按连线拓扑序；次序列事件对齐其指向的主事件；条件置于关联节点附近。仅改显示坐标，案号、节点、连线、时间、引用与证据不变，不证明因果。",
+ "postBodies": [
+  {
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/ecfc/preview",
+   "body": {
+    "draft": {
+     "scope": "W11 fictional combined gate hypothesis",
+     "nodes": [
+      {
+       "id": "N1",
+       "kind": "Event",
+       "text": "Fictional vessel alters course",
+       "timeSeconds": null,
+       "lane": 0,
+       "isPrimaryIncident": true,
+       "evidenceIds": []
+      },
+      {
+       "id": "N2",
+       "kind": "Event",
+       "text": "Fictional lookout sights target",
+       "timeSeconds": null,
+       "lane": 0,
+       "isPrimaryIncident": false,
+       "evidenceIds": []
+      },
+      {
+       "id": "N3",
+       "kind": "Condition",
+       "text": "Fictional restricted visibility",
+       "timeSeconds": null,
+       "lane": -1,
+       "isPrimaryIncident": false,
+       "evidenceIds": []
+      }
+     ],
+     "edges": [
+      {
+       "id": "E1",
+       "from": "N1",
+       "to": "N2"
+      },
+      {
+       "id": "E2",
+       "from": "N3",
+       "to": "N2"
+      }
+     ]
+    },
+    "expectedSources": [
+     {
+      "evidenceId": "EV-901",
+      "title": "Fictional synthetic source (not a real case file)",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+     }
+    ]
+   }
+  },
+  {
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/ecfc/save",
+   "body": {
+    "acknowledgeArchiveLimitation": true,
+    "requestId": "5e3382e3-9f65-4914-9ee4-06d7f85a1dda",
+    "expectedDigest": null,
+    "draft": {
+     "scope": "W11 fictional combined gate hypothesis",
+     "nodes": [
+      {
+       "id": "N1",
+       "kind": "Event",
+       "text": "Fictional vessel alters course",
+       "timeSeconds": null,
+       "lane": 0,
+       "isPrimaryIncident": true,
+       "evidenceIds": []
+      },
+      {
+       "id": "N2",
+       "kind": "Event",
+       "text": "Fictional lookout sights target",
+       "timeSeconds": null,
+       "lane": 0,
+       "isPrimaryIncident": false,
+       "evidenceIds": []
+      },
+      {
+       "id": "N3",
+       "kind": "Condition",
+       "text": "Fictional restricted visibility",
+       "timeSeconds": null,
+       "lane": -1,
+       "isPrimaryIncident": false,
+       "evidenceIds": []
+      }
+     ],
+     "edges": [
+      {
+       "id": "E1",
+       "from": "N1",
+       "to": "N2"
+      },
+      {
+       "id": "E2",
+       "from": "N3",
+       "to": "N2"
+      }
+     ]
+    },
+    "expectedSources": [
+     {
+      "evidenceId": "EV-901",
+      "title": "Fictional synthetic source (not a real case file)",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+     }
+    ]
+   }
+  },
+  {
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/ecfc/preview",
+   "body": {
+    "draft": {
+     "scope": "W11 fictional combined gate hypothesis",
+     "nodes": [
+      {
+       "id": "N1",
+       "kind": "Event",
+       "text": "Fictional vessel alters course",
+       "timeSeconds": null,
+       "lane": 0,
+       "isPrimaryIncident": true,
+       "evidenceIds": []
+      },
+      {
+       "id": "N2",
+       "kind": "Event",
+       "text": "Fictional lookout sights target",
+       "timeSeconds": null,
+       "lane": 0,
+       "isPrimaryIncident": false,
+       "evidenceIds": []
+      },
+      {
+       "id": "N3",
+       "kind": "Condition",
+       "text": "Fictional restricted visibility",
+       "timeSeconds": null,
+       "lane": -1,
+       "isPrimaryIncident": false,
+       "evidenceIds": []
+      }
+     ],
+     "edges": [
+      {
+       "id": "E1",
+       "from": "N1",
+       "to": "N2"
+      },
+      {
+       "id": "E2",
+       "from": "N3",
+       "to": "N2"
+      }
+     ]
+    },
+    "expectedSources": [
+     {
+      "evidenceId": "EV-901",
+      "title": "Fictional synthetic source (not a real case file)",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+     }
+    ]
+   }
+  }
+ ],
+ "savedEnvelope": {
+  "status": 200,
+  "body": {
+   "profile": "MCIS-ECFC-DRAFT-1",
+   "caseId": "W11-GATE-FICTIONAL",
+   "document": {
+    "caseId": "W11-GATE-FICTIONAL",
+    "revision": 1,
+    "draft": {
+     "scope": "W11 fictional combined gate hypothesis",
+     "nodes": [
+      {
+       "id": "N1",
+       "kind": "Event",
+       "text": "Fictional vessel alters course",
+       "timeSeconds": null,
+       "lane": 0,
+       "isPrimaryIncident": true,
+       "evidenceIds": []
+      },
+      {
+       "id": "N2",
+       "kind": "Event",
+       "text": "Fictional lookout sights target",
+       "timeSeconds": null,
+       "lane": 0,
+       "isPrimaryIncident": false,
+       "evidenceIds": []
+      },
+      {
+       "id": "N3",
+       "kind": "Condition",
+       "text": "Fictional restricted visibility",
+       "timeSeconds": null,
+       "lane": -1,
+       "isPrimaryIncident": false,
+       "evidenceIds": []
+      }
+     ],
+     "edges": [
+      {
+       "id": "E1",
+       "from": "N1",
+       "to": "N2"
+      },
+      {
+       "id": "E2",
+       "from": "N3",
+       "to": "N2"
+      }
+     ]
+    },
+    "sources": [
+     {
+      "evidenceId": "EV-901",
+      "title": "Fictional synthetic source (not a real case file)",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+     }
+    ],
+    "validation": {
+     "coreVersion": "mcis-ecfc-draft/1",
+     "nodes": [
+      {
+       "id": "N1",
+       "kind": "Event",
+       "text": "Fictional vessel alters course",
+       "timeSeconds": null,
+       "lane": 0,
+       "isPrimaryIncident": true,
+       "evidenceIds": [],
+       "isPresumptive": true
+      },
+      {
+       "id": "N2",
+       "kind": "Event",
+       "text": "Fictional lookout sights target",
+       "timeSeconds": null,
+       "lane": 0,
+       "isPrimaryIncident": false,
+       "evidenceIds": [],
+       "isPresumptive": true
+      },
+      {
+       "id": "N3",
+       "kind": "Condition",
+       "text": "Fictional restricted visibility",
+       "timeSeconds": null,
+       "lane": -1,
+       "isPrimaryIncident": false,
+       "evidenceIds": [],
+       "isPresumptive": true
+      }
+     ],
+     "edges": [
+      {
+       "id": "E1",
+       "from": "N1",
+       "to": "N2",
+       "kind": "Sequence",
+       "bold": true
+      },
+      {
+       "id": "E2",
+       "from": "N3",
+       "to": "N2",
+       "kind": "Influence",
+       "bold": false
+      }
+     ],
+     "issues": [
+      {
+       "code": "ECFC-W02",
+       "isError": false,
+       "message": "事件应尽量量化（表 4：Should be quantified as much as possible）。",
+       "nodeId": "N1",
+       "edgeId": null
+      },
+      {
+       "code": "ECFC-W03",
+       "isError": false,
+       "message": "事件在时间已知时应标明日期与时刻（表 4：indicate the date and time, when they are known）。",
+       "nodeId": "N1",
+       "edgeId": null
+      },
+      {
+       "code": "ECFC-W02",
+       "isError": false,
+       "message": "事件应尽量量化（表 4：Should be quantified as much as possible）。",
+       "nodeId": "N2",
+       "edgeId": null
+      },
+      {
+       "code": "ECFC-W03",
+       "isError": false,
+       "message": "事件在时间已知时应标明日期与时刻（表 4：indicate the date and time, when they are known）。",
+       "nodeId": "N2",
+       "edgeId": null
+      },
+      {
+       "code": "ECFC-W05",
+       "isError": false,
+       "message": "条件在可行时应予以量化（表 4：As practical, should be quantified）。",
+       "nodeId": "N3",
+       "edgeId": null
+      },
+      {
+       "code": "ECFC-W03",
+       "isError": false,
+       "message": "条件在可行/适用时应标明日期与时刻。",
+       "nodeId": "N3",
+       "edgeId": null
+      }
+     ]
+    },
+    "digest": "adb2e34dd8715bb037d04aa496919364b1c61d2458c22f28195d57be17d31407",
+    "status": "Draft",
+    "strength": "ToBeVerified",
+    "origin": "Investigator",
+    "savedBy": "Synthetic W11 Gate",
+    "savedRole": "LeadInvestigator",
+    "savedUtc": "2026-11-28T13:23:21Z"
+   },
+   "sourceStatus": "unchanged",
+   "persisted": true,
+   "identityMode": "local-role-header"
+  }
+ },
+ "dbSha256BetweenRestarts": "352a9bb23c329c5a9bf235baf56917358b5b64b03f1a11d261fadae9c3cdb721",
+ "reopenedEnvelope": {
+  "status": 200,
+  "body": {
+   "profile": "MCIS-ECFC-DRAFT-1",
+   "caseId": "W11-GATE-FICTIONAL",
+   "document": {
+    "caseId": "W11-GATE-FICTIONAL",
+    "revision": 1,
+    "draft": {
+     "scope": "W11 fictional combined gate hypothesis",
+     "nodes": [
+      {
+       "id": "N1",
+       "kind": "Event",
+       "text": "Fictional vessel alters course",
+       "timeSeconds": null,
+       "lane": 0,
+       "isPrimaryIncident": true,
+       "evidenceIds": []
+      },
+      {
+       "id": "N2",
+       "kind": "Event",
+       "text": "Fictional lookout sights target",
+       "timeSeconds": null,
+       "lane": 0,
+       "isPrimaryIncident": false,
+       "evidenceIds": []
+      },
+      {
+       "id": "N3",
+       "kind": "Condition",
+       "text": "Fictional restricted visibility",
+       "timeSeconds": null,
+       "lane": -1,
+       "isPrimaryIncident": false,
+       "evidenceIds": []
+      }
+     ],
+     "edges": [
+      {
+       "id": "E1",
+       "from": "N1",
+       "to": "N2"
+      },
+      {
+       "id": "E2",
+       "from": "N3",
+       "to": "N2"
+      }
+     ]
+    },
+    "sources": [
+     {
+      "evidenceId": "EV-901",
+      "title": "Fictional synthetic source (not a real case file)",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+     }
+    ],
+    "validation": {
+     "coreVersion": "mcis-ecfc-draft/1",
+     "nodes": [
+      {
+       "id": "N1",
+       "kind": "Event",
+       "text": "Fictional vessel alters course",
+       "timeSeconds": null,
+       "lane": 0,
+       "isPrimaryIncident": true,
+       "evidenceIds": [],
+       "isPresumptive": true
+      },
+      {
+       "id": "N2",
+       "kind": "Event",
+       "text": "Fictional lookout sights target",
+       "timeSeconds": null,
+       "lane": 0,
+       "isPrimaryIncident": false,
+       "evidenceIds": [],
+       "isPresumptive": true
+      },
+      {
+       "id": "N3",
+       "kind": "Condition",
+       "text": "Fictional restricted visibility",
+       "timeSeconds": null,
+       "lane": -1,
+       "isPrimaryIncident": false,
+       "evidenceIds": [],
+       "isPresumptive": true
+      }
+     ],
+     "edges": [
+      {
+       "id": "E1",
+       "from": "N1",
+       "to": "N2",
+       "kind": "Sequence",
+       "bold": true
+      },
+      {
+       "id": "E2",
+       "from": "N3",
+       "to": "N2",
+       "kind": "Influence",
+       "bold": false
+      }
+     ],
+     "issues": [
+      {
+       "code": "ECFC-W02",
+       "isError": false,
+       "message": "事件应尽量量化（表 4：Should be quantified as much as possible）。",
+       "nodeId": "N1",
+       "edgeId": null
+      },
+      {
+       "code": "ECFC-W03",
+       "isError": false,
+       "message": "事件在时间已知时应标明日期与时刻（表 4：indicate the date and time, when they are known）。",
+       "nodeId": "N1",
+       "edgeId": null
+      },
+      {
+       "code": "ECFC-W02",
+       "isError": false,
+       "message": "事件应尽量量化（表 4：Should be quantified as much as possible）。",
+       "nodeId": "N2",
+       "edgeId": null
+      },
+      {
+       "code": "ECFC-W03",
+       "isError": false,
+       "message": "事件在时间已知时应标明日期与时刻（表 4：indicate the date and time, when they are known）。",
+       "nodeId": "N2",
+       "edgeId": null
+      },
+      {
+       "code": "ECFC-W05",
+       "isError": false,
+       "message": "条件在可行时应予以量化（表 4：As practical, should be quantified）。",
+       "nodeId": "N3",
+       "edgeId": null
+      },
+      {
+       "code": "ECFC-W03",
+       "isError": false,
+       "message": "条件在可行/适用时应标明日期与时刻。",
+       "nodeId": "N3",
+       "edgeId": null
+      }
+     ]
+    },
+    "digest": "adb2e34dd8715bb037d04aa496919364b1c61d2458c22f28195d57be17d31407",
+    "status": "Draft",
+    "strength": "ToBeVerified",
+    "origin": "Investigator",
+    "savedBy": "Synthetic W11 Gate",
+    "savedRole": "LeadInvestigator",
+    "savedUtc": "2026-11-28T13:23:21Z"
+   },
+   "sourceStatus": "unchanged",
+   "persisted": true,
+   "identityMode": "local-role-header"
+  }
+ },
+ "positionsAfterRestart": {
+  "N1": [
+   160,
+   270
+  ],
+  "N2": [
+   450,
+   270
+  ],
+  "N3": [
+   160,
+   100
+  ]
+ },
+ "auditRows": [
+  {
+   "id": 1,
+   "case_id": "W11-GATE-FICTIONAL",
+   "revision": 1,
+   "doc": "{\"caseId\": \"W11-GATE-FICTIONAL\", \"revision\": 1, \"utc\": \"2026-11-28T13:23:21Z\", \"operator\": \"Synthetic W11 Gate\", \"role\": \"LeadInvestigator\", \"action\": \"ecfc.draft.save\", \"requestId\": \"5e3382e3-9f65-4914-9ee4-06d7f85a1dda\", \"beforeDigest\": null, \"afterDigest\": \"adb2e34dd8715bb037d04aa496919364b1c61d2458c22f28195d57be17d31407\", \"before\": null, \"after\": {\"caseId\": \"W11-GATE-FICTIONAL\", \"revision\": 1, \"draft\": {\"scope\": \"W11 fictional combined gate hypothesis\", \"nodes\": [{\"id\": \"N1\", \"kind\": \"Event\", \"text\": \"Fictional vessel alters course\", \"timeSeconds\": null, \"lane\": 0, \"isPrimaryIncident\": true, \"evidenceIds\": []}, {\"id\": \"N2\", \"kind\": \"Event\", \"text\": \"Fictional lookout sights target\", \"timeSeconds\": null, \"lane\": 0, \"isPrimaryIncident\": false, \"evidenceIds\": []}, {\"id\": \"N3\", \"kind\": \"Condition\", \"text\": \"Fictional restricted visibility\", \"timeSeconds\": null, \"lane\": -1, \"isPrimaryIncident\": false, \"evidenceIds\": []}], \"edges\": [{\"id\": \"E1\", \"from\": \"N1\", \"to\": \"N2\"}, {\"id\": \"E2\", \"from\": \"N3\", \"to\": \"N2\"}]}, \"sources\": [{\"evidenceId\": \"EV-901\", \"title\": \"Fictional synthetic source (not a real case file)\", \"sha256\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}], \"validation\": {\"coreVersion\": \"mcis-ecfc-draft/1\", \"nodes\": [{\"id\": \"N1\", \"kind\": \"Event\", \"text\": \"Fictional vessel alters course\", \"timeSeconds\": null, \"lane\": 0, \"isPrimaryIncident\": true, \"evidenceIds\": [], \"isPresumptive\": true}, {\"id\": \"N2\", \"kind\": \"Event\", \"text\": \"Fictional lookout sights target\", \"timeSeconds\": null, \"lane\": 0, \"isPrimaryIncident\": false, \"evidenceIds\": [], \"isPresumptive\": true}, {\"id\": \"N3\", \"kind\": \"Condition\", \"text\": \"Fictional restricted visibility\", \"timeSeconds\": null, \"lane\": -1, \"isPrimaryIncident\": false, \"evidenceIds\": [], \"isPresumptive\": true}], \"edges\": [{\"id\": \"E1\", \"from\": \"N1\", \"to\": \"N2\", \"kind\": \"Sequence\", \"bold\": true}, {\"id\": \"E2\", \"from\": \"N3\", \"to\": \"N2\", \"kind\": \"Influence\", \"bold\": false}], \"issues\": [{\"code\": \"ECFC-W02\", \"isError\": false, \"message\": \"\\u4e8b\\u4ef6\\u5e94\\u5c3d\\u91cf\\u91cf\\u5316\\uff08\\u8868 4\\uff1aShould be quantified as much as possible\\uff09\\u3002\", \"nodeId\": \"N1\", \"edgeId\": null}, {\"code\": \"ECFC-W03\", \"isError\": false, \"message\": \"\\u4e8b\\u4ef6\\u5728\\u65f6\\u95f4\\u5df2\\u77e5\\u65f6\\u5e94\\u6807\\u660e\\u65e5\\u671f\\u4e0e\\u65f6\\u523b\\uff08\\u8868 4\\uff1aindicate the date and time, when they are known\\uff09\\u3002\", \"nodeId\": \"N1\", \"edgeId\": null}, {\"code\": \"ECFC-W02\", \"isError\": false, \"message\": \"\\u4e8b\\u4ef6\\u5e94\\u5c3d\\u91cf\\u91cf\\u5316\\uff08\\u8868 4\\uff1aShould be quantified as much as possible\\uff09\\u3002\", \"nodeId\": \"N2\", \"edgeId\": null}, {\"code\": \"ECFC-W03\", \"isError\": false, \"message\": \"\\u4e8b\\u4ef6\\u5728\\u65f6\\u95f4\\u5df2\\u77e5\\u65f6\\u5e94\\u6807\\u660e\\u65e5\\u671f\\u4e0e\\u65f6\\u523b\\uff08\\u8868 4\\uff1aindicate the date and time, when they are known\\uff09\\u3002\", \"nodeId\": \"N2\", \"edgeId\": null}, {\"code\": \"ECFC-W05\", \"isError\": false, \"message\": \"\\u6761\\u4ef6\\u5728\\u53ef\\u884c\\u65f6\\u5e94\\u4e88\\u4ee5\\u91cf\\u5316\\uff08\\u8868 4\\uff1aAs practical, should be quantified\\uff09\\u3002\", \"nodeId\": \"N3\", \"edgeId\": null}, {\"code\": \"ECFC-W03\", \"isError\": false, \"message\": \"\\u6761\\u4ef6\\u5728\\u53ef\\u884c/\\u9002\\u7528\\u65f6\\u5e94\\u6807\\u660e\\u65e5\\u671f\\u4e0e\\u65f6\\u523b\\u3002\", \"nodeId\": \"N3\", \"edgeId\": null}]}, \"digest\": \"adb2e34dd8715bb037d04aa496919364b1c61d2458c22f28195d57be17d31407\", \"status\": \"Draft\", \"strength\": \"ToBeVerified\", \"origin\": \"Investigator\", \"savedBy\": \"Synthetic W11 Gate\", \"savedRole\": \"LeadInvestigator\", \"savedUtc\": \"2026-11-28T13:23:21Z\"}, \"prevHash\": \"0000000000000000000000000000000000000000000000000000000000000000\", \"hash\": \"72075368c804cbf89f58ec4c47ce36abd4dd910a86871b67ea76b3d0203db0f3\"}"
+  }
+ ],
+ "apiResponses": [
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/timeline",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/conflicts",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/access-policy",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/custody:verify-chain",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/evidence",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/tracks",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/custody:verify-chain",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/timeline",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/access-policy",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/tracks",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/evidence",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/conflicts",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/evidence/EV-901/custody",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/ecfc/context",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/ecfc/draft",
+   "status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/ecfc/preview",
+   "status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/ecfc/save",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/ecfc/draft",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/access-policy",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/evidence",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/custody:verify-chain",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/timeline",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/conflicts",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/tracks",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/access-policy",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/evidence",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/custody:verify-chain",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/tracks",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/conflicts",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/timeline",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/evidence/EV-901/custody",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/ecfc/context",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/ecfc/draft",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/ecfc/draft",
+   "status": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/ecfc/preview",
+   "status": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/W11-GATE-FICTIONAL/ecfc/audit",
+   "status": 200
+  }
+ ],
+ "non2xx": [],
+ "finalCounts": [
+  1,
+  1,
+  1
+ ],
+ "webExit": 143,
+ "exitCode": 0,
+ "screenshots": {
+  "01-evidence.png": "ee7886ca46df4d3f1f51b91b8322ade0a030d8b53fbc76d9ff65a1af1f304685",
+  "02-ecfc.png": "800d718c2dceaacf1ede8c64b39e49b4c0c37a4aa611a04c1ffabf1489b3f400",
+  "03-preview-input-order.png": "fc62d0a431bd062b5fd95e54cf48e697872023fe85a7a4cd5612c1714849241f",
+  "04-after-auto-layout.png": "ee028ac67f1d3c6b8e4338f80e5a5bac9a6a038c7b5e1f4435cc61878fd3dd9f",
+  "05-saved-receipt.png": "b6c9149b74c1fc57fb7d05a8fd86193fae699ee2d34c90ba74822dfca02d086c",
+  "06-evidence-after-restart.png": "4f65f8d68feee96126da710e8def3c3135bbfe5332889359d2d9e28240e03d96",
+  "07-ecfc-readback.png": "cf3cddca08dcb1fc25f696b6305de66582583f719bfffba786cc8d0f51e5c7c0",
+  "08-readback-preview.png": "ac390ef2514d88d318e93b656847042ff09ff28307229eb88b78e1ca0fe4a3a4",
+  "09-audit.png": "a08cbd4b938435d73e534650d34d6c966152dadbe30d432fd1a77398e2fe95c7"
+ }
+}
