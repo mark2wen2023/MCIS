@@ -1,0 +1,906 @@
+{
+ "webRoot": "/workspace/mcis-w11-casectx-base/web",
+ "chrome": "/opt/google/chrome/google-chrome",
+ "sandbox": "chromium_sandbox=True, no --no-sandbox",
+ "apiDoubles": false,
+ "steps": [
+  {
+   "step": "A evidence (deep link)",
+   "url": "/#/evidence?case=W11-CTX-A",
+   "urlCase": "W11-CTX-A",
+   "headerCase": "W11-CTX-A",
+   "footer": "● ONLINE",
+   "banner": "⚠ 示例数据（虚构）\nW11 fictional context case A，虚构演示，不作为真实事故资料",
+   "caseScopedIds": [
+    "W11-CTX-A"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/access-policy",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/custody:verify-chain",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/timeline",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/conflicts",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/evidence",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/tracks",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/access-policy",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/custody:verify-chain",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/evidence",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/timeline",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/tracks",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/conflicts",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/evidence/EV-901/custody",
+     "status": 200
+    }
+   ]
+  },
+  {
+   "step": "A sidebar -> ECFC",
+   "url": "/#/ecfc",
+   "urlCase": null,
+   "headerCase": "CASE-2026-DEMO-LILY-MARY",
+   "footer": "● OFFLINE",
+   "banner": "案件信息不可用\nCASE-2026-DEMO-LILY-MARY",
+   "caseScopedIds": [
+    "CASE-2026-DEMO-LILY-MARY"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+     "status": 404
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/ecfc/context",
+     "status": 404
+    }
+   ]
+  },
+  {
+   "step": "A sidebar -> evidence",
+   "url": "/#/evidence",
+   "urlCase": null,
+   "headerCase": "CASE-2026-DEMO-LILY-MARY",
+   "footer": "● OFFLINE",
+   "banner": "案件信息不可用\nCASE-2026-DEMO-LILY-MARY",
+   "caseScopedIds": [
+    "CASE-2026-DEMO-LILY-MARY"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence",
+     "status": 404
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/access-policy",
+     "status": 404
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+     "status": 404
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/conflicts",
+     "status": 404
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/timeline",
+     "status": 404
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/access-policy",
+     "status": 404
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/custody:verify-chain",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+     "status": 404
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/tracks",
+     "status": 404
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence",
+     "status": 404
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/timeline",
+     "status": 404
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/custody:verify-chain",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/tracks",
+     "status": 404
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/conflicts",
+     "status": 404
+    }
+   ]
+  },
+  {
+   "step": "switch to B evidence (URL)",
+   "url": "/#/evidence?case=W11-CTX-B",
+   "urlCase": "W11-CTX-B",
+   "headerCase": "W11-CTX-B",
+   "footer": "● ONLINE",
+   "banner": "⚠ 示例数据（虚构）\nW11 fictional context case B，虚构演示，不作为真实事故资料",
+   "caseScopedIds": [
+    "W11-CTX-B"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/timeline",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/conflicts",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/access-policy",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/evidence",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/tracks",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/access-policy",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/custody:verify-chain",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/custody:verify-chain",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/timeline",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/conflicts",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/tracks",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/evidence",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/evidence/EV-901/custody",
+     "status": 200
+    }
+   ]
+  },
+  {
+   "step": "B sidebar -> ECFC",
+   "url": "/#/ecfc",
+   "urlCase": null,
+   "headerCase": "CASE-2026-DEMO-LILY-MARY",
+   "footer": "● OFFLINE",
+   "banner": "案件信息不可用\nCASE-2026-DEMO-LILY-MARY",
+   "caseScopedIds": [
+    "CASE-2026-DEMO-LILY-MARY"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+     "status": 404
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/ecfc/context",
+     "status": 404
+    }
+   ]
+  },
+  {
+   "step": "B sidebar -> evidence",
+   "url": "/#/evidence",
+   "urlCase": null,
+   "headerCase": "CASE-2026-DEMO-LILY-MARY",
+   "footer": "● OFFLINE",
+   "banner": "案件信息不可用\nCASE-2026-DEMO-LILY-MARY",
+   "caseScopedIds": [
+    "CASE-2026-DEMO-LILY-MARY"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+     "status": 404
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence",
+     "status": 404
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/access-policy",
+     "status": 404
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/conflicts",
+     "status": 404
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/timeline",
+     "status": 404
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/access-policy",
+     "status": 404
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+     "status": 404
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/custody:verify-chain",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/tracks",
+     "status": 404
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/timeline",
+     "status": 404
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence",
+     "status": 404
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/tracks",
+     "status": 404
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/custody:verify-chain",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/conflicts",
+     "status": 404
+    }
+   ]
+  },
+  {
+   "step": "back to A evidence (URL)",
+   "url": "/#/evidence?case=W11-CTX-A",
+   "urlCase": "W11-CTX-A",
+   "headerCase": "W11-CTX-A",
+   "footer": "● ONLINE",
+   "banner": "⚠ 示例数据（虚构）\nW11 fictional context case A，虚构演示，不作为真实事故资料",
+   "caseScopedIds": [
+    "W11-CTX-A"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/custody:verify-chain",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/access-policy",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/tracks",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/conflicts",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/evidence",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/timeline",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/access-policy",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/evidence",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/conflicts",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/tracks",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/custody:verify-chain",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/timeline",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/evidence/EV-901/custody",
+     "status": 200
+    }
+   ]
+  },
+  {
+   "step": "A again sidebar -> ECFC",
+   "url": "/#/ecfc",
+   "urlCase": null,
+   "headerCase": "CASE-2026-DEMO-LILY-MARY",
+   "footer": "● OFFLINE",
+   "banner": "案件信息不可用\nCASE-2026-DEMO-LILY-MARY",
+   "caseScopedIds": [
+    "CASE-2026-DEMO-LILY-MARY"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+     "status": 404
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/ecfc/context",
+     "status": 404
+    }
+   ]
+  },
+  {
+   "step": "fresh context first direct ECFC link B",
+   "url": "/#/ecfc?case=W11-CTX-B",
+   "urlCase": "W11-CTX-B",
+   "headerCase": "CASE-2026-DEMO-LILY-MARY",
+   "footer": "● OFFLINE",
+   "banner": "案件信息不可用\nCASE-2026-DEMO-LILY-MARY",
+   "caseScopedIds": [
+    "CASE-2026-DEMO-LILY-MARY",
+    "W11-CTX-B"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+     "status": 404
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+     "status": 404
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/ecfc/context",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/ecfc/draft",
+     "status": 200
+    }
+   ]
+  }
+ ],
+ "checks": {
+  "A evidence (deep link): URL case is W11-CTX-A": true,
+  "A evidence (deep link): header case is W11-CTX-A": true,
+  "A evidence (deep link): case-scoped API requests only name W11-CTX-A": true,
+  "A evidence (deep link): no demo-case request or header": true,
+  "A evidence (deep link): footer ONLINE, not OFFLINE": true,
+  "A evidence (deep link): no W11-CTX-B text on page": true,
+  "A sidebar -> ECFC: URL case is W11-CTX-A": false,
+  "A sidebar -> ECFC: header case is W11-CTX-A": false,
+  "A sidebar -> ECFC: case-scoped API requests only name W11-CTX-A": false,
+  "A sidebar -> ECFC: no demo-case request or header": false,
+  "A sidebar -> ECFC: footer ONLINE, not OFFLINE": false,
+  "A sidebar -> ECFC: no W11-CTX-B text on page": true,
+  "A ECFC editor rendered": false,
+  "A sidebar -> evidence: URL case is W11-CTX-A": false,
+  "A sidebar -> evidence: header case is W11-CTX-A": false,
+  "A sidebar -> evidence: case-scoped API requests only name W11-CTX-A": false,
+  "A sidebar -> evidence: no demo-case request or header": false,
+  "A sidebar -> evidence: footer ONLINE, not OFFLINE": false,
+  "A sidebar -> evidence: no W11-CTX-B text on page": true,
+  "switch to B evidence (URL): URL case is W11-CTX-B": true,
+  "switch to B evidence (URL): header case is W11-CTX-B": true,
+  "switch to B evidence (URL): case-scoped API requests only name W11-CTX-B": true,
+  "switch to B evidence (URL): no demo-case request or header": true,
+  "switch to B evidence (URL): footer ONLINE, not OFFLINE": true,
+  "switch to B evidence (URL): no W11-CTX-A text on page": true,
+  "B sidebar -> ECFC: URL case is W11-CTX-B": false,
+  "B sidebar -> ECFC: header case is W11-CTX-B": false,
+  "B sidebar -> ECFC: case-scoped API requests only name W11-CTX-B": false,
+  "B sidebar -> ECFC: no demo-case request or header": false,
+  "B sidebar -> ECFC: footer ONLINE, not OFFLINE": false,
+  "B sidebar -> ECFC: no W11-CTX-A text on page": true,
+  "B sidebar -> evidence: URL case is W11-CTX-B": false,
+  "B sidebar -> evidence: header case is W11-CTX-B": false,
+  "B sidebar -> evidence: case-scoped API requests only name W11-CTX-B": false,
+  "B sidebar -> evidence: no demo-case request or header": false,
+  "B sidebar -> evidence: footer ONLINE, not OFFLINE": false,
+  "B sidebar -> evidence: no W11-CTX-A text on page": true,
+  "back to A evidence (URL): URL case is W11-CTX-A": true,
+  "back to A evidence (URL): header case is W11-CTX-A": true,
+  "back to A evidence (URL): case-scoped API requests only name W11-CTX-A": true,
+  "back to A evidence (URL): no demo-case request or header": true,
+  "back to A evidence (URL): footer ONLINE, not OFFLINE": true,
+  "back to A evidence (URL): no W11-CTX-B text on page": true,
+  "A again sidebar -> ECFC: URL case is W11-CTX-A": false,
+  "A again sidebar -> ECFC: header case is W11-CTX-A": false,
+  "A again sidebar -> ECFC: case-scoped API requests only name W11-CTX-A": false,
+  "A again sidebar -> ECFC: no demo-case request or header": false,
+  "A again sidebar -> ECFC: footer ONLINE, not OFFLINE": false,
+  "A again sidebar -> ECFC: no W11-CTX-B text on page": true,
+  "fresh context first direct ECFC link B: URL case is W11-CTX-B": true,
+  "fresh context first direct ECFC link B: header case is W11-CTX-B": false,
+  "fresh context first direct ECFC link B: case-scoped API requests only name W11-CTX-B": false,
+  "fresh context first direct ECFC link B: no demo-case request or header": false,
+  "fresh context first direct ECFC link B: footer ONLINE, not OFFLINE": false,
+  "fresh context first direct ECFC link B: no W11-CTX-A text on page": true,
+  "no table row count changed (read-only)": true,
+  "only GET requests": true,
+  "no page errors, no external requests": true
+ },
+ "failed": [
+  "A sidebar -> ECFC: URL case is W11-CTX-A",
+  "A sidebar -> ECFC: header case is W11-CTX-A",
+  "A sidebar -> ECFC: case-scoped API requests only name W11-CTX-A",
+  "A sidebar -> ECFC: no demo-case request or header",
+  "A sidebar -> ECFC: footer ONLINE, not OFFLINE",
+  "A ECFC editor rendered",
+  "A sidebar -> evidence: URL case is W11-CTX-A",
+  "A sidebar -> evidence: header case is W11-CTX-A",
+  "A sidebar -> evidence: case-scoped API requests only name W11-CTX-A",
+  "A sidebar -> evidence: no demo-case request or header",
+  "A sidebar -> evidence: footer ONLINE, not OFFLINE",
+  "B sidebar -> ECFC: URL case is W11-CTX-B",
+  "B sidebar -> ECFC: header case is W11-CTX-B",
+  "B sidebar -> ECFC: case-scoped API requests only name W11-CTX-B",
+  "B sidebar -> ECFC: no demo-case request or header",
+  "B sidebar -> ECFC: footer ONLINE, not OFFLINE",
+  "B sidebar -> evidence: URL case is W11-CTX-B",
+  "B sidebar -> evidence: header case is W11-CTX-B",
+  "B sidebar -> evidence: case-scoped API requests only name W11-CTX-B",
+  "B sidebar -> evidence: no demo-case request or header",
+  "B sidebar -> evidence: footer ONLINE, not OFFLINE",
+  "A again sidebar -> ECFC: URL case is W11-CTX-A",
+  "A again sidebar -> ECFC: header case is W11-CTX-A",
+  "A again sidebar -> ECFC: case-scoped API requests only name W11-CTX-A",
+  "A again sidebar -> ECFC: no demo-case request or header",
+  "A again sidebar -> ECFC: footer ONLINE, not OFFLINE",
+  "fresh context first direct ECFC link B: header case is W11-CTX-B",
+  "fresh context first direct ECFC link B: case-scoped API requests only name W11-CTX-B",
+  "fresh context first direct ECFC link B: no demo-case request or header",
+  "fresh context first direct ECFC link B: footer ONLINE, not OFFLINE"
+ ],
+ "pageerrors": [],
+ "blockedExternal": [],
+ "tablesBefore": {
+  "access_policies": 0,
+  "agent_drafts": 0,
+  "archive_historical_artifacts": 0,
+  "archive_import_history": 0,
+  "archived_manual_interview_receipts": 0,
+  "audit_events": 0,
+  "cases": 2,
+  "colreg_analyses": 0,
+  "consultation_rounds": 0,
+  "custody_events": 0,
+  "ecfc_draft_audit": 0,
+  "ecfc_draft_requests": 0,
+  "ecfc_drafts": 0,
+  "environment_observations": 0,
+  "evidence_items": 2,
+  "hfacs_archived_requests": 0,
+  "hfacs_worksheet_audit": 0,
+  "hfacs_worksheet_requests": 0,
+  "hfacs_worksheets": 0,
+  "interview_request_receipts": 0,
+  "interviews": 0,
+  "investigation_reports": 0,
+  "knowledge_archives": 0,
+  "knowledge_audit": 0,
+  "knowledge_audit_snapshot_epoch": 0,
+  "knowledge_audit_snapshots": 0,
+  "knowledge_cards": 0,
+  "package_intake_receipts": 0,
+  "recommendations": 0,
+  "report_operation_snapshots": 0,
+  "sim_commands": 0,
+  "timeline_conflicts": 0,
+  "timeline_events": 0,
+  "track_local_receipts": 0,
+  "track_points": 0,
+  "vessels": 0
+ },
+ "browserVersion": "156.0.8078.47",
+ "tablesAfter": {
+  "access_policies": 0,
+  "agent_drafts": 0,
+  "archive_historical_artifacts": 0,
+  "archive_import_history": 0,
+  "archived_manual_interview_receipts": 0,
+  "audit_events": 0,
+  "cases": 2,
+  "colreg_analyses": 0,
+  "consultation_rounds": 0,
+  "custody_events": 0,
+  "ecfc_draft_audit": 0,
+  "ecfc_draft_requests": 0,
+  "ecfc_drafts": 0,
+  "environment_observations": 0,
+  "evidence_items": 2,
+  "hfacs_archived_requests": 0,
+  "hfacs_worksheet_audit": 0,
+  "hfacs_worksheet_requests": 0,
+  "hfacs_worksheets": 0,
+  "interview_request_receipts": 0,
+  "interviews": 0,
+  "investigation_reports": 0,
+  "knowledge_archives": 0,
+  "knowledge_audit": 0,
+  "knowledge_audit_snapshot_epoch": 0,
+  "knowledge_audit_snapshots": 0,
+  "knowledge_cards": 0,
+  "package_intake_receipts": 0,
+  "recommendations": 0,
+  "report_operation_snapshots": 0,
+  "sim_commands": 0,
+  "timeline_conflicts": 0,
+  "timeline_events": 0,
+  "track_local_receipts": 0,
+  "track_points": 0,
+  "vessels": 0
+ },
+ "non2xx": [
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/ecfc/context",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/access-policy",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/conflicts",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/timeline",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/access-policy",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/tracks",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/timeline",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/tracks",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/conflicts",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/ecfc/context",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/access-policy",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/conflicts",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/timeline",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/access-policy",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/tracks",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/timeline",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/tracks",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/conflicts",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/ecfc/context",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+   "status": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+   "status": 404
+  }
+ ],
+ "exitCode": 1,
+ "screenshots": {
+  "01-A-evidence.png": "c2f37b6b0a9e1f843607a3a13858eb204aa8b7bb2f141f03191858df7d46437c",
+  "02-A-ecfc.png": "b9ab0b0f3bc38414f882aab177960a098e1fef0174f7f0039cf4ac86d8048239",
+  "03-A-evidence-back.png": "1a6862b29e303deb93a81bd87f541df8d79ee7251f9afbc22efea4f65d0c0493",
+  "04-B-evidence.png": "90d78c733ca73644aeb8312169fa224afb536597c9c8bea36cd257e0f48548f2",
+  "05-B-ecfc.png": "b9ab0b0f3bc38414f882aab177960a098e1fef0174f7f0039cf4ac86d8048239",
+  "06-B-evidence-back.png": "1a6862b29e303deb93a81bd87f541df8d79ee7251f9afbc22efea4f65d0c0493",
+  "07-A-evidence-again.png": "250d6fff83c00c718810ddc886aa4c6ad95040a9988fc6853cdaa4d6b81cb887",
+  "08-A-ecfc-again.png": "b9ab0b0f3bc38414f882aab177960a098e1fef0174f7f0039cf4ac86d8048239",
+  "09-B-ecfc-direct.png": "279c5db9f1c03722bc11a8092395180c4a8ec18d052a61283c8918f803a1f1c5"
+ }
+}

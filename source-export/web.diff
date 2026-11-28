@@ -1,0 +1,24 @@
+diff --git a/web/src/caseContext.ts b/web/src/caseContext.ts
+index f15efd4..6f05f7d 100644
+--- a/web/src/caseContext.ts
++++ b/web/src/caseContext.ts
+@@ -1,5 +1,5 @@
+ /** Only routes that actually bind their reads/writes to ?case may retain context. */
+-export const CASE_CONTEXT_ROUTES = new Set(['agents', 'whatif', 'systemic', 'hf', 'access', 'case', 'track', 'colreg', 'analysis', 'report', 'evidence', 'recs', 'interview', 'ships', 'env'])
++export const CASE_CONTEXT_ROUTES = new Set(['agents', 'whatif', 'systemic', 'hf', 'access', 'case', 'track', 'colreg', 'analysis', 'report', 'evidence', 'recs', 'interview', 'ships', 'env', 'ecfc'])
+ 
+ export function supportsCaseContext(pathname: string): boolean {
+   return CASE_CONTEXT_ROUTES.has(pathname.replace(/\/$/, '').split('/').pop() || '')
+diff --git a/web/tests/case-context.test.ts b/web/tests/case-context.test.ts
+index a3a0d56..ea06e1e 100644
+--- a/web/tests/case-context.test.ts
++++ b/web/tests/case-context.test.ts
+@@ -2,7 +2,7 @@ import { caseForLocation, navigationForCase } from '../src/caseContext'
+ const demo = 'CASE-2026-DEMO-LILY-MARY', real = 'CJK-2024-1230-YangZe22-VegaDream'
+ let count = 0
+ function equal(a: string, b: string) { if (a !== b) throw new Error(`${a} != ${b}`); count++ }
+-for (const route of ['report', 'colreg', 'analysis', 'evidence', 'recs', 'interview']) {
++for (const route of ['report', 'colreg', 'analysis', 'evidence', 'recs', 'interview', 'ecfc']) {
+   equal(caseForLocation('/' + route, '?case=' + real, demo), real)
+   equal(caseForLocation('/' + route, '', demo), demo)
+   equal(navigationForCase(route, real, demo), '/' + route + '?case=' + real)

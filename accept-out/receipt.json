@@ -1,0 +1,723 @@
+{
+ "webRoot": "/workspace/mcis-w11-casectx-cand/web",
+ "chrome": "/opt/google/chrome/google-chrome",
+ "sandbox": "chromium_sandbox=True, no --no-sandbox",
+ "apiDoubles": false,
+ "steps": [
+  {
+   "step": "A evidence (deep link)",
+   "url": "/#/evidence?case=W11-CTX-A",
+   "urlCase": "W11-CTX-A",
+   "headerCase": "W11-CTX-A",
+   "footer": "● ONLINE",
+   "banner": "⚠ 示例数据（虚构）\nW11 fictional context case A，虚构演示，不作为真实事故资料",
+   "caseScopedIds": [
+    "W11-CTX-A"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/conflicts",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/custody:verify-chain",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/timeline",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/access-policy",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/evidence",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/tracks",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/access-policy",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/evidence",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/custody:verify-chain",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/timeline",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/tracks",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/conflicts",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/evidence/EV-901/custody",
+     "status": 200
+    }
+   ]
+  },
+  {
+   "step": "A sidebar -> ECFC",
+   "url": "/#/ecfc?case=W11-CTX-A",
+   "urlCase": "W11-CTX-A",
+   "headerCase": "W11-CTX-A",
+   "footer": "● ONLINE",
+   "banner": "⚠ 示例数据（虚构）\nW11 fictional context case A，虚构演示，不作为真实事故资料",
+   "caseScopedIds": [
+    "W11-CTX-A"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/ecfc/context",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/ecfc/draft",
+     "status": 200
+    }
+   ]
+  },
+  {
+   "step": "A sidebar -> evidence",
+   "url": "/#/evidence?case=W11-CTX-A",
+   "urlCase": "W11-CTX-A",
+   "headerCase": "W11-CTX-A",
+   "footer": "● ONLINE",
+   "banner": "⚠ 示例数据（虚构）\nW11 fictional context case A，虚构演示，不作为真实事故资料",
+   "caseScopedIds": [
+    "W11-CTX-A"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/access-policy",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/evidence",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/custody:verify-chain",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/access-policy",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/timeline",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/conflicts",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/tracks",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/evidence",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/custody:verify-chain",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/tracks",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/conflicts",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/timeline",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/evidence/EV-901/custody",
+     "status": 200
+    }
+   ]
+  },
+  {
+   "step": "switch to B evidence (URL)",
+   "url": "/#/evidence?case=W11-CTX-B",
+   "urlCase": "W11-CTX-B",
+   "headerCase": "W11-CTX-B",
+   "footer": "● ONLINE",
+   "banner": "⚠ 示例数据（虚构）\nW11 fictional context case B，虚构演示，不作为真实事故资料",
+   "caseScopedIds": [
+    "W11-CTX-B"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/conflicts",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/access-policy",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/timeline",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/custody:verify-chain",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/tracks",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/evidence",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/access-policy",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/evidence",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/conflicts",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/timeline",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/custody:verify-chain",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/tracks",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/evidence/EV-901/custody",
+     "status": 200
+    }
+   ]
+  },
+  {
+   "step": "B sidebar -> ECFC",
+   "url": "/#/ecfc?case=W11-CTX-B",
+   "urlCase": "W11-CTX-B",
+   "headerCase": "W11-CTX-B",
+   "footer": "● ONLINE",
+   "banner": "⚠ 示例数据（虚构）\nW11 fictional context case B，虚构演示，不作为真实事故资料",
+   "caseScopedIds": [
+    "W11-CTX-B"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/ecfc/context",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/ecfc/draft",
+     "status": 200
+    }
+   ]
+  },
+  {
+   "step": "B sidebar -> evidence",
+   "url": "/#/evidence?case=W11-CTX-B",
+   "urlCase": "W11-CTX-B",
+   "headerCase": "W11-CTX-B",
+   "footer": "● ONLINE",
+   "banner": "⚠ 示例数据（虚构）\nW11 fictional context case B，虚构演示，不作为真实事故资料",
+   "caseScopedIds": [
+    "W11-CTX-B"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/custody:verify-chain",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/timeline",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/access-policy",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/evidence",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/conflicts",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/access-policy",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/tracks",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/custody:verify-chain",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/timeline",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/evidence",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/tracks",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/conflicts",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/evidence/EV-901/custody",
+     "status": 200
+    }
+   ]
+  },
+  {
+   "step": "back to A evidence (URL)",
+   "url": "/#/evidence?case=W11-CTX-A",
+   "urlCase": "W11-CTX-A",
+   "headerCase": "W11-CTX-A",
+   "footer": "● ONLINE",
+   "banner": "⚠ 示例数据（虚构）\nW11 fictional context case A，虚构演示，不作为真实事故资料",
+   "caseScopedIds": [
+    "W11-CTX-A"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/custody:verify-chain",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/access-policy",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/evidence",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/conflicts",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/timeline",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/tracks",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/custody:verify-chain",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/access-policy",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/tracks",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/conflicts",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/evidence",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/timeline",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/evidence/EV-901/custody",
+     "status": 200
+    }
+   ]
+  },
+  {
+   "step": "A again sidebar -> ECFC",
+   "url": "/#/ecfc?case=W11-CTX-A",
+   "urlCase": "W11-CTX-A",
+   "headerCase": "W11-CTX-A",
+   "footer": "● ONLINE",
+   "banner": "⚠ 示例数据（虚构）\nW11 fictional context case A，虚构演示，不作为真实事故资料",
+   "caseScopedIds": [
+    "W11-CTX-A"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/ecfc/context",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-A/ecfc/draft",
+     "status": 200
+    }
+   ]
+  },
+  {
+   "step": "fresh context first direct ECFC link B",
+   "url": "/#/ecfc?case=W11-CTX-B",
+   "urlCase": "W11-CTX-B",
+   "headerCase": "W11-CTX-B",
+   "footer": "● ONLINE",
+   "banner": "⚠ 示例数据（虚构）\nW11 fictional context case B，虚构演示，不作为真实事故资料",
+   "caseScopedIds": [
+    "W11-CTX-B"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/ecfc/context",
+     "status": 200
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/cases/W11-CTX-B/ecfc/draft",
+     "status": 200
+    }
+   ]
+  }
+ ],
+ "checks": {
+  "A evidence (deep link): URL case is W11-CTX-A": true,
+  "A evidence (deep link): header case is W11-CTX-A": true,
+  "A evidence (deep link): case-scoped API requests only name W11-CTX-A": true,
+  "A evidence (deep link): no demo-case request or header": true,
+  "A evidence (deep link): footer ONLINE, not OFFLINE": true,
+  "A evidence (deep link): no W11-CTX-B text on page": true,
+  "A sidebar -> ECFC: URL case is W11-CTX-A": true,
+  "A sidebar -> ECFC: header case is W11-CTX-A": true,
+  "A sidebar -> ECFC: case-scoped API requests only name W11-CTX-A": true,
+  "A sidebar -> ECFC: no demo-case request or header": true,
+  "A sidebar -> ECFC: footer ONLINE, not OFFLINE": true,
+  "A sidebar -> ECFC: no W11-CTX-B text on page": true,
+  "A ECFC editor rendered": true,
+  "A sidebar -> evidence: URL case is W11-CTX-A": true,
+  "A sidebar -> evidence: header case is W11-CTX-A": true,
+  "A sidebar -> evidence: case-scoped API requests only name W11-CTX-A": true,
+  "A sidebar -> evidence: no demo-case request or header": true,
+  "A sidebar -> evidence: footer ONLINE, not OFFLINE": true,
+  "A sidebar -> evidence: no W11-CTX-B text on page": true,
+  "switch to B evidence (URL): URL case is W11-CTX-B": true,
+  "switch to B evidence (URL): header case is W11-CTX-B": true,
+  "switch to B evidence (URL): case-scoped API requests only name W11-CTX-B": true,
+  "switch to B evidence (URL): no demo-case request or header": true,
+  "switch to B evidence (URL): footer ONLINE, not OFFLINE": true,
+  "switch to B evidence (URL): no W11-CTX-A text on page": true,
+  "B sidebar -> ECFC: URL case is W11-CTX-B": true,
+  "B sidebar -> ECFC: header case is W11-CTX-B": true,
+  "B sidebar -> ECFC: case-scoped API requests only name W11-CTX-B": true,
+  "B sidebar -> ECFC: no demo-case request or header": true,
+  "B sidebar -> ECFC: footer ONLINE, not OFFLINE": true,
+  "B sidebar -> ECFC: no W11-CTX-A text on page": true,
+  "B sidebar -> evidence: URL case is W11-CTX-B": true,
+  "B sidebar -> evidence: header case is W11-CTX-B": true,
+  "B sidebar -> evidence: case-scoped API requests only name W11-CTX-B": true,
+  "B sidebar -> evidence: no demo-case request or header": true,
+  "B sidebar -> evidence: footer ONLINE, not OFFLINE": true,
+  "B sidebar -> evidence: no W11-CTX-A text on page": true,
+  "back to A evidence (URL): URL case is W11-CTX-A": true,
+  "back to A evidence (URL): header case is W11-CTX-A": true,
+  "back to A evidence (URL): case-scoped API requests only name W11-CTX-A": true,
+  "back to A evidence (URL): no demo-case request or header": true,
+  "back to A evidence (URL): footer ONLINE, not OFFLINE": true,
+  "back to A evidence (URL): no W11-CTX-B text on page": true,
+  "A again sidebar -> ECFC: URL case is W11-CTX-A": true,
+  "A again sidebar -> ECFC: header case is W11-CTX-A": true,
+  "A again sidebar -> ECFC: case-scoped API requests only name W11-CTX-A": true,
+  "A again sidebar -> ECFC: no demo-case request or header": true,
+  "A again sidebar -> ECFC: footer ONLINE, not OFFLINE": true,
+  "A again sidebar -> ECFC: no W11-CTX-B text on page": true,
+  "fresh context first direct ECFC link B: URL case is W11-CTX-B": true,
+  "fresh context first direct ECFC link B: header case is W11-CTX-B": true,
+  "fresh context first direct ECFC link B: case-scoped API requests only name W11-CTX-B": true,
+  "fresh context first direct ECFC link B: no demo-case request or header": true,
+  "fresh context first direct ECFC link B: footer ONLINE, not OFFLINE": true,
+  "fresh context first direct ECFC link B: no W11-CTX-A text on page": true,
+  "no table row count changed (read-only)": true,
+  "only GET requests": true,
+  "no page errors, no external requests": true
+ },
+ "failed": [],
+ "pageerrors": [],
+ "blockedExternal": [],
+ "tablesBefore": {
+  "access_policies": 0,
+  "agent_drafts": 0,
+  "archive_historical_artifacts": 0,
+  "archive_import_history": 0,
+  "archived_manual_interview_receipts": 0,
+  "audit_events": 0,
+  "cases": 2,
+  "colreg_analyses": 0,
+  "consultation_rounds": 0,
+  "custody_events": 0,
+  "ecfc_draft_audit": 0,
+  "ecfc_draft_requests": 0,
+  "ecfc_drafts": 0,
+  "environment_observations": 0,
+  "evidence_items": 2,
+  "hfacs_archived_requests": 0,
+  "hfacs_worksheet_audit": 0,
+  "hfacs_worksheet_requests": 0,
+  "hfacs_worksheets": 0,
+  "interview_request_receipts": 0,
+  "interviews": 0,
+  "investigation_reports": 0,
+  "knowledge_archives": 0,
+  "knowledge_audit": 0,
+  "knowledge_audit_snapshot_epoch": 0,
+  "knowledge_audit_snapshots": 0,
+  "knowledge_cards": 0,
+  "package_intake_receipts": 0,
+  "recommendations": 0,
+  "report_operation_snapshots": 0,
+  "sim_commands": 0,
+  "timeline_conflicts": 0,
+  "timeline_events": 0,
+  "track_local_receipts": 0,
+  "track_points": 0,
+  "vessels": 0
+ },
+ "browserVersion": "156.0.8078.47",
+ "tablesAfter": {
+  "access_policies": 0,
+  "agent_drafts": 0,
+  "archive_historical_artifacts": 0,
+  "archive_import_history": 0,
+  "archived_manual_interview_receipts": 0,
+  "audit_events": 0,
+  "cases": 2,
+  "colreg_analyses": 0,
+  "consultation_rounds": 0,
+  "custody_events": 0,
+  "ecfc_draft_audit": 0,
+  "ecfc_draft_requests": 0,
+  "ecfc_drafts": 0,
+  "environment_observations": 0,
+  "evidence_items": 2,
+  "hfacs_archived_requests": 0,
+  "hfacs_worksheet_audit": 0,
+  "hfacs_worksheet_requests": 0,
+  "hfacs_worksheets": 0,
+  "interview_request_receipts": 0,
+  "interviews": 0,
+  "investigation_reports": 0,
+  "knowledge_archives": 0,
+  "knowledge_audit": 0,
+  "knowledge_audit_snapshot_epoch": 0,
+  "knowledge_audit_snapshots": 0,
+  "knowledge_cards": 0,
+  "package_intake_receipts": 0,
+  "recommendations": 0,
+  "report_operation_snapshots": 0,
+  "sim_commands": 0,
+  "timeline_conflicts": 0,
+  "timeline_events": 0,
+  "track_local_receipts": 0,
+  "track_points": 0,
+  "vessels": 0
+ },
+ "non2xx": [],
+ "exitCode": 0,
+ "screenshots": {
+  "01-A-evidence.png": "854f98da2a07d9f27bf0b8180d2fb4b6b575d5721bdfe1179ac79e8723e58bc6",
+  "02-A-ecfc.png": "772e70af94ae37cccc3d8356c94f2a9ab8ca1627f0432d5976483d3820b2ba85",
+  "03-A-evidence-back.png": "c9a726648436023061f34a23f7d8edbb09f931b2ba1fcbe7e29ef4d7656977fa",
+  "04-B-evidence.png": "a0676aebe80bdb9ce4437e9620b4481c928d82ba3bc9b1f3b25495871fc6edab",
+  "05-B-ecfc.png": "57fb865f6bc86c8dc248dc733845aec6f91769c66d68ad8fffd32aea4a9f679e",
+  "06-B-evidence-back.png": "a0676aebe80bdb9ce4437e9620b4481c928d82ba3bc9b1f3b25495871fc6edab",
+  "07-A-evidence-again.png": "c9a726648436023061f34a23f7d8edbb09f931b2ba1fcbe7e29ef4d7656977fa",
+  "08-A-ecfc-again.png": "ed74e37d287a80cec975c47c2b5fdad736a7d1b7d41a2f45052e90218496b634",
+  "09-B-ecfc-direct.png": "57fb865f6bc86c8dc248dc733845aec6f91769c66d68ad8fffd32aea4a9f679e"
+ }
+}
