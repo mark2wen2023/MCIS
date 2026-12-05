@@ -1,0 +1,36 @@
+{
+ "chrome": "/opt/google/chrome/google-chrome",
+ "sandbox": "chromium_sandbox=True, no --no-sandbox",
+ "apiDoubles": false,
+ "checks": {},
+ "failed": [],
+ "preparation": {},
+ "steps": [],
+ "pageerrors": [],
+ "blockedExternal": [],
+ "observed": {},
+ "tempData": "/tmp/w11-lobby-cqgursv3",
+ "preflight": {
+  "servicePython": {
+   "path": "/workspace/mcis-w17-871db66/service/.venv/bin/python",
+   "exists": false
+  },
+  "viteEntry": {
+   "path": "/workspace/mcis-w11-lobby-edit-cand/web/node_modules/vite/bin/vite.js",
+   "exists": false
+  },
+  "dotnet": {
+   "path": "/home/box/.dotnet/dotnet",
+   "exists": true
+  },
+  "chrome": {
+   "path": "/opt/google/chrome/google-chrome",
+   "exists": true
+  }
+ },
+ "exception": "RuntimeError('preflight: required local runtime missing (no install performed): servicePython, viteEntry')",
+ "apiExit": null,
+ "webExit": null,
+ "exitCode": 2,
+ "screenshots": {}
+}

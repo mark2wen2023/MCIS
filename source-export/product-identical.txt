@@ -1,0 +1,1 @@
+product files identical to a80f62f (git diff --quiet a80f62f8cccf308c406b97897a04af0d9307f1a0 HEAD -- . ':!tests_acceptance/w11-lobby-edit' exit 0)

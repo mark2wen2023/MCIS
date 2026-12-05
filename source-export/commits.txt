@@ -1,0 +1,1 @@
+a61aa2c6a43484e452e7ee9b6b7e3be26dd81495 W11 supplementary acceptance harness: case lobby entry + saved-draft one-field edit -> revision 2 + one new audit row (synthetic, no product change)
