@@ -1,0 +1,12 @@
+{
+  "faces": 4,
+  "vertices": 6,
+  "used": [
+    "32",
+    "33"
+  ],
+  "excluded": "34",
+  "A_sha256": "eedd223dff9a94111f9000682d5212ec0af3d2af5b757894ab38b05f353c1613",
+  "C_sha256": "eedd223dff9a94111f9000682d5212ec0af3d2af5b757894ab38b05f353c1613",
+  "exact_vertices_and_faces": true
+}

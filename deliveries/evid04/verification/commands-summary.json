@@ -1,0 +1,97 @@
+[
+  {
+    "case": "seal-A",
+    "exit": 0,
+    "seconds": 0.2963406250346452
+  },
+  {
+    "case": "A",
+    "exit": 10,
+    "seconds": 1.6667567079421133
+  },
+  {
+    "case": "verify-A",
+    "exit": 0,
+    "seconds": 0.08292945800349116
+  },
+  {
+    "case": "D-approved-file-change",
+    "exit": 4,
+    "seconds": 0.46019654208794236
+  },
+  {
+    "case": "D-selection-change",
+    "exit": 4,
+    "seconds": 0.6429557909723371
+  },
+  {
+    "case": "E-block",
+    "exit": 4,
+    "seconds": 0.6557387500070035
+  },
+  {
+    "case": "E-child",
+    "exit": 4,
+    "seconds": 0.6552617499837652
+  },
+  {
+    "case": "E-leader",
+    "exit": 4,
+    "seconds": 0.6610120409168303
+  },
+  {
+    "case": "E-dimension",
+    "exit": 4,
+    "seconds": 0.6479273330187425
+  },
+  {
+    "case": "E-indirect",
+    "exit": 4,
+    "seconds": 0.6482602499891073
+  },
+  {
+    "case": "F-coordinate",
+    "exit": 4,
+    "seconds": 0.6501864589517936
+  },
+  {
+    "case": "seal-C",
+    "exit": 0,
+    "seconds": 0.2723823750857264
+  },
+  {
+    "case": "C",
+    "exit": 10,
+    "seconds": 1.0789239169098437
+  },
+  {
+    "case": "seal-F",
+    "exit": 0,
+    "seconds": 0.27728124998975545
+  },
+  {
+    "case": "F-missing-curve",
+    "exit": 4,
+    "seconds": 0.678820832981728
+  },
+  {
+    "case": "seal-unprofiled",
+    "exit": 0,
+    "seconds": 0.2793417919892818
+  },
+  {
+    "case": "unprofiled-no-observable-views",
+    "exit": 4,
+    "seconds": 1.5013614159543067
+  },
+  {
+    "case": "seal-positive",
+    "exit": 0,
+    "seconds": 0.2776767920004204
+  },
+  {
+    "case": "new-positive",
+    "exit": 10,
+    "seconds": 1.0634505419293419
+  }
+]

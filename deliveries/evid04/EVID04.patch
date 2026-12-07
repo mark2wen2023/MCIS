@@ -1,0 +1,526 @@
+diff --git a/ship-reconstruction/SKILL.md b/ship-reconstruction/SKILL.md
+index 225aabc..e7cd9d4 100644
+--- a/ship-reconstruction/SKILL.md
++++ b/ship-reconstruction/SKILL.md
+@@ -108,3 +108,11 @@ RC2 使用行主序 4×4 矩阵。单位换算由单位声明单独描述。单
+ ### 复核图解比例尺、肋位及局部曲面
+ 
+ 已取得 S2 规划输出后，可以用 scripts/evidence_axes.py 读取同一批留存 DXF，继而用 scripts/evidence_graph.py 检查英制比例尺的实际刻线、纵向肋位和仍未观测的坐标。对于多个详图混排，同一张图也须核对各详图自己的零肋位和基线。完整命令、局部装配限制和同域曲面评价方法见 [同域曲面与跨图取证](benchmarks/fixed-domain/README.md)。
++
++### 仅使用批准的图元交付局部船体（EVID-04）
++
++保留原图和转换回执。如果整张图不能放行，可以复用严格研究请求，在 `review.evidence_subset` 按输入 DXF 分列 `file`、`admit`（原句柄）、`disputed`（句柄及原因）和 `dependencies`（每项含 `handle`、`requires`）。没有列入准入集的实体默认排除。把单位、视图和坐标依据作为 review.evidence_refs 关联到准入句柄。引用 POLYLINE 时同时登记全部 VERTEX、SEQEND。对块内实体、关联尺寸、引线、未支持的间接依赖保持阻塞。
++
++复核整份原图中的单位冲突后用 `seal --request request.json` 封存子集，再运行 `reconstruct inputs --review request.json --out new-run`。原件、选择、理由或依赖变化后须重新审核。可省略 curve_profile，程序会在派生子图上重新调查。使用既有局部配准时，将 profile 的摘要绑定至同名 confirmed_parameters 项 `curve_profile_sha256`，附刻度、站位和原点的原图证据。可查 `execution/subset-index.json` 反向定位逐面来源，按 `execution/result.json` 中的 assets 交付。partial 只交付局部模型；blocked 的 assets 应为空。
++
++严格模式仍为研究用途。人工审核记录输入资格；示意装配和假设值应在单独研究模型、报告和输出目录标记。禁止依据示意构件授予安装、工程认证、事故定量或实船物理计算权限。
+diff --git a/ship-reconstruction/benchmarks/evid04/replay.py b/ship-reconstruction/benchmarks/evid04/replay.py
+new file mode 100644
+index 0000000..7c9bdb8
+--- /dev/null
++++ b/ship-reconstruction/benchmarks/evid04/replay.py
+@@ -0,0 +1,116 @@
++"""Independent synthetic full-CLI controls. Writes every request, model and refusal."""
++import argparse, json, shutil, subprocess, sys, time
++from pathlib import Path
++import ezdxf
++import numpy as np
++import trimesh
++
++ROOT=Path(__file__).resolve().parents[2]
++sys.path.insert(0,str(ROOT/"scripts"))
++import independent_cli as cli
++
++
++def fixture(folder, variant):
++    inputs=folder/"inputs";inputs.mkdir(parents=True)
++    d=ezdxf.new("R2018",units=6);m=d.modelspace()
++    unit=m.add_text("UNITS: m").dxf.handle
++    frame=m.add_text("Vessel local axes X forward Y port Z up; datum (0,0,0)").dxf.handle
++    station=m.add_text("Section planes X = 0, 1.5, 3 m").dxf.handle
++    lines=[m.add_line((0,1,z),(3,2+(0.25 if variant=="changed-admitted" else 0),z)).dxf.handle for z in (0,1)]
++    bad=m.add_line((0,1,0),(3,7 if variant=="changed-excluded" else 5,0)).dxf.handle
++    block=d.blocks.new("SECTION_ALT"); member=block.add_line((0,0),(3,3)).dxf.handle
++    ref=m.add_blockref("SECTION_ALT",(0,0)).dxf.handle
++    leader=m.add_leader([(0,0),(1,1)]).dxf.handle
++    dim=m.add_linear_dim(base=(0,2),p1=(0,0),p2=(3,0)).dimension.dxf.handle
++    path=inputs/"sheet.dxf";d.saveas(path);sha=cli.sha256(path)
++    req=json.loads((ROOT/"examples/rc1-synthetic/request.json").read_bytes())
++    rows=[dict(path=path.name,sha256=sha)];bundle=cli.digest_json(rows)
++    req["inputs"]=dict(drawings_dir="inputs",files=rows,bundle_sha256=bundle)
++    r=req["review"];r.update(bound_bundle_sha256=bundle,approval_sha256="0"*64,reviewer="Independent synthetic fixture")
++    r["unit_confirmations"]=[dict(file=path.name,drawing_unit="m",engineering_unit="m",scale_to_m=1,evidence_ids=["unit"])]
++    r["coordinate_frame"].update(evidence_ids=["frame"],origin_description="Printed local synthetic datum")
++    r["views"]=[dict(file=path.name,view_type="lines_plan",drawing_to_vessel_4x4=list(cli.IDENTITY),evidence_ids=["frame"])]
++    r["evidence_refs"]=[dict(evidence_id=k,file=path.name,source_sha256=sha,locator=k,handles=[h]) for k,h in [('unit',unit),('frame',frame),('stations',station)]]
++    allowed=[unit,frame,station,*lines]
++    r["evidence_subset"]=[dict(file=path.name,admit=allowed,disputed=[dict(handle=bad,reason="independent alternative contour")],dependencies=[dict(handle=h,requires=[unit,frame,station]) for h in lines])]
++    curves=[dict(handle=h,source_sha256=sha,source="Native local WCS section",kind="waterline",use="constraint",matrix=np.eye(4).tolist()) for h in lines]
++    prof=dict(regions=[dict(id="panel",curves=curves,stations_m=[0,1.5,3],frame_evidence="Printed local metre datum")])
++    pp=folder/"profile.json";cli.write_json(pp,prof)
++    r["confirmed_parameters"]=[dict(name="curve_profile_sha256",value=cli.sha256(pp),unit="SHA-256",evidence_ids=["frame","stations","unit"])]
++    req["execution"]=dict(mode="strict",assumptions=[],synthetic_common_datum=False,curve_profile=dict(path=pp.name,sha256=cli.sha256(pp)))
++    cli.write_json(folder/"request.json",req)
++    return dict(curves=lines,excluded=bad,block=ref,child=member,leader=leader,dimension=dim,unit=unit,stations=station)
++
++
++def main(out):
++    out.mkdir(exist_ok=False,parents=True); records=[]
++    def run(label,args,expected):
++        start=time.monotonic()
++        # entrypoint.py is a console-script function, not a __main__ script.
++        cmd=[sys.executable,'-c','import entrypoint;entrypoint.main()',*map(str,args)]
++        proc=subprocess.run(cmd,cwd=ROOT,capture_output=True,timeout=180)
++        (out/(label+'.stdout')).write_bytes(proc.stdout);(out/(label+'.stderr')).write_bytes(proc.stderr)
++        records.append(dict(case=label,command=cmd,exit=proc.returncode,seconds=time.monotonic()-start))
++        cli.write_json(out/'runs.json',records)
++        assert proc.returncode==expected,(label,proc.returncode,proc.stdout[-500:],proc.stderr[-500:])
++    base=out/'base';hh=fixture(base,'initial');req=base/'request.json'
++    run('seal-A',['seal','--request',req],0)
++    run('A',['reconstruct',base/'inputs','--review',req,'--out',base/'workflow'],10)
++    first=base/'workflow/execution';run('verify-A',['verify','--out',first],0)
++    result=json.loads((first/'result.json').read_bytes())
++    model=first/result['assets'][0]['path']
++    mesh=trimesh.load(model,force='mesh')
++    index=json.loads((first/'subset-index.json').read_bytes())
++    used={k.split(':')[-1] for f in index['models'][0]['face_sources'] for k in f}
++    assert used==set(hh['curves']) and len(mesh.faces)==4 and not mesh.is_watertight
++    def clone(label):
++        sub=out/label;sub.mkdir();shutil.copytree(base/'inputs',sub/'inputs')
++        for f in ('request.json','profile.json'):shutil.copyfile(base/f,sub/f)
++        return sub, json.loads((sub/'request.json').read_bytes())
++    def refused(label,mutate,reason):
++        sub,r=clone(label);mutate(r,sub);cli.write_json(sub/'request.json',r)
++        run(label,['run','--request',sub/'request.json','--out',sub/'result'],4)
++        res=json.loads((sub/'result/result.json').read_bytes())
++        assert reason in res['diagnostic']['message'] and not res['assets'] and not list((sub/'result').rglob('*.glb')),(label,res)
++    def change_drawing(r,sub):
++        p=sub/'inputs/sheet.dxf';d=ezdxf.readfile(p)
++        d.entitydb[hh['curves'][0]].dxf.end=(3,2.25,0);d.saveas(p)
++    refused('D-approved-file-change',change_drawing,'原件指纹')
++    refused('D-selection-change',lambda r,s:r['review']['evidence_subset'][0]['disputed'][0].update(reason='reclassified'),'approval_sha256')
++    for k in ['block','child','leader','dimension']:
++        refused('E-'+k,lambda r,s,k=k:r['review']['evidence_subset'][0]['admit'].append(hh[k]),'间接依赖')
++    refused('E-indirect',lambda r,s:r['review']['evidence_subset'][0]['dependencies'][0]['requires'].append(hh['excluded']),'关联依赖')
++    refused('F-coordinate',lambda r,s:r['review']['evidence_subset'][0]['admit'].remove(hh['stations']),'证据引用')
++    alt,r=clone('changed-excluded')
++    dx=alt/'inputs/sheet.dxf';doc=ezdxf.readfile(dx);doc.entitydb[hh['excluded']].dxf.end=(3,7,0);doc.saveas(dx)
++    # Rebind this same DXF following one unapproved geometry change.
++    r['inputs']['files'][0]['sha256']=cli.sha256(dx)
++    bundle=cli.digest_json(r['inputs']['files']);r['inputs']['bundle_sha256']=bundle;r['review']['bound_bundle_sha256']=bundle
++    for ref in r['review']['evidence_refs']:ref['source_sha256']=cli.sha256(dx)
++    pf=alt/'profile.json';pr=json.loads(pf.read_bytes())
++    for c in pr['regions'][0]['curves']:c['source_sha256']=cli.sha256(dx)
++    cli.write_json(pf,pr);r['execution']['curve_profile']['sha256']=cli.sha256(pf)
++    r['review']['confirmed_parameters'][0]['value']=cli.sha256(pf)
++    cli.write_json(alt/'request.json',r)
++    run('seal-C',['seal','--request',alt/'request.json'],0)
++    run('C',['run','--request',alt/'request.json','--out',alt/'result'],10)
++    cmp=alt/'result'/json.loads((alt/'result/result.json').read_bytes())['assets'][0]['path']
++    m2=trimesh.load(cmp,force='mesh')
++    assert np.array_equal(mesh.faces,m2.faces) and np.array_equal(mesh.vertices,m2.vertices)
++    sub,r=clone('F-only-one');spec=r['review']['evidence_subset'][0];spec['admit'].remove(hh['curves'][1]);spec['dependencies'].pop()
++    cli.write_json(sub/'request.json',r);run('seal-F',['seal','--request',sub/'request.json'],0)
++    run('F-missing-curve',['run','--request',sub/'request.json','--out',sub/'result'],4)
++    assert '曲线配置引用未准入' in json.loads((sub/'result/result.json').read_bytes())['diagnostic']['message']
++    sub,r=clone('no-profile');del r['execution']['curve_profile']
++    cli.write_json(sub/'request.json',r);run('seal-unprofiled',['seal','--request',sub/'request.json'],0)
++    run('unprofiled-no-observable-views',['run','--request',sub/'request.json','--out',sub/'result'],4)
++    assert not json.loads((sub/'result/result.json').read_bytes())['assets']
++    pos=out/'reapproved-positive';fixture(pos,'changed-admitted')
++    run('seal-positive',['seal','--request',pos/'request.json'],0)
++    run('new-positive',['run','--request',pos/'request.json','--out',pos/'result'],10)
++    pr=json.loads((pos/'result/result.json').read_bytes());pm=trimesh.load(pos/'result'/pr['assets'][0]['path'],force='mesh')
++    assert not np.array_equal(mesh.vertices,pm.vertices)
++    cli.write_json(out/'geometry.json',dict(faces=len(mesh.faces),vertices=len(mesh.vertices),used=sorted(used),
++        excluded=hh['excluded'],A_sha256=cli.sha256(model),C_sha256=cli.sha256(cmp),exact_vertices_and_faces=True))
++if __name__=='__main__':
++    ap=argparse.ArgumentParser();ap.add_argument('--out',required=True,type=Path);main(ap.parse_args().out)
+diff --git a/ship-reconstruction/pyproject.toml b/ship-reconstruction/pyproject.toml
+index 58bd0a1..09de426 100644
+--- a/ship-reconstruction/pyproject.toml
++++ b/ship-reconstruction/pyproject.toml
+@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
+ 
+ [project]
+ name = "ship-reconstruction-skill"
+-version = "1.0.0rc2+research.convergence"
++version = "1.0.0rc2+research.evid04"
+ description = "Offline research tools for evidence-bound reconstruction of ship drawings"
+ requires-python = "==3.13.*"
+ dynamic = ["dependencies"]
+diff --git a/ship-reconstruction/references/engineering-capabilities.json b/ship-reconstruction/references/engineering-capabilities.json
+index 936b198..e98874e 100644
+--- a/ship-reconstruction/references/engineering-capabilities.json
++++ b/ship-reconstruction/references/engineering-capabilities.json
+@@ -10,7 +10,7 @@
+     {"id":"GEOM-11","input":"独立复核请求、可信共同基准和控制点","call":"agent_workflow.workflow → independent_cli.run_request → mda","output":"获对应资格的研究装配或局部资产","limit":"已验证的限定共同基准，不推定任意刚体资格"},
+     {"id":"EVID-05","input":"图纸中英文安装注记、图元关联及范围","call":"mda → installation_constraints","output":"安装约束、冲突、阻塞证据","limit":"未知和否定安装不产生已安装节点"},
+     {"id":"EVID-03","input":"单位来源及冲突","call":"independent_cli.check_source_units；evidence_graph.scope_rulers","output":"局部单位核验、冲突或待确认","limit":"综合单位推理仍待证据"},
+-    {"id":"EVID-04","input":"整套批准与原件","call":"independent_cli.inspect_inputs","output":"整包验核","limit":"独立子集审批仍未实现"},
++    {"id":"EVID-04","input":"封存的原始 DXF、原图句柄、单位与坐标依据、子集批准","call":"independent_cli.inspect_inputs → evidence_subset.materialize → 本地曲面重建或原图调查","output":"局部 GLB、逐面原图句柄、原件与派生文件指纹、排除项及原因","limit":"仅局部船体，关联尺寸、引线、块定义及整船安装须另审"},
+     {"id":"QA-01","input":"所有输出资产","call":"research_workflow / independent_cli","output":"工程计算授权关闭","limit":"研究结果不产生工程签认"}
+   ]
+ }
+diff --git a/ship-reconstruction/schemas/request.schema.json b/ship-reconstruction/schemas/request.schema.json
+index b38bafb..883785d 100644
+--- a/ship-reconstruction/schemas/request.schema.json
++++ b/ship-reconstruction/schemas/request.schema.json
+@@ -28,6 +28,7 @@
+       "type": "object", "additionalProperties": false,
+       "required": ["confirmation_id", "reviewer", "confirmed_at", "bound_bundle_sha256", "approval_sha256", "unit_confirmations", "coordinate_frame", "views", "evidence_refs", "confirmed_parameters", "unknowns"],
+       "properties": {
++        "evidence_subset": {"type":"array","minItems":1,"items":{"$ref":"#/$defs/subset"}},
+         "confirmation_id": {"type": "string", "minLength": 1},
+         "reviewer": {"type": "string", "minLength": 1},
+         "confirmed_at": {"type": "string", "format": "date-time"},
+@@ -55,6 +56,12 @@
+     }
+   },
+   "$defs": {
++    "handle": {"type":"string","pattern":"^[1-9A-F][0-9A-F]*$"},
++    "handles": {"type":"array","uniqueItems":true,"items":{"$ref":"#/$defs/handle"}},
++    "subset": {"type":"object","additionalProperties":false,"required":["file","admit","disputed","dependencies"],"properties":{
++      "file":{"type":"string","minLength":1},"admit":{"$ref":"#/$defs/handles"},
++      "disputed":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["handle","reason"],"properties":{"handle":{"$ref":"#/$defs/handle"},"reason":{"type":"string","minLength":1}}}},
++      "dependencies":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["handle","requires"],"properties":{"handle":{"$ref":"#/$defs/handle"},"requires":{"$ref":"#/$defs/handles"}}}}}},
+     "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+     "fileRef": {"type": "object", "additionalProperties": false, "required": ["path", "sha256"], "properties": {"path": {"type": "string", "minLength": 1}, "sha256": {"$ref": "#/$defs/sha256"}}},
+     "evidenceRef": {"type": "object", "additionalProperties": false, "required": ["evidence_id", "file", "source_sha256", "locator", "handles"], "properties": {"evidence_id": {"type": "string", "minLength": 1}, "file": {"type": "string", "minLength": 1}, "source_sha256": {"$ref": "#/$defs/sha256"}, "locator": {"type": "string", "minLength": 1}, "handles": {"type": "array", "items": {"type": "string"}}}},
+diff --git a/ship-reconstruction/scripts/agent_workflow.py b/ship-reconstruction/scripts/agent_workflow.py
+index aa9d599..9d7033e 100644
+--- a/ship-reconstruction/scripts/agent_workflow.py
++++ b/ship-reconstruction/scripts/agent_workflow.py
+@@ -45,6 +45,30 @@ def workflow(drawings, out, review, oda):
+     if environment["status"] != "ready":
+         return record(out, "blocked", 4, reason="environment", diagnostic="preflight.json")
+ 
++    if review is not None:
++        request = json.loads(review.read_bytes())
++        if "evidence_subset" in request.get("review", {}):
++            if sorted(rows, key=lambda r: r["path"]) != sorted(request["inputs"]["files"], key=lambda r: r["path"]):
++                raise ValueError("子集批准与本次原图集合不符")
++            # The unrestricted planning path must not inspect or model this task.
++            execution = out / "execution"
++            review_id = cli.digest_json(request)
++            if execution.exists():
++                if (out / "request.sha256").read_text() != review_id:
++                    raise ValueError("子集审批变更，请使用新目录")
++                cli.inspect_inputs(review, request)
++            else:
++                (out / "request.sha256").write_text(review_id)
++                cli.run_request(review, execution)
++            if snapshot(drawings) != rows or cli.digest_json(json.loads(review.read_bytes())) != review_id:
++                raise ValueError("子集请求或调用方输入在运行期间改变")
++            verified = cli.verify_output(execution)
++            result = json.loads((execution / "result.json").read_bytes())
++            if result["status"] in ("complete","partial") and (result["input_bundle_sha256"] != bundle or result["review_binding_sha256"] != request["review"]["approval_sha256"]):
++                raise ValueError("交付资产未绑定当前原件与子集批准")
++            return record(out, result["status"], result["exit_code"], result="execution/result.json",
++                          models=[a["path"] for a in result["assets"] if a["path"].endswith(".glb")],
++                          verified_files=verified["files"], input_bundle_sha256=bundle)
+     plan_dir = out / "plan"
+     draft = plan_dir / "plan.json"
+     if not plan_dir.exists():
+diff --git a/ship-reconstruction/scripts/evidence_subset.py b/ship-reconstruction/scripts/evidence_subset.py
+new file mode 100644
+index 0000000..56337cd
+--- /dev/null
++++ b/ship-reconstruction/scripts/evidence_subset.py
+@@ -0,0 +1,266 @@
++"""EVID-04: materialize approved model-space evidence before any geometry worker runs."""
++from pathlib import Path
++import hashlib
++import json
++import sys
++
++import ezdxf
++import numpy as np
++
++import independent_cli as cli
++
++# Only self-contained WCS/OCS primitives. In particular do not expand a block,
++# associative dimension or leader, even when its top-level handle was approved.
++PRIMITIVES = {"LINE", "ARC", "CIRCLE", "ELLIPSE", "POINT", "SPLINE", "LWPOLYLINE", "TEXT", "MTEXT", "POLYLINE"}
++
++
++def validate(request, docs):
++    review = request["review"]
++    specs = review["evidence_subset"]
++    execution = request["execution"]
++    if execution["mode"] != "strict" or execution["assumptions"] or execution["synthetic_common_datum"] or execution.get("local_reference"):
++        raise ValueError("证据子集仅支持严格模式的独立局部船体")
++    names = [s["file"] for s in specs]
++    if len(set(names)) != len(names) or set(names) != {i["path"] for i in request["inputs"]["files"]}:
++        raise ValueError("每份原图必须有独立的子集声明")
++    for spec in specs:
++        name = spec["file"]
++        if not name.lower().endswith(".dxf") or name not in docs:
++            raise ValueError("证据子集需要可核对原始句柄的 DXF")
++        doc = docs[name]
++        admitted = set(spec["admit"])
++        disputed = {r["handle"] for r in spec["disputed"]}
++        if admitted & disputed or any(h not in doc.entitydb for h in admitted | disputed):
++            raise ValueError("准入与争议句柄重叠或缺失")
++        for ref in review["evidence_refs"]:
++            if ref["file"] == name and (not ref["handles"] or not set(ref["handles"]) <= admitted):
++                raise ValueError("单位、坐标、视图或参数证据引用未获子集批准")
++        for edge in spec["dependencies"]:
++            if edge["handle"] not in admitted or not set(edge["requires"]) <= admitted:
++                raise ValueError("子集缺少已声明的关联依赖")
++        children = set()
++        for h in admitted:
++            ent = doc.entitydb[h]
++            if ent.dxftype() == "POLYLINE":
++                required = {c.dxf.handle for c in ent.all_sub_entities()}
++                if not required <= admitted:
++                    raise ValueError("多段线的顶点或序列结束句柄缺少批准")
++                children.update(required)
++        # An associative annotation can point TO a curve instead of the curve
++        # carrying the pointer. Do not detach such geometry from its context.
++        from ezdxf.lldxf.tagwriter import TagCollector
++        for other in doc.entitydb.values():
++            if other.dxftype() not in {"LEADER","DIMENSION","MULTILEADER","MLEADER","DIMASSOC","ACDBASSOCDEPENDENCY","GROUP"}:
++                continue
++            for code, value in TagCollector.dxftags(other):
++                if 330 <= code <= 369 and value in admitted and value != other.dxf.owner:
++                    raise ValueError(f"关联实体 {other.dxf.handle} 引用了准入图元 {value}，需完整关联证据")
++        for h in admitted:
++            ent = doc.entitydb[h]
++            attrs = ent.dxf.all_existing_dxf_attribs()
++            if (ent.has_extension_dict or ent.reactors or ent.xdata or ent.appdata
++                    or any(k.endswith('_handle') for k in attrs)):
++                raise ValueError(f"实体 {h} 含未支持的外部关联")
++            if h in children:
++                continue
++            layer = doc.layers.get(ent.dxf.layer) if ent.dxf.layer in doc.layers else None
++            if not layer or layer.is_off() or layer.is_frozen() or ent.dxf.get("invisible",0):
++                raise ValueError(f"隐藏或未确定图层状态的图元不得提升为投影依据：{h}")
++            if ent.dxf.owner != doc.modelspace().block_record_handle or ent.dxftype() not in PRIMITIVES:
++                raise ValueError(f"仅支持独立模型空间图元，块、尺寸、引线及其间接依赖暂缓：{h}")
++            if ent.dxftype() in {"MTEXT","TEXT"} and "%<" in ent.dxf.get("text",""):
++                raise ValueError("不支持依赖其他实体的文字域")
++            if ent.dxftype() == "MTEXT" and ent.has_columns:
++                raise ValueError("不支持复合多列文字")
++
++
++def materialize(request, drawings, target, profile):
++    """Start with an empty document: omitted blocks/resources never reach the worker."""
++    target.mkdir()
++    rows = []
++    by_source = {}
++    for spec in request["review"]["evidence_subset"]:
++        name = spec["file"]
++        source = cli.safe_relative(drawings, name)
++        expected = next(v["sha256"] for v in request["inputs"]["files"] if v["path"] == name)
++        data = source.read_bytes()
++        if hashlib.sha256(data).hexdigest() != expected:
++            raise ValueError("原件在采集时改变")
++        # Parse exactly the bytes that were hashed (binary DXF is also supported).
++        from tempfile import TemporaryDirectory
++        with TemporaryDirectory() as tmp:
++            snapshot = Path(tmp)/"source.dxf"
++            snapshot.write_bytes(data)
++            doc = ezdxf.readfile(snapshot)
++        derived = ezdxf.new("R2018", units=doc.units)
++        derived.header["$INSBASE"] = doc.header["$INSBASE"]
++        allowed = set(spec["admit"])
++        mapping = {}
++        layout = derived.modelspace()
++        for ent in doc.modelspace():
++            h = ent.dxf.handle
++            if h not in allowed:
++                continue
++            layout.add_foreign_entity(ent)
++            copied = layout[-1]
++            mapping[h] = copied.dxf.handle
++            if ent.dxftype() == "POLYLINE":
++                mapping.update((a.dxf.handle,b.dxf.handle) for a,b in
++                               zip(ent.all_sub_entities(),copied.all_sub_entities(),strict=True))
++        if set(mapping) != allowed:
++            raise ValueError("实际派生实体与准入清单不一致")
++        dest = target / name
++        dest.parent.mkdir(parents=True,exist_ok=True)
++        derived.saveas(dest)
++        derivative = cli.sha256(dest)
++        row = dict(file=name,source_sha256=expected,derived_sha256=derivative,source_to_derived=mapping,
++                   declared_dependencies=spec["dependencies"],disputed=spec["disputed"],
++                   excluded_modelspace=[e.dxf.handle for e in doc.modelspace() if e.dxf.handle not in allowed],
++                   default_exclusion="not approved; no source block definitions or other layouts imported")
++        rows.append(row)
++        by_source[expected] = row
++    if profile is not None:
++        if set(profile) != {"regions"}:
++            raise ValueError("子集配置仅支持既有区域契约，不接受额外误差策略")
++        scales = {v["file"]:v["scale_to_m"] for v in request["review"]["unit_confirmations"]}
++        for region in profile["regions"]:
++            for c in region["curves"]:
++                row = by_source.get(c["source_sha256"])
++                if row is None or c["handle"] not in row["source_to_derived"]:
++                    raise ValueError("曲线配置引用未准入的原图句柄")
++                a = np.asarray(c["matrix"],dtype=object)
++                if a.shape != (4,4) or any(type(x) not in (int,float) for x in a.flat):
++                    raise ValueError("局部曲线配准矩阵类型错误")
++                a = a.astype(float)
++                rot = a[:3,:3] / scales[row["file"]]
++                if (not np.isfinite(a).all() or not np.array_equal(a[3],[0,0,0,1])
++                        or not np.allclose(rot.T @ rot,np.eye(3),atol=1e-8,rtol=0)
++                        or not np.isclose(np.linalg.det(rot),1.,atol=1e-8,rtol=0)):
++                    raise ValueError("局部曲线坐标变换与刚体或单位证据冲突")
++                c["handle"] = row["source_to_derived"][c["handle"]]
++                c["source_sha256"] = row["derived_sha256"]
++    return rows
++
++
++def worker(src, out, profile):
++    # This process is only passed the derived DXFs. No whole-ship or equipment route.
++    if profile is None:
++        from research_workflow import reconstruct
++        return reconstruct(src,out,None,None)
++    from s6 import local_curve_fallback
++    report = local_curve_fallback({"status":"blocked"}, sorted(src.rglob("*.dxf")),src,out,None,
++                                  "strict",profile,cli.sha256(profile))
++    folder = out/"strict-surfaces"
++    patches = json.loads((folder/"patch-report.json").read_bytes())
++    assets = []
++    for region in patches["regions"]:
++        item = patches["assets"].get(region["id"])
++        if item:
++            assets.append(dict(path="strict-surfaces/"+item["path"],sha256=item["sha256"],
++                               face_evidence="strict-surfaces/"+region["evidence"]))
++    cli.write_json(out/"receipt.json",dict(status=report["status"],assets=assets,regions=patches["regions"]))
++    return 10 if assets else 4
++
++
++def execute(request_path, request, drawings, out, started, wall, bundle, approval, optional):
++    from datetime import datetime, timezone
++    from tempfile import TemporaryDirectory
++    import subprocess
++    import time
++
++    with TemporaryDirectory(prefix="approved-hull-") as tmp:
++        base = Path(tmp)
++        source = base/"drawings"
++        profile = None
++        if "curve_profile" in optional:
++            raw = optional["curve_profile"].read_bytes()
++            expected = request["execution"]["curve_profile"]["sha256"]
++            if hashlib.sha256(raw).hexdigest() != expected:
++                raise cli.BlockedInput("曲线配置在运行前改变")
++            if not any(p["name"] == "curve_profile_sha256" and p["value"] == expected and p["evidence_ids"]
++                       for p in request["review"]["confirmed_parameters"]):
++                raise cli.BlockedInput("局部配准与站位须绑定当前曲线配置摘要及原图证据")
++            profile = json.loads(raw)
++        try:
++            sources = materialize(request, drawings, source, profile)
++        except (ValueError, KeyError, TypeError, ezdxf.DXFError) as exc:
++            raise cli.BlockedInput(str(exc)) from exc
++        job = base/"output"
++        job.mkdir()
++        cmd = [sys.executable, str(Path(__file__).resolve()), str(source), str(job)]
++        if profile is not None:
++            cli.write_json(base/"profile.json",profile)
++            cmd.append(str(base/"profile.json"))
++        proc = subprocess.run(cmd,capture_output=True,timeout=request["execution"].get("timeout_seconds",1800))
++        (out/"subset.stdout").write_bytes(proc.stdout)
++        (out/"subset.stderr").write_bytes(proc.stderr)
++        if proc.returncode not in (4,10):
++            raise RuntimeError(f"子集建模异常 exit={proc.returncode}，见 subset.stderr")
++        receipt = json.loads((job/"receipt.json").read_bytes())
++        reverse = {r["derived_sha256"]+":"+v:r["source_sha256"]+":"+k for r in sources for k,v in r["source_to_derived"].items()}
++        models = []
++        for item in receipt.get("assets",[]):
++            model = cli.safe_relative(job,item["path"])
++            if cli.sha256(model) != item["sha256"]:
++                raise cli.BlockedInput("子集模型读回指纹不符")
++            face = json.loads(cli.safe_relative(job,item["face_evidence"]).read_bytes())
++            if (face.get("asset") or face.get("asset_sha256")) != item["sha256"] or not face.get("faces"):
++                raise cli.BlockedInput("缺少与资产绑定的逐面证据")
++            native_faces = []
++            for triangle in face["faces"]:
++                keys = triangle.get("handles") or triangle.get("between")
++                if not keys or any(k not in reverse for k in keys):
++                    raise cli.BlockedInput("模型面引用了准入集合以外的几何")
++                native_faces.append([reverse[k] for k in keys])
++            support = [reverse[q[1]] for q in face.get("support",[])]
++            holdout = sorted({reverse[q["source"]] for q in face.get("holdout",[])})
++            profile_sources = []
++            # Include indirect interpolation controls and holdouts as well as
++            # the handles actually cited by individual triangles.
++            regions = (profile or {}).get("regions",[])
++            if profile is None and "baseline_face_evidence" in item:
++                sheet = cli.safe_relative(job,item["decision"]).parent
++                regions = json.loads((sheet/"profile.json").read_bytes())["regions"]
++            evidence_name = Path(item.get("baseline_face_evidence",item["face_evidence"])).name
++            for region in regions:
++                if evidence_name == region["id"]+"-evidence.json":
++                    profile_sources = [dict(source=reverse[c["source_sha256"]+":"+c["handle"]],use=c["use"])
++                                       for c in region["curves"]]
++            if not profile_sources:
++                raise cli.BlockedInput("模型缺少可回查的配准曲线集合")
++            models.append(dict(path="model/"+item["path"],sha256=item["sha256"],face_sources=native_faces,
++                               interpolation_support=support,holdout=holdout,registered_curves=profile_sources,face_evidence="model/"+item["face_evidence"]))
++        # Check for source/review changes before publishing anything from private staging.
++        current = json.loads(request_path.read_bytes())
++        cli.validate_schema(current)
++        try:
++            _,_,end_bundle,end_approval,_ = cli.inspect_inputs(request_path,current)
++        except (OSError,ValueError) as exc:
++            raise cli.BlockedInput(f"子集批准在执行期间失效：{exc}") from exc
++        if end_bundle != bundle or end_approval != approval:
++            raise cli.BlockedInput("子集批准在执行期间改变")
++        import shutil
++        shutil.copytree(job,out/"model")
++        cli.write_json(out/"subset-index.json",dict(review_sha256=approval,sources=sources,models=models,
++                      scope="local_hull_only",registration_approved=False))
++    status = "partial" if models else "blocked"
++    closed = {"status":"blocked","reason":"局部船体子集未授权此分项"}
++    quality = "model/strict-surfaces/patch-report.json" if profile is not None else "model/receipt.json"
++    result = dict(schema_version="1.0",request_id=request["request_id"],run_id=request["run_id"],
++                  skill_version=cli.VERSION_TEXT,skill_commit="34d9b4070d6491fdb135951ab58ada0b055df321",
++                  mode="strict",status=status,exit_code=cli.EXIT[status],started_at=started.isoformat(),
++                  finished_at=datetime.now(timezone.utc).isoformat(),duration_seconds=round(time.monotonic()-wall,6),
++                  input_bundle_sha256=bundle,review_binding_sha256=approval,engineering_approved=False,
++                  formal_calculation_authorized=False,s6_manifest=None,assembly=None,
++                  quality_report={"path":quality,"sha256":cli.sha256(out/quality),"status":status},
++                  evidence_map={"path":"subset-index.json","sha256":cli.sha256(out/"subset-index.json")},
++                  assets=[cli.inventory(out/m["path"],out,"strict_delivery","hull","strict") for m in models],
++                  stage_status={"hull":{"status":status},"structure":closed,"equipment":closed},
++                  diagnostic=None if models else {"category":"needs_evidence","message":"见逐区域报告或模型调查记录"})
++    cli.write_json(out/"result.json",result)
++    cli.write_sums(out)
++    return result
++
++
++if __name__ == "__main__":
++    raise SystemExit(worker(Path(sys.argv[1]),Path(sys.argv[2]),Path(sys.argv[3]) if len(sys.argv)>3 else None))
+diff --git a/ship-reconstruction/scripts/independent_cli.py b/ship-reconstruction/scripts/independent_cli.py
+index 6507a5e..cb91a02 100644
+--- a/ship-reconstruction/scripts/independent_cli.py
++++ b/ship-reconstruction/scripts/independent_cli.py
+@@ -268,6 +268,9 @@ def inspect_inputs(request_path: Path, request: dict, *, require_approval=True):
+         required_evidence_ids.update(parameter["evidence_ids"])
+     if required_evidence_ids - evidence.keys():
+         raise ValueError("确认记录引用了不存在的证据 ID")
++    if "evidence_subset" in review:
++        from evidence_subset import validate
++        validate(request, parsed_docs)
+     review_payload = dict(review)
+     approved_review_sha = review_payload.pop("approval_sha256", None)
+     binding = {"bundle_sha256": bundle_sha, "review": review_payload, "execution": review_execution(request)}
+@@ -380,6 +383,9 @@ def run_request(request_path: Path, out: Path):
+             "mode": mode, "engineering_approved": False, "formal_calculation_authorized": False,
+         }
+         write_json(out / "input-review.json", review_receipt)
++        if "evidence_subset" in request["review"]:
++            from evidence_subset import execute
++            return execute(request_path, request, drawings, out, started, wall, inputs_sha, review_sha, optional)
+         s6_out = out / "s6"
+         command = [sys.executable, str(SCRIPTS / "s6.py"), str(drawings), "--out", str(s6_out), "--mode", mode]
+         if common_datum:
+@@ -708,4 +714,5 @@ def main(argv=None):
+ 
+ 
+ if __name__ == "__main__":
++    sys.modules.setdefault("independent_cli", sys.modules[__name__])
+     raise SystemExit(main())

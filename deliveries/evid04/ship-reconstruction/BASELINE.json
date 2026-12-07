@@ -1,0 +1,7 @@
+{
+  "release": "1.0.0-mvp-rc2",
+  "algorithm_candidate_commit": "34d9b4070d6491fdb135951ab58ada0b055df321",
+  "historical_frozen_commit": "d4383ccca882a3f09cc0ec2763c08ea986bcd739",
+  "release_branch": "release/ship-reconstruction-mvp-rc2",
+  "note": "The release wrapper and schemas are additive. Existing S2-S6 algorithms are reused from the candidate commit."
+}

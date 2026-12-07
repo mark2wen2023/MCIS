@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcis.local/ship-reconstruction/result-1.0.json",
+  "title": "Independent Ship Reconstruction Result",
+  "type": "object",
+  "required": ["schema_version", "request_id", "run_id", "skill_version", "status", "started_at", "finished_at", "duration_seconds", "input_bundle_sha256", "review_binding_sha256", "skill_commit", "mode", "engineering_approved", "formal_calculation_authorized", "exit_code", "assets", "stage_status", "diagnostic"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "request_id": {"type": ["string", "null"]},
+    "run_id": {"type": ["string", "null"]},
+    "skill_version": {"type": "string"},
+    "status": {"enum": ["complete", "partial", "blocked", "failed"]},
+    "started_at": {"type": "string", "format": "date-time"},
+    "finished_at": {"type": "string", "format": "date-time"},
+    "duration_seconds": {"type": "number", "minimum": 0},
+    "input_bundle_sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "review_binding_sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "skill_commit": {"type": "string"},
+    "mode": {"enum": ["strict", "demo", "unknown"]},
+    "engineering_approved": {"const": false},
+    "formal_calculation_authorized": {"const": false},
+    "exit_code": {"type": "integer"},
+    "s6_manifest": {"type": ["object", "null"]},
+    "quality_report": {"type": ["object", "null"]},
+    "evidence_map": {"type": ["object", "null"]},
+    "assembly": {"type": ["object", "null"]},
+    "assets": {"type": "array", "items": {"type": "object", "required": ["path", "sha256", "role", "stage", "mode"], "properties": {"path": {"type": "string"}, "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "bytes": {"type": "integer", "minimum": 0}, "role": {"enum": ["strict_delivery", "research_demo", "intermediate_evidence", "diagnostic"]}, "stage": {"type": "string"}, "mode": {"enum": ["strict", "demo"]}}}},
+    "stage_status": {"type": "object", "additionalProperties": {"type": "object", "required": ["status"], "properties": {"status": {"enum": ["exported", "partial", "blocked", "failed"]}, "reason": {"type": ["string", "null"]}}}},
+    "diagnostic": {"type": ["object", "null"]}
+  },
+  "additionalProperties": false
+}

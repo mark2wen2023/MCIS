@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools==80.9.0", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ship-reconstruction-skill"
+version = "1.0.0rc2+research.evid04"
+description = "Offline research tools for evidence-bound reconstruction of ship drawings"
+requires-python = "==3.13.*"
+dynamic = ["dependencies"]
+
+[project.scripts]
+ship-reconstruction = "ship_reconstruction_skill.entrypoint:main"
+
+[tool.setuptools]
+package-dir = {ship_reconstruction_skill = "."}
+packages = ["ship_reconstruction_skill", "ship_reconstruction_skill.scripts", "ship_reconstruction_skill.scripts.core", "ship_reconstruction_skill.scripts.s2lib", "ship_reconstruction_skill.scripts.s4lib", "ship_reconstruction_skill.scripts.s6_equipment"]
+include-package-data = false
+
+[tool.setuptools.dynamic]
+dependencies = {file = "requirements.txt"}
+
+[tool.setuptools.package-data]
+ship_reconstruction_skill = ["SKILL.md", "VERSION", "BASELINE.json", "schemas/*.json", "references/*.lock", "references/*.md", "references/engineering-capabilities.json", "benchmarks/s6/research_asset_audit.py", "benchmarks/fixed-domain/*.py", "benchmarks/fixed-domain/*.md", "benchmarks/patch-audit/run.py"]
