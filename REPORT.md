@@ -45,7 +45,7 @@
 - 另：`network.json` 里一条 `ecfc/context` 请求状态为 null（被后续同址请求/导航取代，无响应），无失败原因记录，不影响判定。
 
 ## 最小修复落点与回归判据（只建议，未改产品，未验证）
-- 成因（读源码）：`web/src/main.tsx` 的 index 路由 `<Navigate to="/lobby" replace />` 渲染在 `Layout` 之内，首次渲染 `Layout` 时 `loc.pathname` 为 `/`；`web/src/Layout.tsx` 第 29 行 `onLobby = loc.pathname.endsWith('/lobby')` 在 `/` 上为 false，`caseId` 回落为 `CASE_ID`（`web/src/api.ts` 默认 `CASE-2026-DEMO-LILY-MARY`），第 33–45 行的 effect 因此发起 `GET /cases/<默认案>`；`<StrictMode>` 下开发模式 effect 执行两次，解释了 2 次请求。生产构建是否只有 1 次：未验。
+- 成因（读源码）：`web/src/main.tsx` 的 index 路由 `<Navigate to="/lobby" replace />` 渲染在 `Layout` 之内，首次渲染 `Layout` 时 `loc.pathname` 为 `/`；`web/src/Layout.tsx` 第 25 行 `onLobby = loc.pathname.endsWith('/lobby')` 在 `/` 上为 false，`caseId` 回落为 `CASE_ID`（`web/src/api.ts` 默认 `CASE-2026-DEMO-LILY-MARY`），第 29–47 行的 effect 因此发起 `GET /cases/<默认案>`；`<StrictMode>` 下开发模式 effect 执行两次，解释了 2 次请求。生产构建是否只有 1 次：未验。
 - 最小落点：`web/src/Layout.tsx` 的 `onLobby`（或该 effect 的入口）把 index 路径 `/` 同样视为大厅（不发案件探测）；`main.tsx` 里 `path="*"` 的重定向落在同一机制上，同样需要覆盖。
 - 回归判据：(1) 全新上下文打开 `/` 到大厅就绪，`/api/v1/cases/<任何案号>` 请求数为 0，只有 `GET /api/v1/cases`；(2) 对任意未知 hash 路由（如 `/#/nope`）重定向到大厅同理为 0；(3) 本工装 A1 的「只请求本案」「无演示案请求」转为通过，A2–A7 不变（总计 39/39，退出码 0）；(4) 大厅头部「尚未选择」、页脚中立「…」、进案后页脚 ONLINE 不变；(5) 在 web/tests 增加覆盖 `/` 与未知路由的单测。以上需要 Dot 授权后在隔离候选上做。
 
