@@ -52,12 +52,13 @@ createRoot(document.getElementById('root')!).render(
     <ToastProvider>
       <HashRouter>
         <Routes>
+          {/* Redirect outside Layout so a neutral URL cannot start a case request. */}
+          <Route index element={<Navigate to="/lobby" replace />} />
+          <Route path="*" element={<Navigate to="/lobby" replace />} />
           <Route element={<Layout />}>
-            <Route index element={<Navigate to="/lobby" replace />} />
             {ROUTES.map((r) => (
               <Route key={r.path} path={r.path} element={LIVE[r.path]?.() ?? <Placeholder route={r} />} />
             ))}
-            <Route path="*" element={<Navigate to="/lobby" replace />} />
           </Route>
         </Routes>
       </HashRouter>
