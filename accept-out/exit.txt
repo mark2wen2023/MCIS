@@ -1,0 +1,5 @@
+sha=a61aa2c6a43484e452e7ee9b6b7e3be26dd81495
+command=W11_LOBBY_OUT=<out> W11_SERVICE_PYTHON=/workspace/mcis-w11-lobby-edit-cand/service/.venv/bin/python MCIS_DOTNET=$HOME/.dotnet/dotnet timeout --signal=TERM --kill-after=10s 150s /workspace/w17-pyplaywright-venv/bin/python tests_acceptance/w11-lobby-edit/run.py
+exit=2
+started=2026-12-07 09:19:34 CST
+finished=2026-12-07 09:20:07 CST

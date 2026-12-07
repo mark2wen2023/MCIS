@@ -1,0 +1,2 @@
+A	tests_acceptance/w11-lobby-edit/run.py
+A	tests_acceptance/w11-lobby-edit/server.py

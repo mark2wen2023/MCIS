@@ -1,0 +1,13 @@
+10c10
+< ROOT=Path(__file__).resolve().parents[2];HERE=Path(__file__).parent
+---
+> ROOT=Path('/workspace/mcis-w11-lobby-edit-cand');HERE=ROOT/'tests_acceptance/w11-lobby-edit'
+73c73,78
+<    pg.wait_for_function("()=>{const f=document.querySelector('.sidebar-foot span:last-child');return f&&!f.textContent.includes('…')}",timeout=20000)
+---
+>    try:
+>     if '#/lobby' in pg.url: raise Exception('DIAG-skip-lobby-footer-wait')
+>     pg.wait_for_function("()=>{const f=document.querySelector('.sidebar-foot span:last-child');return f&&!f.textContent.includes('…')}",timeout=20000)
+>    except Exception:
+>     pg.screenshot(path=str(OUT/'DIAG-settle-timeout.png'),full_page=True);(OUT/'DIAG.txt').write_text(pg.url+'\n'+pg.locator('body').inner_text()[:3000]+'\nFOOT:'+repr(pg.evaluate("()=>[...document.querySelectorAll('.sidebar-foot')].map(e=>e.outerHTML)")))
+>     if '#/lobby' not in pg.url: raise

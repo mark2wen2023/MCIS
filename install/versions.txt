@@ -1,0 +1,7 @@
+vite=8.3.8
+lockfile vite=8.3.8
+node=v24.22.1
+npm=11.21.1
+python=Python 3.13.5
+dotnet sdk=8.0.428
+chrome=Google Chrome 156.0.8078.47 

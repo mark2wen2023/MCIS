@@ -1,0 +1,397 @@
+{
+ "chrome": "/opt/google/chrome/google-chrome",
+ "sandbox": "chromium_sandbox=True, no --no-sandbox",
+ "apiDoubles": false,
+ "checks": {},
+ "failed": [],
+ "preparation": {
+  "countsBefore": [
+   0,
+   0,
+   0
+  ],
+  "revision1": {
+   "caseId": "W11-LOBBY-FICTIONAL",
+   "revision": 1,
+   "draft": {
+    "scope": "W11 fictional lobby edit hypothesis",
+    "nodes": [
+     {
+      "id": "N1",
+      "kind": "Event",
+      "text": "Fictional vessel alters course",
+      "timeSeconds": null,
+      "lane": 0,
+      "isPrimaryIncident": true,
+      "evidenceIds": []
+     },
+     {
+      "id": "N2",
+      "kind": "Event",
+      "text": "Fictional lookout sights target",
+      "timeSeconds": null,
+      "lane": 0,
+      "isPrimaryIncident": false,
+      "evidenceIds": []
+     },
+     {
+      "id": "N3",
+      "kind": "Condition",
+      "text": "Fictional restricted visibility",
+      "timeSeconds": null,
+      "lane": -1,
+      "isPrimaryIncident": false,
+      "evidenceIds": []
+     }
+    ],
+    "edges": [
+     {
+      "id": "E1",
+      "from": "N1",
+      "to": "N2"
+     },
+     {
+      "id": "E2",
+      "from": "N3",
+      "to": "N2"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "evidenceId": "EV-901",
+     "title": "Fictional synthetic source (not a real case file)",
+     "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+   ],
+   "validation": {
+    "coreVersion": "mcis-ecfc-draft/1",
+    "nodes": [
+     {
+      "id": "N1",
+      "kind": "Event",
+      "text": "Fictional vessel alters course",
+      "timeSeconds": null,
+      "lane": 0,
+      "isPrimaryIncident": true,
+      "evidenceIds": [],
+      "isPresumptive": true
+     },
+     {
+      "id": "N2",
+      "kind": "Event",
+      "text": "Fictional lookout sights target",
+      "timeSeconds": null,
+      "lane": 0,
+      "isPrimaryIncident": false,
+      "evidenceIds": [],
+      "isPresumptive": true
+     },
+     {
+      "id": "N3",
+      "kind": "Condition",
+      "text": "Fictional restricted visibility",
+      "timeSeconds": null,
+      "lane": -1,
+      "isPrimaryIncident": false,
+      "evidenceIds": [],
+      "isPresumptive": true
+     }
+    ],
+    "edges": [
+     {
+      "id": "E1",
+      "from": "N1",
+      "to": "N2",
+      "kind": "Sequence",
+      "bold": true
+     },
+     {
+      "id": "E2",
+      "from": "N3",
+      "to": "N2",
+      "kind": "Influence",
+      "bold": false
+     }
+    ],
+    "issues": [
+     {
+      "code": "ECFC-W02",
+      "isError": false,
+      "message": "事件应尽量量化（表 4：Should be quantified as much as possible）。",
+      "nodeId": "N1",
+      "edgeId": null
+     },
+     {
+      "code": "ECFC-W03",
+      "isError": false,
+      "message": "事件在时间已知时应标明日期与时刻（表 4：indicate the date and time, when they are known）。",
+      "nodeId": "N1",
+      "edgeId": null
+     },
+     {
+      "code": "ECFC-W02",
+      "isError": false,
+      "message": "事件应尽量量化（表 4：Should be quantified as much as possible）。",
+      "nodeId": "N2",
+      "edgeId": null
+     },
+     {
+      "code": "ECFC-W03",
+      "isError": false,
+      "message": "事件在时间已知时应标明日期与时刻（表 4：indicate the date and time, when they are known）。",
+      "nodeId": "N2",
+      "edgeId": null
+     },
+     {
+      "code": "ECFC-W05",
+      "isError": false,
+      "message": "条件在可行时应予以量化（表 4：As practical, should be quantified）。",
+      "nodeId": "N3",
+      "edgeId": null
+     },
+     {
+      "code": "ECFC-W03",
+      "isError": false,
+      "message": "条件在可行/适用时应标明日期与时刻。",
+      "nodeId": "N3",
+      "edgeId": null
+     }
+    ]
+   },
+   "digest": "0320f0768d647bd4d65221f177ac7e3c250fa0da37f644a1f3a485ce5d4a7f53",
+   "status": "Draft",
+   "strength": "ToBeVerified",
+   "origin": "Investigator",
+   "savedBy": "Synthetic W11 Lobby",
+   "savedRole": "LeadInvestigator",
+   "savedUtc": "2026-12-07T01:20:41Z"
+  },
+  "countsAfter": [
+   1,
+   1,
+   1
+  ],
+  "apiRequests": [
+   {
+    "method": "GET",
+    "path": "/api/v1/cases/W11-LOBBY-FICTIONAL/conflicts",
+    "status": 200
+   },
+   {
+    "method": "GET",
+    "path": "/api/v1/cases/W11-LOBBY-FICTIONAL/custody:verify-chain",
+    "status": 200
+   },
+   {
+    "method": "GET",
+    "path": "/api/v1/cases/W11-LOBBY-FICTIONAL/timeline",
+    "status": 200
+   },
+   {
+    "method": "GET",
+    "path": "/api/v1/cases/W11-LOBBY-FICTIONAL",
+    "status": 200
+   },
+   {
+    "method": "GET",
+    "path": "/api/v1/cases/W11-LOBBY-FICTIONAL/access-policy",
+    "status": 200
+   },
+   {
+    "method": "GET",
+    "path": "/api/v1/cases/W11-LOBBY-FICTIONAL/evidence",
+    "status": 200
+   },
+   {
+    "method": "GET",
+    "path": "/api/v1/cases/W11-LOBBY-FICTIONAL",
+    "status": 200
+   },
+   {
+    "method": "GET",
+    "path": "/api/v1/cases/W11-LOBBY-FICTIONAL",
+    "status": 200
+   },
+   {
+    "method": "GET",
+    "path": "/api/v1/cases/W11-LOBBY-FICTIONAL/tracks",
+    "status": 200
+   },
+   {
+    "method": "GET",
+    "path": "/api/v1/cases/W11-LOBBY-FICTIONAL/access-policy",
+    "status": 200
+   },
+   {
+    "method": "GET",
+    "path": "/api/v1/cases/W11-LOBBY-FICTIONAL/custody:verify-chain",
+    "status": 200
+   },
+   {
+    "method": "GET",
+    "path": "/api/v1/cases/W11-LOBBY-FICTIONAL",
+    "status": 200
+   },
+   {
+    "method": "GET",
+    "path": "/api/v1/cases/W11-LOBBY-FICTIONAL/evidence",
+    "status": 200
+   },
+   {
+    "method": "GET",
+    "path": "/api/v1/cases/W11-LOBBY-FICTIONAL/timeline",
+    "status": 200
+   },
+   {
+    "method": "GET",
+    "path": "/api/v1/cases/W11-LOBBY-FICTIONAL/tracks",
+    "status": 200
+   },
+   {
+    "method": "GET",
+    "path": "/api/v1/cases/W11-LOBBY-FICTIONAL/conflicts",
+    "status": 200
+   },
+   {
+    "method": "GET",
+    "path": "/api/v1/cases/W11-LOBBY-FICTIONAL/evidence/EV-901/custody",
+    "status": 200
+   },
+   {
+    "method": "GET",
+    "path": "/api/v1/cases/W11-LOBBY-FICTIONAL/ecfc/context",
+    "status": 200
+   },
+   {
+    "method": "GET",
+    "path": "/api/v1/cases/W11-LOBBY-FICTIONAL/ecfc/draft",
+    "status": 200
+   },
+   {
+    "method": "POST",
+    "path": "/api/v1/cases/W11-LOBBY-FICTIONAL/ecfc/save",
+    "status": 200
+   },
+   {
+    "method": "GET",
+    "path": "/api/v1/cases/W11-LOBBY-FICTIONAL/ecfc/draft",
+    "status": 200
+   }
+  ],
+  "postBodies": [
+   {
+    "path": "/api/v1/cases/W11-LOBBY-FICTIONAL/ecfc/save",
+    "body": {
+     "acknowledgeArchiveLimitation": true,
+     "requestId": "54f1fa8e-3e5d-4298-8870-ff61bff90f34",
+     "expectedDigest": null,
+     "draft": {
+      "scope": "W11 fictional lobby edit hypothesis",
+      "nodes": [
+       {
+        "id": "N1",
+        "kind": "Event",
+        "text": "Fictional vessel alters course",
+        "timeSeconds": null,
+        "lane": 0,
+        "isPrimaryIncident": true,
+        "evidenceIds": []
+       },
+       {
+        "id": "N2",
+        "kind": "Event",
+        "text": "Fictional lookout sights target",
+        "timeSeconds": null,
+        "lane": 0,
+        "isPrimaryIncident": false,
+        "evidenceIds": []
+       },
+       {
+        "id": "N3",
+        "kind": "Condition",
+        "text": "Fictional restricted visibility",
+        "timeSeconds": null,
+        "lane": -1,
+        "isPrimaryIncident": false,
+        "evidenceIds": []
+       }
+      ],
+      "edges": [
+       {
+        "id": "E1",
+        "from": "N1",
+        "to": "N2"
+       },
+       {
+        "id": "E2",
+        "from": "N3",
+        "to": "N2"
+       }
+      ]
+     },
+     "expectedSources": [
+      {
+       "evidenceId": "EV-901",
+       "title": "Fictional synthetic source (not a real case file)",
+       "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+     ]
+    }
+   }
+  ],
+  "ok": true
+ },
+ "steps": [],
+ "pageerrors": [],
+ "blockedExternal": [],
+ "observed": {},
+ "tempData": "/tmp/w11-lobby-evpfbnoe",
+ "preflight": {
+  "servicePython": {
+   "path": "/workspace/mcis-w11-lobby-edit-cand/service/.venv/bin/python",
+   "exists": true
+  },
+  "viteEntry": {
+   "path": "/workspace/mcis-w11-lobby-edit-cand/web/node_modules/vite/bin/vite.js",
+   "exists": true
+  },
+  "dotnet": {
+   "path": "/home/box/.dotnet/dotnet",
+   "exists": true
+  },
+  "chrome": {
+   "path": "/opt/google/chrome/google-chrome",
+   "exists": true
+  }
+ },
+ "apiPid": 613062,
+ "evidenceRowsBefore": [
+  [
+   1,
+   "W11-LOBBY-FICTIONAL",
+   "EV-901",
+   "{\"caseId\": \"W11-LOBBY-FICTIONAL\", \"evidenceId\": \"EV-901\", \"title\": \"Fictional synthetic source (not a real case file)\", \"sha256\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\", \"confidentiality\": \"Restricted\"}",
+   "2026-12-07T01:20:37Z",
+   "2026-12-07T01:20:37Z"
+  ]
+ ],
+ "browserVersion": "156.0.8078.47",
+ "auditRawBeforeAcceptance": [
+  [
+   1,
+   "W11-LOBBY-FICTIONAL",
+   1,
+   "{\"caseId\": \"W11-LOBBY-FICTIONAL\", \"revision\": 1, \"utc\": \"2026-12-07T01:20:41Z\", \"operator\": \"Synthetic W11 Lobby\", \"role\": \"LeadInvestigator\", \"action\": \"ecfc.draft.save\", \"requestId\": \"54f1fa8e-3e5d-4298-8870-ff61bff90f34\", \"beforeDigest\": null, \"afterDigest\": \"0320f0768d647bd4d65221f177ac7e3c250fa0da37f644a1f3a485ce5d4a7f53\", \"before\": null, \"after\": {\"caseId\": \"W11-LOBBY-FICTIONAL\", \"revision\": 1, \"draft\": {\"scope\": \"W11 fictional lobby edit hypothesis\", \"nodes\": [{\"id\": \"N1\", \"kind\": \"Event\", \"text\": \"Fictional vessel alters course\", \"timeSeconds\": null, \"lane\": 0, \"isPrimaryIncident\": true, \"evidenceIds\": []}, {\"id\": \"N2\", \"kind\": \"Event\", \"text\": \"Fictional lookout sights target\", \"timeSeconds\": null, \"lane\": 0, \"isPrimaryIncident\": false, \"evidenceIds\": []}, {\"id\": \"N3\", \"kind\": \"Condition\", \"text\": \"Fictional restricted visibility\", \"timeSeconds\": null, \"lane\": -1, \"isPrimaryIncident\": false, \"evidenceIds\": []}], \"edges\": [{\"id\": \"E1\", \"from\": \"N1\", \"to\": \"N2\"}, {\"id\": \"E2\", \"from\": \"N3\", \"to\": \"N2\"}]}, \"sources\": [{\"evidenceId\": \"EV-901\", \"title\": \"Fictional synthetic source (not a real case file)\", \"sha256\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}], \"validation\": {\"coreVersion\": \"mcis-ecfc-draft/1\", \"nodes\": [{\"id\": \"N1\", \"kind\": \"Event\", \"text\": \"Fictional vessel alters course\", \"timeSeconds\": null, \"lane\": 0, \"isPrimaryIncident\": true, \"evidenceIds\": [], \"isPresumptive\": true}, {\"id\": \"N2\", \"kind\": \"Event\", \"text\": \"Fictional lookout sights target\", \"timeSeconds\": null, \"lane\": 0, \"isPrimaryIncident\": false, \"evidenceIds\": [], \"isPresumptive\": true}, {\"id\": \"N3\", \"kind\": \"Condition\", \"text\": \"Fictional restricted visibility\", \"timeSeconds\": null, \"lane\": -1, \"isPrimaryIncident\": false, \"evidenceIds\": [], \"isPresumptive\": true}], \"edges\": [{\"id\": \"E1\", \"from\": \"N1\", \"to\": \"N2\", \"kind\": \"Sequence\", \"bold\": true}, {\"id\": \"E2\", \"from\": \"N3\", \"to\": \"N2\", \"kind\": \"Influence\", \"bold\": false}], \"issues\": [{\"code\": \"ECFC-W02\", \"isError\": false, \"message\": \"\\u4e8b\\u4ef6\\u5e94\\u5c3d\\u91cf\\u91cf\\u5316\\uff08\\u8868 4\\uff1aShould be quantified as much as possible\\uff09\\u3002\", \"nodeId\": \"N1\", \"edgeId\": null}, {\"code\": \"ECFC-W03\", \"isError\": false, \"message\": \"\\u4e8b\\u4ef6\\u5728\\u65f6\\u95f4\\u5df2\\u77e5\\u65f6\\u5e94\\u6807\\u660e\\u65e5\\u671f\\u4e0e\\u65f6\\u523b\\uff08\\u8868 4\\uff1aindicate the date and time, when they are known\\uff09\\u3002\", \"nodeId\": \"N1\", \"edgeId\": null}, {\"code\": \"ECFC-W02\", \"isError\": false, \"message\": \"\\u4e8b\\u4ef6\\u5e94\\u5c3d\\u91cf\\u91cf\\u5316\\uff08\\u8868 4\\uff1aShould be quantified as much as possible\\uff09\\u3002\", \"nodeId\": \"N2\", \"edgeId\": null}, {\"code\": \"ECFC-W03\", \"isError\": false, \"message\": \"\\u4e8b\\u4ef6\\u5728\\u65f6\\u95f4\\u5df2\\u77e5\\u65f6\\u5e94\\u6807\\u660e\\u65e5\\u671f\\u4e0e\\u65f6\\u523b\\uff08\\u8868 4\\uff1aindicate the date and time, when they are known\\uff09\\u3002\", \"nodeId\": \"N2\", \"edgeId\": null}, {\"code\": \"ECFC-W05\", \"isError\": false, \"message\": \"\\u6761\\u4ef6\\u5728\\u53ef\\u884c\\u65f6\\u5e94\\u4e88\\u4ee5\\u91cf\\u5316\\uff08\\u8868 4\\uff1aAs practical, should be quantified\\uff09\\u3002\", \"nodeId\": \"N3\", \"edgeId\": null}, {\"code\": \"ECFC-W03\", \"isError\": false, \"message\": \"\\u6761\\u4ef6\\u5728\\u53ef\\u884c/\\u9002\\u7528\\u65f6\\u5e94\\u6807\\u660e\\u65e5\\u671f\\u4e0e\\u65f6\\u523b\\u3002\", \"nodeId\": \"N3\", \"edgeId\": null}]}, \"digest\": \"0320f0768d647bd4d65221f177ac7e3c250fa0da37f644a1f3a485ce5d4a7f53\", \"status\": \"Draft\", \"strength\": \"ToBeVerified\", \"origin\": \"Investigator\", \"savedBy\": \"Synthetic W11 Lobby\", \"savedRole\": \"LeadInvestigator\", \"savedUtc\": \"2026-12-07T01:20:41Z\"}, \"prevHash\": \"0000000000000000000000000000000000000000000000000000000000000000\", \"hash\": \"fe140568a8bc6dc309833c96655c9601cef5e133d13a7c922d5dce802eafdad1\"}"
+  ]
+ ],
+ "exception": "TimeoutError('Page.wait_for_function: Timeout 20000ms exceeded.')",
+ "failureCapture": "Error('Event loop is closed! Is Playwright already stopped?')",
+ "apiExit": -15,
+ "webExit": 143,
+ "exitCode": 2,
+ "screenshots": {
+  "00-prep-saved-revision1.png": "ded32d01c0b03b7c046775576b759ecfd2b7a0ad80712984f91dfe7c16dd9f8e",
+  "DIAG-settle-timeout.png": "1d91b562c510b718b1b9f64ffda6c578385648ca7409b03fff40868d95be374b"
+ }
+}
