@@ -1,0 +1,2 @@
+git diff --quiet a80f62f d994a10 -- . ':!tests_acceptance/w11-lobby-edit' => exit 0
+git diff --quiet a61aa2c d994a10 -- . ':!tests_acceptance/w11-lobby-edit/run.py' => exit 0 (only run.py changed vs a61aa2c)

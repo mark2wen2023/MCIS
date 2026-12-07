@@ -1,0 +1,3 @@
+ tests_acceptance/w11-lobby-edit/run.py    | 219 ++++++++++++++++++++++++++++++
+ tests_acceptance/w11-lobby-edit/server.py |  19 +++
+ 2 files changed, 238 insertions(+)

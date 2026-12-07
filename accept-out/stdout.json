@@ -1,0 +1,1 @@
+{"passed": 37, "total": 39, "failed": ["A1 product home -> case lobby: case-scoped API requests only name W11-LOBBY-FICTIONAL", "A1 product home -> case lobby: no demo-case request"], "exception": null, "exit": 1}

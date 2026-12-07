@@ -1,0 +1,118 @@
+diff --git a/tests_acceptance/w11-lobby-edit/run.py b/tests_acceptance/w11-lobby-edit/run.py
+index c932f8e..541a5d9 100644
+--- a/tests_acceptance/w11-lobby-edit/run.py
++++ b/tests_acceptance/w11-lobby-edit/run.py
+@@ -1,10 +1,11 @@
+-"""W11 supplementary acceptance on fixed product candidate a80f62f (no product change).
++"""W11 supplementary acceptance (r3 harness fix) on fixed product bytes a80f62f (no product change).
++r3 changes vs a61aa2c (harness only): lobby wait no longer requires footer ONLINE (lobby has no selected case, footer is neutral by design); whole-run network log (request+response, timestamps, phases, nothing filtered) in network.json; stop screenshot captured before the browser closes. All gates incl. "no default/demo-case request" are unchanged and NOT waived.
+ Real sandboxed Chrome -> existing Vite -> real loopback FastAPI + real C# CLI (MCIS_DOTNET) -> temporary SQLite.
+ PREPARATION (not acceptance): one saved revision-1 draft created through the existing ECFC UI in a separate browser context.
+ ACCEPTANCE: product home -> case lobby list -> click the case -> evidence page -> sidebar ECFC -> read back revision 1
+ -> edit one existing node description -> one explicit save -> revision 2, old audit row byte-identical, exactly one new audit row.
+ No API doubles, no /api interception, no URL deep link in the acceptance phase. Fictional data only."""
+-import hashlib,json,os,re,socket,sqlite3,subprocess,sys,tempfile,time,urllib.request
++import datetime,hashlib,json,os,re,socket,sqlite3,subprocess,sys,tempfile,time,urllib.request
+ from pathlib import Path
+ from playwright.sync_api import sync_playwright
+ ROOT=Path(__file__).resolve().parents[2];HERE=Path(__file__).parent
+@@ -53,9 +54,11 @@ try:
+  procs['web']=subprocess.Popen(['node','node_modules/vite/bin/vite.js','--host','127.0.0.1','--port',str(webport),'--strictPort'],cwd=ROOT/'web',env={**os.environ,'MCIS_API':f'http://127.0.0.1:{apiport}'},stdout=log,stderr=subprocess.STDOUT)
+  wait(webport,'/',procs['web']);origin=f'http://127.0.0.1:{webport}'
+  ev0=evidence_rows();receipt['evidenceRowsBefore']=ev0
+- with sync_playwright() as pw:
++ pw=sync_playwright().start()
++ if True:
+   browser=pw.chromium.launch(executable_path=CHROME,headless=True,chromium_sandbox=True);receipt['browserVersion']=browser.version
+-  api=[];bodies=[]
++  api=[];bodies=[];net=[];phase=['prep'];reqmap={};t0=time.time()
++  def now():return datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3]+'Z'
+   def context():
+    c=browser.new_context(viewport={'width':1280,'height':900})
+    c.add_init_script("localStorage.setItem('mcis.role','LeadInvestigator');localStorage.setItem('mcis.operator','Synthetic W11 Lobby')")
+@@ -64,16 +67,28 @@ try:
+     else:receipt['blockedExternal'].append(r.request.url);r.abort()
+    c.route('**/*',guard)
+    pg=c.new_page();pg.set_default_timeout(30000)
++   def on_req(r):
++    e={'tReq':now(),'msSinceStart':int((time.time()-t0)*1000),'phase':phase[0],'urlAtEvent':pg.url.split(origin)[-1],'method':r.method,'path':r.url.split(origin)[-1] if r.url.startswith(origin) else r.url,'status':None};net.append(e);reqmap[r]=e
++   def on_resp(r):
++    e=reqmap.get(r.request)
++    if e is not None:e['status']=r.status;e['tResp']=now()
++   def on_fail(r):
++    e=reqmap.get(r);
++    if e is not None:e['failure']=str(r.failure);e['tFail']=now()
++   pg.on('request',on_req);pg.on('response',on_resp);pg.on('requestfailed',on_fail)
+    pg.on('pageerror',lambda e:receipt['pageerrors'].append(str(e)))
+    pg.on('response',lambda r:api.append({'method':r.request.method,'path':r.url.split(origin)[-1],'status':r.status}) if '/api/' in r.url else None)
+    pg.on('request',lambda r:bodies.append({'path':r.url.split(origin)[-1],'body':r.post_data_json}) if r.method=='POST' and '/ecfc/' in r.url else None)
+    return c,pg
+   mark=[0]
+-  def settle(pg):
+-   pg.wait_for_function("()=>{const f=document.querySelector('.sidebar-foot span:last-child');return f&&!f.textContent.includes('…')}",timeout=20000)
++  def settle(pg,lobby=False):
++   if lobby:
++    pg.wait_for_function("()=>location.hash.startsWith('#/lobby')&&!!document.querySelector('.sidebar-foot span:last-child')",timeout=20000)
++   else:
++    pg.wait_for_function("()=>{const f=document.querySelector('.sidebar-foot span:last-child');return f&&!f.textContent.includes('…')}",timeout=20000)
+    pg.wait_for_load_state('networkidle');pg.wait_for_timeout(300)
+-  def step(pg,name,shot,expect_case=True):
+-   settle(pg)
++  def step(pg,name,shot,expect_case=True,lobby=False):
++   settle(pg,lobby)
+    m=re.search(r'[?&]case=([^&]+)',pg.url);uc=urllib.request.unquote(m.group(1)) if m else None
+    chip=pg.locator('.case-chip b').inner_text();foot=pg.locator('.sidebar-foot span:last-child').inner_text()
+    new=api[mark[0]:];mark[0]=len(api)
+@@ -83,7 +98,8 @@ try:
+    if expect_case:check(uc==CID and chip==CID,f'{name}: URL and header case are {CID}')
+    check(ids in ([CID],[]),f'{name}: case-scoped API requests only name {CID}')
+    check(DEMO not in json.dumps(new),f'{name}: no demo-case request')
+-   check('ONLINE' in foot and 'OFFLINE' not in foot,f'{name}: footer ONLINE')
++   if lobby:check(foot.strip()=='…' and 'ONLINE' not in foot and 'OFFLINE' not in foot,f'{name}: lobby footer is neutral (no case selected: neither ONLINE nor OFFLINE)')
++   else:check('ONLINE' in foot and 'OFFLINE' not in foot,f'{name}: footer ONLINE')
+    return chip
+   def nav(pg,label):pg.locator('nav.nav a',has_text=label).first.click()
+   def server_draft(pg):return pg.evaluate("async(u)=>{const r=await fetch(u,{headers:{'X-MCIS-Role':'LeadInvestigator','X-MCIS-Operator':'Synthetic W11 Lobby'},cache:'no-store'});return {status:r.status,body:await r.json()}}",f'/api/v1/cases/{CID}/ecfc/draft')
+@@ -114,14 +130,17 @@ try:
+   # ---------------- ACCEPTANCE ----------------
+   api_mark=len(api);body_mark=len(bodies);mark[0]=api_mark
+   ctx,page=context()
++  phase[0]='A1-home-bootstrap'
+   page.goto(origin+'/');page.get_by_role('heading',name='案件大厅',exact=True).wait_for()
+   page.get_by_text(CID,exact=True).wait_for()
+-  chip=step(page,'A1 product home -> case lobby','01-lobby.png',expect_case=False)
++  phase[0]='A1-lobby'
++  chip=step(page,'A1 product home -> case lobby','01-lobby.png',expect_case=False,lobby=True)
+   check(page.url.split(origin)[-1].startswith('/#/lobby'),'A1: product home redirects to #/lobby')
+   check(chip=='尚未选择','A1: header shows no case selected on the lobby')
+   item=page.locator('ul.w8-cases li').filter(has_text=CID)
+   receipt['observed']['lobbyStatus']=page.get_by_role('status').first.inner_text();receipt['observed']['lobbyItemText']=item.inner_text()
+   check(item.count()==1,'A1: lobby list shows exactly one entry for the case')
++  phase[0]='A2-enter-case'
+   item.get_by_role('link',name='进入案件：'+TITLE,exact=True).click()
+   step(page,'A2 lobby click -> case evidence page','02-evidence-from-lobby.png')
+   check('/#/evidence?case=' in page.url,'A2: lobby link lands on the evidence page of the case')
+@@ -134,7 +153,9 @@ try:
+   page.screenshot(path=str(OUT/'04-edited-unsaved.png'),full_page=True)
+   check(counts()==[1,1,1],'A4: editing is zero-write until explicit save')
+   page.get_by_label('我了解保存后整个案件暂不能导出',exact=False).check()
++  phase[0]='A5-save'
+   page.get_by_role('button',name='保存 ECFC 人工草稿',exact=True).click();page.get_by_text('此请求的保存回执已核验。',exact=False).wait_for()
++  phase[0]='A6-readback'
+   page.screenshot(path=str(OUT/'05-saved-receipt-revision2.png'),full_page=True)
+   sv=[b for b in bodies[body_mark:] if b['path'].endswith('/save')];receipt['acceptancePostBodies']=bodies[body_mark:]
+   check(len(sv)==1,'A5: exactly one save POST in acceptance')
+@@ -184,6 +205,13 @@ except Exception as e:
+    page.screenshot(path=str(OUT/'99-stop.png'),full_page=True);receipt['stopUrl']=page.url;receipt['stopVisibleText']=page.locator('body').inner_text()[:4000]
+  except Exception as e2:receipt['failureCapture']=repr(e2)
+ finally:
++ try:
++  nl=globals().get('net',[]);(OUT/'network.json').write_text(json.dumps(nl,ensure_ascii=False,indent=1))
++  receipt['networkLog']='network.json';receipt['networkLogEntries']=len(nl);receipt['defaultCaseRequests']=[e for e in nl if DEMO in e['path']]
++ except Exception as e3:receipt['networkLogError']=repr(e3)
++ try:
++  if globals().get('pw'):pw.stop()
++ except Exception as e4:receipt['playwrightStopError']=repr(e4)
+  receipt['apiExit']=stop('api');receipt['webExit']=stop('web');log.close();receipt['exitCode']=code
+  receipt['screenshots']={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(OUT.glob('*.png'))}
+  (OUT/'receipt.json').write_text(json.dumps(receipt,ensure_ascii=False,indent=1,default=str))
