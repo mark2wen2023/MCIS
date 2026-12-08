@@ -73,6 +73,10 @@ python -m unittest discover -s tests
 
 入口退出 4 表示待补证。对已生成的结果还须区分 bounded_model 和 partial_surface。基准程序遇到任何一项几何超限也退出 4，并保存全部评分。每项测试的失败须随交付保存。检查 references/lessons.md 中的失败判别方法后再修改算法。
 
+### 型线图整船（研究级，独立路径）
+
+一张图里同时有完整型值表和三个视图（型线图）时，运行 `python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录>`，直接得到研究级整船船壳和逐项证据文件。先读 receipt.json 的 status、weak、assumptions；partial（10）时只把回执里列明的假设当作假设，blocked（4）时读原因，failed（1）时读 error.log。这条路径独立于 S2–S6，没有并入 s6.py，也不改变它们的任何行为。读图的依据、质量数字的口径、已核实的范围和已知限制见[型线图整船路径](references/lines-plan.md)；已知限制里列的情形不要凭结果推断，改动读图或拼船壳的代码后必须重跑 `benchmarks/lines-plan/run_suite.py` 并与基线逐项比。
+
 ### S2.1 图纸配准与 S4 构件预研
 
 先运行 scripts/preflight.py 查看当前环境；离线安装使用 scripts/install_env.py --venv NEW --wheelhouse WHEELS。锁与已测平台见 references 下的 cp313.lock。DXF 提取仍可独立调用。涉及闭合、自交、点到网格误差的验收依赖 libigl/CGAL，无法执行时登记环境阻塞。

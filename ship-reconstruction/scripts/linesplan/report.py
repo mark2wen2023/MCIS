@@ -126,8 +126,8 @@ def loo_check(M):
                          最差点=[round(float(w[0]), 3), round(float(w[1]), 3)]))
     out = summarize(rows)
     mid = [o for o in rows if o["站"] not in (min(M.body), max(M.body))]             # 两头的站号旁边只有一侧有画了的剖面
-    out["其中中间的站号"] = dict(站号=[o["站"] for o in mid], 平均毫米=round(float(np.mean([o["平均毫米"] for o in mid])), 2),
-                              最大毫米=round(max(o["最大毫米"] for o in mid), 1))
+    out["其中中间的站号"] = dict(站号=[o["站"] for o in mid], 平均毫米=round(float(np.mean([o["平均毫米"] for o in mid])), 2) if mid else None,
+                              最大毫米=round(max(o["最大毫米"] for o in mid), 1) if mid else None)
     return out
 
 
@@ -139,7 +139,7 @@ def measure(acc, mesh, M, loo=False, acc_fn=None, acc_bl=None, N=None, rings=Non
                排水体积=displacement(rings, M.drafts, M.disp), 网格=mesh_stats(mesh),
                图线落在模型上=curve_coverage(mesh, M)[0], 光顺=fairness(rings, M.spacing, max(M.S) * M.spacing - M.spacing),
                剖面逐条=body_check(acc, M)[1])
-    if loo:
+    if loo and M.body:
         out["留一法"] = loo_check(M)
     if acc_fn is not None:
         out["型值表_对曲线"] = table_check(acc_fn, M)[0]

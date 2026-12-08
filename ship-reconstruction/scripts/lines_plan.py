@@ -101,6 +101,8 @@ def run(src, out, opts, dx, oda, bigfont=None):
     res = build(M, dx=dx)
     mesh = res["mesh"]
     rings = [(float(r[0, 0]), np.asarray(r)[:, 1:]) for r in res["rings"]]          # 搭网格时的一圈圈剖面（合并顶点以后的网格里分不出圈）
+    if res.get("dropped"):
+        rings = rings[:len(rings) - len(res["dropped"])]                            # 截掉的圈不参与量度
     acc = MeshAccess(rings, res["N"])
     q = measure(acc, mesh, M, loo=bool(opts.get("use_body")), acc_fn=None if opts.get("use_body") else ModelAccess(M),
                 acc_bl=ModelAccess(M), N=res["N"], rings=rings)
@@ -126,11 +128,11 @@ def run(src, out, opts, dx, oda, bigfont=None):
         for st, n, tv, mv, dd in table_check(acc, M, bl=False)[1]:
             w.writerow([st, n, f"{tv:.4f}", "" if mv is None else f"{mv:.4f}", "" if mv is None else f"{dd:+.1f}"])
     # ---- 门槛 ----
-    weak = []
+    weak, camber_note = [], None
     if not strong(lp):
         weak.append(f"weak_registration: 三个视图认出的线不够多（共 {strength(lp)} 条），或横剖线图没对上")
     if not M.body:
-        weak.append("no_body_sections: 横剖线图里没有对上型值表的剖面，船壳只由半宽水线图和纵剖面图拼出")
+        weak.append("no_body_sections: 横剖线图里没有对上型值表的剖面，船壳只由半宽水线图和纵剖面图拼出，没有做留一法")
     elif not opts.get("use_body"):
         weak.append("body_sections_not_used: 开关里没有打开 use_body")
     if qa.get("closed_verified") is not True:
@@ -141,10 +143,18 @@ def run(src, out, opts, dx, oda, bigfont=None):
         weak.append("stern_flat: 没有找到船尾外飘的依据，船尾按 0 号站封平")
     if M.camber is None:
         weak.append("no_camber: 图上没有梁拱的数值，甲板按平的")
+    else:
+        # 图上只有“最大梁拱”一个数；它沿船宽、沿船长怎么分布是搭法里的假设（两种分布差出来的甲板中线高度，在首尾可以有几十毫米），目前没有从图上取证
+        camber_note = '梁拱的分布是假设：开关 camber="law" 时梁拱曲线全船同一条、剖面越窄梁拱越小；"const" 时每个剖面的梁拱一样大。图上只给了最大梁拱，没有从图上取证。'
     if d.text_encoding["没解开的文字数"]:
         weak.append(f"bigfont_text_undecoded: 图上有 {d.text_encoding['没解开的文字数']} 处大字体转义文字按候选编码都解不开（{d.text_encoding['大字体转义的文字数']} 处带转义），"
                     "带中文的行表头、组表头可能没认出来；可以用 --bigfont 指定编码")
-    rec.update(assumptions=[n for n in (M.notes + lp.notes)], weak=weak)
+    fixed_notes = ["左舷按右舷的镜像：半宽水线图、横剖线图只画了一侧（通行画法），没有另外取证。"]
+    if M.stern:
+        fixed_notes.append("船尾上部外飘的形状是假设：两端的剖面按围长一一对应、中间直着连过去；分界线以下的船底是一块斜平面。图上只画了甲板边线、端线和一条斜线。")
+    if M.body:
+        fixed_notes.append("没画剖面的位置：画了的剖面与拼的剖面之差沿站号不过冲地插值；画的范围两头以外 0.1 个站内减到零；画了的剖面隔得超过 2 个站距时，中间只信拼的剖面。")
+    rec.update(assumptions=[n for n in (M.notes + lp.notes)] + fixed_notes + ([camber_note] if camber_note else []), weak=weak)
     rec["summary"] = dict(
         table_vs_mesh=dict(mean_mm=q["型值表_对网格"]["平均毫米"], max_mm=q["型值表_对网格"]["最大毫米"], cells=q["型值表_对网格"]["比了的格数"]),
         body_sections=dict(mean_mm=q["横剖线图剖面"]["平均毫米"], max_mm=q["横剖线图剖面"]["最大毫米"], within_10mm=q["横剖线图剖面"]["不到10毫米的剖面"]),
@@ -158,6 +168,11 @@ def run(src, out, opts, dx, oda, bigfont=None):
     else:
         rec["asset"] = None
         rec["assumptions"].append("网格没有通过封闭性核验，没有导出 GLB。")
+    if res.get("dropped"):
+        weak.append("degenerate_bow_truncated: 最前端有几圈退化成一条竖线（首柱处左右两舷重合），截到最后一个还是多边形的圈，最前端少了 "
+                    f"{max(res['dropped']) - min(res['dropped']):.3f} 米")
+    if res.get("apex"):
+        rec["assumptions"].append("首端缩成一个点（尖首），用顶点收口。")
     return ("partial" if weak else "complete"), rec, dict(q=q, rep=rep)
 
 

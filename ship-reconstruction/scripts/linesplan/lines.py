@@ -187,49 +187,55 @@ def frame_candidates(Y, curves, ys_cand, ref, cols, S, s_fixed=None):
                 m = has[ci] & good_ref & (V[ci] >= -1e-6)
                 if m.sum() >= 3 and np.all(V[ci][has[ci]] >= -1e-6):          # 整条线都在基准线的这一侧
                     r = V[ci][m] / ref[m]
-                    rows.append((float(np.ptp(r) / np.median(r)), float(np.median(r)), int(m.sum())))
+                    with np.errstate(invalid="ignore", divide="ignore"):
+                        rows.append((float(np.ptp(r) / np.median(r)), float(np.median(r)), int(m.sum())))
             if not rows:
                 continue
             rows.sort()
-            spread, s_t, n = rows[0]
+            scales = []                                             # 比例的候选：离散度小的线各自给出的比例，相近的（差不到 1%）并成一个
+            for spread_, s_, n_ in rows:
+                if np.isfinite(spread_) and spread_ <= 0.05 and s_ > 0 and not any(abs(s_ / c - 1) < 0.01 for c, *_ in scales):
+                    scales.append((s_, spread_))                      # 离散度算不出（比例是 0 或 nan）的线不给出候选
             if s_fixed is not None:
-                if abs(s_t / s_fixed - 1) > 0.05:
-                    continue
-                s_t = s_fixed
-            elif spread > 0.05:
-                continue
-            scale = s_t * np.nanmax(np.abs(np.where(good_ref, ref, np.nan)))
-            matches = []
-            for ci in range(len(curves)):
-                res = []
-                for role, param, col, names in cols:
-                    m = has[ci] & np.isfinite(col)
-                    if m.sum() < 2:
+                scales = [(s_fixed, scales[0][1])] if any(abs(s_fixed / c - 1) <= 0.05 for c, *_ in scales) else []
+            best = None
+            for s_t, spread in scales:
+                # 不能只信离散度最小的那一条线：平行中体里与甲板边线等比变化的线（例如平底边线）离散度是 0，给出的比例却是错的。
+                # 每个候选比例都算一遍能认出多少条线，取认出最多的。
+                scale = s_t * np.nanmax(np.abs(np.where(good_ref, ref, np.nan)))
+                matches = []
+                for ci in range(len(curves)):
+                    res = []
+                    for role, param, col, names in cols:
+                        m = has[ci] & np.isfinite(col)
+                        if m.sum() < 2:
+                            continue
+                        # 用平均残差而不是中位数：两条线大半站号重合、只有两三个站号差二三十毫米时，中位数是 0，分不出来
+                        e = float(np.mean(np.abs(V[ci][m] - s_t * col[m]))) / scale
+                        res.append((e, role, param, int(m.sum()), names, m))
+                    if not res:
                         continue
-                    # 用平均残差而不是中位数：两条线大半站号重合、只有两三个站号差二三十毫米时，中位数是 0，分不出来
-                    e = float(np.mean(np.abs(V[ci][m] - s_t * col[m]))) / scale
-                    res.append((e, role, param, int(m.sum()), names, m))
-                if not res:
-                    continue
-                res.sort(key=lambda r: r[0])
-                e, role, param, k, names, m0 = res[0]
-                col0 = colmap[(role, param)]
-                names, second = list(names), None
-                for e2, role2, param2, k2, names2, m2 in res[1:]:
-                    # 在这条线经过的站号上，数值与最像的那列相同的列也算同一个身份（例如船尾的船底线和最靠中线的纵剖线是同一条线，
-                    # 两列在那里数值一样）；数值不同的列里最像的才是“第二像”
-                    both = m0 & m2
-                    if both.sum() >= 2 and np.all(np.abs(colmap[(role2, param2)][both] - col0[both]) <= 0.001 * scale):
-                        names += names2
-                    else:
-                        second = e2
-                        break
-                ok = e < MATCH_TOL and (second is None or second / max(e, 1e-12) >= MATCH_MARGIN)
-                matches.append(dict(ci=ci, role=role, param=param, resid=e, second=second, ok=bool(ok), n=k, names=names))
-            n_ok = sum(m["ok"] for m in matches)
-            if n_ok >= 2:
-                out.append(dict(y=float(yc), sign=sign, s_t=s_t, n=n_ok, spread=spread,
-                                resid=float(np.mean([m["resid"] for m in matches if m["ok"]])), matches=matches))
+                    res.sort(key=lambda r: r[0])
+                    e, role, param, k, names, m0 = res[0]
+                    col0 = colmap[(role, param)]
+                    names, second = list(names), None
+                    for e2, role2, param2, k2, names2, m2 in res[1:]:
+                        # 在这条线经过的站号上，数值与最像的那列相同的列也算同一个身份（例如船尾的船底线和最靠中线的纵剖线是同一条线，
+                        # 两列在那里数值一样）；数值不同的列里最像的才是“第二像”
+                        both = m0 & m2
+                        if both.sum() >= 2 and np.all(np.abs(colmap[(role2, param2)][both] - col0[both]) <= 0.001 * scale):
+                            names += names2
+                        else:
+                            second = e2
+                            break
+                    ok = e < MATCH_TOL and (second is None or second / max(e, 1e-12) >= MATCH_MARGIN)
+                    matches.append(dict(ci=ci, role=role, param=param, resid=e, second=second, ok=bool(ok), n=k, names=names))
+                n_ok = sum(m["ok"] for m in matches)
+                if n_ok >= 2 and (best is None or (n_ok, -float(np.mean([m["resid"] for m in matches if m["ok"]]))) > (best["n"], -best["resid"])):
+                    best = dict(y=float(yc), sign=sign, s_t=s_t, n=n_ok, spread=spread,
+                                resid=float(np.mean([m["resid"] for m in matches if m["ok"]])), matches=matches)
+            if best is not None:
+                out.append(best)
     out.sort(key=lambda h: (-h["n"], h["resid"]))
     return out
 
@@ -340,7 +346,14 @@ def _analyze_in_frame(ot, d, frame):
     plan, prof = lp.plan, lp.prof
     Bmax = lp.s_t * np.nanmax(lp.along(S, "deck_y")); Hmax = lp.s_t * np.nanmax(deck_z)
     in_band = lambda c, y0, dy: (lambda lo_, hi_: c.ymin >= lo_ - 1e-6 and c.ymax <= hi_ + 1e-6)(*sorted((y0, y0 + dy)))
-    body_curves = [c for c in lp.curves if not in_band(c, plan["y"], plan["sign"] * Bmax * 1.15) and not in_band(c, prof["y"], prof["sign"] * Hmax * 1.15)]
+    side = [c for c in lp.curves if c.handle in lp.matches]                 # 已经认出的半宽水线图、纵剖面图的线
+    sx_min = min([c.xmin for c in side] + [float(lp.lattice.x(S[0]))])
+    sx_max = max([c.xmax for c in side] + [float(lp.lattice.x(S[-1]))])
+    # 候选的剖面：两条带（半宽水线图、纵剖面图的高度范围）都不在的曲线；或者在带里、但整个落在侧视图已认出的那些线的前后之外的
+    # （横剖面图紧挨着纵剖面图画的时候，它的高度范围和纵剖面图重合，光看高度分不出来）
+    body_curves = [c for c in lp.curves if c.handle not in lp.matches
+                   and (c.xmin > sx_max + 1e-6 or c.xmax < sx_min - 1e-6
+                        or (not in_band(c, plan["y"], plan["sign"] * Bmax * 1.15) and not in_band(c, prof["y"], prof["sign"] * Hmax * 1.15)))]
     wl = sorted({p for (st, r, p) in ot.cells if r == "wl" and p is not None})
     def tv(s, z):
         c = ot.get(s, "wl", z)
