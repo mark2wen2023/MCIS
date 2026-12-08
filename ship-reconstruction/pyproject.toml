@@ -14,7 +14,7 @@ ship-reconstruction = "ship_reconstruction_skill.entrypoint:main"
 
 [tool.setuptools]
 package-dir = {ship_reconstruction_skill = "."}
-packages = ["ship_reconstruction_skill", "ship_reconstruction_skill.scripts", "ship_reconstruction_skill.scripts.core", "ship_reconstruction_skill.scripts.s2lib", "ship_reconstruction_skill.scripts.s4lib", "ship_reconstruction_skill.scripts.s6_equipment"]
+packages = ["ship_reconstruction_skill", "ship_reconstruction_skill.scripts", "ship_reconstruction_skill.scripts.core", "ship_reconstruction_skill.scripts.s2lib", "ship_reconstruction_skill.scripts.s4lib", "ship_reconstruction_skill.scripts.s6_equipment", "ship_reconstruction_skill.scripts.linesplan"]
 include-package-data = false
 
 [tool.setuptools.dynamic]

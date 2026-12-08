@@ -1,0 +1,842 @@
+"""从“已经认出身份的型线图”搭船壳。不含船名、句柄、坐标、站距常数；船体坐标一律是米。
+
+与 v0 试做相比，这里每一条线都按“身份”取（LinesPlan 的识别结果），不按句柄取：
+  半宽水线图：各条水线、平底边线、甲板边线的半宽；纵剖面图：船底线、各条纵剖线、甲板边线高度、折角线、首柱一带、船尾一带。
+  同一身份分成几段的（例如一条水线的船尾半段和船首半段），两段之间没有画线的地方按两端的值线性接上。
+版本开关（opts）：
+  bilge_keel 船底不在基线上（抬高了）的站也补舭部圆角。v0、v1 只在船底正好在基线上时才补，其余站用直线连过去（v1b 起改掉）
+  use_body  横剖线图里画了的剖面用进来：拼出的剖面在一组“特征高度”上按“画了的剖面与它的差”修正，差沿站号不过冲地插值（v2 起）；
+            画了的剖面停在折角线上的，拼的剖面就截到折角线为止，折角线以上那段照拼的剖面
+  ring_n    每一圈上半剖面的点数（v0、v1 是 48；v2 起加倍，舭部圆弧在网格上才量得准）
+  fair_mm   光顺（v3）：每一圈同一位置上的点沿船长连成纵向线，做局部平滑（左右相邻各 1/4、自己 1/2，反复做），
+            任何一点离光顺前的位置都不超过这么多毫米（硬限）；两端的圈不动
+  dense     剖面折线先按直线加密再顺成曲线。不加密时，折角处（折角线、舭部起点）的三次曲线会向外鼓出几厘米到十几厘米（v0、v1 的做法，v2 起改掉）
+  stern     补船尾上部外飘：0 号站分界线以上的部分向船尾伸到端线（v2 起）
+  camber    "const" 每个剖面的梁拱一样大（v0、v1）；"law" 梁拱曲线全船同一条，剖面越窄梁拱越小（v2 起）
+"""
+import math
+import re
+from collections import defaultdict
+
+import numpy as np
+import trimesh
+from scipy.interpolate import PchipInterpolator
+from shapely import constrained_delaunay_triangles
+from shapely.geometry import Polygon
+
+from .lines import TO_M, pair_labels
+from .table import FRAMES
+
+P_RADIUS = re.compile(r"^[Rr](\d+(?:\.\d+)?)$")
+P_KNUCKLE = re.compile(r"折角|[Kk]nuckle")
+P_DISP = re.compile(r"([A-Za-z])\s*级\s*[:：]?\s*Vk\s*=\s*(\d+(?:\.\d+)?)\s*[tT]")
+P_DRAFT = re.compile(r"([A-Za-z])\s*级\s*[:：]?\s*d\s*=\s*(\d+(?:\.\d+)?)\s*m", re.I)
+ROLE_NAME = {("plan", "wl"): "水线（半宽水线图）", ("plan", "bl"): "平底边线（半宽水线图）", ("plan", "deck_y"): "甲板边线半宽（半宽水线图）",
+             ("prof", "bottom"): "船底线（纵剖面图）", ("prof", "buttock"): "纵剖线（纵剖面图）", ("prof", "deck_z"): "甲板边线高度（纵剖面图）"}
+NT = 200                                                 # 比较两条剖面曲线时各取多少个点
+
+
+class Fn:
+    """图上一条线：自变量 a（x 或 z）、因变量 b，按单调的 a 插值，不过冲。"""
+    def __init__(self, a, b, handle="", name=""):
+        a, b = np.asarray(a, float), np.asarray(b, float)
+        o = np.argsort(a, kind="stable"); a, b = a[o], b[o]
+        a, idx = np.unique(np.round(a, 6), return_index=True); b = b[idx]
+        self.a, self.b, self.handle, self.name = a, b, handle, name
+        self.lo, self.hi = float(a[0]), float(a[-1])
+        self.f = PchipInterpolator(a, b) if len(a) >= 3 else (lambda q, a=a, b=b: np.interp(q, a, b))
+
+    def has(self, q, eps=1e-9):
+        return self.lo - eps <= q <= self.hi + eps
+
+    def __call__(self, q):
+        return float(self.f(min(max(q, self.lo), self.hi)))
+
+    @property
+    def flat(self):
+        return self.hi - self.lo < 1e-6
+
+    def __repr__(self):
+        return f"Fn({self.name} {self.handle} x {self.lo:.3f}–{self.hi:.3f})"
+
+
+class Pieces:
+    """同一个身份的几段线。段与段之间若没有线，按两端的值线性接上；两头以外没有。"""
+    def __init__(self, fns=()):
+        self.fns = sorted([f for f in fns if not f.flat], key=lambda f: f.lo)
+
+    def raw(self, x):
+        """图上正好有一段画到了 x：返回 (值, 那一段)；没有就返回 (None, None)。"""
+        for f in self.fns:
+            if f.has(x, 1e-3):                               # 端点差 1 毫米以内也算画到了
+                return f(x), f
+        return None, None
+
+    def __call__(self, x):
+        for f in self.fns:
+            if f.has(x, 1e-3):
+                return f(x), f"{f.name}（图上画的线 {f.handle}）"
+        for f, g in zip(self.fns, self.fns[1:]):
+            if f.hi < x < g.lo:
+                t = (x - f.hi) / (g.lo - f.hi)
+                return f(f.hi) + t * (g(g.lo) - f(f.hi)), f"{f.name}（两段之间按两端的值线性接上）"
+        return None, None
+
+    @property
+    def lo(self):
+        return self.fns[0].lo if self.fns else None
+
+    @property
+    def hi(self):
+        return self.fns[-1].hi if self.fns else None
+
+
+EMPTY = Pieces()
+
+
+class Model:
+    def __init__(self, lp, d, units_per_m, opts=None):
+        self.lp, self.d, self.opts, self.notes = lp, d, dict(opts or {}), []
+        self.k = float(units_per_m)
+        by = {c.handle: c for c in lp.curves}
+        R = defaultdict(list)
+        for h, m in lp.matches.items():
+            x, v = self._ship(by[h], m["view"])
+            for role, param in (m.get("names") or [(m["role"], m["param"])]):
+                R[(m["view"], role, self._m(param) if role in ("wl", "buttock") else param)].append(Fn(x, v, h, ROLE_NAME.get((m["view"], role), role)))
+        self.R = {k: Pieces(v) for k, v in R.items()}
+        ot = lp.ot
+        self.S = np.array(sorted(ot.stations()), float)
+        self.spacing = abs(lp.lattice.d) / self.k
+        u = lp.s_t / self.k                                   # 型值表的数字 → 米
+        self.table = {(st, r, p): v[0] * u for (st, r, p), v in ot.cells.items() if v[0] is not None}
+        self._u = u
+        self.buttocks = sorted({self._m(p) for (st, r, p) in self.table if r == "buttock"})   # 纵剖线的半宽、水线的高度（米）
+        self.wls = sorted({self._m(p) for (st, r, p) in self.table if r == "wl"})
+        self.pairs = {n: (v, un) for n, v, un, _ in pair_labels(lp.fd.texts)}
+        self.camber = self._length("最大梁拱", "梁拱")
+        self.breadth = self._length("船宽", "型宽")
+        self.depth = self._length("型深")
+        self.sheer = dict(fwd=self._length("艏舷弧"), aft=self._length("艉舷弧"))
+        self.bmax = max(v for (st, r, p), v in self.table.items() if r == "deck_y")
+        self.body = self._body_sections(by)
+        self.bilge_r, self.bilge_src = self._bilge_radius(d)
+        self._classify_extras(d)
+        self._set_ends()
+        self._attach_stern_deck()
+        tips = [f.hi for (v, r, p), ps in self.R.items() for f in ps.fns if v == "plan" and r == "deck_y"]
+        self.x_tip = max(tips + [f.hi for f in self.bow_chain] + [f.hi for f in self.bow_plan] + [e["x"] for e in self.edges_plan])
+        self.disp = {m.group(1): float(m.group(2)) for t in lp.fd.texts for m in P_DISP.finditer(t["text"].replace(" ", ""))}
+        self.drafts = {m.group(1).upper(): float(m.group(2)) for t in lp.fd.texts for m in P_DRAFT.finditer(t["text"].replace(" ", ""))}
+        self.stern = self._stern()
+        self.x_aft = self.stern["x_aft"] if self.stern else 0.0
+        self._fuse, self._resid = {}, {}
+
+    def _m(self, p):
+        """型值表里的一个数（纵剖线的半宽、水线的高度）→ 米。身份里的参数一律用这个换算，查表才对得上。"""
+        v = p * self.lp.s_t / self.k
+        return round(v, 3) if abs(v - round(v, 3)) < 5e-4 else round(v, 4)      # 水线、纵剖线是按整毫米画的格子线：差不到半毫米就取整毫米
+
+    def _ship(self, c, view):
+        lp = self.lp
+        x = (c.pts[:, 0] - lp.lattice.x0) / self.k
+        base = lp.plan if view == "plan" else lp.prof
+        return x, base["sign"] * (c.pts[:, 1] - base["y"]) / self.k
+
+    def _length(self, *names):
+        """图上“项目: 数值单位”写的长度，换成米。没写单位时：小于 10 当米，否则当型值表的单位，并在备注里说明。"""
+        for n in names:
+            if n in self.pairs:
+                v, un = self.pairs[n]
+                if un:
+                    return v * TO_M[un]
+                self.notes.append(f"图上“{n}”写的是 {v:g}，没写单位，按{'米' if v < 10 else '型值表的单位'}理解。")
+                return v if v < 10 else v * self.lp.s_t / self.k
+        return None
+
+    def _body_sections(self, by):
+        out = {}
+        if not self.lp.body:
+            return out
+        for sg, b in self.lp.body.items():
+            for st, h, resid in b["rows"]:
+                c = by.get(h)
+                if c is None:
+                    continue
+                z = b["zsign"] * (c.pts[:, 1] - b["y"]) / self.k
+                y = np.abs(sg * (c.pts[:, 0] - b["x"])) / self.k
+                P = np.column_stack([y, z])                        # 按曲线原来的走向：从船中线一路向外到上端点
+                if abs(P[0, 0]) > abs(P[-1, 0]):
+                    P = P[::-1]
+                out[st] = dict(P=P, handle=h, side=sg, resid=resid, zmin=float(z.min()), zmax=float(P[-1, 1]), ymax=float(y.max()))
+        return out
+
+    def _bilge_radius(self, d):
+        """舭部圆弧半径（米）。依据按可靠程度排：① 图上的半径标注（文字是“R 数字”，圆心落在横剖线图里）；
+        ② 横剖线图里画的圆弧；③ 对画出来的剖面靠近船底的一段拟合圆。都没有就返回 None（按四分之一椭圆弧假设）。"""
+        if not self.lp.body:
+            return None, "没有认出横剖线图"
+        vals = defaultdict(list)
+        f = FRAMES[self.lp.frame]
+        def in_body(x, dz):                                   # 图纸坐标换到当前坐标架后，是否落在横剖线图的基线附近
+            return abs(x - b["x"]) / self.k <= 1.05 * self.bmax and -0.3 <= dz <= 1.6
+        for dm in d.dims:
+            if dm["dimtype"] == 4 and dm["p1"] and dm["measurement"] and P_RADIUS.match((dm["text"] or "").replace(" ", "")):
+                for b in self.lp.body.values():
+                    x, y = f(*dm["p1"])
+                    if in_body(x, b["zsign"] * (y - b["y"]) / self.k):
+                        vals["图上半径标注 " + dm["text"].replace(" ", "")].append(float(dm["measurement"]) / self.k)
+                        break
+        if not vals:
+            raw = {c["handle"]: c["entity"] for c in d.curves}
+            for c in self.lp.fd.curves:
+                e = raw.get(c["handle"])
+                if c["type"] != "ARC" or e is None:
+                    continue
+                p = c["pts"]
+                for b in self.lp.body.values():
+                    if all(in_body(x, b["zsign"] * (y - b["y"]) / self.k) for x, y in zip(p[:, 0], p[:, 1])):
+                        vals["横剖线图里画的圆弧 " + c["handle"]].append(float(e.dxf.radius) / self.k)
+                        break
+        if vals:
+            how, v = max(vals.items(), key=lambda kv: len(kv[1]))
+            if max(max(vv) for vv in vals.values()) - min(min(vv) for vv in vals.values()) > 0.02 * np.median(v):
+                self.notes.append(f"舭部半径的几处依据不一致：{ {k: sorted(set(round(x, 4) for x in vv)) for k, vv in vals.items()} }")
+            return float(np.median(v)), how
+        self.notes.append("图上没有找到舭部半径的依据（没有半径标注、没有圆弧）：舭部按四分之一椭圆弧假设。")
+        return None, None
+
+    def _classify_extras(self, d):
+        """给没对上型值表任何一列、但属于船体的线定身份：折角线、首柱一带、船尾一带、首尾端的横线。"""
+        lp = self.lp
+        self.knuckle, self.bow_chain, self.stern_lines, self.stern_plan, self.bow_plan = [], [], [], [], []
+        self.edges_prof, self.edges_plan, self.extra_log = [], [], []
+        known = set(lp.matches) | ({h for b in lp.body.values() for h in b["handles"]} if lp.body else set())
+        texts = lp.fd.texts
+        u = lp.fd.scale
+        def near_txt(c, pat):
+            mx, my = (c.xmin + c.xmax) / 2, (c.ymin + c.ymax) / 2
+            return any(pat.search(t["text"]) and math.hypot(t["x"] - mx, t["y"] - my) < 3.0 * u for t in texts)
+        def by_leader(c, pat):
+            """有一条引线：一端在写着 pat 的文字旁边，另一端落在这条线上。"""
+            for t in texts:
+                if not pat.search(t["text"]):
+                    continue
+                for a, b, h in lp.fd.dlines:
+                    if math.hypot(t["x"] - a[0], t["y"] - a[1]) < 1.5 * u and np.min(np.hypot(c.pts[:, 0] - b[0], c.pts[:, 1] - b[1])) < 1.5 * u:
+                        return True
+                    if math.hypot(t["x"] - b[0], t["y"] - b[1]) < 1.5 * u and np.min(np.hypot(c.pts[:, 0] - a[0], c.pts[:, 1] - a[1])) < 1.5 * u:
+                        return True
+            return False
+        def is_leader(c):
+            return c.type == "LINE" and any(math.hypot(t["x"] - p[0], t["y"] - p[1]) < 1.2 * u for p in (c.pts[0], c.pts[-1]) for t in texts)
+        pl, pr = lp.plan, lp.prof
+        Bm, Hm = self.bmax * self.k, max(v for (st, r, p), v in self.table.items() if r == "deck_z") * self.k      # 图纸单位
+        flat = lambda c: c.xmax - c.xmin < 1e-6 * max(1.0, Bm) or c.ymax - c.ymin < 1e-6 * max(1.0, Bm)      # 横平竖直的直线
+        in_prof = lambda c: (lambda lo, hi: c.ymin >= lo - 1e-6 and c.ymax <= hi + 1e-6)(*sorted((pr["y"], pr["y"] + pr["sign"] * Hm * 1.15)))
+        in_plan = lambda c: (lambda lo, hi: c.ymin >= lo - 1e-6 and c.ymax <= hi + 1e-6)(*sorted((pl["y"], pl["y"] + pl["sign"] * Bm * 1.15)))
+        x0, dl = lp.lattice.x0, lp.lattice.d
+        s_last = max(self.S)
+        for c in lp.curves:
+            if c.handle in known or c.len < 0.08 * abs(dl) or is_leader(c):      # 引线（一端连着说明文字的短线）不是船体的线
+                continue
+            if in_prof(c):
+                xx, zz = self._ship(c, "prof")
+                if flat(c):
+                    if c.xmax <= x0 + 0.01 * abs(dl) and not is_leader(c):
+                        self._add(self.edges_prof, dict(x=float(xx[0]), z0=float(zz.min()), z1=float(zz.max()), handle=c.handle), c, "位置", "船尾端线（纵剖面图里 0 号站以后的竖线）")
+                elif near_txt(c, P_KNUCKLE) or by_leader(c, P_KNUCKLE):
+                    self._add(self.knuckle, Fn(xx, zz, c.handle, "折角线"), c, "文字", "折角线（旁边写着“折角线”或有引线指过来）")
+                elif self._on_knuckle(xx, zz) >= 2:
+                    self._add(self.knuckle, Fn(xx, zz, c.handle, "折角线"), c, "几何", "折角线（船首几个剖面的上端点都落在它上面）")
+                elif c.xmin >= lp.lattice.x(s_last - 4) and not is_leader(c):
+                    self._add(self.bow_chain, Fn(xx, zz, c.handle, "首柱一带"), c, "位置", "首柱一带（纵剖面图里最靠前的线）")
+                elif c.xmax <= x0 + 0.01 * abs(dl) and not is_leader(c):
+                    self._add(self.stern_lines, Fn(xx, zz, c.handle, "船尾"), c, "位置", "船尾（纵剖面图里 0 号站以后的线）")
+            elif in_plan(c) and not is_leader(c):
+                xx, yy = self._ship(c, "plan")
+                if flat(c):
+                    if abs(min(abs(yy))) <= 0.02 * self.bmax and c.len >= 0.5 * Bm:
+                        self._add(self.edges_plan, dict(x=float(xx[0]), y0=float(yy.min()), y1=float(yy.max()), handle=c.handle), c, "位置", "首尾端的横线（半宽水线图里从船中线画到甲板边线的竖线）")
+                elif c.xmax <= x0 + 0.01 * abs(dl):
+                    self._add(self.stern_plan, Fn(xx, yy, c.handle, "船尾"), c, "位置", "船尾（半宽水线图里 0 号站以后的线）")
+                elif c.xmin >= lp.lattice.x(s_last) - 0.01 * abs(dl):
+                    self._add(self.bow_plan, Fn(xx, yy, c.handle, "船首"), c, "位置", "船首（半宽水线图里最靠前的线）")
+
+    def _set_ends(self):
+        """首尾两端的横线：所有与型值表对上了的半宽水线图曲线都没有伸到它外面的那种。船中间也会有不伸出去的横线，不算。"""
+        lo = min([f.lo for (v, r, p), ps in self.R.items() for f in ps.fns if v == "plan"] or [0.0])
+        hi = max([f.hi for (v, r, p), ps in self.R.items() for f in ps.fns if v == "plan"] or [0.0])
+        self.ends = dict(aft=[e for e in self.edges_plan if e["x"] < lo - 1e-3], fore=[e for e in self.edges_plan if e["x"] > hi - 1e-3])
+        for e in self.edges_plan:
+            if lo - 1e-3 <= e["x"] <= hi - 1e-3:
+                self.notes.append(f"半宽水线图里 x={e['x']:.2f} 米处有一条从船中线画出去的横线，不在首尾两端，没有当作端线用。")
+
+    def _attach_stern_deck(self):
+        """半宽水线图里 0 号站以后的线，如果它在 0 号站处的半宽与甲板边线相同，就是甲板边线的船尾一段。"""
+        ps = self.R.get(("plan", "deck_y", None))
+        y0 = ps(0.0)[0] if ps else None
+        for f in self.stern_plan:
+            if y0 is not None and f.has(0.0, 1e-3) and abs(f(0.0) - y0) < 0.01 * self.bmax:
+                f.name = "甲板边线半宽（船尾一段）"
+                self.R[("plan", "deck_y", None)] = Pieces(ps.fns + [f])
+                self.notes.append(f"半宽水线图里 0 号站以后的线 {f.handle}：在 0 号站处半宽 {f(0.0):.3f} 米，与甲板边线相同，按甲板边线的船尾一段用。")
+                ps = self.R[("plan", "deck_y", None)]
+
+    def _add(self, lst, item, c, how, what):
+        lst.append(item)
+        self.extra_log.append(dict(handle=c.handle, type=c.type, what=what, how=how))
+
+    def _on_knuckle(self, xx, zz):
+        """船首一侧画了的剖面，有几个的上端点落在这条线上。"""
+        f = Fn(xx, zz)
+        return sum(1 for st, b in self.body.items() if st > max(self.S) - 4 and f.has(st * self.spacing, 1e-6) and abs(f(st * self.spacing) - b["zmax"]) < 0.03)
+
+    def _stern(self):
+        """船尾上部外飘的依据（都是图上画的线）：
+        半宽水线图里 0 号站以后的端部横线 → 船尾端线的位置 x_aft、半宽；
+        纵剖面图里从 0 号站斜向船尾、落在端线上的线 → 0 号站的分界线高度 zc0、端线上的高度 zcT；
+        纵剖面图里甲板边线在 x_aft 处的高度 zdT；半宽水线图里甲板边线在 x_aft 处的半宽 ydT。"""
+        aft = self.ends["aft"]
+        if not aft:
+            self.notes.append("半宽水线图里 0 号站以后没有端部横线：船尾按 0 号站封平。")
+            return None
+        x_aft = min(e["x"] for e in aft)
+        y_end = max(e["y1"] for e in aft if abs(e["x"] - x_aft) < 1e-3)
+        eps = 1e-3
+        rake = [f for f in self.stern_lines if f.has(0.0, eps) and f.has(x_aft, eps)]
+        if not rake:
+            self.notes.append("纵剖面图里没有从 0 号站斜向船尾端线的线：不知道船尾上部从哪里开始外飘，船尾按 0 号站封平。")
+            return None
+        ydT, zdT = self.deck(x_aft)
+        if ydT is None:
+            for f in self.stern_plan:
+                if f.has(x_aft, eps):
+                    ydT = f(x_aft)
+        if ydT is None or zdT is None:
+            self.notes.append("船尾端线处的甲板边线（半宽或高度）图上没有画到：船尾按 0 号站封平。")
+            return None
+        return dict(x_aft=x_aft, zc0=rake[0](0.0), zcT=rake[0](x_aft), ydT=ydT, zdT=zdT, y_end=y_end,
+                    rake=rake[0].handle, edge=[e["handle"] for e in aft if abs(e["x"] - x_aft) < 1e-3])
+
+    # ---- 各条线在 x 处的值（米） ----
+    def _stem_chain(self):
+        """首柱一带的线里，从船底线的前端往前一条条接得上的那些（首柱、首柱头）。接得上 = 端点相接，或者起点与前一端的
+        高度相同、位置更靠前（中间是平的船底，图上没有另外画线）。接不上的可能是没认出来的别的线（例如没认出文字的折角线），不当船底用。
+        没有认出船底线时只能把首柱一带全都当候选，并在备注里说明。"""
+        if getattr(self, "_stem", None) is None:
+            bot = self.R.get(("prof", "bottom", None), EMPTY).fns
+            chain = []
+            if bot:
+                tol = 0.01 * self.spacing
+                end = (bot[-1].hi, float(bot[-1](bot[-1].hi)))          # 最靠前的一段船底线的前端
+                rest = list(self.bow_chain)
+                while True:
+                    hit = nxt = None
+                    for f in sorted(rest, key=lambda f: f.lo):            # 先试最靠后的那条
+                        e0, e1 = (f.lo, float(f(f.lo))), (f.hi, float(f(f.hi)))
+                        for e, other in ((e0, e1), (e1, e0)):
+                            if math.hypot(e[0] - end[0], e[1] - end[1]) < tol or (abs(e[1] - end[1]) < tol and e[0] >= end[0] - tol):
+                                hit, nxt = f, other
+                                break
+                        if hit is not None:
+                            break
+                    if hit is None:
+                        break
+                    chain.append(hit)
+                    rest.remove(hit)
+                    end = nxt
+            else:
+                chain = list(self.bow_chain)
+                if chain:
+                    self.notes.append("没有认出纵剖面图里的船底线：首柱一带的线全部当作船底的候选。")
+            self._stem = chain
+        return self._stem
+
+    def keel(self, x):
+        c = [f(x) for f in self.R.get(("prof", "bottom", None), EMPTY).fns if f.has(x, 1e-3)]
+        c += [f(x) for f in self._stem_chain() if f.has(x, 1e-3)]
+        return max(0.0, min(c)) if c else 0.0
+
+    def beyond(self, x):
+        """x 是否在最后一个站号以外（首柱头那一段）。"""
+        return x > self.S[-1] * self.spacing + 1e-9
+
+    def buttock(self, yb, x):
+        """纵剖线 y=yb 在 x 处的高度。图上画了的那一段用图上的值；两段之间平底还延伸到这个宽度的地方就是船底；
+        画的范围以外没有这个点（例如首柱前面）。最后一个站号以外不抬高到船底线：首柱头端面上，各条纵剖线的端点比船中线上的首柱顶点低。"""
+        ps = self.R.get(("prof", "buttock", yb))
+        if ps is None:
+            return None
+        v, _ = ps.raw(x)
+        if v is not None:
+            return v if self.beyond(x) else max(v, self.keel(x))
+        bl = self.bl(x)[0]
+        if bl is not None and bl >= yb - 1e-6:
+            return self.keel(x)
+        before = [f for f in ps.fns if f.hi < x]
+        after = [f for f in ps.fns if f.lo > x]
+        if before and after:
+            a, b = before[-1], after[0]
+            x1 = a.hi
+            while x1 < b.lo and (self.bl(x1)[0] or 0.0) >= yb - 1e-6:      # 平底边线收到这个宽度以内的位置
+                x1 += 0.01 * self.spacing
+            x1 = min(x1, b.lo)
+            t = (x - x1) / max(b.lo - x1, 1e-9)
+            return self.keel(x1) + t * (b(b.lo) - self.keel(x1))
+        return None
+
+    def wl(self, z, x):
+        return self.R.get(("plan", "wl", z), EMPTY)(x)[0]
+
+    def deck(self, x):
+        return self.R.get(("plan", "deck_y", None), EMPTY)(x)[0], self.R.get(("prof", "deck_z", None), EMPTY)(x)[0]
+
+    def bl(self, x):
+        return self.R.get(("plan", "bl", None), EMPTY)(x)
+
+    def knuckle_z(self, x):
+        for f in self.knuckle:
+            if f.has(x, 1e-3):
+                return f(x)
+        return None
+
+    # ---- 剖面 ----
+    def _bilge(self, pts, x, bl):
+        """平底与船侧之间的圆角（平底边线 → 最低一条水线）。只在没有别的点覆盖这一段时才加。
+        v0、v1（bilge_keel 关着）：最靠外的纵剖线落在平底边线以外就不加；而且只有船底正好在基线上才认得出平底。
+        bilge_keel 打开：只要有平底边线、最低一条水线又在它上面就加（船底抬高了几厘米的站也加；纵剖线落在平底上不算“覆盖”了圆角），
+        否则船底抬高的站和它旁边的位置一个有圆角一个没有，拼出来的剖面沿船长是断的。"""
+        if not self.wls:
+            return
+        z1 = self.wls[0]
+        y1 = self.wl(z1, x)
+        z0 = self.keel(x) if self.opts.get("bilge_keel") else 0.0
+        if y1 is None or y1 <= bl + 1e-6 or z1 <= z0 + 1e-6:
+            return
+        r = self.bilge_r
+        if not self.opts.get("bilge_keel"):
+            tol = 1e-6
+            flat = all(self.buttock(yb, x) is not None and abs(self.buttock(yb, x)) <= tol for yb in self.buttocks)
+            if not flat or any(yb >= bl - 1e-6 for yb in self.buttocks):
+                return
+            if r is not None and abs((y1 - bl) - r) < 0.06 * r and z1 >= r - 0.06 * r:
+                for t in np.linspace(0, 1, 9)[1:-1]:
+                    pts.append((y1 - r + r * math.sin(t * math.pi / 2), r * (1 - math.cos(t * math.pi / 2)), f"舭部圆弧 R{r * 1000:g}（{self.bilge_src}）"))
+            else:
+                for t in np.linspace(0, 1, 8)[1:-1]:
+                    pts.append((bl + (y1 - bl) * math.sin(t * math.pi / 2), z1 * (1 - math.cos(t * math.pi / 2)), "假设：舭部是四分之一椭圆弧"))
+            return
+        if r is not None and abs((y1 - bl) - r) < 0.06 * r and z1 - z0 >= r - 0.06 * r:
+            for t in np.linspace(0, 1, 9)[1:-1]:
+                pts.append((y1 - r + r * math.sin(t * math.pi / 2), z0 + r * (1 - math.cos(t * math.pi / 2)), f"舭部圆弧 R{r * 1000:g}（{self.bilge_src}）"))
+        else:
+            for t in np.linspace(0, 1, 8)[1:-1]:
+                pts.append((bl + (y1 - bl) * math.sin(t * math.pi / 2), z0 + (z1 - z0) * (1 - math.cos(t * math.pi / 2)), "假设：舭部是四分之一椭圆弧"))
+
+    def half_section(self, x):
+        """x 处的右舷半剖面：从船中线的船底点到甲板边线的折线，每点带来源。只用半宽水线图和纵剖面图。"""
+        zb = self.keel(x)
+        pts = [(0.0, zb, "船底线")]
+        for yb in self.buttocks:
+            z = self.buttock(yb, x)
+            if z is not None:
+                pts.append((yb, z, f"{yb * 1000:.4g} 毫米纵剖线"))
+        bl, src = self.bl(x)
+        if bl is not None and bl > 1e-6:
+            pts.append((bl, zb, src))
+            self._bilge(pts, x, bl)
+        for z in self.wls:
+            y = self.wl(z, x)
+            if y is not None and z > zb + 1e-6:
+                pts.append((y, z, f"{z * 1000:.4g} 毫米水线"))
+        yd, zd = self.deck(x)
+        if yd is None or zd is None:
+            return None
+        end = self.beyond(x)
+        zk = self.knuckle_z(x)
+        if zk is not None and zk < zd - 1e-4 and (end or zk > zb):
+            pts.append((yd, zk, "折角线"))
+        pts.append((yd, zd, "主甲板边线"))
+        pts.sort(key=lambda p: (round(p[0], 6), p[1]))
+        out = []
+        for p in pts:
+            if out and abs(p[0] - out[-1][0]) < 1e-4 and abs(p[1] - out[-1][1]) < 1e-4:
+                continue
+            if not end and out and p[1] < out[-1][1] - 1e-9:   # 从船底向外走，高度应该不降低；数据小矛盾处取不降低（首柱头那一段除外）
+                p = (p[0], out[-1][1], p[2] + "（高度取不降低）")
+            out.append(p)
+        return out
+
+    # ---- 把横剖线图里画的剖面用进来 ----
+    def _feats(self, x, ztop=None):
+        """x 处剖面的一组“特征高度”（米）：船底、舭部（船底到最低一条水线）十六等分、各条水线、上部（最高一条水线到上端点）十六等分、上端点。
+        每个特征高度在各站都有同样的含义，画了的剖面与拼出的剖面在这些高度上的半宽之差才能沿站号传递。"""
+        zb = self.keel(x)
+        if ztop is None:
+            sec = self.half_section(x)
+            if sec is None:
+                return None
+            ztop = sec[-1][1]
+        wl = [z for z in self.wls if zb + 1e-3 < z < ztop - 1e-3]
+        low = wl[0] if wl else zb + 0.25 * (ztop - zb)
+        high = wl[-1] if wl else ztop - 0.25 * (ztop - zb)
+        f8 = np.linspace(0, 1, 17)[1:-1]
+        return zb, ztop, np.concatenate([[zb], zb + f8 * (low - zb), self.wls, high + f8 * (ztop - high), [ztop]])
+
+    def _top_kind(self, st):
+        """画了的剖面截到哪儿为止：上端点落在折角线上的是 "knuckle"，落在甲板边线上的是 "deck"。"""
+        b = self.body[st]
+        x = st * self.spacing
+        zk, zd = self.knuckle_z(x), self.deck(x)[1]
+        return "knuckle" if (zk is not None and zd is not None and zk < zd - 0.01 and abs(b["zmax"] - zk) < 0.02) else "deck"
+
+    def _top_z(self, x, kind):
+        """拼出的剖面上与画的上端点相对应的高度：甲板边线的高度，或者折角线的高度（这里没有折角线就用甲板边线）。"""
+        zk = self.knuckle_z(x) if kind == "knuckle" else None
+        return zk if zk is not None else self.deck(x)[1]
+
+    def _delta(self, st):
+        """画了的剖面与拼出的剖面（截到画的上端点所在的那条线为止）在各特征高度上的半宽之差。
+        上端点的高度取图上的甲板边线或折角线（不拿各站画的上端点高度去插值：船首几个剖面停在折角线上、比甲板边线低 0.25 米，
+        插出来的高度会鼓到甲板边线以上）。"""
+        if st not in self._resid:
+            b = self.body[st]
+            x = st * self.spacing
+            ztop = self._top_z(x, self._top_kind(st))
+            zb, ztop, zs = self._feats(x, ztop)
+            base = np.array([[p[0], p[1]] for p in self.half_section(x)], float)      # 拼的剖面的折线（段与段之间是直线）
+            cut = split_at_z(base, ztop)
+            low = cut[1] if cut else base
+            yd, yb = _y_at(b["P"], zs), _y_at(low, zs)
+            with np.errstate(invalid="ignore"):
+                d = yd - yb
+            d[~(np.isfinite(yd) & np.isfinite(yb))] = np.nan
+            d[0] = 0.0 if not (np.isfinite(yd[0]) and np.isfinite(yb[0])) else yd[0] - yb[0]
+            self._resid[st] = (d, ztop)
+        return self._resid[st]
+
+    def _fusion(self, skip=()):
+        """各特征高度上的差沿站号的插值函数（不过冲的曲线）；画的范围以外 0.1 个站内减到零。某个特征在哪个站没有数，那个站就不参与。
+        画了的两个剖面隔得远（超过 2 个站距）时，中间没有画剖面，只信拼出来的剖面：差在两头各一个站距内减到零（假设）。
+        返回 (各特征的插值函数, 各特征的“站号—差”数据)。"""
+        key = tuple(sorted(skip))
+        if key not in self._fuse:
+            ss = [s for s in sorted(self.body) if s not in skip]
+            if not ss:
+                self._fuse[key] = None
+            else:
+                D = np.array([self._delta(s)[0] for s in ss])
+                pad_lo, pad_hi = ss[0] - 1 >= self.S[0], ss[-1] + 1 <= self.S[-1]
+                fs, cols = [], []
+                for j in range(D.shape[1]):
+                    ok = np.isfinite(D[:, j])
+                    st_j = ([ss[0] - 1] if pad_lo else []) + [s for s, o in zip(ss, ok) if o] + ([ss[-1] + 1] if pad_hi else [])
+                    v = ([0.0] if pad_lo else []) + list(D[ok, j]) + ([0.0] if pad_hi else [])
+                    st_k, v_k = [], []
+                    for k in range(len(st_j)):
+                        if k > 0 and st_j[k] - st_j[k - 1] > 2.0 + 1e-9:
+                            st_k += [st_j[k - 1] + 1.0, st_j[k] - 1.0]
+                            v_k += [0.0, 0.0]
+                        st_k.append(st_j[k])
+                        v_k.append(v[k])
+                    st_j, v = st_k, v_k
+                    cols.append((np.array(st_j, float), np.array(v, float)))
+                    fs.append(PchipInterpolator(cols[-1][0], cols[-1][1]) if len(st_j) >= 2 else None)
+                self._fuse[key] = (fs, cols)
+        return self._fuse[key]
+
+    def section_points(self, x, skip=()):
+        """最终用于建网的半剖面折线（含来源）。use_body 打开时：拼出的剖面在各特征高度上按“画了的剖面与它的差”修正，
+        差沿站号不过冲地插值，画的范围以外 0.1 个站内减到零；折角线以上那段舷侧跟着上端点平移。
+        skip：假装这几个剖面没画（检验剖面之间过渡得准不准）。"""
+        sec = self.half_section(x)
+        if sec is None or not (self.opts.get("use_body") and self.body):
+            return sec
+        fz = self._fusion(skip)
+        if fz is None:
+            return sec
+        st_raw = float(x / self.spacing)
+        st = float(min(max(st_raw, self.S[0]), self.S[-1]))
+        zk = self.knuckle_z(x)
+        knuckle = [s for s in self.body if s not in skip and self._top_kind(s) == "knuckle"]
+        zb = self.keel(x)
+        ztop = zk if (knuckle and zk is not None and zb + 1e-6 < zk < sec[-1][1] - 1e-4) else sec[-1][1]     # 截到折角线（画了停在折角线上的剖面、而且这里的剖面够得到折角线），否则截到甲板边线
+        _, _, zs = self._feats(x, ztop)
+        d = np.array([float(f(st)) if f is not None else np.nan for f in fz[0]])
+        drawn = sorted(s for s in self.body if s not in skip)
+        outside = max(drawn[0] - st_raw, st_raw - drawn[-1], 0.0)
+        if outside:                                              # 画的范围以外（首柱头那一段）：差在 0.1 个站内减到零
+            d = d * max(0.0, 1.0 - outside / 0.1)
+        if float(np.nanmax(np.abs(d))) <= 1e-3 and abs(ztop - sec[-1][1]) <= 1e-3:
+            return sec
+        d = np.where(np.isfinite(d), d, 0.0)
+        poly = np.array([[p[0], p[1]] for p in sec], float)
+        cut = split_at_z(poly, ztop)
+        low = cut[1] if cut else poly
+        flat = low[:, 1] <= zb + 1e-9
+        # 融合后的剖面 = “半宽随高度变化”的曲线：过平底边线、各特征高度（拼的剖面在这处的半宽 + 差）、上端点，
+        # 拼的剖面自己的折点（水线点、舭部圆弧点……）也留着，高度不变、半宽加上那个高度上的差
+        inner = (zs > zb + 1e-6) & (zs < ztop - 1e-6)
+        zn = list(zs[inner]) + [float(ztop)]
+        yn = list(_y_at(low, zs[inner]) + d[inner]) + [float(low[-1, 0]) + d[-1]]
+        dd = PchipInterpolator(zs[inner], d[inner]) if inner.sum() >= 2 else None
+        for y_, z_ in low[~flat]:
+            if zn[0] + 1e-6 < z_ < ztop - 1e-6:
+                zn.append(float(z_)); yn.append(float(y_) + (float(dd(z_)) if dd is not None else 0.0))
+        if flat.any():
+            zn.insert(0, zb); yn.insert(0, float(low[flat, 0].max()) + d[0])
+        elif zb < ztop - 1e-6:
+            zn.insert(0, zb); yn.insert(0, float(_y_at(low, [zb])[0]) + d[0])
+        zn, yn = np.array(zn, float), np.array(yn, float)
+        o = np.argsort(zn, kind="stable"); zn, yn = zn[o], yn[o]
+        keep = np.concatenate([[True], np.diff(zn) > 1e-6]); zn, yn = zn[keep], yn[keep]
+        yn = np.maximum.accumulate(yn)
+        zq = np.linspace(zn[0], ztop, 1500)                    # 先按高度取密，再按围长等分取 400 个点：各条水线、甲板边线上的节点都留在这条曲线上
+        yq = PchipInterpolator(zn, yn)(zq) if len(zn) >= 3 else np.interp(zq, zn, yn)
+        new = by_girth(np.column_stack([yq, zq]), np.linspace(0.0, 1.0, 400))
+        if flat.any():
+            new = np.vstack([low[flat], new[1:]])
+        if cut:
+            up = cut[2][1:].copy()
+            up[:, 0] += d[-1]                                     # 折角线以上那段舷侧跟着上端点左右平移
+            up[:, 1] += ztop - cut[0][1]                          # ……和上下平移
+            new = np.vstack([new, up])
+        new = _dedupe(new)
+        out = [(float(y), float(z), "横剖线图里画的剖面（修正拼出的剖面）") for y, z in new]
+        out[0] = (out[0][0], out[0][1], sec[0][2])
+        out[-1] = (out[-1][0], out[-1][1], sec[-1][2])
+        return out
+
+    # ---- 给报告用的摘要 ----
+    def report(self):
+        lp = self.lp
+        return dict(
+            版本开关=self.opts,
+            坐标架=lp.frame, 站线格=dict(零号站x=lp.lattice.x0, 每站图纸单位=lp.lattice.d, 站号=list(self.S), 站距米=self.spacing),
+            每米图纸单位=self.k, 型值表数字每米=lp.s_t / self.k,
+            认出身份的线=[dict(视图=v, 身份=r, 参数=p, 句柄=f.handle, 起止米=[round(f.lo, 3), round(f.hi, 3)]) for (v, r, p), ps in sorted(self.R.items(), key=str) for f in ps.fns],
+            画的剖面={f"{s:g}": dict(句柄=b["handle"], 高度范围米=[b["zmin"], b["zmax"]], 最大半宽米=b["ymax"], 与型值表行的平均相对残差=b["resid"]) for s, b in sorted(self.body.items())},
+            舭部半径=dict(米=self.bilge_r, 依据=self.bilge_src), 梁拱=dict(米=self.camber, 算法=self.opts.get("camber", "const")),
+            图上文字={n: dict(数值=v, 单位=un) for n, (v, un) in self.pairs.items()}, 排水量吨=self.disp, 吃水米=self.drafts,
+            另外定身份的线=self.extra_log, 船尾外飘=self.stern,
+            范围米=dict(船尾端=self.x_aft, 最前端=self.x_tip, 首垂线=max(self.S) * self.spacing),
+            备注=self.notes + lp.notes)
+
+
+# ---------------- 剖面处理 ----------------
+
+def densify(sec, n=400):
+    """剖面折线按围长等间隔加密（段内仍是直线），再顺成曲线时折角处就不会鼓出去。"""
+    return by_girth(np.array([[p[0], p[1]] for p in sec], float), np.linspace(0.0, 1.0, n))
+
+
+def _dedupe(P):
+    """去掉紧挨着的重复点（距离不到 1e-9 米），否则按围长取样时自变量不单调。"""
+    if len(P) < 2:
+        return P
+    return P[np.concatenate([[True], np.hypot(*np.diff(P, axis=0).T) > 1e-9])]
+
+
+def resample(P, n):
+    """把剖面折线顺成曲线再等分取样：每个点都经过，点与点之间用不过冲的三次曲线连接。"""
+    P = _dedupe(np.array([[p[0], p[1]] for p in P], float))
+    u = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
+    q = np.linspace(0, u[-1], n)
+    if len(P) < 3:
+        return np.column_stack([np.interp(q, u, P[:, 0]), np.interp(q, u, P[:, 1])])
+    return np.column_stack([PchipInterpolator(u, P[:, 0])(q), PchipInterpolator(u, P[:, 1])(q)])
+
+
+def by_girth(P, t):
+    """把剖面折线 P（自船底点到甲板边线）按“走过的围长占全长的比例” t 取点。"""
+    P = _dedupe(np.asarray(P, float))
+    u = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
+    return np.column_stack([np.interp(t, u / u[-1], P[:, 0]), np.interp(t, u / u[-1], P[:, 1])])
+
+
+T = np.linspace(0.0, 1.0, NT)
+
+
+def _y_at(P, z):
+    """剖面折线 P（自船中线向外）在高度 z 处的半宽（取这个高度上最靠外的点）；折线到不了这个高度返回 nan。"""
+    zz = np.maximum.accumulate(np.asarray(P)[:, 1])
+    out = np.full(len(z), np.nan)
+    for i, q in enumerate(np.asarray(z, float)):
+        if q < zz[0] - 1e-9 or q > zz[-1] + 1e-9:
+            continue
+        j = int(np.searchsorted(zz, q + 1e-9, side="right")) - 1
+        if j < 0:
+            out[i] = P[0, 0]
+        elif zz[j] >= q - 1e-9 or j >= len(zz) - 1:
+            out[i] = P[j, 0]
+        else:
+            out[i] = P[j, 0] + (q - zz[j]) / (zz[j + 1] - zz[j]) * (P[j + 1, 0] - P[j, 0])
+    return out
+
+
+def split_at_z(P, zc):
+    """折线 P（自下而上、高度不减小）在高度 zc 处切开：返回 (切点, 以下的部分, 以上的部分)；整个折线都不到 zc 时返回 None。"""
+    z = P[:, 1]
+    if z[-1] < zc:
+        return None
+    if z[0] > zc + 1e-9:
+        return None
+    i = int(np.argmax(z >= zc - 1e-9))
+    if z[i] <= zc + 1e-9:                                   # 正好有折点在这个高度：取这个高度上最靠外的那个点
+        k = np.nonzero(z[i:] > zc + 1e-9)[0]
+        j = i + int(k[0]) - 1 if len(k) else len(z) - 1
+        return P[j].copy(), P[:j + 1], P[j:]
+    t = (zc - z[i - 1]) / (z[i] - z[i - 1])
+    q = P[i - 1] + t * (P[i] - P[i - 1])
+    return q, np.vstack([P[:i], q]), np.vstack([q, P[i:]])
+
+
+def camber_of(M, y, yd):
+    """甲板面在半宽 y 处比甲板边线高多少。"""
+    if M.camber is None:
+        return 0.0
+    if M.opts.get("camber", "const") == "law":
+        b = M.breadth / 2 if M.breadth else M.bmax
+        return M.camber * (yd ** 2 - y ** 2) / b ** 2
+    return M.camber * (1 - (y / yd) ** 2)
+
+
+def ring_of(x, half, M, ND=11):
+    """一圈：左舷甲板边线 → 左舷向下 → 船中线 → 右舷向上 → 右舷甲板边线 → 甲板 → 回到左舷。half 是右舷半剖面（船中线 → 甲板边线）。"""
+    yd, zd = half[-1]
+    deck_y = np.linspace(yd, -yd, ND)[1:-1]
+    deck = np.column_stack([deck_y, zd + np.array([camber_of(M, abs(y), yd) for y in deck_y])])
+    port = np.column_stack([-half[::-1, 0], half[::-1, 1]])[:-1]
+    ring = np.vstack([port, half, deck])
+    return np.column_stack([np.full(len(ring), x), ring])
+
+
+def stern_parts(M, N, dx):
+    """船尾上部外飘：0 号站分界线以上的部分，向船尾伸到端线。两端的剖面（0 号站、端线）按围长一一对应，中间直着连过去。
+    端线上的剖面：0 号站剖面在高度上整体按“船底处抬到端线高度、甲板边线处抬到端线处的甲板高度”平移，半宽按两条甲板边线半宽之比缩放；
+    分界线以下的船底是一块斜平面（从 0 号站的分界线抬到端线的船底）。"""
+    st = M.stern
+    sec0 = M.section_points(0.0)
+    dense = resample(densify(sec0) if M.opts.get("dense") else sec0, 20 * N)
+    cut = split_at_z(dense, st["zc0"])
+    if cut is None:
+        M.notes.append("0 号站的剖面到不了船尾分界线的高度：没有做船尾外飘。")
+        return None
+    q, low, high = cut
+    u = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(dense, axis=0).T))])
+    g_low = np.sum(np.hypot(*np.diff(low, axis=0).T))
+    n1 = int(np.clip(round((N - 1) * g_low / u[-1]) + 1, N // 3, 2 * N // 3))     # 外飘那一圈在分界线以上不能只剩两三个点
+    n2 = N - n1 + 1
+    t1, t2 = np.linspace(0, 1, n1), np.linspace(0, 1, n2)
+    below = by_girth(low, t1)
+    above = by_girth(high, t2)
+    rho = st["ydT"] / above[-1, 0]
+    end = np.column_stack([above[:, 0] * rho, above[:, 1] + (1 - t2) * (st["zcT"] - st["zc0"]) + t2 * (st["zdT"] - above[-1, 1])])
+    yc = below[-1, 0]
+    n = int(math.ceil(abs(st["x_aft"]) / dx))
+    over = []
+    for s in np.linspace(1.0, 0.0, n + 1):
+        seg = np.column_stack([np.linspace(0.0, yc * (1 + s * (rho - 1)), n1), np.full(n1, st["zc0"] + s * (st["zcT"] - st["zc0"]))])
+        half = np.vstack([seg, ((1 - s) * above + s * end)[1:]])
+        over.append((float(s * st["x_aft"]), half))
+    return dict(below=below, above=above, end=end, over=over, n1=n1, n2=n2, rho=rho)
+
+
+def fair_rings(rings, x_lo, x_hi, tol):
+    """纵向光顺：把每一圈看成一行，对“同一位置上的点沿船长连成的纵向线”做局部平滑——里圈的每个点换成
+    “前一圈 1/4、自己 1/2、后一圈 1/4”；反复做。任何一点离光顺前的位置都不许超过 tol（米），超了就按在 tol 上。
+    做到一遍下来每个点挪不到 0.01 毫米为止（最多 3000 遍）。只动 x_lo…x_hi 之间的圈，两端的圈不动。
+    返回做了几遍、离光顺前多远、有多少点顶在限上。"""
+    idx = [i for i, r in enumerate(rings) if x_lo - 1e-9 <= r[0, 0] <= x_hi + 1e-9]
+    P0 = np.array([rings[i][:, 1:] for i in idx])
+    P, passes = P0.copy(), 0
+    for _ in range(3000):
+        Q = P.copy()
+        Q[1:-1] = 0.25 * P[:-2] + 0.5 * P[1:-1] + 0.25 * P[2:]
+        Q = np.clip(Q, P0 - tol, P0 + tol)
+        moved = float(np.abs(Q - P).max())
+        P, passes = Q, passes + 1
+        if moved < 1e-5:
+            break
+    far = np.abs(P - P0).max(axis=2)
+    for k, i in enumerate(idx):
+        rings[i][:, 1:] = P[k]
+    return dict(遍数=passes, 容差毫米=round(tol * 1000, 1), 离光顺前最远毫米=round(float(far.max() * 1000), 2),
+                顶在限上的点占比=round(float(np.mean(far > tol - 1e-6)), 4), 平均毫米=round(float(far.mean() * 1000), 2))
+
+
+def _turn(o, a, b):
+    """(a - o) × (b - o) 在 (y, z) 平面上的值：正数是左转。三个参数可以是同形状的数组。"""
+    return (a[..., 0] - o[..., 0]) * (b[..., 1] - o[..., 1]) - (a[..., 1] - o[..., 1]) * (b[..., 0] - o[..., 0])
+
+
+def cap_tris(P):
+    """端盖：把一圈剖面（(y, z) 平面上的简单多边形，顶点按顺序给）剖成三角形，顶点是 P 的下标，不添新顶点。
+    每个三角形在 (y, z) 平面上都是逆时针，也就是法线朝 +x。用约束德劳内三角剖分（shapely）：有凹点的圈（例如首柱头那一圈：
+    中线高、往两边低、再竖到甲板边线）和“两条近乎平行的点链围成的窄条”都能剖。以前不管圈的形状一律从“顶点平均位置”扇出去，
+    那个位置落在圈外面时端盖自己穿过自己；改成先到先切的耳切法，又会在窄条上留下一串零面积的细三角形。"""
+    P = np.asarray(P, float)
+    key = [(float(p[0]), float(p[1])) for p in P]
+    if len(P) < 3 or len(set(key)) != len(P):
+        raise ValueError("cap_triangulation_failed: 这一圈不足 3 个点，或者有重合的点")
+    poly = Polygon(P)
+    if not poly.is_simple or poly.area <= 0:
+        raise ValueError("cap_triangulation_failed: 这一圈不是简单多边形")
+    where = {k: i for i, k in enumerate(key)}
+    out = []
+    for t in constrained_delaunay_triangles(poly).geoms:
+        i = tuple(where[p] for p in t.exterior.coords[:3])                              # 剖分不改顶点坐标，按坐标找回下标
+        out.append(i if _turn(P[i[0]], P[i[1]], P[i[2]]) > 0 else (i[0], i[2], i[1]))
+    if len(out) != len(P) - 2 or sorted({i for t in out for i in t}) != list(range(len(P))) \
+            or abs(sum(_turn(P[t[0]], P[t[1]], P[t[2]]) for t in out) / 2 - poly.area) > 1e-9 * max(1.0, poly.area):
+        raise ValueError("cap_triangulation_failed: 剖分结果对不上这一圈（三角形的个数、用到的顶点或面积和）")
+    return out
+
+
+def build(M, dx=0.1, N=None, ND=11, skip=()):
+    """搭网格：0 号站到最前端，每 dx 米一圈，站号处必有一圈；stern 打开时再向船尾伸到端线；fair_mm 打开时再做纵向光顺。
+    两端的端盖按圈的形状剖成三角形（cap_tris）。skip：假装这几个站号的剖面没画（检验画了的剖面之间过渡得准不准）。"""
+    N = N or int(M.opts.get("ring_n", 48))
+    stations = M.S * M.spacing
+    grid = np.arange(0.0, M.x_tip, dx)
+    grid = grid[np.min(np.abs(grid[:, None] - stations[None, :]), axis=1) > 0.03]
+    xs = np.unique(np.concatenate([grid, [M.x_tip], stations]))
+    secs = [M.section_points(float(x), skip=skip) for x in xs]
+    halves = [resample(densify(s) if M.opts.get("dense") else s, N) for s in secs]
+    rings = [ring_of(float(x), h, M, ND) for x, h in zip(xs, halves)]
+    cut = None
+    sp = stern_parts(M, N, dx) if (M.opts.get("stern") and M.stern and not skip) else None
+    if sp:
+        n1 = sp["n1"]
+        rings[0] = ring_of(0.0, np.vstack([sp["below"], sp["above"][1:]]), M, ND)
+        pre = [ring_of(x, h, M, ND) for x, h in sp["over"]]
+        rings = pre + rings
+        xs = np.concatenate([[x for x, h in sp["over"]], xs])
+        halves = [h for x, h in sp["over"]] + [sp["over"][-1][1]] + [np.vstack([sp["below"], sp["above"][1:]])] + halves[1:]
+        cut = len(pre) - 1
+        cut_range = (N - n1, N + n1 - 2)
+    fair = fair_rings(rings, 1e-6, stations[-1], M.opts["fair_mm"] / 1000.0) if M.opts.get("fair_mm") else None      # 0 号站那一圈不动
+    Mm = len(rings[0])
+    V = np.vstack(rings)
+    F = []
+    for i in range(len(rings) - 1):
+        for j in range(Mm):
+            if cut is not None and i == cut and not (cut_range[0] <= j < cut_range[1]):
+                continue
+            a0, b0 = i * Mm + j, i * Mm + (j + 1) % Mm
+            F += [[a0, a0 + Mm, b0 + Mm], [a0, b0 + Mm, b0]]
+    F += [[a, b, c] for a, b, c in cap_tris(rings[0][:, 1:])]                        # 船尾端盖
+    off = (len(rings) - 1) * Mm
+    F += [[c + off, b + off, a + off] for a, b, c in cap_tris(rings[-1][:, 1:])]      # 最前端端盖
+    mesh = trimesh.Trimesh(V, np.array(F), process=False)
+    if not mesh.is_winding_consistent:
+        raise ValueError("mesh_winding_inconsistent: 端盖和侧面的面方向对不上")
+    if cut is not None:
+        mesh.merge_vertices()                               # 外飘一圈与 0 号站一圈在分界线以上是同一批点；分界线两端的点两圈共用
+        mesh.update_faces(mesh.nondegenerate_faces(height=1e-9))      # 共用以后那一对圈两头各有一个三角形的两个顶点变成了同一个，去掉
+        mesh.remove_unreferenced_vertices()
+    if mesh.volume < 0:
+        mesh.invert()
+    used = sorted({p[2].split("（")[0] for s in secs if s for p in s})
+    return dict(mesh=mesh, xs=list(map(float, xs)), secs=secs, halves=halves, rings=rings, used=used, stern=sp, fair=fair, N=N)

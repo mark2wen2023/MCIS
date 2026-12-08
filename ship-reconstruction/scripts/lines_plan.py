@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""型线图整船路径（研究级）：从一张型线图出发，自动找型值表、定三个视图的坐标架、给曲线认身份、搭整船船壳、量质量，
+并把每一步的证据写成文件。不带船名、图元句柄、坐标或站距常数。
+
+用法：
+  python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> [--opts '<JSON>'] [--dx 0.1] [--oda <转换器>] [--bigfont <编码>]
+
+输出（都在 --out 目录里；目录必须是输入目录以外的新目录）：
+  receipt.json          状态、输入与转换的指纹、模型文件摘要、各项门槛的结论
+  identification.json   型值表摘要、三个视图的坐标架、每条线的身份、另外定身份的线、图上文字、船尾外飘的依据、备注
+  quality.json          型值表对模型、空格与斜线的含义、画了的剖面对模型、排水体积、网格与拓扑、图线落在模型上、留一法
+  hull.glb              船壳网格（glTF，Y 向上；asset.extras 里有坐标契约，formal_calculation_authorized=false）
+  plot-lines.json       给出图用的站线、水线、甲板边线、设计水线
+  section-sources.json  每个站号的剖面点和每个点的来源
+  table-vs-model.csv    型值表每个数与模型上的数逐格对照
+
+--bigfont：有的 DWG→DXF 转换器把大字体（SHX 中文大字体）的字原样写成转义 \\M+nXXXX（XXXX 是这个字在大字体里的编码），
+  不解开的话带中文的行表头、组表头认不出来。不给这个参数时按 gb18030、big5、cp932、cp949 依次试，取第一个能全部解开的，结果记在 receipt.json。
+
+退出码：0 完成；10 部分（模型已出，但有写明的假设或证据偏弱）；4 阻塞（没有模型，原因在 receipt.json）；1 失败（异常）。
+研究用途：所有输出的 engineering_approved、formal_calculation_authorized 都是 false。
+
+--opts 是搭法的开关（JSON）：
+  bilge_keel  船底不在基线上（抬高了）的站也补舭部圆角
+  use_body    横剖线图里画了的剖面用进来
+  ring_n      每一圈上半剖面的点数
+  dense       剖面折线先按直线加密再顺成曲线
+  stern       补船尾上部外飘
+  camber      "const" 每个剖面的梁拱一样大；"law" 梁拱曲线全船同一条
+  fair_mm     纵向光顺（任何一点离光顺前不超过这么多毫米）
+不写 --opts 时用 {"bilge_keel":true,"dense":true,"ring_n":128,"use_body":true,"stern":true,"camber":"law"}。
+"""
+import argparse
+import csv
+import hashlib
+import json
+import sys
+import traceback
+from pathlib import Path
+
+import numpy as np
+import trimesh
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from cad_input import convert                                   # noqa: E402
+from coordinate_contract import contract, export_mesh           # noqa: E402
+from core.drawing_parser import fingerprint                     # noqa: E402
+from geometry import hydro, quality                             # noqa: E402
+from linesplan.dxfio import Drawing                             # noqa: E402
+from linesplan.hull import Model, build                         # noqa: E402
+from linesplan.lines import analyze, strength, strong, unit_evidence   # noqa: E402
+from linesplan.metrics import MeshAccess, table_check           # noqa: E402
+from linesplan.report import ModelAccess, drawing_lines, dump, measure   # noqa: E402
+from linesplan.table import find_tables, parse_offset_table     # noqa: E402
+
+DEFAULT_OPTS = {"bilge_keel": True, "dense": True, "ring_n": 128, "use_body": True, "stern": True, "camber": "law"}
+EXIT = {"complete": 0, "partial": 10, "blocked": 4, "failed": 1}
+
+
+def version():
+    root = Path(__file__).resolve().parents[1]
+    return (root / "VERSION").read_text().strip() if (root / "VERSION").is_file() else None
+
+
+def run(src, out, opts, dx, oda, bigfont=None):
+    """主流程。返回 (状态, 回执字典)。阻塞时回执里写原因。bigfont：图上大字体转义文字用的编码；不给就自己挑。"""
+    rec = dict(schema="lines-plan/1", skill_version=version(), engineering_approved=False, formal_calculation_authorized=False,
+               source=dict(file=src.name, sha256=fingerprint(src)), opts=opts, dx_m=dx)
+    blocked = []
+
+    def stop(**extra):
+        """阻塞：原因和已经查到的东西都写进回执。"""
+        rec.update(blocked=list(blocked), assumptions=[n for n in extra.pop("notes", [])], **extra)
+        return "blocked", rec, dict(blocked=list(blocked), **extra)
+
+    dxf, adapter = convert(src, out, oda)
+    rec["dxf"] = dict(sha256=fingerprint(dxf), conversion=adapter)
+    d = Drawing(dxf, bigfont=bigfont)
+    rec["text_encoding"] = d.text_encoding
+    tabs = find_tables(d)
+    rec["tables_found"] = len(tabs)
+    if not tabs:
+        blocked.append("no_offset_table: 图上没有找到“行线＋列线”围成的表")
+        return stop()
+    ot = parse_offset_table(tabs[0])
+    if not ot.station_of_row:
+        blocked.append("no_station_column: 找到的表里没有“沿行单调递增的数字列”，定不了站号列")
+        return stop(table_summary=ot.summary(), table_notes=ot.notes)
+    if ot.station_of_row and len(ot.station_of_row) < 3:
+        blocked.append("too_few_stations: 型值表里的站号不足 3 个")
+        return stop(table_summary=ot.summary(), table_notes=ot.notes)
+    lp = analyze(ot, d)
+    if lp.plan is None or lp.prof is None:
+        blocked.append("no_view_registration: 没有一对基准线能让半宽水线图、纵剖面图的曲线同时对上型值表")
+        return stop(table_summary=ot.summary(), notes=lp.notes)
+    ue = unit_evidence(d, lp)
+    if ue["units_per_m"] is None:
+        blocked.append("no_unit_evidence: 拿不出“图纸单位是多少米”的证据")
+        return stop(table_summary=ot.summary(), units=ue, notes=lp.notes)
+    M = Model(lp, d, ue["units_per_m"], opts)
+    res = build(M, dx=dx)
+    mesh = res["mesh"]
+    rings = [(float(r[0, 0]), np.asarray(r)[:, 1:]) for r in res["rings"]]          # 搭网格时的一圈圈剖面（合并顶点以后的网格里分不出圈）
+    acc = MeshAccess(rings, res["N"])
+    q = measure(acc, mesh, M, loo=bool(opts.get("use_body")), acc_fn=None if opts.get("use_body") else ModelAccess(M),
+                acc_bl=ModelAccess(M), N=res["N"], rings=rings)
+    q["名称"], q["版本开关"] = "lines-plan", opts
+    if res.get("fair"):
+        q["光顺参数"] = res["fair"]
+    q["单位证据"] = dict(每米图纸单位=ue["units_per_m"], 是否一致=ue["agree"], 证据=ue["evidence"])
+    qa = quality(mesh)                                   # 网格拓扑、自交（独立于上面按圈积分的量法）
+    q["网格与拓扑"] = qa
+    drafts = sorted(M.drafts.values()) if M.drafts else []
+    q["排水体积_切网格"] = hydro(mesh, drafts)              # 用水平面切闭合网格算浸没体积，与按圈积分的排水体积互相独立
+    rep = M.report()
+    rep["型值表摘要"] = ot.summary()
+    draft0 = min(M.drafts.values()) if M.drafts else (max(M.wls) if M.wls else None)
+    dump(rep, out / "identification.json")
+    dump(q, out / "quality.json")
+    dump(drawing_lines(rings, M.wls, draft0, res["N"], [float(x) for x in M.S * M.spacing]), out / "plot-lines.json")
+    dump({f"{s:g}": [[round(p[0], 5), round(p[1], 5), p[2]] for p in (M.section_points(float(x)) or [])] for s, x in zip(M.S, M.S * M.spacing)},
+         out / "section-sources.json")
+    with open(out / "table-vs-model.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["station", "item", "table_m", "model_m", "diff_mm"])
+        for st, n, tv, mv, dd in table_check(acc, M, bl=False)[1]:
+            w.writerow([st, n, f"{tv:.4f}", "" if mv is None else f"{mv:.4f}", "" if mv is None else f"{dd:+.1f}"])
+    # ---- 门槛 ----
+    weak = []
+    if not strong(lp):
+        weak.append(f"weak_registration: 三个视图认出的线不够多（共 {strength(lp)} 条），或横剖线图没对上")
+    if not M.body:
+        weak.append("no_body_sections: 横剖线图里没有对上型值表的剖面，船壳只由半宽水线图和纵剖面图拼出")
+    elif not opts.get("use_body"):
+        weak.append("body_sections_not_used: 开关里没有打开 use_body")
+    if qa.get("closed_verified") is not True:
+        weak.append("not_closed_verified: 网格没有通过“封闭、顶点流形、无自交”的核验（" + str(qa.get("verification_error") or qa.get("topology")) + "）")
+    if M.bilge_r is None:
+        weak.append("bilge_assumed: 图上没有舭部半径的依据，舭部按四分之一椭圆弧假设")
+    if opts.get("stern") and M.stern is None:
+        weak.append("stern_flat: 没有找到船尾外飘的依据，船尾按 0 号站封平")
+    if M.camber is None:
+        weak.append("no_camber: 图上没有梁拱的数值，甲板按平的")
+    if d.text_encoding["没解开的文字数"]:
+        weak.append(f"bigfont_text_undecoded: 图上有 {d.text_encoding['没解开的文字数']} 处大字体转义文字按候选编码都解不开（{d.text_encoding['大字体转义的文字数']} 处带转义），"
+                    "带中文的行表头、组表头可能没认出来；可以用 --bigfont 指定编码")
+    rec.update(assumptions=[n for n in (M.notes + lp.notes)], weak=weak)
+    rec["summary"] = dict(
+        table_vs_mesh=dict(mean_mm=q["型值表_对网格"]["平均毫米"], max_mm=q["型值表_对网格"]["最大毫米"], cells=q["型值表_对网格"]["比了的格数"]),
+        body_sections=dict(mean_mm=q["横剖线图剖面"]["平均毫米"], max_mm=q["横剖线图剖面"]["最大毫米"], within_10mm=q["横剖线图剖面"]["不到10毫米的剖面"]),
+        curves_on_model=dict(lines=q["图线落在模型上"]["线数"], within_20mm=q["图线落在模型上"]["最远不到20毫米的线"], within_50mm=q["图线落在模型上"]["最远不到50毫米的线"]),
+        mesh=dict(closed=qa.get("closed_verified"), self_intersection_pairs=qa.get("self_intersection_pairs"), vertices=int(len(mesh.vertices))),
+        size_m=dict(length=q["网格"]["长"], breadth=q["网格"]["宽"], height=q["网格"]["高"]),
+        displacement=q["排水体积"])
+    if qa.get("closed_verified") is True:
+        info = export_mesh(out / "hull.glb", mesh, contract("vessel", [0.0, 0.0, 0.0]), mode="research")
+        rec["asset"] = dict(file="hull.glb", sha256=info["sha256"], coordinates=info["coordinates"], vertex_max_error_m=info["vertex_max_error_m"])
+    else:
+        rec["asset"] = None
+        rec["assumptions"].append("网格没有通过封闭性核验，没有导出 GLB。")
+    return ("partial" if weak else "complete"), rec, dict(q=q, rep=rep)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("drawing", type=Path)
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--opts", default=None, help="搭法的开关（JSON）；不给就用默认")
+    p.add_argument("--dx", type=float, default=0.1, help="沿船长方向的圈间距（米）")
+    p.add_argument("--oda", help="DWG 转换器（ODA File Converter 可执行文件）；不给就用本机 dwg2dxf")
+    p.add_argument("--bigfont", help="图上大字体转义文字（\\M+nXXXX）用的编码，例如 gb18030、big5；不给就按 gb18030、big5、cp932、cp949 依次试")
+    a = p.parse_args()
+    try:
+        src = a.drawing.resolve(strict=True)
+        out = a.out.resolve()
+        if not src.is_file() or src.suffix.lower() not in (".dxf", ".dwg"):
+            raise ValueError("输入必须是一个 DXF 或 DWG 文件")
+        if out.exists():
+            raise ValueError("输出目录必须是新的：请使用输入目录之外的新目录")
+        out.mkdir(parents=True)
+    except (OSError, ValueError) as exc:
+        p.error(str(exc))
+    opts = dict(DEFAULT_OPTS, **json.loads(a.opts or "{}"))
+    rec = dict(schema="lines-plan/1", engineering_approved=False, formal_calculation_authorized=False, opts=opts)
+    try:
+        status, rec, extra = run(src, out, opts, a.dx, a.oda, a.bigfont)
+    except Exception as exc:                      # 失败也留下回执
+        status = "failed"
+        rec.update(status=status, error=dict(type=type(exc).__name__, message=str(exc), traceback=traceback.format_exc()))
+        (out / "error.log").write_text(rec["error"]["traceback"], encoding="utf-8")
+    rec["status"] = status
+    dump(rec, out / "receipt.json")
+    print(json.dumps(dict(output=str(out / "receipt.json"), status=status, exit=EXIT[status],
+                          **({k: rec[k] for k in ("blocked", "weak", "summary") if k in rec})), ensure_ascii=False, default=str))
+    return EXIT[status]
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
