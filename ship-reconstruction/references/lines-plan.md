@@ -83,7 +83,7 @@ python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> [--opts '<JS
 ## 已核实的范围（2026-12-08）
 
 - 真实图纸：一张带完整型值表的内河货船型线图。LibreDWG、ODA 两种转换件读出来的 88,933 项逐项相同；对独立研究稿的 54 项数字逐项比较，37 项相同、17 项不同且每项差异都有原因。同一输入连跑两遍，七个输出文件逐字节相同。逐项数字在研发证据包里，不随公开仓库发布。
-- 合成型线图套件：32 个变体，结果见 [`benchmarks/lines-plan/baseline/`](../benchmarks/lines-plan/baseline/REPORT.md)。
+- 合成型线图套件：31 个变体，结果见 [`benchmarks/lines-plan/baseline/`](../benchmarks/lines-plan/baseline/REPORT.md)。
 
 ### 已知限制（按合成套件基线，修好一项就从这里划掉一项）
 

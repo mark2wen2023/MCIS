@@ -22,7 +22,7 @@ python -I $SKILL/benchmarks/lines-plan/synth_lines_plan.py --case boxy --out $OU
 python -I $SKILL/scripts/lines_plan.py $OUT/one/boxy.dxf --out $OUT/one/run
 python -I $SKILL/benchmarks/lines-plan/score.py $OUT/one/run $OUT/one/boxy.truth.json --dxf $OUT/one/boxy.dxf
 
-# 全套（32 个变体，约 50 分钟）；改了评分器可以只重新评分
+# 全套（31 个变体，约 50 分钟）；改了评分器可以只重新评分
 python -I $SKILL/benchmarks/lines-plan/run_suite.py --out $OUT/suite
 python -I $SKILL/benchmarks/lines-plan/run_suite.py --out $OUT/suite --skip-run
 
