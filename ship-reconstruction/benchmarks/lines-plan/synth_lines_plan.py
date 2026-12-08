@@ -228,6 +228,7 @@ DEFAULT_STYLE = dict(
     table_quantum=0.001,       # 型值表数字的最小单位（米）：0.001 毫米整数，0.01 厘米整数，0.1 分米整数
     table_decimals=None,       # None：数字写成多少个最小单位；3：写成带三位小数的米
     blank=None,                 # 留空的含义："above" 与上一行相同（“同上”）/ None 不留空
+    deck_center=False,          # 纵剖面图里画甲板中线（甲板在中线处的高度，含梁拱）
     slash=True,                # 没有这个点的格画斜线；False 时留空（留空的含义就乱了，是一种异常画法）
     drop_row_lines=(),         # 抽掉哪几根行线（行线不全的画法；行线自上而下编号，0 是顶边）
     one_text=False,            # “站距:3.5m” 写成一个文字；False 时项目和数值是两个文字
@@ -453,6 +454,9 @@ def draw(hull: Hull, style=None):
     keel = curve_pts(0.0, tip, lambda x: (par(x)[0], 0.0), max(nfit, 24), noise, rng, must=kinks)
     sh.curve([(p[0], p[1]) for p in keel])                                                    # 船底线（含首柱）
     sh.curve([(p[0], p[1]) for p in curve_pts(0.0, tip, lambda x: (par(x)[1], 0.0), max(nfit, 18), noise, rng, must=kinks)])   # 甲板边线高度
+    if st["deck_center"]:                                       # 甲板中线：比甲板边线高出梁拱（梁拱曲线全船同一条时，剖面越窄高出的越少）
+        sh.curve([(p[0], p[1]) for p in curve_pts(0.0, tip, lambda x: (hull.deck_z(x, 0.0), 0.0), max(nfit, 18), noise, rng, must=kinks)])
+        sh.text("甲板中线", (0.45 * tip, hull.deck_z(0.45 * tip, 0.0) + 0.6))
     for yb in f.buttocks:
         for a, b in _pieces_of(hull, lambda x, yb=yb: hull.z_of(x, yb), st):
             sh.curve([(p[0], p[1]) for p in curve_pts(a, b, lambda x, yb=yb: (hull.z_of(x, yb), 0.0), nfit, noise, rng, must=kinks)])

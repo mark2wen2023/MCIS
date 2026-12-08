@@ -54,6 +54,8 @@ VARIANTS = [
     ("boxy_noise", "boxy", dict(noise_mm=0.5, seed=7)),
     ("boxy_shift", "boxy", dict(shift=(-20000.0, 30000.0))),
     ("knuckle_rot_mirror", "knuckle", dict(rot=90, mirror=True, units_per_m=20.0)),
+    ("boxy_deck_center", "boxy", dict(deck_center=True)),                           # 纵剖面图里画了甲板中线：梁拱的分布可以从图上取
+    ("knuckle_deck_center", "knuckle", dict(deck_center=True)),
     ("round_mm25", "round", dict(units_per_m=40.0, curve="fit_only")),
     ("round_noise", "round", dict(noise_mm=1.0, seed=3, table_quantum=0.01)),
 ]

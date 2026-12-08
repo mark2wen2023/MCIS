@@ -24,24 +24,43 @@ def dist_to_polyline(P, poly):
 
 def table_check(acc, M, bl=True):
     """型值表里的每个数，与模型上对应位置比。比法与 v0 的“表 vs 曲线”相同，但用的是更正以后的表（201 个数）。
-    空格和斜线不是数，不在这里比；空格的含义另见 blank_check。"""
-    rows, n_all, n_bl = [], 0, 0
+    空格和斜线不是数，不在这里比；空格的含义另见 blank_check。
+    原文是空格、读表时按图上的线核过补成“同上 / 同左”的格另算一项（“按同上同左补的格”），不混进上面的数字里——
+    这样表里原本印着的数那部分的平均、最大还能与补格以前逐项比。"""
+    filled = getattr(M, "filled", {})
+    rows, n_all, n_bl, fill = [], 0, 0, []
     for (st, r, p), tv in sorted(M.table.items()):
-        x = st * M.spacing
+        if r == "bl" and not bl:
+            n_all += (st, r, p) not in filled
+            n_bl += 1                                                # 平底边线是平底与舭部圆弧的切点，网格的折线上没有这个点，量不准
+            continue
         if hasattr(acc, "last_ill"):
             acc.last_ill = False
-        mv = _value(acc, r, M._m(p) if r in ("wl", "buttock") else p, x)      # 水线的高度、纵剖线的半宽换成米
-        n_all += 1
-        if r == "bl" and not bl:
-            n_bl += 1                                                    # 平底边线是平底与舭部圆弧的切点，网格的折线上没有这个点，量不准
-            continue
-        rows.append((st, item_name(r, p), tv, mv, bool(getattr(acc, "last_ill", False)), r))
+        mv = _value(acc, r, M._m(p) if r in ("wl", "buttock") else p, st * M.spacing)   # 水线的高度、纵剖线的半宽换成米
+        how = filled.get((st, r, p))
+        if how is None:
+            n_all += 1
+            rows.append((st, item_name(r, p), tv, mv, bool(getattr(acc, "last_ill", False)), r))
+        else:                                                        # 补成“同上 / 同左”的格另算
+            fill.append((st, item_name(r, p) + f"（{how}）", tv, mv, bool(getattr(acc, "last_ill", False)), r))
+    own = _table_stats(rows)
+    own[0]["表里的数字"], own[0]["没比的平底边线格数"] = n_all, n_bl
+    got = _table_stats(fill)
+    bad = [f"{st:g} 号站 {n}：补成 {tv / M._u:g}，" + ("模型上没有这个点" if mv is None else f"模型上 {mv:.4f}（差 {(mv - tv) * 1000:+.1f} 毫米）")
+           for st, n, tv, mv, ill, r in fill if mv is None or abs((mv - tv) * 1000) > 5.0]
+    own[0]["按同上同左补的格数"] = len(fill)
+    own[0]["按同上同左补的格"] = dict(与模型相差不到5毫米=len(fill) - len(bad), 对不上的=len(bad), 平均毫米=got[0]["平均毫米"], 最大毫米=got[0]["最大毫米"],
+                              没法判断的格=got[0]["没有对应的"], 对不上的明细=bad)
+    return own[0], own[1] + got[1]
+
+
+def _table_stats(rows):
     got = [o for o in rows if o[3] is not None]
     cmp_ = [(st, n, tv, mv, (mv - tv) * 1000) for st, n, tv, mv, ill, r in got if not ill]
     weak = [(st, n, tv, (mv - tv) * 1000, "剖面在这里太平缓" if r == "wl" else "剖面在这里是直舷") for st, n, tv, mv, ill, r in got if ill]
     d = np.array([abs(c[4]) for c in cmp_]) if cmp_ else np.array([0.0])
     worst = sorted(cmp_, key=lambda c: -abs(c[4]))[:8]
-    return dict(表里的数字=n_all, 没比的平底边线格数=n_bl, 比了的格数=len(cmp_), 条件差照量但不计入的格数=len(weak), 模型上没有对应的格数=len(rows) - len(got),
+    return dict(比了的格数=len(cmp_), 条件差照量但不计入的格数=len(weak), 模型上没有对应的格数=len(rows) - len(got),
                 平均毫米=round(float(d.mean()), 2), 最大毫米=round(float(d.max()), 1), 超过20毫米的格数=int((d > 20).sum()),
                 最差=[f"{st:g} 号站 {n}：差 {dd:+.1f} 毫米" for st, n, tv, mv, dd in worst],
                 条件差的格=[f"{st:g} 号站 {n}：差 {dd:+.1f} 毫米（{why}，折线上量不准，不计入）" for st, n, tv, dd, why in weak],

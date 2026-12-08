@@ -10,6 +10,7 @@ FIX = [("%%u", ""), ("%%U", ""), ("%%c", "φ"), ("%%C", "φ"), ("%%d", "°"), ("
 
 
 P_BIGFONT = re.compile(r"\\M\+(.)([0-9A-Fa-f]{4})")
+POLY_SEG = "{h}#{k}"                               # 多段线里横平竖直的那一段的记号：句柄 # 第几段
 BIGFONTS = ("gb18030", "big5", "cp932", "cp949")      # 简体、繁体、日文、韩文的大字体各用一种编码；国内的船图几乎都是第一种
 
 
@@ -122,12 +123,13 @@ class Drawing:
                 pts = np.array([(p[0], p[1]) for p in ezpath.make_path(e).flattening(flatten)])
                 if len(pts) >= 2:
                     if t in ("LWPOLYLINE", "POLYLINE"):       # 多段线里横平竖直的段当作表格线
-                        for a, b in zip(pts[:-1], pts[1:]):
+                        for k, (a, b) in enumerate(zip(pts[:-1], pts[1:])):
+                            hs = POLY_SEG.format(h=h, k=k)     # 记成“句柄#第几段”，不和多段线本身的句柄混在一起
                             kind = _axis_segments(a, b)
                             if kind == "H":
-                                self.hlines.append((float(a[1]), float(min(a[0], b[0])), float(max(a[0], b[0])), h))
+                                self.hlines.append((float(a[1]), float(min(a[0], b[0])), float(max(a[0], b[0])), hs))
                             elif kind == "V":
-                                self.vlines.append((float(a[0]), float(min(a[1], b[1])), float(max(a[1], b[1])), h))
+                                self.vlines.append((float(a[0]), float(min(a[1], b[1])), float(max(a[1], b[1])), hs))
                     self.curves.append(dict(pts=pts, handle=h, type=t, entity=e))
             elif t == "TEXT":
                 align, ap, ins = e.get_placement()

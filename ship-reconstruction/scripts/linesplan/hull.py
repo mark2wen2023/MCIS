@@ -98,6 +98,7 @@ class Model:
     def __init__(self, lp, d, units_per_m, opts=None):
         self.lp, self.d, self.opts, self.notes = lp, d, dict(opts or {}), []
         self.k = float(units_per_m)
+        self.lf = float(getattr(lp, "lab_f", None) or lp.s_t)       # 表头里水线、纵剖线数字一个单位的图纸长度（没定出来时与型值表数字相同）
         by = {c.handle: c for c in lp.curves}
         R = defaultdict(list)
         for h, m in lp.matches.items():
@@ -110,6 +111,7 @@ class Model:
         self.spacing = abs(lp.lattice.d) / self.k
         u = lp.s_t / self.k                                   # 型值表的数字 → 米
         self.table = {(st, r, p): v[0] * u for (st, r, p), v in ot.cells.items() if v[0] is not None}
+        self.filled = {(st, r, p): v[1] for (st, r, p), v in ot.cells.items() if v[0] is not None and v[1] in ("同上", "同左")}   # 原文是空格、读表时拿图上认出的线核过补上的格
         self._u = u
         self.buttocks = sorted({self._m(p) for (st, r, p) in self.table if r == "buttock"})   # 纵剖线的半宽、水线的高度（米）
         self._tcol = {}                                                                   # 型值表的列 → 沿站号线性插值的函数（米）；只用在图上没有画线的地方
@@ -125,12 +127,20 @@ class Model:
         self.sheer = dict(fwd=self._length("艏舷弧"), aft=self._length("艉舷弧"))
         self.bmax = max(v for (st, r, p), v in self.table.items() if r == "deck_y")
         self.body = self._body_sections(by)
+        for g in sorted({tuple(g) for b in (lp.body or {}).values() for g in b.get("分不开的站号", [])}):   # 分不开的一组（两半各记一遍，只说一次）
+            if True:
+                self.notes.append(f"{len(g)} 个站号（{'、'.join(f'{s:g}' for s in g)}）的型值表行差不到取整精度，画了的剖面跟哪一个都对得上："
+                                  f"哪根是哪个站号按差最小的组合分配，对船体形状的影响不到这个精度。")
         self.bilge_r, self.bilge_src = self._bilge_radius(d)
         self._classify_extras(d)
         self._set_ends()
         self._attach_stern_deck()
         tips = [f.hi for (v, r, p), ps in self.R.items() for f in ps.fns if v == "plan" and r == "deck_y"]
-        self.x_tip = max(tips + [f.hi for f in self.bow_chain] + [f.hi for f in self.bow_plan] + [e["x"] for e in self.edges_plan])
+        ends_ = tips + [f.hi for f in self.bow_chain] + [f.hi for f in self.bow_plan] + [e["x"] for e in self.edges_plan]
+        if not ends_:                                            # 连甲板边线都没认出来：最前端只能按最后一站算（调用的一方会因此阻塞）
+            self.notes.append("半宽水线图里没有认出甲板边线，纵剖面图里也没有首柱一带的线：最前端只能按最后一站算。")
+            ends_ = [max(self.S) * self.spacing]
+        self.x_tip = max(ends_)
         self.disp = {m.group(1): float(m.group(2)) for t in lp.fd.texts for m in P_DISP.finditer(t["text"].replace(" ", ""))}
         self.drafts = {m.group(1).upper(): float(m.group(2)) for t in lp.fd.texts for m in P_DRAFT.finditer(t["text"].replace(" ", ""))}
         self.stern = self._stern()
@@ -139,13 +149,14 @@ class Model:
         self._wl_clipped = False
 
     def _raw(self, pm):
-        """_m 的逆运算：米 → 型值表里的数。"""
-        v = pm / (self.lp.s_t / self.k)
+        """_m 的逆运算：米 → 表头里的数字。"""
+        v = pm / self.lf * self.k
         return round(v, 3) if abs(v - round(v, 3)) < 5e-4 else round(v, 4)
 
     def _m(self, p):
-        """型值表里的一个数（纵剖线的半宽、水线的高度）→ 米。身份里的参数一律用这个换算，查表才对得上。"""
-        v = p * self.lp.s_t / self.k
+        """表头里的一个数（纵剖线的半宽、水线的高度，例如“1000剖”“500WL”里的 1000、500）→ 米。
+        表头数字的单位可能与型值表数字的单位不一样（表里的数写成厘米、分米，水线、纵剖线仍按毫米写），换算用的是 lines.label_units 定出来的那个。"""
+        v = p * self.lf / self.k
         return round(v, 3) if abs(v - round(v, 3)) < 5e-4 else round(v, 4)      # 水线、纵剖线是按整毫米画的格子线：差不到半毫米就取整毫米
 
     def _ship(self, c, view):
@@ -154,15 +165,54 @@ class Model:
         base = lp.plan if view == "plan" else lp.prof
         return x, base["sign"] * (c.pts[:, 1] - base["y"]) / self.k
 
+    def _notes_unit(self):
+        """说明文字里没写单位的数乘多少是米。不按数值大小猜：把船宽、型宽、站距、船长、型深分别与型值表、站线格给出的同一个量比，
+        十进单位（米、分米、厘米、毫米……）里对得上的那个就是；几处各自定出来的、连同写了单位的，必须是同一个，否则返回 None。
+        梁拱、舷弧这些没有可对的数，就用这样定出来的单位。"""
+        if not hasattr(self, "_nu"):
+            b2 = 2 * max(v for (st, r, p), v in self.table.items() if r == "deck_y")
+            lpp = self.spacing * (max(self.S) - min(self.S))
+            dz = max(v for (st, r, p), v in self.table.items() if r == "deck_z")
+            refs = {"船宽": (b2, 0.05), "型宽": (b2, 0.05), "站距": (self.spacing, 0.05), "船长": (lpp, 0.05), "两柱间长": (lpp, 0.05),
+                    "垂线间长": (lpp, 0.05), "型深": (dz, 0.15), "总长": (lpp, 0.2), "最大船长": (lpp, 0.2)}
+            found = []
+            for n, (v, un) in self.pairs.items():
+                if un:
+                    if n in refs:
+                        found.append((n, TO_M[un]))
+                    continue
+                if n not in refs or not v:
+                    continue
+                ref, tol = refs[n]
+                for j in range(-3, 4):
+                    q = v * 10.0 ** j / ref
+                    if (abs(q - 1) <= tol) if n not in ("总长", "最大船长") else (0.98 <= q <= 1 + tol):
+                        found.append((n, 10.0 ** j))
+                        break
+            units = sorted({round(k, 9) for _, k in found})
+            if len(units) == 1:
+                self._nu = units[0]
+                if any(un is None for n, (v, un) in self.pairs.items() if n in refs):
+                    self.notes.append(f"说明文字里有没写单位的数：按船宽、站距、船长、型深与型值表、站线格对出来，这里的数乘 {units[0]:g} 是米。")
+            else:
+                self._nu = None
+                if len(units) > 1:
+                    self.notes.append("说明文字里的长度单位不一致：" + "、".join(f"{n}×{k:g} 米" for n, k in found))
+        return self._nu
+
     def _length(self, *names):
-        """图上“项目: 数值单位”写的长度，换成米。没写单位时：小于 10 当米，否则当型值表的单位，并在备注里说明。"""
+        """图上“项目: 数值单位”写的长度，换成米。没写单位的数不按数值大小猜：同一组说明文字里的单位由 _notes_unit 按图上别的数对出来，
+        对不出来这个数就不用（返回 None，并写备注）。"""
         for n in names:
             if n in self.pairs:
                 v, un = self.pairs[n]
                 if un:
                     return v * TO_M[un]
-                self.notes.append(f"图上“{n}”写的是 {v:g}，没写单位，按{'米' if v < 10 else '型值表的单位'}理解。")
-                return v if v < 10 else v * self.lp.s_t / self.k
+                k = self._notes_unit()
+                if k is None:
+                    self.notes.append(f"图上“{n}”写的是 {v:g}，没写单位；同一组说明文字里的单位定不出来（没有能与型值表、站线格对照的数），这个数没有用。")
+                    return None
+                return v * k
         return None
 
     def _body_sections(self, by):
@@ -230,13 +280,28 @@ class Model:
         """给没对上型值表任何一列、但属于船体的线定身份：折角线、首柱一带、船尾一带、首尾端的横线。"""
         lp = self.lp
         self.knuckle, self.bow_chain, self.stern_lines, self.stern_plan, self.bow_plan = [], [], [], [], []
+        self.deck_center, self.camber_kind = [], None            # 纵剖面图里的甲板中线（画了才有）；它与哪一种梁拱分布对得上
         self.edges_prof, self.edges_plan, self.extra_log = [], [], []
         known = set(lp.matches) | ({h for b in lp.body.values() for h in b["handles"]} if lp.body else set())
         texts = lp.fd.texts
         u = lp.fd.scale
-        def near_txt(c, pat):
-            mx, my = (c.xmin + c.xmax) / 2, (c.ymin + c.ymax) / 2
-            return any(pat.search(t["text"]) and math.hypot(t["x"] - mx, t["y"] - my) < 3.0 * u for t in texts)
+        def nearest_to_text(pat):
+            """写着 pat 的文字，离它最近的待定的曲线是哪一条：{句柄: 文字锚点到线上的点的距离}。
+            几条线都在文字附近时，最近的才是它说的那条；按到线上的点量，不按到外接框中心的距离量（线是弯的、长的，外接框中心可以离线很远）。"""
+            out = {}
+            for t in texts:
+                if not pat.search(t["text"]):
+                    continue
+                best = None
+                for c in lp.curves:
+                    if c.handle in known or c.len < 0.08 * abs(dl) or is_leader(c) or in_body_plan(c) or not (in_prof(c) or in_plan(c)):
+                        continue
+                    dd = float(np.min(np.hypot(c.pts[:, 0] - t["x"], c.pts[:, 1] - t["y"])))
+                    if best is None or dd < best[0]:
+                        best = (dd, c)
+                if best:
+                    out[best[1].handle] = min(out.get(best[1].handle), best[0]) if best[1].handle in out else best[0]
+            return out
         def by_leader(c, pat):
             """有一条引线：一端在写着 pat 的文字旁边，另一端落在这条线上。"""
             for t in texts:
@@ -261,6 +326,7 @@ class Model:
             """整条线落在横剖面图的范围内（中线两侧一个型宽、基线上下一个型深）：横剖面图里没对上站号的剖面和圆弧不算船体的线。"""
             return any(abs((c.xmin + c.xmax) / 2 - b["x"]) <= 1.1 * self.bmax * self.k and abs((c.ymin + c.ymax) / 2 - b["y"]) <= 1.1 * Hm
                        for b in (lp.body.values() if lp.body else []))
+        kn_txt = nearest_to_text(P_KNUCKLE)                 # 文字离线多远才算在旁边：7 倍字高以内（1:1 的图上约 2 米）；再远就不凭文字认
         for c in lp.curves:
             if c.handle in known or c.len < 0.08 * abs(dl) or is_leader(c) or in_body_plan(c):   # 引线（一端连着说明文字的短线）不是船体的线
                 continue
@@ -269,8 +335,13 @@ class Model:
                 if flat(c):
                     if c.xmax <= x0 + 0.01 * abs(dl) and not is_leader(c):
                         self._add(self.edges_prof, dict(x=float(xx[0]), z0=float(zz.min()), z1=float(zz.max()), handle=c.handle), c, "位置", "船尾端线（纵剖面图里 0 号站以后的竖线）")
-                elif near_txt(c, P_KNUCKLE) or by_leader(c, P_KNUCKLE):
-                    self._add(self.knuckle, Fn(xx, zz, c.handle, "折角线"), c, "文字", "折角线（旁边写着“折角线”或有引线指过来）")
+                elif self._is_deck_center(xx, zz):
+                    self._add(self.deck_center, Fn(xx, zz, c.handle, "甲板中线"), c, "位置", "甲板中线（纵剖面图里在甲板边线上方，高出的量与“最大梁拱”对得上）")
+                elif c.handle in kn_txt and kn_txt[c.handle] <= 7.0 * u:
+                    self._add(self.knuckle, Fn(xx, zz, c.handle, "折角线"), c, "文字",
+                              f"折角线（写着“折角线”的文字离这条线最近，{kn_txt[c.handle] / u:.1f} 倍字高）")
+                elif by_leader(c, P_KNUCKLE):
+                    self._add(self.knuckle, Fn(xx, zz, c.handle, "折角线"), c, "文字", "折角线（有引线从“折角线”几个字指过来）")
                 elif self._on_knuckle(xx, zz) >= 2:
                     self._add(self.knuckle, Fn(xx, zz, c.handle, "折角线"), c, "几何", "折角线（船首几个剖面的上端点都落在它上面）")
                 elif c.xmin >= lp.lattice.x(s_last - 4) and not is_leader(c):
@@ -286,6 +357,58 @@ class Model:
                     self._add(self.stern_plan, Fn(xx, yy, c.handle, "船尾"), c, "位置", "船尾（半宽水线图里 0 号站以后的线）")
                 elif c.xmin >= lp.lattice.x(s_last) - 0.01 * abs(dl):
                     self._add(self.bow_plan, Fn(xx, yy, c.handle, "船首"), c, "位置", "船首（半宽水线图里最靠前的线）")
+        if self.deck_center:                                     # 几条都像时取覆盖船长最长的
+            f = max(self.deck_center, key=lambda q: q.hi - q.lo)
+            self.deck_center, self.camber_kind = [f], self._camber_kind(f)
+        if not self.knuckle and any(P_KNUCKLE.search(t["text"]) for t in texts):
+            self.notes.append("图上写着“折角线”，但没能认出是哪条线（文字离哪条线都不在 7 倍字高以内；船首几个剖面的折角也不在同一条线上）：折角线没有用，折角以上那段按没有折角的剖面拼。")
+
+    def _deck_rise(self, a, b):
+        """甲板中线的候选线在船长范围里的各点：(x, 比甲板边线高多少, 那里的甲板边线半宽)。"""
+        L = max(self.S) * self.spacing
+        m = (a >= 0.0) & (a <= L)
+        dk = [self.deck(float(x)) for x in a[m]]
+        return a[m], np.array([z - q[1] for z, q in zip(b[m], dk)]), np.array([q[0] for q in dk])
+
+    def _camber_kind(self, f):
+        """这条甲板中线与哪一种梁拱分布对得上（均方根偏差小的那种）："law" 梁拱曲线全船同一条（剖面越窄拱高越小，按 (半宽 / 型宽一半)² 缩），"const" 每个剖面一样大。"""
+        b = self.breadth / 2 if self.breadth else self.bmax
+        _, d, yd = self._deck_rise(f.a, f.b)
+        law = self.camber * (yd / b) ** 2 if b > 0 else np.full(len(d), np.nan)
+        return "law" if np.isfinite(law).all() and float(np.mean((d - law) ** 2)) < float(np.mean((d - self.camber) ** 2)) else "const"
+
+    def _is_deck_center(self, xx, zz):
+        """纵剖面图里的一条线是不是甲板中线：在甲板边线上方，高出的量处处为正、不超过最大梁拱的 1.3 倍，并且与两种梁拱分布里的一种对得上
+        （均方根偏差不到最大梁拱的 15%）；覆盖船长的一半以上。说明文字里没有“最大梁拱”时不认——光凭位置分不出甲板中线和甲板上的围壁、舱口围板等线。"""
+        if self.camber is None:
+            return False
+        x, d, yd = self._deck_rise(np.asarray(xx, float), np.asarray(zz, float))
+        L = max(self.S) * self.spacing
+        if len(x) < 4 or x.max() - x.min() < 0.5 * L:
+            return False
+        ok = np.isfinite(d) & (d > 1e-4) & (d <= 1.3 * self.camber)
+        if ok.mean() < 0.9:
+            return False
+        b = self.breadth / 2 if self.breadth else self.bmax
+        law = self.camber * (yd / b) ** 2 if b > 0 else np.full(len(d), np.inf)
+        return min(float(np.sqrt(np.mean((d[ok] - self.camber) ** 2))), float(np.sqrt(np.mean((d[ok] - law[ok]) ** 2)))) <= 0.15 * self.camber
+
+    def camber_rise(self, x):
+        """中线处的梁拱拱高（米）。图上有甲板中线时取自那条线（夹在 0 到 1.3 倍最大梁拱之间）；那条线没画到的地方按对得上的那一种分布算。"""
+        f = self.deck_center[0]
+        if f.has(x):
+            return float(np.clip(f(x) - self.deck(x)[1], 0.0, 1.3 * self.camber))
+        b = self.breadth / 2 if self.breadth else self.bmax
+        return self.camber * ((self.deck(x)[0] / b) ** 2 if (self.camber_kind == "law" and b > 0) else 1.0)
+
+    def camber_note(self):
+        """回执里关于梁拱的说明：取自图上的甲板中线时说取自哪里；没画时说明分布是假设。"""
+        if self.camber is None:
+            return None
+        if self.deck_center:
+            return "梁拱沿船长怎么变，取自纵剖面图里的甲板中线（见 identification.json 的“另外定身份的线”）；梁拱曲线本身按抛物线（图上没有画它的形状）。"
+        return ('梁拱的分布是假设：开关 camber="law" 时梁拱曲线全船同一条、剖面越窄梁拱越小；"const" 时每个剖面的梁拱一样大。'
+                "图上只给了最大梁拱，纵剖面图里没有画甲板中线，没有从图上取证。")
 
     def _set_ends(self):
         """首尾两端的横线：所有与型值表对上了的半宽水线图曲线都没有伸到它外面的那种。船中间也会有不伸出去的横线，不算。"""
@@ -312,9 +435,14 @@ class Model:
         self.extra_log.append(dict(handle=c.handle, type=c.type, what=what, how=how))
 
     def _on_knuckle(self, xx, zz):
-        """船首一侧画了的剖面，有几个的上端点落在这条线上。"""
+        """船首一侧画了的剖面，有几个的上端点、或者剖面上的折角（折线在这里转了向），落在这条线上。"""
         f = Fn(xx, zz)
-        return sum(1 for st, b in self.body.items() if st > max(self.S) - 4 and f.has(st * self.spacing, 1e-6) and abs(f(st * self.spacing) - b["zmax"]) < 0.03)
+        n = 0
+        for st, b in self.body.items():
+            x = st * self.spacing
+            if st > max(self.S) - 4 and f.has(x, 1e-6) and (abs(f(x) - b["zmax"]) < 0.03 or any(abs(f(x) - z) < 0.03 for _, z in corners(b["P"]))):
+                n += 1
+        return n
 
     def _stern(self):
         """船尾上部外飘的依据（都是图上画的线）：
@@ -785,6 +913,16 @@ class Model:
                 self._fuse[key] = (fs, cols)
         return self._fuse[key]
 
+    def section_gaps(self):
+        """型值表的站号里拼不出剖面的：{站号: 原因}。拼不出是因为这一站取不到甲板边线的半宽或高度（图上没画到、型值表里也没有）。"""
+        out = {}
+        for st in self.S:
+            x = float(st * self.spacing)
+            if self.section_points(x) is None:
+                yd, zd = self.deck(x)
+                out[f"{st:g}"] = "、".join(w for w, bad in (("甲板边线的半宽", yd is None), ("甲板边线的高度", zd is None)) if bad) or "原因见备注"
+        return out
+
     def section_points(self, x, skip=()):
         """最终用于建网的半剖面折线（含来源）。use_body 打开时：拼出的剖面在各特征高度上按“画了的剖面与它的差”修正，
         差沿站号不过冲地插值，画的范围以外 0.1 个站内减到零；折角线以上那段舷侧跟着上端点平移。
@@ -853,13 +991,19 @@ class Model:
     # ---- 给报告用的摘要 ----
     def report(self):
         lp = self.lp
+        _how = {h: m.get("how") for h, m in lp.matches.items()}
         return dict(
             版本开关=self.opts,
             坐标架=lp.frame, 站线格=dict(零号站x=lp.lattice.x0, 每站图纸单位=lp.lattice.d, 站号=list(self.S), 站距米=self.spacing),
             每米图纸单位=self.k, 型值表数字每米=lp.s_t / self.k,
-            认出身份的线=[dict(视图=v, 身份=r, 参数=p, 句柄=f.handle, 起止米=[round(f.lo, 3), round(f.hi, 3)]) for (v, r, p), ps in sorted(self.R.items(), key=str) for f in ps.fns],
+            认出身份的线=[dict(视图=v, 身份=r, 参数=p, 句柄=f.handle, 起止米=[round(f.lo, 3), round(f.hi, 3)], 怎么认的=_how.get(f.handle) or "整条线对型值表那一列")
+                         for (v, r, p), ps in sorted(self.R.items(), key=str) for f in ps.fns],
             画的剖面={f"{s:g}": dict(句柄=b["handle"], 高度范围米=[b["zmin"], b["zmax"]], 最大半宽米=b["ymax"], 与型值表行的平均相对残差=b["resid"]) for s, b in sorted(self.body.items())},
-            舭部半径=dict(米=self.bilge_r, 依据=self.bilge_src), 梁拱=dict(米=self.camber, 算法=self.opts.get("camber", "const")),
+            分不清站号的剖面=sorted({tuple(g) for b in (lp.body or {}).values() for g in b.get("分不开的站号", [])}),
+            舭部半径=dict(米=self.bilge_r, 依据=self.bilge_src),
+            折角线=[dict(句柄=f.handle, 起止米=[round(f.lo, 3), round(f.hi, 3)], 中点米=[round((f.lo + f.hi) / 2, 4), round(f((f.lo + f.hi) / 2), 4)]) for f in self.knuckle],
+            梁拱=dict(米=self.camber, 依据=("纵剖面图里的甲板中线" if self.deck_center else "假设（图上只有最大梁拱一个数）"),
+                   分布=(self.camber_kind if self.deck_center else self.opts.get("camber", "const"))),
             图上文字={n: dict(数值=v, 单位=un) for n, (v, un) in self.pairs.items()}, 排水量吨=self.disp, 吃水米=self.drafts,
             另外定身份的线=self.extra_log, 船尾外飘=self.stern,
             范围米=dict(船尾端=self.x_aft, 最前端=self.x_tip, 首垂线=max(self.S) * self.spacing),
@@ -867,6 +1011,36 @@ class Model:
 
 
 # ---------------- 剖面处理 ----------------
+
+def corners(P, min_turn_deg=20.0):
+    """剖面折线上的折角 [(y, z)]。折点前后常常各有几个挨得很近的点，所以不看相邻两点的方向，而看每个点前后各隔一段弧长
+    （剖面包络盒边长的 2%）的两个方向：转过的角大于 min_turn_deg 的地方是一个折角，连着的一段里取转得最大的那个点。圆弧上转角很小，不算。"""
+    P = np.asarray(P, float)
+    if len(P) < 3:
+        return []
+    s_ = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
+    L0 = 0.02 * max(float(np.ptp(P[:, 0])), float(np.ptp(P[:, 1])), 1e-9)
+    if s_[-1] < 3 * L0:
+        return []
+    turn = np.zeros(len(P))
+    for i in range(1, len(P) - 1):
+        j = max(int(np.searchsorted(s_, s_[i] - L0, side="right")) - 1, 0)
+        k = min(int(np.searchsorted(s_, s_[i] + L0, side="left")), len(P) - 1)
+        a, b = P[i] - P[j], P[k] - P[i]
+        turn[i] = math.degrees(math.acos(np.clip(float(a @ b) / max(float(np.hypot(*a) * np.hypot(*b)), 1e-12), -1.0, 1.0)))
+    out, i = [], 1
+    while i < len(P) - 1:                                   # 连着超过门槛的一段取转角最大的点
+        if turn[i] > min_turn_deg:
+            k = i
+            while k + 1 < len(P) - 1 and turn[k + 1] > min_turn_deg:
+                k += 1
+            m = i + int(np.argmax(turn[i:k + 1]))
+            out.append((float(P[m, 0]), float(P[m, 1])))
+            i = k + 1
+        else:
+            i += 1
+    return out
+
 
 def densify(sec, n=400):
     """剖面折线按围长等间隔加密（段内仍是直线），再顺成曲线时折角处就不会鼓出去。"""
@@ -936,10 +1110,13 @@ def split_at_z(P, zc):
     return q, np.vstack([P[:i], q]), np.vstack([q, P[i:]])
 
 
-def camber_of(M, y, yd):
-    """甲板面在半宽 y 处比甲板边线高多少。"""
+def camber_of(M, y, yd, x=None):
+    """甲板面在 (x, y) 处比甲板边线高多少（抛物线，中线处高 camber_rise(x)）。
+    图上画了甲板中线时，中线处的拱高沿船长取自那条线；没画时按开关：camber="law" 梁拱曲线全船同一条（剖面越窄拱高越小），"const" 每个剖面的梁拱一样大。"""
     if M.camber is None:
         return 0.0
+    if M.deck_center and x is not None:
+        return M.camber_rise(x) * (1 - (y / yd) ** 2) if yd > 1e-9 else 0.0
     if M.opts.get("camber", "const") == "law":
         b = M.breadth / 2 if M.breadth else M.bmax
         return M.camber * (yd ** 2 - y ** 2) / b ** 2
@@ -950,7 +1127,7 @@ def ring_of(x, half, M, ND=11):
     """一圈：左舷甲板边线 → 左舷向下 → 船中线 → 右舷向上 → 右舷甲板边线 → 甲板 → 回到左舷。half 是右舷半剖面（船中线 → 甲板边线）。"""
     yd, zd = half[-1]
     deck_y = np.linspace(yd, -yd, ND)[1:-1]
-    deck = np.column_stack([deck_y, zd + np.array([camber_of(M, abs(y), yd) for y in deck_y])])
+    deck = np.column_stack([deck_y, zd + np.array([camber_of(M, abs(y), yd, x) for y in deck_y])])
     port = np.column_stack([-half[::-1, 0], half[::-1, 1]])[:-1]
     ring = np.vstack([port, half, deck])
     return np.column_stack([np.full(len(ring), x), ring])
@@ -1044,8 +1221,9 @@ def build(M, dx=0.1, N=None, ND=11, skip=()):
     N = N or int(M.opts.get("ring_n", 48))
     stations = M.S * M.spacing
     grid = np.arange(0.0, M.x_tip, dx)
-    grid = grid[np.min(np.abs(grid[:, None] - stations[None, :]), axis=1) > 0.03]
+    grid = grid[(np.min(np.abs(grid[:, None] - stations[None, :]), axis=1) > 0.03) & (np.abs(grid - M.x_tip) > 0.03)]   # 离站号、离最前端太近的等距圈不要
     xs = np.unique(np.concatenate([grid, [M.x_tip], stations]))
+    xs = xs[np.concatenate([[True], np.diff(xs) > 1e-6])]      # 最前端与某个等距圈只差小数点后十几位时只留一个（否则两面一模一样的圈之间是一圈零面积的三角形）
     secs = [M.section_points(float(x), skip=skip) for x in xs]
     halves = [resample(densify(s) if M.opts.get("dense") else s, N) for s in secs]
     rings = [ring_of(float(x), h, M, ND) for x, h in zip(xs, halves)]
@@ -1069,7 +1247,8 @@ def build(M, dx=0.1, N=None, ND=11, skip=()):
         if max(float(np.ptp(r[:, 0])), float(np.ptp(r[:, 1]))) < 1e-6 * scale:
             apex = True
             break
-        if Polygon(r).is_simple and Polygon(r).area > 0:
+        # 圈上有两个点几乎重合也不行（端盖里会有零面积的三角形）：这一圈不要
+        if Polygon(r).is_simple and Polygon(r).area > 0 and float(np.min(np.hypot(*(r - np.roll(r, 1, axis=0)).T))) > 1e-9 * scale:
             break
         dropped.append(float(rings[-1][0, 0]))
         rings.pop()

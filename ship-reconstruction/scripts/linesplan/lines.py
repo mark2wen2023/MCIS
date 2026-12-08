@@ -10,16 +10,19 @@
 4. 比例：型值表数字与图纸单位的比值 s_t 在第 2 步里拟合出来；图纸单位与米的比值另找证据（见 unit_evidence）。
 图可能整体转了 90 度的整数倍，所以先在四个坐标架里各试一遍，取第一个三个视图都通过核验的。
 """
+import math
 import re
+from collections import defaultdict
 from dataclasses import dataclass
 
 import numpy as np
 
 from .dxfio import cluster
-from .table import FRAMES, is_number
+from .table import FRAMES, STATION, UNKNOWN, is_number
 
 MATCH_TOL = 0.006          # “认出来了”的门槛：残差（相对这一列的最大值）不到 0.6%
 MATCH_MARGIN = 1.8         # 第二像的残差至少是最像的 1.8 倍，才算认得有把握
+MATCH_GAP = 0.004          # 或者第二像比最像的至少远这么多（相对型值表数字的最大值）
 
 
 @dataclass
@@ -81,7 +84,7 @@ class Curve:
 
     def at_x(self, xs, margin=1e-3):
         x, y = self._tab(0)
-        xs = np.asarray(xs, float)
+        xs = np.atleast_1d(np.asarray(xs, float))
         out = np.interp(xs, x, y)
         m = margin * (x[-1] - x[0])
         out[(xs < x[0] - 1e-9 + m) | (xs > x[-1] + 1e-9 - m)] = np.nan
@@ -153,19 +156,22 @@ def collect_curves(fd, lat, grid_y, exclude):
     xa, xb = lo - 0.3 * span, hi + 0.3 * span
     in_excl = lambda c: any(e[0] - 1e-6 <= c.xmin and c.xmax <= e[1] + 1e-6 and e[2] - 1e-6 <= c.ymin and c.ymax <= e[3] + 1e-6 for e in exclude)
     cs = [Curve(c["pts"], c["handle"], c["type"]) for c in fd.curves]
-    cs += [Curve([[x, ya], [x, yb]], h, "LINE") for x, ya, yb, h in fd.vlines if all(abs(x - g) > 0.01 * fd.scale for g in grid_x)]
-    cs += [Curve([[x0, y], [x1, y]], h, "LINE") for y, x0, x1, h in fd.hlines if not any(abs(y - g) < 1e-6 for g in grid_y)]
+    # 多段线里横平竖直的段（记号里带 #）不再单独收：整条多段线已经收进来了；再收一小段的话，按句柄查曲线时查到的是那一小段
+    piece = lambda h: isinstance(h, str) and "#" in h          # 没有句柄的线（表格的行线、列线是读表时补的）记号是空的
+    cs += [Curve([[x, ya], [x, yb]], h, "LINE") for x, ya, yb, h in fd.vlines if not piece(h) and all(abs(x - g) > 0.01 * fd.scale for g in grid_x)]
+    cs += [Curve([[x0, y], [x1, y]], h, "LINE") for y, x0, x1, h in fd.hlines if not piece(h) and not any(abs(y - g) < 1e-6 for g in grid_y)]
     cs += [Curve([a, b], h, "LINE") for a, b, h in fd.dlines]
     return [c for c in cs if c.xmax >= xa and c.xmin <= xb and not in_excl(c) and c.len > 0.3 * fd.scale]
 
 
-def frame_candidates(Y, curves, ys_cand, ref, cols, S, s_fixed=None):
-    """对每条候选基准线、每个方向：先拿最外面的一列（甲板边线）拟合比例 s_t，再逐条曲线、逐列与型值表比。
-    Y[曲线, 站] 是各曲线在各站号处的图纸纵坐标；ref、cols 都是“沿 S 的型值表数字”数组。
-    返回按“认出的曲线数”从多到少排的假设。"""
+def _prepare(cols, ref, res):
+    """把“沿站号的型值表数字”整理成比较用的列。数值完全相同的列并成一列（认出后几个名字都算）。
+    返回 (各列, 列的字典, 分母, 型值表数字的最大值, 容差)。"""
     ref = np.asarray(ref, float)
     good_ref = np.isfinite(ref) & (ref != 0)
-    merged, seen = [], {}                                      # 数值完全相同的列并成一列（认出后两个名字都算）
+    refmax = float(np.nanmax(np.abs(np.where(good_ref, ref, np.nan))))     # 型值表数字的最大值（型值表的单位）
+    tol = MATCH_TOL + 0.5 * res / refmax                                   # 表里的数取整到末一位，多留半个末位
+    merged, seen = [], {}
     for role, param, col in cols:
         k = tuple(np.round(np.nan_to_num(np.asarray(col, float), nan=-1e9), 3))
         if k in seen:
@@ -175,10 +181,147 @@ def frame_candidates(Y, curves, ys_cand, ref, cols, S, s_fixed=None):
             merged.append(seen[k])
     cols = [(names[0][0], names[0][1], arr, names) for arr, _, names in merged]
     colmap = {(role, param): np.asarray(col, float) for role, param, col, names in cols}
+    return cols, colmap, good_ref, refmax, tol
+
+
+def match_curves(Vn, has, curves, cols, colmap, refmax, tol, res=1.0, prec=0.0):
+    """按一个比例把每条曲线与每一列比。Vn[曲线, 站] 是各曲线在各站号处的读数除以比例（已经是型值表的单位）；res 是型值表数字的末一位；
+    prec 是一个图纸单位等于型值表的多少个数（图纸的精度换到表里的数）。
+    每条曲线给出最像的一列、残差（相对型值表数字的最大值）、数值相同的那几个名字、第二像，以及认没认出。"""
+    best = []
+    for ci in range(len(curves)):
+        res_ = []
+        for role, param, col, names in cols:
+            m = has[ci] & np.isfinite(col)
+            if m.sum() < 2:
+                continue
+            # 用平均残差而不是中位数：两条线大半站号重合、只有两三个站号差二三十毫米时，中位数是 0，分不出来
+            e = float(np.mean(np.abs(Vn[ci][m] - col[m]))) / refmax
+            res_.append((e, role, param, int(m.sum()), names, m))
+        if res_:
+            res_.sort(key=lambda r: r[0])
+            best.append((ci, res_))
+    prim = {}                                   # 各列分别是哪些曲线最像的列：{(含义, 参数): [(曲线, 经过的站)]}
+
+    def apart(ci, m0, key):
+        """把 key 当最像的列的别的曲线，与这条线在共同经过的站上分得开（读数差到 3 个图纸单位以外）。
+        分得开，说明 key 是那一条线的（表里的数取整到厘米、分米时两列的数可以一样，图上却是两条线），不并给这一条。"""
+        return any(cj != ci and (m0 & mj).sum() >= 2 and float(np.nanmax(np.abs(Vn[ci][m0 & mj] - Vn[cj][m0 & mj]))) > 3.0 * prec
+                   for cj, mj in prim.get(key, ()))
+
+    for ci, res_ in best:
+        for r2, p2 in res_[0][4]:
+            prim.setdefault((r2, p2), []).append((ci, res_[0][5]))
+    matches = []
+    for ci, res_ in best:
+        e, role, param, k, names, m0 = res_[0]
+        col0 = colmap[(role, param)]
+        names, second, far = list(names), None, False
+        for e2, role2, param2, k2, names2, m2 in res_[1:]:
+            # 在这条线经过的站号上，数值与最像的那列相同（或只差表里数字的末一位）的列也算同一个身份
+            # （例如船尾的船底线和最靠中线的纵剖线是同一条线，两列在那里数值一样）；数值不同的列里最像的才是“第二像”。
+            # 但这条线离那一列的数不能超过半个末位加图纸的精度，而且那一列如果另有一条与它分得开的线，就不算
+            both = m0 & m2
+            # 这里比的是型值表的数字（型值表的单位），容差也要按型值表的数字取；按图纸单位取的话，表里的数是厘米时容差就大了十倍
+            if both.sum() >= 2 and np.all(np.abs(colmap[(role2, param2)][both] - col0[both]) <= max(0.001 * refmax, res)) \
+               and np.all(np.abs(Vn[ci][both] - colmap[(role2, param2)][both]) <= 0.5 * res + 3.0 * prec) \
+               and not any(apart(ci, m0, key) for key in names2):
+                names += names2
+            else:
+                second = e2
+                # 第二像那一列解释不了这条线：有的站上读数离它的数超过半个末位加图纸的精度（最像的那列每个站都在半个末位加图纸的精度以内）
+                far = bool(np.any(np.abs(Vn[ci][m2] - colmap[(role2, param2)][m2]) > 0.5 * res + 5.0 * prec)) and \
+                    bool(np.all(np.abs(Vn[ci][m0] - col0[m0]) <= 0.5 * res + 3.0 * prec))
+                break
+        # 第二像只比最像的差一点点（两列本来就近乎同一条线）时，比值分不出高下，改看差出的绝对量；
+        # 表里的数取整到厘米、分米时最像的那列自己也有取整带来的残差，比值和差量都小，这时看两列的残差在图上差得到 5 个图纸单位以外
+        ok = e < tol and (second is None or second / max(e, 1e-12) >= MATCH_MARGIN or second - e >= max(MATCH_GAP, 5.0 * prec / refmax)
+                          or (second is not None and far))
+        matches.append(dict(ci=ci, role=role, param=param, resid=e, second=second, ok=bool(ok), n=k, names=names, mask=m0))
+    _reassign(matches, Vn, has, curves, cols, colmap, refmax, tol, res, prec)
+    return matches
+
+
+def _reassign(matches, Vn, has, curves, cols, colmap, refmax, tol, res, prec):
+    """同一类的线（各条水线、各条纵剖线）放在一起一一对应，再看哪些线其实认得出。
+    表里的数取整到厘米、分米时，相邻两列的数在多数站上一样，单看一条线，它对两列的残差差不多，分不出是哪一列；
+    但同一范围内同一类的线各占一列，把总残差最小的那个对应找出来：一条线对的正是它原来最像的那一列、它第二像的那一列另有一条线对上了，才算认出。
+    只确认、不改派：对应的结果要是别的列，说明这张表粗得分不出这几条线，不硬认。互相不重叠的线（一条水线的前后两段）可以同占一列。"""
+    try:
+        from scipy.optimize import linear_sum_assignment
+    except ImportError:
+        return
+    for role in ("wl", "buttock"):
+        role_cols = [(r, p_) for r, p_, col, names in cols if r == role]
+        cand = [m for m in matches if m["role"] == role and m["resid"] < tol]
+        if not any(not m["ok"] for m in cand):
+            continue
+        groups = []                                             # 互相重叠的线才会抢同一列
+        for m in cand:
+            c = curves[m["ci"]]
+            for g in groups:
+                if any(not (c.xmax < curves[q["ci"]].xmin or c.xmin > curves[q["ci"]].xmax) for q in g):
+                    g.append(m)
+                    break
+            else:
+                groups.append([m])
+        for g in groups:
+            if all(m["ok"] for m in g):
+                continue
+            cost = np.full((len(g), len(role_cols)), 1.0)
+            for i, m in enumerate(g):
+                ci = m["ci"]
+                for j, (r, p_) in enumerate(role_cols):
+                    col = colmap[(r, p_)]
+                    mm = has[ci] & np.isfinite(col)
+                    if mm.sum() >= 2:
+                        cost[i, j] = float(np.mean(np.abs(Vn[ci][mm] - col[mm]))) / refmax
+                if m["ok"]:                                     # 已经认出的线占定它那一列
+                    cost[i, :] = 1.0
+                    cost[i, role_cols.index((m["role"], m["param"]))] = 0.0
+            for i, j in zip(*linear_sum_assignment(cost)):
+                m = g[i]
+                # 只确认、不改派：一一对应的结果正是这条线原来最像的那一列（别的线占了它第二像的那一列）时才算认出；
+                # 结果要是别的列，说明这张表粗得分不出这几条线，不硬认
+                if not m["ok"] and cost[i, j] < tol and role_cols[j] == (m["role"], m["param"]):
+                    m["ok"], m["second"], m["how"] = True, None, "一一对应"
+
+
+def _regress(Vn, okm, colmap, refmax):
+    """按已经认出的线和表里的数回归比例：返回“现在的比例该乘多少”。只用数值不小于最大值十分之一的点（表里的数取整到末一位，小数受取整的影响大）。"""
+    num = den = 0.0
+    for m in okm:
+        col = colmap[(m["role"], m["param"])]
+        mm = m["mask"] & np.isfinite(col) & (np.abs(col) >= 0.1 * refmax)
+        if mm.any():
+            num += float(np.sum(Vn[m["ci"]][mm] * col[mm]))
+            den += float(np.sum(col[mm] ** 2))
+    return num / den if den > 0 else None
+
+
+def frame_candidates(Y, curves, ys_cand, ref, cols, S, s_fixed=None, res=1.0, snap=None):
+    """对每条候选基准线、每个方向：先拿最外面的一列（甲板边线）拟合比例 s_t，再逐条曲线、逐列与型值表比。
+    Y[曲线, 站] 是各曲线在各站号处的图纸纵坐标；ref、cols 都是“沿 S 的型值表数字”数组；res 是型值表数字的末一位（毫米表是 1，写成米的表是 0.001）。
+    返回的假设按“认出的曲线解释了型值表里多少变化”从多到少排，其次才是认出的条数：
+    平行中体里各条线都是直的，随便哪个比例都能对上某一条常数列，光数条数会被这种线骗过去；跟着表里的数一起变的线才是硬证据。
+    snap：已经知道“每米多少图纸单位”时传进来。型值表的数的单位总是米的十分之一、百分之一……，回归出来的比例离 10 的整数次方不到 1.5% 时就取那个整数次方：
+    表里的数取整到分米、厘米时，回归出来的比例会偏半个百分点。"""
+    cols, colmap, good_ref, refmax, tol = _prepare(cols, ref, res)
+
+    def score(matches):
+        okm = [m for m in matches if m["ok"]]
+        shape = 0.0                                             # 认出的曲线跟着表里的数变了多少（相对型值表数字的最大值）
+        for m in okm:
+            col = colmap[(m["role"], m["param"])][m["mask"]]
+            if np.sum(np.isfinite(col)) >= 2:
+                shape += float(np.ptp(col)) / refmax
+        resid = float(np.mean([m["resid"] for m in okm])) if okm else None
+        return okm, shape, resid
+
     out = []
     for yc in ys_cand:
         for sign in (1, -1):
-            V = sign * (Y - yc)                               # (曲线, 站)
+            V = sign * (Y - yc)                               # (曲线, 站)，图纸单位
             has = np.isfinite(V)
             if not np.any(has & (V >= -1e-6)):
                 continue
@@ -199,44 +342,29 @@ def frame_candidates(Y, curves, ys_cand, ref, cols, S, s_fixed=None):
             if s_fixed is not None:
                 scales = [(s_fixed, scales[0][1])] if any(abs(s_fixed / c - 1) <= 0.05 for c, *_ in scales) else []
             best = None
-            for s_t, spread in scales:
+            for s0, spread in scales:
                 # 不能只信离散度最小的那一条线：平行中体里与甲板边线等比变化的线（例如平底边线）离散度是 0，给出的比例却是错的。
-                # 每个候选比例都算一遍能认出多少条线，取认出最多的。
-                scale = s_t * np.nanmax(np.abs(np.where(good_ref, ref, np.nan)))
-                matches = []
-                for ci in range(len(curves)):
-                    res = []
-                    for role, param, col, names in cols:
-                        m = has[ci] & np.isfinite(col)
-                        if m.sum() < 2:
-                            continue
-                        # 用平均残差而不是中位数：两条线大半站号重合、只有两三个站号差二三十毫米时，中位数是 0，分不出来
-                        e = float(np.mean(np.abs(V[ci][m] - s_t * col[m]))) / scale
-                        res.append((e, role, param, int(m.sum()), names, m))
-                    if not res:
-                        continue
-                    res.sort(key=lambda r: r[0])
-                    e, role, param, k, names, m0 = res[0]
-                    col0 = colmap[(role, param)]
-                    names, second = list(names), None
-                    for e2, role2, param2, k2, names2, m2 in res[1:]:
-                        # 在这条线经过的站号上，数值与最像的那列相同的列也算同一个身份（例如船尾的船底线和最靠中线的纵剖线是同一条线，
-                        # 两列在那里数值一样）；数值不同的列里最像的才是“第二像”
-                        both = m0 & m2
-                        if both.sum() >= 2 and np.all(np.abs(colmap[(role2, param2)][both] - col0[both]) <= 0.001 * scale):
-                            names += names2
-                        else:
-                            second = e2
-                            break
-                    ok = e < MATCH_TOL and (second is None or second / max(e, 1e-12) >= MATCH_MARGIN)
-                    matches.append(dict(ci=ci, role=role, param=param, resid=e, second=second, ok=bool(ok), n=k, names=names))
-                n_ok = sum(m["ok"] for m in matches)
-                if n_ok >= 2 and (best is None or (n_ok, -float(np.mean([m["resid"] for m in matches if m["ok"]]))) > (best["n"], -best["resid"])):
-                    best = dict(y=float(yc), sign=sign, s_t=s_t, n=n_ok, spread=spread,
-                                resid=float(np.mean([m["resid"] for m in matches if m["ok"]])), matches=matches)
+                # 每个候选比例都算一遍；认出以后再按“认出的线对表里的数”回归一次比例（表里的数取整到分米、厘米时，
+                # 直线给出的比例会偏百分之一上下），最多回归两回，每回都按新比例重新认一遍。
+                s_t = float(s0)
+                for _ in range(3):
+                    matches = match_curves(V / s_t, has, curves, cols, colmap, refmax, tol, res, prec=1.0 / s_t)
+                    okm, _, _ = score(matches)
+                    ratio = None if (s_fixed is not None or len(okm) < 2) else _regress(V / s_t, okm, colmap, refmax)
+                    if ratio is None or abs(ratio - 1) < 1e-3 or abs(ratio - 1) > 0.05:
+                        break
+                    s_t = float(s_t * ratio)
+                if snap and s_t > 0:                               # 取整到十的整数次方，再按取整后的比例重新认一遍
+                    e10 = round(math.log10(s_t / snap))
+                    if abs(s_t / (snap * 10.0 ** e10) - 1) <= 0.015:
+                        s_t = float(snap * 10.0 ** e10)
+                        matches = match_curves(V / s_t, has, curves, cols, colmap, refmax, tol, res, prec=1.0 / s_t)
+                okm, shape, resid = score(matches)
+                if len(okm) >= 2 and (best is None or (shape, len(okm), -resid) > (best["shape"], best["n"], -best["resid"])):
+                    best = dict(y=float(yc), sign=sign, s_t=s_t, n=len(okm), shape=shape, spread=spread, resid=resid, matches=matches)
             if best is not None:
                 out.append(best)
-    out.sort(key=lambda h: (-h["n"], h["resid"]))
+    out.sort(key=lambda h: (-h["shape"], -h["n"], h["resid"]))
     return out
 
 
@@ -247,6 +375,7 @@ class LinesPlan:
         self.plan = self.prof = self.body = None
         self.matches = {}          # 线的句柄 -> 认定的身份
         self.s_t = None
+        self.lab_f = None         # 水线、纵剖线表头数字一个单位的图纸长度（可能与型值表数字的单位不同，见 label_units）
         self.frame = None
 
     def col(self, role, param=None):
@@ -277,14 +406,16 @@ def strong(lp):
             and lp.plan["n"] >= 6 and lp.prof["n"] >= 2 and min(b["n"] for b in lp.body.values()) >= 3)
 
 
-def analyze(ot, d, frames=(0, 90, 180, 270)):
+def analyze(ot, d, frames=(0, 90, 180, 270), snap=None):
     """主入口：给一张已解释的型值表和一整张图，找出三个视图的坐标架并给曲线认身份。
-    四个坐标架里依次试；哪个的结果够硬就用它，否则四个都试完取认出线最多的。"""
+    四个坐标架里依次试；哪个的结果够硬就用它，否则四个都试完取认出线最多的。snap：已经知道的“每米多少图纸单位”（见 provisional_units）。"""
     best, best_n = None, -1
     for frame in frames:
-        lp = _analyze_in_frame(ot, d, frame)
+        saved = dict(ot.cells)
+        lp = _analyze_in_frame(ot, d, frame, snap)
         if strong(lp):
             return lp
+        ot.cells = saved                                   # 这个坐标架里按“同上”补的格不保留：它可能不是图正着放的那个坐标架
         if strength(lp) > best_n:
             best, best_n = lp, strength(lp)
     if best is not None:
@@ -292,7 +423,466 @@ def analyze(ot, d, frames=(0, 90, 180, 270)):
     return best
 
 
-def _analyze_in_frame(ot, d, frame):
+def _assign_sections(rows, tie):
+    """横剖线图的曲线与型值表的站号一一对应。rows 的每一项是（站号下标, 可比处数, 平均相对差, 总差, 是不是整条剖面, 曲线句柄），总差是图纸单位。
+    整条剖面先挑（其中可比处多的先挑），各自按总差从小到大挑，两头来都没被占的才算。不是整条剖面的短线（单画的舭部圆弧、只画到第一条水线的一小段）：
+    这个站号另有整条剖面对得上，或者它跟别的站号对得一样好，就不算这个站号的剖面（它多半是跟着别的剖面画的）。
+    “对得一样好”：总差按可比处数平均以后，两处差不到 tie（图纸单位）。
+    返回（留下的候选, 分不开的站号组）：同一根曲线跟哪几个站号都对得一样好，哪根是哪个站号就是任意的。"""
+    by_c = defaultdict(list)
+    for r in rows:
+        by_c[r[5]].append(r)
+    keep, used_c, used_k = {}, set(), set()
+    has_full = {r[0] for r in rows if r[4]}
+    for k, nk, e, c, full, h in sorted(rows, key=lambda r: (not r[4], -min(r[1], 3), r[3])):
+        if k in used_k or h in used_c:
+            continue
+        alike = [k2 for k2, n2, _, c2, _, _ in by_c[h] if k2 != k and abs(c2 / n2 - c / nk) < tie]
+        if not full and (k in has_full or alike):
+            used_c.add(h)
+            continue
+        used_k.add(k)
+        used_c.add(h)
+        keep[k] = (nk, e, k, h, alike)
+    groups = []
+    for k, r in keep.items():                               # 分不开的站号并成组
+        m_ = {k, *r[4]}
+        hitg = [g for g in groups if g & m_]
+        groups = [g for g in groups if not (g & m_)]
+        groups.append(m_.union(*hitg))
+    return [(nk, e, k, h) for k, (nk, e, k, h, _) in keep.items()], [sorted(g) for g in groups if len(g) > 1]
+
+
+def _body_search(lp, body_curves, wl, tbl, S, xs_all, ys_all, f, slack=0.0):
+    """找横剖线图的中线、基线。对每条候选基线、每个高度方向：把候选的剖面曲线与型值表逐行比——
+    ① 曲线在各水线高度处的半宽对型值表的水线格；② 曲线最低点的高度对“船底”那一列（这一格是斜线的站不比）；
+    ③ 曲线的上端点落在甲板边线高度上时，它的半宽、高度对“甲板边线”两格（停在折角线上的剖面不比这一项）。
+    每一项是一个差（图纸单位）；至少有两处可比、平均差不到型宽的 0.6%（再加上型值表数字取整的余量 slack），算这一站对得上。
+    一条曲线只跨过一条水线（船底抬得高的站）也还能靠 ② ③ 对上站号。从船底画到一半型高以上的算整条剖面（停在折角线上的也算）。
+    排先后用的是总差：表里有数、曲线却够不着去比的格（上端点够不着这一行的甲板边线）按容差计，够得着又对得上的行排前面。
+    一条曲线对得上的站号全都先留着，再一一对应（_assign_sections）。平行中体各站的型值表行一样（表里的数取整后更是如此），
+    一根曲线同时像好几个站号——只按“最像的那一个站号”记，相邻两站的剖面会互相占掉站号，画了的剖面被丢掉（合成图 boxy 画了 18 个只剩 11 个）。
+    分不开的站号记成一组。左右两半各自找中线和基线；站号是同一套，最后放在一起再对应一次（两半画了同一个站的剖面时只留一根）。"""
+    dy = lp.along(S, "deck_y") * lp.s_t
+    dz = lp.along(S, "deck_z") * lp.s_t
+    bot = lp.along(S, "bottom") * lp.s_t
+    Bmax = float(np.nanmax(dy)); Hmax = float(np.nanmax(dz)); L = max(Bmax, Hmax)
+    tol = 0.006 + slack / L
+    lam = tol * L                                                 # 对不上的可比格按它计（图纸单位）
+    zs = f * np.array(wl, float)
+
+    def tie_of(rows):                                             # 对得一样好的界：取整余量，或整条剖面的平均差的两倍（画图误差量级）
+        es = [r[2] for r in rows if r[4]]
+        return max(slack, 2.0 * float(np.median(es)) * L) if es else max(slack, 1e-9)
+
+    best = {}
+    for sg in (1, -1):                                          # 半宽在中线的哪一侧
+        for sz in (1, -1):                                      # 高度朝图纸的哪个方向涨（图可能上下颠倒）
+            scored = []
+            for ybb in ys_all:
+                hbs = []
+                for c in body_curves:
+                    lo_z, hi_z = sorted((ybb - 0.1 * Hmax * sz, ybb + 1.25 * Hmax * sz))
+                    if c.ymin < lo_z or c.ymax > hi_z:
+                        continue
+                    xs = c.at_y(ybb + sz * zs)
+                    if np.sum(np.isfinite(xs)) >= 1:
+                        hbs.append((c, xs))
+                if not hbs:
+                    continue
+                for xc in xs_all:
+                    rows = []
+                    for c, xs in hbs:
+                        y = sg * (c.pts[:, 0] - xc)
+                        z = sz * (c.pts[:, 1] - ybb)
+                        j_lo, j_hi = int(np.argmin(z)), int(np.argmax(z))
+                        top = abs(z[j_hi] - dz) <= 0.02 * Hmax                      # 上端点正好在甲板边线的高度上
+                        d_y, d_z = np.where(top, np.abs(y[j_hi] - dy), np.nan), np.where(top, np.abs(z[j_hi] - dz), np.nan)
+                        parts = [np.abs(sg * (xs - xc)[None, :] - tbl),              # (站, 水线)
+                                 np.abs(z[j_lo] - bot)[:, None],                      # 船底高度
+                                 d_y[:, None], d_z[:, None]]                         # 甲板边线半宽、高度（平行中体各站只有它们可能不同）
+                        R = np.concatenate(parts, axis=1)
+                        n = np.sum(np.isfinite(R), axis=1)
+                        err = np.full(len(S), np.inf)
+                        okk = n >= 2
+                        if np.any(okk):
+                            err[okk] = np.nansum(R[okk], axis=1) / n[okk] / L
+                        full = (z[j_hi] - z[j_lo]) >= 0.5 * Hmax                    # 从船底画到一半型高以上：整条剖面（停在折角线上的也算）
+                        for k in np.flatnonzero(okk & (err < tol)):             # 这条曲线对得上的每一个站号都先留着
+                            miss = int(np.isfinite(dy[k]) != np.isfinite(d_y[k])) + int(np.isfinite(dz[k]) != np.isfinite(d_z[k]))
+                            rows.append((int(k), int(n[k]), float(err[k]), float(np.nansum(R[k])) + lam * miss, bool(full), c.handle))
+                    if rows:
+                        kept, _ = _assign_sections(rows, tie_of(rows))
+                        scored.append((len(kept), -sum(r[2] for r in kept), xc, ybb, sz, kept, rows))
+            if scored:
+                scored.sort(key=lambda s: s[:5], reverse=True)
+                cnt, neg, xc, ybb, sz, rows, pool = scored[0]
+                if cnt >= 2 and (sg not in best or (cnt, neg) > (best[sg]["n"], -best[sg]["resid"] * len(best[sg]["rows"]))):   # 两个高度方向里取对上站号多的
+                    best[sg] = dict(x=float(xc), y=float(ybb), zsign=sz, n=cnt, pool=pool, handles=sorted({r[3] for r in rows}),
+                                    resid=float(-neg / len(rows)), rows=[(float(S[r[2]]), r[3], round(float(r[1]), 5)) for r in rows])
+    if not best:
+        return None
+    side = {h: sg for sg, b in best.items() for h in b["handles"]}
+    pool = [r for b in best.values() for r in b.pop("pool")]
+    kept, groups = _assign_sections(pool, tie_of(pool))
+    for sg, b in best.items():
+        rows = [(float(S[r[2]]), r[3], round(float(r[1]), 5)) for r in kept if side[r[3]] == sg]
+        b.update(resid=float(sum(r[2] for r in rows) / max(len(rows), 1)), rows=rows,
+                 stations=sorted({r[0] for r in rows}), 分不开的站号=[[float(S[k]) for k in g] for g in groups])
+    return best
+
+
+def _set_matches(lp, rest):
+    """把两个侧视图的认定结果记到线上（按句柄），并更新各自认出的条数。"""
+    lp.matches = {}
+    for m in lp.plan["matches"]:
+        if m["ok"]:
+            lp.matches[lp.curves[m["ci"]].handle] = dict(view="plan", role=m["role"], param=m["param"], resid=m["resid"], n=m["n"], names=m["names"], how=m.get("how"))
+    for m in lp.prof["matches"]:
+        if m["ok"]:
+            lp.matches[lp.curves[rest[m["ci"]]].handle] = dict(view="prof", role=m["role"], param=m["param"], resid=m["resid"], n=m["n"], names=m["names"], how=m.get("how"))
+    lp.plan["n"] = sum(1 for m in lp.plan["matches"] if m["ok"])
+    lp.prof["n"] = sum(1 for m in lp.prof["matches"] if m["ok"])
+
+
+def _view_curves(lp, rest, view):
+    """某个侧视图里全部待认的线（rest：纵剖面图的线在 lp.curves 里的下标）。"""
+    return lp.curves if view == "plan" else [lp.curves[i] for i in rest]
+
+
+def _identity_curves(lp):
+    """已经认出来的线，按身份归拢：{(视图, 含义, 参数): [曲线]}。几个名字并成一个身份的（数值相同的列），每个名字都记。"""
+    by = {c.handle: c for c in lp.curves}
+    out = {}
+    for h, m in lp.matches.items():
+        c = by.get(h)
+        if c is not None:
+            for role, param in (m.get("names") or [(m["role"], m["param"])]):
+                out.setdefault((m["view"], role, param), []).append(c)
+    return out
+
+
+def _at_station(c, x):
+    """线在 x 处的读数。x 是这条线的端头时也取（紧靠端头内侧的读数）；线没到 x 返回 nan。"""
+    v = c.at_x(x)[0]
+    if np.isfinite(v):
+        return float(v)
+    m = 1e-3 * (c.xmax - c.xmin)
+    eps = 1e-6 * max(1.0, abs(c.xmin), abs(c.xmax))
+    if c.xmax - c.xmin <= 2 * m or not (c.xmin - eps <= x <= c.xmax + eps):
+        return float("nan")
+    return float(c.at_x(min(max(x, c.xmin + m), c.xmax - m))[0])
+
+
+def _read_pairs(lp, curves, view, s):
+    """某些线在站号 s 处的读数 [(线, 读数)]（型值表的单位）；这个站没画的线不在里面。"""
+    base = lp.plan if view == "plan" else lp.prof
+    out = []
+    x = float(lp.lattice.x(s))
+    for c in curves:
+        v = _at_station(c, x)
+        if np.isfinite(v):
+            out.append((c, float(base["sign"] * (v - base["y"]) / lp.s_t)))
+    return out
+
+
+def _readings(lp, curves, view, s):
+    """某些线在站号 s 处的读数（型值表的单位）；这个站没画就是空列表。"""
+    return [v for _, v in _read_pairs(lp, curves, view, s)]
+
+
+def _view_of(role):
+    return "plan" if role in ("wl", "bl", "deck_y") else "prof"
+
+
+def _printed(ot):
+    """站号 -> [(含义, 参数, 数)]：型值表这一行印着的数。"""
+    rows = {}
+    for (st, r, p), v in ot.cells.items():
+        if v[0] is not None:
+            rows.setdefault(st, []).append((r, p, v[0]))
+    return rows
+
+
+def _witnesses(lp, rest):
+    """型值表每一列在图上的见证线：这一列印着的数字格，凡是线画到的地方，读数都要与数字对得上（差不到容差），
+    而且不比同一行别的列的数远（几条水线挨得很近时，线是哪一条的要看它离哪个数近）；至少对上一格。
+    只印着一个数字的列，要求这样的线只有一条——过一个点的线可以有很多条，独一无二时才算认出这条线。
+    返回 (容差, {(含义, 参数): [线]})，参数是表头里的数，容差是型值表的单位。"""
+    ot = lp.ot
+    nums = [v[0] for v in ot.cells.values() if v[0] is not None]
+    tol = MATCH_TOL * float(np.max(np.abs(nums))) + 0.5 * ot.resolution
+    rows = _printed(ot)
+    cols = {}
+    for (st, r, p), v in ot.cells.items():
+        if v[0] is not None and r not in (STATION, UNKNOWN):
+            cols.setdefault((r, p), []).append((st, v[0]))
+    out = {}
+    for (r, p), cells in cols.items():
+        view = _view_of(r)
+        base = lp.plan if view == "plan" else lp.prof
+        xs = lp.lattice.x(np.array([st for st, _ in cells], float))
+        val = np.array([a for _, a in cells], float)
+        others = [np.array([b for r2, p2, b in rows.get(st, []) if (r2, p2) != (r, p) and _view_of(r2) == view], float) for st, _ in cells]
+        good = []
+        for c in _view_curves(lp, rest, view):
+            v = base["sign"] * (np.array([_at_station(c, x) for x in xs]) - base["y"]) / lp.s_t
+            drawn = np.isfinite(v)
+            if not drawn.any():
+                continue
+            d0 = np.abs(v - val)
+            if np.any(d0[drawn] > tol):
+                continue
+            if any(len(bs) and np.any(np.abs(v[k] - bs) < d0[k] - 1e-9) for k in np.where(drawn)[0] for bs in [others[k]]):
+                continue
+            good.append(c)
+        if good and (len(cells) > 1 or len(good) == 1):
+            out[(r, p)] = good
+    return tol, out
+
+
+def _lines_of(lp, rest, wit, cur, view, role, param):
+    """某一列在图上的线：见证线，加上按整条线认出来的线。"""
+    return list(dict.fromkeys(wit.get((role, param), []) + cur.get((view, role, param), [])))
+
+
+def fill_blanks(lp, rest):
+    """型值表里的空格。同一列上面（越过连续的空格）或同一个分块里左边一格是数字、这一格空着，常见的意思是“同上”“同左”；
+    但空格也可能是“这里没有这个点”。不凭惯例补：拿图上这一列的线来核——
+      这条线画到了这一站，读数与上面或左边那个数相同的，补成那个数；
+      这条线在这一站没画（平行中体那一段常常不画）、前后两头都画着、两头读数都与那个数相同，也补成那个数；
+      这条线只在这一站的一侧有，核不了，不补；
+      线画到了但读数对不上、或者图上没有这条线可核的，不补。都如实记数。
+    与别的列重合的线，在那一列印着数的地方算那一列的（两条水线只在两头分开，重合的那一段分不出是谁的），不拿来核这一列；
+    读数与同一行别的列印着的数更近的也是。
+    补上的格在原文一栏记“同上”或“同左”。返回各项的格数；“补的格”按 (列名, 怎么补的, 补成的数, 依据) 列出站号，“未补”按 (列名, 原因) 列出站号。"""
+    ot = lp.ot
+    res = dict(同上=0, 同左=0, 线只在一侧有=0, 对不上=0, 没法核=0, 补的格={}, 未补={}, 明细=[])
+    if not any(v[0] is not None for v in ot.cells.values()):
+        return res
+    tol, wit = _witnesses(lp, rest)
+    cur = _identity_curves(lp)
+    stations = sorted(ot.station_of_row.values())
+    rows = _printed(ot)
+    owner = {}                                                 # 线 -> 它可以作为见证线的那些列 {(含义, 参数)}：与别的列重合的线，在别的列印着数的地方算别的列的
+    for (r, p), lines in wit.items():
+        for c in lines:
+            owner.setdefault(id(c), set()).add((r, p))
+    for (view_, r, p), lines in cur.items():
+        for c in lines:
+            owner.setdefault(id(c), set()).add((r, p))
+    unfilled = lambda label, why_, st_: res["未补"].setdefault((label, why_), []).append(st_)
+    blk = lambda col: col.block or _view_of(col.role)
+    for ri in sorted(ot.station_of_row):
+        st = ot.station_of_row[ri]
+        for c in ot.columns:
+            if c.role in (STATION, UNKNOWN):
+                continue
+            cell = ot.cells.get((st, c.role, c.param))
+            if cell is None or cell[0] is not None or cell[1].strip():
+                continue                                        # 只管空格（斜线记成“/”，数字记成原文）
+            key = (c.role, c.param)
+            cands, r2 = [], ri + 1
+            while r2 in ot.station_of_row:                      # 同一列往上，越过空格，头一个不是空格的格
+                u = ot.cells.get((ot.station_of_row[r2], c.role, c.param))
+                if u is None or (u[0] is None and u[1].strip()):
+                    break
+                if u[0] is not None:
+                    cands.append(("同上", u[0]))
+                    break
+                r2 += 1
+            left = sorted((cc for cc in ot.columns if blk(cc) == blk(c) and cc.index < c.index and cc.role not in (STATION, UNKNOWN)), key=lambda cc: cc.index, reverse=True)
+            for cc in left:                                     # 同一个分块里左边最近的有数字的格
+                u = ot.cells.get((st, cc.role, cc.param))
+                if u and u[0] is not None:
+                    cands.append(("同左", u[0]))
+                    break
+            if not cands:
+                res["没法核"] += 1
+                unfilled(c.label, "没法核：表里没有可以同上、同左的数", st)
+                continue
+            view = _view_of(c.role)
+            base = lp.plan if view == "plan" else lp.prof
+            cs = _lines_of(lp, rest, wit, cur, view, c.role, c.param)
+            x_st = float(lp.lattice.x(st))
+
+            def own(st_, pairs):
+                """这一列自己的线在这一站的读数：与别的列重合的线，在那一列印着数的地方是那一列的，去掉。"""
+                out = []
+                for c2, v in pairs:
+                    others = [(r2_, p2_) for r2_, p2_, b in rows.get(st_, []) if (r2_, p2_) != key and _view_of(r2_) == view and abs(v - b) <= tol]
+                    if not any(o in owner.get(id(c2), ()) for o in others):
+                        out.append(v)
+                return out
+
+            def ok(st_, v, a):                                  # 读数 v 佐证“这一格是 a”：差不到容差，而且不比同一行别的列的数离得远
+                if abs(v - a) > tol:
+                    return False
+                return all(abs(v - a) <= abs(v - b) + 1e-9 for r2_, p2_, b in rows.get(st_, []) if (r2_, p2_) != key and _view_of(r2_) == view)
+
+            def side(a, before):
+                """这一站以前（以后）离它最近、有读数佐证 a 的位置：返回 (位置的站号坐标, 读数)。整条线在这一站另一侧的线段，取它靠这一站的端头。"""
+                cand = [(s2, [v for v in own(s2, _read_pairs(lp, cs, view, s2)) if ok(s2, v, a)]) for s2 in stations if (s2 < st if before else s2 > st)]
+                for c2 in cs:
+                    if (c2.xmax < x_st - 1e-6) if before else (c2.xmin > x_st + 1e-6):
+                        xe = c2.xmax if before else c2.xmin
+                        v = _at_station(c2, xe)
+                        if np.isfinite(v):
+                            s2, val = (xe - lp.lattice.x0) / lp.lattice.d, float(base["sign"] * (v - base["y"]) / lp.s_t)
+                            cand.append((s2, own(s2, [(c2, val)]) if ok(s2, val, a) else []))
+                cand = [(s2, vs) for s2, vs in cand if vs]
+                return min(cand, key=lambda t: abs(t[0] - st)) if cand else (None, [])
+
+            here = own(st, _read_pairs(lp, cs, view, st))
+            hit = next(((how, a) for how, a in cands if any(ok(st, v, a) for v in here)), None)
+            why = "这条线画到了这一站，读数相同"
+            if hit is None and not here:                         # 这一站没画：前后两头都有、读数相同的才算
+                sides = [((how, a),) + side(a, True) + side(a, False) for how, a in cands]
+                both = next((s_ for s_ in sides if s_[2] and s_[4]), None)
+                if both:
+                    hit, why = both[0], "这条线在这里没画，前后两头都画着，读数相同"
+                elif any(s_[2] or s_[4] for s_ in sides):
+                    res["线只在一侧有"] += 1
+                    unfilled(c.label, "核不了：这一列的线只在这一站的一侧有", st)
+                    continue
+                else:
+                    res["没法核"] += 1                           # 图上没有这一列的线可核
+                    unfilled(c.label, "没法核：图上没有这一列的线可核", st)
+                    continue
+            if hit:
+                ot.cells[(st, c.role, c.param)] = (hit[1], hit[0], cell[2], cell[3])
+                res[hit[0]] += 1
+                res["补的格"].setdefault((c.label, hit[0], hit[1], why), []).append(st)
+            else:
+                res["对不上"] += 1
+                unfilled(c.label, "对不上：线画到了这里，读数与同上、同左的数都不同", st)
+                res["明细"].append(f"{st:g} 号站“{c.label}”：空格；图上这一列的线在这里读 {[round(v, 1) for v in here]}，与{'、'.join(how for how, _ in cands)}的数 {[a for _, a in cands]} 都不同")
+    return res
+
+
+def _check_slashes(lp, rest):
+    """斜线格按“这里没有这个点”理解，拿图上这一列的线核：线没画到这一站（或画到这里收到了中线）就相符；画到了就记下来。
+    读数与同一行别的列印着的数相同的，是那一条线的（两条线在这个站重合成一条），不算。
+    平底边线的斜线另有惯例：船底不是平的站上不写平底边线，半宽水线图里船底与舭部的交线却照画——这一类单独计数，不算对不上。"""
+    ot = lp.ot
+    res = dict(斜线格数=0, 线没画到这一站=0, 不是平底=0, 线画到了这一站=0, 没法核=0, 明细=[])
+    lab = {(c.role, c.param): c.label for c in ot.columns}
+    sl = [(st, r, p) for (st, r, p), v in ot.cells.items() if v[0] is None and v[1].strip() == "/"]
+    if not sl:
+        return res
+    tol, wit = _witnesses(lp, rest)
+    cur = _identity_curves(lp)
+    rows = _printed(ot)
+    for st, r, p in sl:
+        res["斜线格数"] += 1
+        view = _view_of(r)
+        bottom = [b for r2, p2, b in rows.get(st, []) if r2 == "bottom"]
+        if r == "bl" and bottom and bottom[0] > tol:
+            res["不是平底"] += 1                                # 型值表的惯例：平底边线只写在船底是平的站上；半宽水线图里那条线是船底与舭部的交线，照画
+            continue
+        cs = _lines_of(lp, rest, wit, cur, view, r, p)
+        others = [b for r2, p2, b in rows.get(st, []) if (r2, p2) != (r, p) and _view_of(r2) == view]
+        here = [v for v in _readings(lp, cs, view, st) if abs(v) > tol and all(abs(v - b) > tol for b in others)]
+        if not cs:
+            res["没法核"] += 1
+        elif here:
+            res["线画到了这一站"] += 1
+            res["明细"].append(f"{st:g} 号站“{lab.get((r, p), r)}”：斜线；图上这一列的线画到了这一站，读 {[round(v, 1) for v in here]}")
+        else:
+            res["线没画到这一站"] += 1
+    return res
+
+
+def slash_reasons(lp):
+    """斜线格（和补不上的空格）“这里没有这个点”的依据，从同一行的别的列看：水线低于这一站的船底，或高于甲板边线；平底边线在船底不是平的站上没有。
+    只对查得到的格给依据；查不到的不硬给。表头里的数（水线高度）按 label_units 定的单位换成型值表的单位。"""
+    ot = lp.ot
+    res = dict(水线低于船底=0, 水线高于甲板=0, 船底不是平的=0, 明细=[])
+    if not getattr(lp, "lab_f", None):
+        return res
+    k = lp.lab_f / lp.s_t                                   # 表头数字 → 型值表的单位
+    nums = [v[0] for v in ot.cells.values() if v[0] is not None]
+    tol = MATCH_TOL * float(np.max(np.abs(nums))) + 0.5 * ot.resolution if nums else 0.0
+    lab = {(c.role, c.param): c.label for c in ot.columns}
+    for (st, r, p), v in sorted(ot.cells.items()):
+        if v[0] is not None or v[1].strip() not in ("", "/"):
+            continue
+        bottom, deck = ot.get(st, "bottom"), ot.get(st, "deck_z")
+        if bottom is None or bottom[0] is None:
+            continue
+        tag = f"{st:g} 号站“{lab.get((r, p), r)}”" + ("：斜线；" if v[1].strip() == "/" else "：空格；")
+        if r == "wl" and p is not None:
+            z = p * k
+            if z < bottom[0] - tol:
+                res["水线低于船底"] += 1
+                res["明细"].append(tag + f"这一站船底高 {bottom[0]:g}，这条水线在船底以下，没有这个点")
+            elif deck and deck[0] is not None and z > deck[0] + tol:
+                res["水线高于甲板"] += 1
+                res["明细"].append(tag + f"这一站甲板边线高 {deck[0]:g}，这条水线在甲板以上，没有这个点")
+        elif r == "bl" and bottom[0] > tol:
+            res["船底不是平的"] += 1
+            res["明细"].append(tag + f"这一站船底高 {bottom[0]:g}，不是平底，没有平底边线")
+    return res
+
+
+def _rematch(lp, rest, S):
+    """表里补了数以后，按已经定下的基准线、方向、比例把两个侧视图的线重新认一遍。"""
+    ot = lp.ot
+    Y = np.array([c.at_x(lp.lattice.x(S)) for c in lp.curves])
+    plan_cols = [("bl", None, lp.along(S, "bl"))] + [("wl", z, lp.along(S, "wl", z)) for z in sorted({p for (st, r, p) in ot.cells if r == "wl" and p is not None})] + [("deck_y", None, lp.along(S, "deck_y"))]
+    prof_cols = [("bottom", None, lp.along(S, "bottom"))] + [("buttock", b, lp.along(S, "buttock", b)) for b in sorted({p for (st, r, p) in ot.cells if r == "buttock" and p is not None})] + [("deck_z", None, lp.along(S, "deck_z"))]
+    cols, colmap, _, refmax, tol = _prepare(plan_cols, lp.along(S, "deck_y"), ot.resolution)
+    V = lp.plan["sign"] * (Y - lp.plan["y"]) / lp.s_t
+    lp.plan["matches"] = match_curves(V, np.isfinite(V), lp.curves, cols, colmap, refmax, tol, ot.resolution, prec=1.0 / lp.s_t)
+    cols, colmap, _, refmax, tol = _prepare(prof_cols, lp.along(S, "deck_z"), ot.resolution)
+    V = lp.prof["sign"] * (Y[rest] - lp.prof["y"]) / lp.s_t
+    lp.prof["matches"] = match_curves(V, np.isfinite(V), [lp.curves[i] for i in rest], cols, colmap, refmax, tol, ot.resolution, prec=1.0 / lp.s_t)
+    _set_matches(lp, rest)
+
+
+def label_units(lp, body_curves, wl, tbl, S, xs_all, ys_all):
+    """水线、纵剖线表头里的数字（“500WL”“1000剖”）一个单位是多少图纸单位。
+    它和型值表数字的单位可能差十的整数倍：表里的数写成厘米、分米时，水线、纵剖线一般仍按毫米写。候选是 s_t × 10 的整数次方。证据有两条：
+    ① 图上横贯全图的长横线——半宽水线图里的纵剖线、纵剖面图里的水线画成长横线时，它们的位置 = 基准线 + 方向 × f × 数字；
+    ② 横剖线图里的剖面曲线与型值表对不对得上。按 ① ② 合计对得最多的定（并列时取离 s_t 近的）；两条证据都没有时取 s_t。
+    返回 (f, 证据字典, 按 f 找到的横剖线图)。"""
+    nums = {"buttock": sorted({p for (st, r, p) in lp.ot.cells if r == "buttock" and p is not None}),
+            "wl": sorted({p for (st, r, p) in lp.ot.cells if r == "wl" and p is not None})}
+    lines = np.array(sorted(set(round(g, 6) for g in lp.grid_y)))
+
+    def line_hits(f):
+        n = 0
+        for key, base in (("buttock", lp.plan), ("wl", lp.prof)):
+            v = np.array(nums[key], float)
+            if len(v) < 2 or not len(lines):
+                continue
+            step = float(np.median(np.diff(v)))
+            for x in v:
+                if np.min(np.abs(lines - (base["y"] + base["sign"] * f * x))) <= 0.02 * f * step:
+                    n += 1
+        return n
+    cands = []
+    for j in (0, -1, 1, -2, 2, -3, 3):
+        f = float(lp.s_t * 10.0 ** j)
+        hits = line_hits(f)
+        body = _body_search(lp, body_curves, wl, tbl, S, xs_all, ys_all, f, slack=0.5 * lp.ot.resolution * lp.s_t)
+        n = sum(b["n"] for b in body.values()) if body else 0
+        cands.append(dict(j=j, f=f, lines=hits, body=body, n=n,
+                          resid=(sum(b["resid"] * b["n"] for b in body.values()) / n) if n else 1.0))
+    cands.sort(key=lambda c: (c["lines"], c["n"], -c["resid"], -abs(c["j"])), reverse=True)
+    top = cands[0]
+    if top["n"] >= 2 or top["lines"] >= 2:
+        how = (f"横剖线图里的剖面按它对上了 {top['n']} 个站号" if top["n"] >= 2 else "") \
+            + ("；" if top["n"] >= 2 and top["lines"] >= 2 else "") \
+            + (f"图上 {top['lines']} 条长横线的位置与它相符" if top["lines"] >= 2 else "")
+    else:
+        how = "没有证据：按与型值表数字相同的单位理解"
+    ev = dict(f=top["f"], 相对型值表的数=top["f"] / lp.s_t, 依据=how, 对上的站号=top["n"], 相符的长横线=top["lines"],
+              各候选=[dict(倍数=c["f"] / lp.s_t, 对上的站号=c["n"], 相符的长横线=c["lines"]) for c in sorted(cands, key=lambda c: c["j"])])
+    return top["f"], ev, top["body"]
+
+
+def _analyze_in_frame(ot, d, frame, snap=None):
     fd = framed(d, frame)
     lp = LinesPlan(ot); lp.frame = frame; lp.fd = fd
     S = np.array(ot.stations())
@@ -305,6 +895,7 @@ def _analyze_in_frame(ot, d, frame):
     rot = FRAMES[(frame - tf) % 360]
     corners = [rot(x, y) for x in (ot.t.cols[0], ot.t.cols[-1]) for y in (ot.t.rows[0], ot.t.rows[-1])]     # cols、rows 本来就在找表的坐标架里
     exclude = [(min(c[0] for c in corners), max(c[0] for c in corners), min(c[1] for c in corners), max(c[1] for c in corners))]
+    deck_y, deck_z = lp.along(S, "deck_y"), lp.along(S, "deck_z")
     best = None
     for lat in lats:
         S0 = sorted(lat.matched)
@@ -315,33 +906,43 @@ def _analyze_in_frame(ot, d, frame):
         curves = collect_curves(fd, lat, grid_y, exclude)
         sx = lat.x(S)
         Y = np.array([c.at_x(sx) for c in curves])
-        plan_cols = [("bl", None, lp.along(S, "bl"))] + [("wl", z, lp.along(S, "wl", z)) for z in sorted({p for (st, r, p) in ot.cells if r == "wl" and p is not None})] + [("deck_y", None, lp.along(S, "deck_y"))]
-        deck_y, deck_z = lp.along(S, "deck_y"), lp.along(S, "deck_z")
-        ph = frame_candidates(Y, curves, grid_y, deck_y, plan_cols, S)
-        for h in ph[:3]:                                   # 半宽水线图的前三名各试一次纵剖面图，取两者合计认出最多的
-            plan = h
+        plan_cols = [("bl", None, lp.along(S, "bl"))] + [("wl", z, lp.along(S, "wl", z)) for z in sorted({p for (st, r, p) in ot.cells if r == "wl" and p is not None})] + [("deck_y", None, deck_y)]
+        ph = frame_candidates(Y, curves, grid_y, deck_y, plan_cols, S, res=ot.resolution, snap=snap)
+        for plan in ph[:3]:                                   # 半宽水线图的前三名各试一次纵剖面图，取两者合计认出最多的
             Bmax = plan["s_t"] * np.nanmax(deck_y)
             lo_p, hi_p = sorted((plan["y"], plan["y"] + plan["sign"] * Bmax * 1.05))
             rest = [i for i, c in enumerate(curves) if not (c.ymin >= lo_p - 1e-6 and c.ymax <= hi_p + 1e-6)]
             prof_cols = [("bottom", None, lp.along(S, "bottom"))] + [("buttock", b, lp.along(S, "buttock", b)) for b in sorted({p for (st, r, p) in ot.cells if r == "buttock" and p is not None})] + [("deck_z", None, deck_z)]
-            prh = frame_candidates(Y[rest], [curves[i] for i in rest], [y for y in grid_y if y != plan["y"]], deck_z, prof_cols, S, s_fixed=plan["s_t"])
+            prh = frame_candidates(Y[rest], [curves[i] for i in rest], [y for y in grid_y if y != plan["y"]], deck_z, prof_cols, S, s_fixed=plan["s_t"], res=ot.resolution)
             if not prh:
                 continue
             prof = prh[0]
-            score = plan["n"] + prof["n"]
+            score = (plan["shape"] + prof["shape"], plan["n"] + prof["n"])
             if best is None or score > best[0]:
                 best = (score, lat, grid_y, curves, plan, prof, rest, ph, prh)
     if best is None:
         lp.notes.append(f"[坐标架 {frame} 度] 找到了站线格，但没有一对长横线能让半宽水线图、纵剖面图的曲线同时对上型值表。")
         return lp
     _, lp.lattice, lp.grid_y, lp.curves, lp.plan, lp.prof, rest, lp.plan_all, lp.prof_all = best
+    lp.rest = rest                                              # 纵剖面图的线在 lp.curves 里的下标
     lp.s_t = lp.plan["s_t"]
-    for m in lp.plan["matches"]:
-        if m["ok"]:
-            lp.matches[lp.curves[m["ci"]].handle] = dict(view="plan", role=m["role"], param=m["param"], resid=m["resid"], n=m["n"], names=m["names"])
-    for m in lp.prof["matches"]:
-        if m["ok"]:
-            lp.matches[lp.curves[rest[m["ci"]]].handle] = dict(view="prof", role=m["role"], param=m["param"], resid=m["resid"], n=m["n"], names=m["names"])
+    _set_matches(lp, rest)
+    # ---------- 型值表里的空格：拿已经认出来的线核“同上 / 同左 / 这里没有这个点”，补上以后把两个侧视图再认一遍 ----------
+    # 补上一格，这一列的数字就多一格，原来认不出的线这会儿认得出，又能多核几格：所以补一回、重认一回，直到不再增加
+    ev, fills = None, {}
+    for _ in range(4):
+        ev = fill_blanks(lp, rest)
+        for k, v in ev["补的格"].items():
+            fills.setdefault(k, []).extend(v)
+        if not ev["同上"] + ev["同左"]:
+            break
+        _rematch(lp, rest, S)
+    lp.blank_evidence = {k: sum(len(v) for (lab, how, a, why), v in fills.items() if how == k) for k in ("同上", "同左")}
+    lp.blank_evidence.update({k: ev[k] for k in ("线只在一侧有", "对不上", "没法核")})
+    unfilled = [f"“{lab}”列空格没有补（{why}）：站 {', '.join(f'{s:g}' for s in sorted(sts))}" for (lab, why), sts in sorted(ev["未补"].items())]
+    lp.blank_evidence["明细"] = [f"“{lab}”列按“{how}”补成 {a:g}：站 {', '.join(f'{s:g}' for s in sorted(sts))}；{why}"
+                                 for (lab, how, a, why), sts in sorted(fills.items(), key=lambda kv: (kv[0][0], kv[0][1], kv[0][2]))] + unfilled + ev["明细"]
+    lp.slash_evidence = _check_slashes(lp, rest)
     # ---------- 横剖线图 ----------
     plan, prof = lp.plan, lp.prof
     Bmax = lp.s_t * np.nanmax(lp.along(S, "deck_y")); Hmax = lp.s_t * np.nanmax(deck_z)
@@ -361,51 +962,10 @@ def _analyze_in_frame(ot, d, frame):
     tbl = np.array([[tv(s, z) for z in wl] for s in S]) * lp.s_t
     xs_all = [g["v"] for g in cluster([x for x, ya, yb, h in fd.vlines if yb - ya > 2 * fd.scale], 0.01 * fd.scale)]
     ys_all = sorted(set(lp.grid_y) | {y for y, x0, x1, h in fd.hlines if x1 - x0 > 2 * fd.scale})
-    best = {}
-    for sg in (1, -1):                                          # 半宽在中线的哪一侧
-        for sz in (1, -1):                                      # 高度朝图纸的哪个方向涨（图可能上下颠倒）
-            scored = []
-            for ybb in ys_all:
-                hbs = []
-                for c in body_curves:
-                    lo_z, hi_z = sorted((ybb - 0.1 * Hmax * sz, ybb + 1.25 * Hmax * sz))
-                    if c.ymin < lo_z or c.ymax > hi_z:
-                        continue
-                    xs = c.at_y(ybb + sz * lp.s_t * np.array(wl))
-                    if np.sum(np.isfinite(xs)) >= 2:
-                        hbs.append((c, xs))
-                if not hbs:
-                    continue
-                for xc in xs_all:
-                    rows = []
-                    for c, xs in hbs:
-                        v = sg * (xs - xc)[None, :] - tbl
-                        fin = np.sum(np.isfinite(v), axis=1)
-                        err = np.full(len(v), np.inf)
-                        if np.any(fin >= 2):
-                            with np.errstate(all="ignore"):
-                                # 用平均残差而不是中位数：剖面大半是直舷（各条水线的半宽相同），中位数几乎总是 0，分不出相邻的站
-                                err[fin >= 2] = np.nanmean(np.abs(v[fin >= 2]), axis=1)
-                        k = int(np.argmin(err))
-                        if err[k] < 0.006 * Bmax:
-                            rows.append((float(err[k]), k, c.handle))
-                    if rows:                                            # 一个站号只留对得最好的一条曲线
-                        keep = {}
-                        for e, k, h in sorted(rows):
-                            keep.setdefault(k, (e, k, h))
-                        rows = list(keep.values())
-                        hit = {k for _, k, _ in rows}
-                        scored.append((len(hit), -sum(e for e, _, _ in rows), xc, ybb, sz, rows))
-            if scored:
-                scored.sort(reverse=True)
-                cnt, neg, xc, ybb, sz, rows = scored[0]
-                if cnt >= 2 and (sg not in best or (cnt, neg) > (best[sg]["n"], -best[sg]["resid"] * Bmax * len(best[sg]["rows"]))):   # 两个高度方向里取对上站号多的
-                    best[sg] = dict(x=float(xc), y=float(ybb), zsign=sz, n=cnt, stations=sorted({float(S[k]) for _, k, _ in rows}),
-                                    handles=sorted({h for _, _, h in rows}), resid=float(-neg / len(rows)) / Bmax,
-                                    rows=[(float(S[k]), h, round(float(e) / Bmax, 5)) for e, k, h in rows])
-    lp.body = best or None
+    lp.lab_f, lp.label_evidence, lp.body = label_units(lp, body_curves, wl, tbl, S, xs_all, ys_all)
+    lp.slash_evidence["这里没有这个点的依据"] = slash_reasons(lp)
     lp.body_curves = body_curves
-    if not best:
+    if not lp.body:
         lp.notes.append("横剖线图：没有找到能让剖面曲线与型值表行对上的中线、基线。")
     return lp
 
@@ -468,17 +1028,56 @@ def pair_labels(texts, labels=P_LABEL_NAMES):
     return out
 
 
+def _label_pairs_in_frames(d):
+    """图上的“项目: 数值单位”文字配对。图可能整体转了 90 度的整数倍：在四个坐标架里各配一遍，取配得多的那个坐标架的结果。"""
+    best = []
+    for frame in (0, 90, 180, 270):
+        out = pair_labels(framed(d, frame).texts)
+        if len(out) > len(best):
+            best = out
+    return best
+
+
+def provisional_units(d, ot):
+    """认视图之前就能拿到的“每米多少图纸单位”：图上写着单位的“站距”文字对站线格的间距（站线格只按站号找，不靠比例）；
+    没有这种文字时才退回 DXF 头的 $INSUNITS（按“模型空间 1:1 画”理解，只是惯例，图是按比例缩着画的时候就不对）。
+    拿不到返回 None——这只用来把回归出来的比例取整到十的整数次方。"""
+    stations = np.array(ot.stations())
+    best = None                                               # 四个坐标架里套上站号最多的那个站线格（图整体转过时，别的坐标架里表格的列线也会像一格站线）
+    for frame in (0, 90, 180, 270):
+        lats = find_lattices(framed(d, frame), stations)
+        if lats and (best is None or len(lats[0].matched) > len(best[1].matched)):
+            best = (frame, lats[0])
+    vals = []
+    if best is not None and len(best[1].matched) >= 0.6 * len(stations):
+        for name, val, unit, h in _label_pairs_in_frames(d):
+            if name == "站距" and unit and val:
+                vals.append(abs(best[1].d) / (val * TO_M[unit]))
+    if vals:
+        return float(np.median(vals))
+    ins = d.doc.header.get("$INSUNITS")
+    return (1 / TO_M[P_INSUNITS[ins]]) if P_INSUNITS.get(ins) else None
+
+
 def unit_evidence(d, lp):
-    """收集“图纸单位是多少米”的证据，每条给出由它算出的“每米有多少图纸单位”；并说明这些证据是否一致。"""
+    """收集“图纸单位是多少米”的证据，每条给出由它算出的“每米有多少图纸单位”；并说明这些证据是否一致。
+    定单位用图上带单位的文字（站距、船宽、船长各对站线格、型值表）；DXF 头的 $INSUNITS 只说明图纸单位叫什么，
+    按“模型空间 1:1 画”理解才给出比例——图是按比例缩着画的（例如 1:50）时它与文字不符，所以只在没有文字时才单独用它，并标明。
+    没写单位的数不单独定单位（米、分米、厘米差十倍，光看数值分不出）；图上已经有带单位的证据时，它按十进单位里对得上的那一个
+    换算出来必须与那个证据一致，算一条旁证。"""
     ev = []
     ins = d.doc.header.get("$INSUNITS")
     if P_INSUNITS.get(ins):
-        ev.append(dict(source="DXF 头 $INSUNITS", raw=f"{ins}（{P_INSUNITS[ins]}）", units_per_m=1 / TO_M[P_INSUNITS[ins]], handle=None))
+        ev.append(dict(source="DXF 头 $INSUNITS", raw=f"{ins}（{P_INSUNITS[ins]}）；按模型空间 1:1 画理解才是比例，图按比例缩着画时就不符", units_per_m=1 / TO_M[P_INSUNITS[ins]], handle=None))
     S = lp.ot.stations()
     deck = lp.col("deck_y")
-    for name, val, unit, h in pair_labels(d.texts):
+    geo = {"站距": abs(lp.lattice.d), "船宽": 2 * lp.s_t * max(deck.values()), "型宽": 2 * lp.s_t * max(deck.values()),
+           "船长": abs(lp.lattice.d) * max(S), "两柱间长": abs(lp.lattice.d) * max(S), "垂线间长": abs(lp.lattice.d) * max(S)}     # 同一个量在图上的长度（图纸单位）
+    unlabeled = []
+    for name, val, unit, h in pair_labels(lp.fd.texts):                  # 换到图正着放的坐标架里配对（图可能整体转过）
         if not unit:
-            ev.append(dict(source=f"图上文字“{name}”", raw=f"{val}（没写单位，不能单独定单位）", units_per_m=None, handle=h)); continue
+            unlabeled.append((name, val, h))
+            continue
         m = val * TO_M[unit]
         if name == "站距":
             ev.append(dict(source="图上文字“站距” 对 站线格间距", raw=f"{name} {val}{unit}；站线格每站 {abs(lp.lattice.d):.2f} 图纸单位", units_per_m=abs(lp.lattice.d) / m, handle=h))
@@ -486,11 +1085,30 @@ def unit_evidence(d, lp):
             ev.append(dict(source=f"图上文字“{name}” 对 型值表最大甲板半宽 × 2", raw=f"{name} {val}{unit}；型值表最大半宽 {max(deck.values()):g}", units_per_m=2 * lp.s_t * max(deck.values()) / m, handle=h))
         elif name in ("船长", "两柱间长", "垂线间长"):
             ev.append(dict(source=f"图上文字“{name}” 对 站线格总长", raw=f"{name} {val}{unit}；站线格 0–{max(S):g} 号站", units_per_m=abs(lp.lattice.d) * max(S) / m, handle=h))
+    by_text = [e["units_per_m"] for e in ev if e.get("units_per_m") and e["source"].startswith("图上文字")]
+    for name, val, h in unlabeled:
+        known = by_text or [e["units_per_m"] for e in ev if e.get("units_per_m")]
+        hit = None
+        if name in geo and val and known:
+            for j in range(-3, 4):                              # 米、分米、厘米、毫米……里与已有证据一致的那一个
+                c = geo[name] / (val * 10.0 ** j)
+                if any(abs(c / kk - 1) < 0.05 for kk in known):
+                    hit = (c, j)
+                    break
+        if hit:
+            ev.append(dict(source=f"图上文字“{name}”（没写单位，旁证）", raw=f"{name} {val:g}，没写单位；当它是 {val * 10.0 ** hit[1]:g} 米时与图上同一个量（{geo[name] / hit[0]:g} 米）相符",
+                           units_per_m=hit[0], handle=h))
+        else:
+            ev.append(dict(source=f"图上文字“{name}”", raw=f"{val:g}（没写单位，不能单独定单位）", units_per_m=None, handle=h))
     pairs = [(float(dm["text"]), dm["measurement"]) for dm in d.dims if dm["text"] and is_number(dm["text"]) and dm["measurement"]]
     if pairs:
         r = np.array([a / b for a, b in pairs if b])
         ev.append(dict(source="尺寸标注：标注写的数 ÷ 图上量的数", raw=f"{len(r)} 个，中位数 {np.median(r):.4f}，{int(np.sum(np.abs(r / np.median(r) - 1) < 0.01))} 个与中位数相差不到 1%（只说明标注写的就是图纸单位，不说明是多少米）", units_per_m=None, handle=None))
+    by_head = [e["units_per_m"] for e in ev if e.get("units_per_m") and e["source"].startswith("DXF 头")]
+    core = by_text or by_head                                     # 文字优先；没有带单位的文字时才单独凭文件头
+    k = float(np.median(core)) if core else None
     vals = [e["units_per_m"] for e in ev if e.get("units_per_m")]
-    k = float(np.median(vals)) if vals else None
-    agree = sum(1 for v in vals if abs(v / k - 1) < 0.01) if vals else 0
-    return dict(units_per_m=k, agree=f"{agree}/{len(vals)} 条带单位的证据一致", table_per_drawing=lp.s_t, evidence=ev)
+    agree = sum(1 for v in vals if abs(v / k - 1) < 0.01) if (vals and k) else 0
+    basis = "图上带单位的文字" if by_text else ("只凭 DXF 头的单位（按模型空间 1:1 画理解）" if by_head else None)
+    return dict(units_per_m=k, agree=f"{agree}/{len(vals)} 条带单位的证据一致", basis=basis,
+                table_per_drawing=lp.s_t, label_per_drawing=getattr(lp, "lab_f", None), label_evidence=getattr(lp, "label_evidence", None), evidence=ev)

@@ -31,6 +31,7 @@ class Table:
     vlines: list = field(default_factory=list)     # (x, 句柄)
     frame: int = 0                               # 找表时把图纸转了多少度（0/90/180/270）
     f: object = None                             # 图纸坐标 → 找表坐标架
+    tol: float = 2.0                             # 列线归到哪一列的容差（图纸单位）；找表时按列距设成相对值
 
     @property
     def n_rows(self):
@@ -75,8 +76,7 @@ class Table:
         return out
 
     def vlines_at(self, x):
-        tol = 2.0
-        return [(ya, yb, h) for xx, ya, yb, h in self._v if abs(xx - x) <= tol]
+        return [(ya, yb, h) for xx, ya, yb, h in self._v if abs(xx - x) <= self.tol]     # 容差按列距取相对值：图纸单位是米时列线只隔着一两
 
     def rebuild_rows_from_texts(self, texts, keep=(), tol=None):
         """行线不全时，用表内数字文字的行来重建行界：文字按 y 聚成一行一行，相邻两行的中点当行线；表的外框和 keep 里的行线保留。
@@ -144,6 +144,7 @@ def _find_in_frame(d, f, frame, min_rows, min_cols):
         if len(ys) < min_rows + 1:
             continue
         t = Table(xs, ys); t.frame = frame; t.f = f
+        t.tol = 0.2 * float(min(np.diff(xs)))     # 相邻列线间距的两成：远小于列距，远大于列线的归并容差
         t._v = [(x, y0, y1, h) for x, y0, y1, h in V if xs[0] - 0.01 * u <= x <= xs[-1] + 0.01 * u]
         t.hlines = [(y, h) for y, x0, x1, h in H if ya - 0.01 * u <= y <= yb + 0.01 * u and min(x1, xb) - max(x0, xa) >= 0.5 * (xb - xa)]
         t.vlines = [(x, h) for x, y0, y1, h in t._v]
@@ -218,6 +219,7 @@ class OffsetTable:
         self.header_rows, self.station_col, self.station_of_row = [], None, {}
         self.columns = []
         self.cells = {}             # (站号, 含义, 参数) -> (数值 或 None, 原文, 行号, 列号)
+        self.resolution = 1.0       # 数字的末一位（毫米表是 1，写成米的表是 0.001）：认曲线时留出取整的余量
         self.notes = []
 
     # ---- 读法 ----
@@ -349,6 +351,8 @@ def parse_offset_table(table: Table, log=None):
             raw = table.value(ri, c.index)
             v = float(raw) if is_number(raw) else None
             ot.cells[(st, c.role, c.param)] = (v, raw, ri, c.index)
+            if v is not None and "." in raw:                  # 数字写到小数点后第几位
+                ot.resolution = min(ot.resolution, 10.0 ** -len(raw.replace(" ", "").split(".", 1)[1]))
     if any(c.role == UNKNOWN for c in ot.columns):
         ot.notes.append("这些列的含义没有定下来：" + "、".join(f"第 {c.index + 1} 列“{c.label or '（无文字）'}”" for c in ot.columns if c.role == UNKNOWN))
     if not half_spans and not height_spans:

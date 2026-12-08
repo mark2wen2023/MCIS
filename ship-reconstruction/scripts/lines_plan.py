@@ -48,7 +48,7 @@ from core.drawing_parser import fingerprint                     # noqa: E402
 from geometry import hydro, quality                             # noqa: E402
 from linesplan.dxfio import Drawing                             # noqa: E402
 from linesplan.hull import Model, build                         # noqa: E402
-from linesplan.lines import analyze, strength, strong, unit_evidence   # noqa: E402
+from linesplan.lines import analyze, provisional_units, strength, strong, unit_evidence   # noqa: E402
 from linesplan.metrics import MeshAccess, table_check           # noqa: E402
 from linesplan.report import ModelAccess, drawing_lines, dump, measure   # noqa: E402
 from linesplan.table import find_tables, parse_offset_table     # noqa: E402
@@ -89,7 +89,7 @@ def run(src, out, opts, dx, oda, bigfont=None):
     if ot.station_of_row and len(ot.station_of_row) < 3:
         blocked.append("too_few_stations: 型值表里的站号不足 3 个")
         return stop(table_summary=ot.summary(), table_notes=ot.notes)
-    lp = analyze(ot, d)
+    lp = analyze(ot, d, snap=provisional_units(d, ot))
     if lp.plan is None or lp.prof is None:
         blocked.append("no_view_registration: 没有一对基准线能让半宽水线图、纵剖面图的曲线同时对上型值表")
         return stop(table_summary=ot.summary(), notes=lp.notes)
@@ -98,7 +98,21 @@ def run(src, out, opts, dx, oda, bigfont=None):
         blocked.append("no_unit_evidence: 拿不出“图纸单位是多少米”的证据")
         return stop(table_summary=ot.summary(), units=ue, notes=lp.notes)
     M = Model(lp, d, ue["units_per_m"], opts)
-    res = build(M, dx=dx)
+    if any(k not in M.R for k in (("plan", "deck_y", None), ("prof", "deck_z", None))):
+        blocked.append("no_deck_edge: " + ("半宽水线图里" if ("plan", "deck_y", None) not in M.R else "") + ("纵剖面图里" if ("prof", "deck_z", None) not in M.R else "")
+                       + "没有认出甲板边线，拼不出剖面")
+        return stop(table_summary=ot.summary(), notes=lp.notes + M.notes)
+    gaps = M.section_gaps()                          # 哪个站号拼不出剖面，在这里就写明；不然要到搭网格时才以异常退出，看不出是哪一站、缺什么
+    if gaps:
+        blocked.append(f"station_without_section: 有 {len(gaps)} 个站号拼不出剖面：" + "；".join(f"{s} 号站取不到{w}" for s, w in gaps.items()))
+        return stop(table_summary=ot.summary(), notes=lp.notes, stations_without_section=gaps)
+    try:
+        res = build(M, dx=dx)
+    except Exception as exc:                         # 搭网格失败：留下原因和现场，不让它以一句异常退出
+        rec.update(error=dict(type=type(exc).__name__, message=str(exc), traceback=traceback.format_exc()),
+                   blocked=list(blocked) + [f"mesh_failed: 搭网格时出错（{type(exc).__name__}）：{exc}"], assumptions=list(lp.notes + M.notes))
+        (out / "error.log").write_text(rec["error"]["traceback"], encoding="utf-8")
+        return "failed", rec, {}
     mesh = res["mesh"]
     rings = [(float(r[0, 0]), np.asarray(r)[:, 1:]) for r in res["rings"]]          # 搭网格时的一圈圈剖面（合并顶点以后的网格里分不出圈）
     if res.get("dropped"):
@@ -109,7 +123,10 @@ def run(src, out, opts, dx, oda, bigfont=None):
     q["名称"], q["版本开关"] = "lines-plan", opts
     if res.get("fair"):
         q["光顺参数"] = res["fair"]
-    q["单位证据"] = dict(每米图纸单位=ue["units_per_m"], 是否一致=ue["agree"], 证据=ue["evidence"])
+    q["单位证据"] = dict(每米图纸单位=ue["units_per_m"], 是否一致=ue["agree"], 证据=ue["evidence"],
+                       表头数字每图纸单位=ue.get("label_per_drawing"), 表头数字的单位=ue.get("label_evidence"))
+    q["型值表空格"] = dict(判定=getattr(lp, "blank_evidence", None), 补上的格数=len(getattr(M, "filled", {})),
+                       斜线=getattr(lp, "slash_evidence", None))
     qa = quality(mesh)                                   # 网格拓扑、自交（独立于上面按圈积分的量法）
     q["网格与拓扑"] = qa
     drafts = sorted(M.drafts.values()) if M.drafts else []
@@ -131,6 +148,13 @@ def run(src, out, opts, dx, oda, bigfont=None):
     weak, camber_note = [], None
     if not strong(lp):
         weak.append(f"weak_registration: 三个视图认出的线不够多（共 {strength(lp)} 条），或横剖线图没对上")
+    nums = [abs(v[0]) for v in ot.cells.values() if v[0] is not None]
+    if nums and ot.resolution / max(nums) > 0.005:      # 取整到最大数的 0.5% 以上（例如分米整数）：相邻水线、纵剖线的数分不开
+        weak.append(f"coarse_table: 型值表的数取整到 {ot.resolution:g}（表里最大的数的 {100 * ot.resolution / max(nums):.1f}%），相邻水线、纵剖线的数分不开，"
+                    "有几条线只凭一一对应才认出来（identification.json 里“怎么认的”写着“一一对应”）；残差和误差都比毫米表大")
+    if (ue.get("basis") or "").startswith("只凭"):
+        weak.append("scale_from_header_only: 图纸的绝对比例只凭 DXF 头的单位（按模型空间 1:1 画理解）：图上没有写单位的站距、船宽、船长文字。"
+                    "如果图是按比例缩着画的，整船会按同样的倍数缩放；请用 --dx 以外的办法核对主尺度，或补一份带比例的说明")
     if not M.body:
         weak.append("no_body_sections: 横剖线图里没有对上型值表的剖面，船壳只由半宽水线图和纵剖面图拼出，没有做留一法")
     elif not opts.get("use_body"):
@@ -145,7 +169,7 @@ def run(src, out, opts, dx, oda, bigfont=None):
         weak.append("no_camber: 图上没有梁拱的数值，甲板按平的")
     else:
         # 图上只有“最大梁拱”一个数；它沿船宽、沿船长怎么分布是搭法里的假设（两种分布差出来的甲板中线高度，在首尾可以有几十毫米），目前没有从图上取证
-        camber_note = '梁拱的分布是假设：开关 camber="law" 时梁拱曲线全船同一条、剖面越窄梁拱越小；"const" 时每个剖面的梁拱一样大。图上只给了最大梁拱，没有从图上取证。'
+        camber_note = M.camber_note()
     if d.text_encoding["没解开的文字数"]:
         weak.append(f"bigfont_text_undecoded: 图上有 {d.text_encoding['没解开的文字数']} 处大字体转义文字按候选编码都解不开（{d.text_encoding['大字体转义的文字数']} 处带转义），"
                     "带中文的行表头、组表头可能没认出来；可以用 --bigfont 指定编码")
