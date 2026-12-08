@@ -1,0 +1,88 @@
+{
+  "classifications": {
+    "sheet": "profile"
+  },
+  "views": [
+    {
+      "label": "profile",
+      "bbox": [
+        0,
+        0,
+        10,
+        10
+      ]
+    }
+  ],
+  "dimensions": [
+    {
+      "source_key": "L1|AB|",
+      "measurement": 5.0
+    }
+  ],
+  "units": {
+    "L1|AB|": "mm"
+  },
+  "registrations": {
+    "v1": {
+      "status": "registered",
+      "angle_deg": 0,
+      "scale": 1,
+      "mirror": false,
+      "controls": {
+        "c1": [
+          0,
+          0,
+          0
+        ],
+        "c2": [
+          1,
+          0,
+          0
+        ],
+        "c3": [
+          0,
+          1,
+          0
+        ]
+      }
+    }
+  },
+  "geometry_meshes": [
+    {
+      "group_id": "hull",
+      "vertices": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          10,
+          0,
+          0
+        ],
+        [
+          0,
+          10,
+          0
+        ]
+      ],
+      "faces": [
+        [
+          0,
+          1,
+          2
+        ]
+      ]
+    }
+  ],
+  "emitted_entities": [
+    {
+      "id": "part1",
+      "evidence_ids": [
+        "ev1"
+      ]
+    }
+  ],
+  "released_items": []
+}

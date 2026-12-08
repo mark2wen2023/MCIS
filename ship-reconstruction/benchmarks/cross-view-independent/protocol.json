@@ -1,0 +1,20 @@
+{
+  "purpose": "受控三正投影合成原图的独立参考验证；不计陌生船盲测成绩，不推广任意自然图纸",
+  "precommit_candidate_base": "9937fded88879f39b6a665f5f9051f15fe41a364",
+  "input_boundary": "生产求解器只读某一案例的sources子目录。truth仅评分读取，custody用于独立实体定位核对。工程非认证。",
+  "not_automatic": ["本专项的两条水线用途及对应地标由冻结合成绘图约定给出；不以此证明从任意原图自动识别水线用途。"],
+  "point_error_max_m": 1e-7,
+  "surface_holdout_max_m": 2e-5,
+  "counterfactual_delta_upper_m": 0.2,
+  "counterfactual_lower_displacement_max_m": 2e-5,
+  "counterfactual_upper_z_error_max_m": 2e-5,
+  "expected": {
+    "positive": "至少6个非原点且各三轴交叉约束的真实地标得到唯一坐标；闭合来源图均能追溯到文字、引线、POINT；共同基准通过。相同次序的两条原图水线生成仅限支持域的局部开放GLB，独立留出通过。",
+    "raise_upper": "只有另两视图中P2/P4的Z坐标+0.2米，俯视图A逐字节不变。由当次求解矩阵与对应锚点计算的两条水线生成不同GLB；实际下边不动、上边升0.2米。",
+    "mirror_declared": "单幅原图明确反向纸轴；恢复相同六点真值。未获资质时明确记入失败，不放宽。",
+    "two_views": "每个三轴分量未全部得到独立重复观测，不得得到跨图合格共同基准或统一装配。",
+    "inconsistent": "P4的一个重复投影Y单独偏移0.135米；不得将该点授予可信坐标；不得放行受其约束的曲面。",
+    "coplanar": "所有空间点含零点均共面；不得授予共同三维基准资格。",
+    "missing_leader": "保留P4文字及POINT和其余五点；删除C图的关联LEADER。不得将P4判为三投影可信点；不得以文字插入点代替。其余独立合法结果可保留。"
+  }
+}

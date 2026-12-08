@@ -94,6 +94,49 @@ class ResearchAssetAuditTests(unittest.TestCase):
         self.assertFalse(result["integrity_passed"])
         self.assertFalse(result["precision_gate_passed"])
 
+    def _accuracy(self, state, flag):
+        accuracy = {"status": state, "holdout_policy_passed": flag}
+        self.evidence.write_text(json.dumps({"accuracy": accuracy}), encoding="utf-8")
+        self.data["regions"][0].update(accuracy=accuracy, evidence_sha256=sha256(self.evidence))
+        self._write_report()
+        return audit_surfaces(self.report, self.asset_root)
+
+    def test_partial_pass_with_blocked_region(self):
+        result = self._accuracy("passed", True)
+        self.assertIsNone(result["precision_gate_passed"])
+        self.assertEqual(result["precision_status"], "partial")
+        self.assertEqual(result["precision_coverage_ratio"], .5)
+        self.assertEqual(result["precision_blocked_regions"], 1)
+
+    def test_all_declared_regions_pass(self):
+        self.data["regions"].pop()
+        result = self._accuracy("passed", True)
+        self.assertIs(result["precision_gate_passed"], True)
+        self.assertFalse(result["engineering_approved"])
+
+    def test_insufficient_is_not_rejected(self):
+        result = self._accuracy("insufficient_evidence", False)
+        self.assertEqual(result["precision_status"], "insufficient_evidence")
+        self.assertEqual(result["precision_failed_regions"], 0)
+        self.assertEqual(result["precision_insufficient_regions"], 1)
+
+    def test_inconsistent_flag_is_invalid(self):
+        result = self._accuracy("passed", False)
+        self.assertFalse(result["integrity_passed"])
+        self.assertIs(result["precision_gate_passed"], False)
+
+    def test_duplicate_region_is_invalid(self):
+        self.data["regions"].append(dict(self.data["regions"][0]))
+        result = self._accuracy("passed", True)
+        self.assertFalse(result["integrity_passed"])
+        self.assertIs(result["precision_gate_passed"], False)
+
+    def test_hash_failure_blocks_precision(self):
+        self.data["assets"]["r1"]["sha256"] = "0" * 64
+        result = self._accuracy("passed", True)
+        self.assertIs(result["precision_gate_passed"], False)
+        self.assertEqual(result["precision_status"], "invalid")
+
     def test_rejects_empty_regions_and_empty_assets(self):
         self.data["regions"] = []
         self.data["assets"] = {}

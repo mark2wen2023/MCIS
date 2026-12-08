@@ -1,0 +1,32 @@
+{
+  "blind_sample_accessed": false,
+  "branch": "work/w01-w06-converge",
+  "environment": {
+    "machine": "arm64",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "python": "3.13.2"
+  },
+  "input_zip_sha256": {
+    "MCIS-A13-scorer-correction.zip": "28c594d8cfda85263987c68aee784e663a66221985c41a601d237f0e74e3b047",
+    "MCIS-A14-precision-fix.zip": "0cf4fdcd250b1b54de302138387911bf4a1f4767cc069d59c9909ed93d997a20"
+  },
+  "integrated_protocol_sha256": {
+    "final-blind-test-protocol.md": "f38b8e8850576ad5f2a3f582397f55ff0697a4136c5ae22b5fd37aa825da0d5b",
+    "score-contract.json": "8be635eb10e17331266a669e7895269e711a32a7cd4bd50aeb7bb737917bef42",
+    "score_a13.py": "5caf578ecdd6a783651ccf915893f80d8046b0ca8c971dc71aa5cb630da15663",
+    "test_score_a13.py": "13081bb512a025c6d05723515d7f5387502dc2358ddd64d806e8528d75088e76"
+  },
+  "integration_base": "bdda10ab482d4bcd77494f643730b9f7b276a4d3",
+  "lock_sha256": {
+    "references/macos-arm64-cp313.lock": "5047eb1e11f10f1f66694fb34905bfee302cc73fadeba3db9ea8ba17536550e2"
+  },
+  "next_gate": "Independent custodian must provide a previously unseen eligible drawing set and sealed truth after Chat review.",
+  "source_commit_before_fingerprint_record": "bc56ca88b192d726907b9ac90fe5df4403569ecd",
+  "tests": {
+    "asset_audit": 23,
+    "python": 112,
+    "scorer": 7,
+    "status": "all passed",
+    "total": 142
+  }
+}

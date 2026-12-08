@@ -154,7 +154,8 @@
       ],
       "landmarks": [],
       "insertion_units_code": 6,
-      "coverage_warnings": []
+      "coverage_warnings": [],
+      "native_dimensions": []
     }
   ],
   "tables": [

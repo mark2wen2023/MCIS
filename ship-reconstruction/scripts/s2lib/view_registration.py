@@ -460,24 +460,134 @@ def _components(points, radius):
     return list(groups.values())
 
 
-def _bbox_components(boxes, radius):
-    """Sweep-line spatial index over entity boxes, excluding no CAD handles."""
+def _bbox_components_reference(boxes, radius, stats=None):
+    """Frozen sweep implementation retained as a correctness oracle."""
     parent=list(range(len(boxes)))
     def find(i):
         while parent[i]!=i:
             parent[i]=parent[parent[i]];i=parent[i]
         return i
     order=sorted(range(len(boxes)),key=lambda i:boxes[i][0])
+    counters=stats if stats is not None else {}
+    counters.clear()
+    counters.update(backend="sweep_reference",input_boxes=len(boxes),candidate_pairs_returned=0,candidate_comparisons=0,gap_predicate_evaluations=0,
+                    actual_intersections=0,gap_matches=0,union_merges=0)
     for oi,i in enumerate(order):
         a=boxes[i]
-        for j in order[oi+1:]:
+        pos=oi+1
+        while pos<len(order):
+            j=order[pos]
             b=boxes[j]
             if b[0]>a[2]+radius:break
+            counters["candidate_pairs_returned"]+=1
+            counters["candidate_comparisons"]+=1
+            counters["gap_predicate_evaluations"]+=1
+            if _overlap(a,b):counters["actual_intersections"]+=1
             if _gap(a,b)<=radius:
+                counters["gap_matches"]+=1
                 x,y=find(i),find(j)
-                if x!=y:parent[x]=y
+                if x!=y:
+                    parent[x]=y;counters["union_merges"]+=1
+            pos+=1
     groups=defaultdict(list)
     for i in range(len(boxes)):groups[find(i)].append(i)
+    counters["component_count"]=len(groups)
+    return list(groups.values())
+
+
+def _bbox_components(boxes, radius, stats=None):
+    """Build gap-connected components with an STRtree broad phase.
+
+    The Euclidean AABB gap formula is vectorized for different components;
+    pairs within one already-connected component are redundant. The original
+    scalar `_gap` function resolves floating-point boundary cases exactly.
+    """
+    counters=stats if stats is not None else {}
+    counters.clear()
+    counters.update(backend="strtree",input_boxes=len(boxes),candidate_pairs_returned=0,candidate_comparisons=0,gap_predicate_evaluations=0,
+                    actual_intersections=0,gap_matches=0,union_merges=0)
+    if not boxes:
+        counters["component_count"]=0
+        return []
+    if (not math.isfinite(radius) or radius<0 or
+        any(len(b)!=4 or not all(math.isfinite(v) for v in b) or b[0]>b[2] or b[1]>b[3]
+            for b in boxes)):
+        result=_bbox_components_reference(boxes,radius,counters)
+        counters["backend"]="sweep_reference_fallback"
+        return result
+    from shapely import STRtree, box as shapely_box
+    tree=STRtree([shapely_box(*b) for b in boxes])
+    box_array=np.asarray(boxes,dtype=float)
+    parent=np.arange(len(boxes),dtype=np.intp)
+    def find(i):
+        while parent[i]!=i:
+            parent[i]=parent[parent[i]];i=parent[i]
+        return i
+    def roots(indices):
+        out=indices.astype(np.intp,copy=True)
+        while True:
+            nxt=parent[out]
+            if np.array_equal(nxt,out):
+                parent[indices]=out
+                return out
+            out=nxt
+    for i,a in enumerate(boxes):
+        # Expand by one ULP so exact-radius/touching pairs remain candidates;
+        # `_gap` decides whether they actually connect.
+        bounds=(math.nextafter(a[0]-radius,-math.inf),
+                math.nextafter(a[1]-radius,-math.inf),
+                math.nextafter(a[2]+radius,math.inf),
+                math.nextafter(a[3]+radius,math.inf))
+        if not all(math.isfinite(v) for v in bounds):
+            result=_bbox_components_reference(boxes,radius,counters)
+            counters["backend"]="sweep_reference_fallback"
+            return result
+        candidates=tree.query(shapely_box(*bounds))
+        candidates=candidates[candidates>i]
+        counters["candidate_pairs_returned"]+=int(len(candidates))
+        if not len(candidates):
+            continue
+        all_left=np.broadcast_to(box_array[i],(len(candidates),4))
+        all_right=box_array[candidates]
+        all_intersects=((all_left[:,0]<=all_right[:,2]) & (all_right[:,0]<=all_left[:,2]) &
+                        (all_left[:,1]<=all_right[:,3]) & (all_right[:,1]<=all_left[:,3]))
+        counters["candidate_comparisons"]+=int(len(candidates))
+        counters["actual_intersections"]+=int(np.count_nonzero(all_intersects))
+        root_i=find(i)
+        candidate_roots=roots(candidates)
+        active=candidate_roots!=root_i
+        # Edges inside an already connected component cannot change the
+        # connected-component result, so avoid repeating the exact predicate.
+        candidates=candidates[active]
+        candidate_roots=candidate_roots[active]
+        if not len(candidates):
+            continue
+        counters["gap_predicate_evaluations"]+=int(len(candidates))
+        left=np.broadcast_to(box_array[i],(len(candidates),4))
+        right=box_array[candidates]
+        dx=np.maximum(0.0,np.maximum(left[:,0]-right[:,2],right[:,0]-left[:,2]))
+        dy=np.maximum(0.0,np.maximum(left[:,1]-right[:,3],right[:,1]-left[:,3]))
+        gaps=np.hypot(dx,dy)
+        matches=gaps<=radius
+        lo,hi=math.nextafter(radius,-math.inf),math.nextafter(radius,math.inf)
+        boundary=np.flatnonzero((gaps>=lo)&(gaps<=hi))
+        for k in boundary:
+            matches[k]=_gap(boxes[i],boxes[int(candidates[k])])<=radius
+        counters["gap_matches"]+=int(np.count_nonzero(matches))
+        # One representative edge per target component is sufficient to
+        # preserve connectivity and avoids merging millions of redundant pairs.
+        matched_roots=candidate_roots[matches]
+        matched_candidates=candidates[matches]
+        if not len(matched_roots):
+            continue
+        _,first=np.unique(matched_roots,return_index=True)
+        for k in first:
+            x,y=find(i),find(int(matched_candidates[k]))
+            if x!=y:
+                parent[x]=y;counters["union_merges"]+=1
+    groups=defaultdict(list)
+    for i in range(len(boxes)):groups[find(i)].append(i)
+    counters["component_count"]=len(groups)
     return list(groups.values())
 
 
@@ -498,8 +608,11 @@ def _parallel_line_families(rows, cutoff, height, layout_bounds):
     families=[];diag=math.hypot(layout_bounds[2]-layout_bounds[0],layout_bounds[3]-layout_bounds[1])
     for group in groups.values():
         if len(group)<4:continue
-        for root in group:
-            theta=root[1];u=np.array([math.cos(theta),math.sin(theta)]);n=np.array([-u[1],u[0]])
+        # Equal angles generate identical projections and identical families.
+        # Process each unique direction once; CAD station lines often number in
+        # the thousands and are exactly parallel.
+        for theta in dict.fromkeys(item[1] for item in group):
+            u=np.array([math.cos(theta),math.sin(theta)]);n=np.array([-u[1],u[0]])
             projected=[]
             for e,angle,a,b,length in group:
                 delta=abs((angle-theta+math.pi/2)%math.pi-math.pi/2)
@@ -514,7 +627,9 @@ def _parallel_line_families(rows, cutoff, height, layout_bounds):
                 return i
             for pos,i in enumerate(spans):
                 ai=projected[i][1]
-                for j in spans[pos+1:]:
+                next_pos=pos+1
+                while next_pos<len(spans):
+                    j=spans[next_pos]
                     bj=projected[j][1]
                     if bj[0]>ai[1]+2*height:break
                     overlap=max(0.0,min(ai[1],bj[1])-max(ai[0],bj[0]))
@@ -522,6 +637,7 @@ def _parallel_line_families(rows, cutoff, height, layout_bounds):
                     if overlap/shorter>=.55 or _gap([ai[0],0,ai[1],0],[bj[0],0,bj[1],0])<=.15*height:
                         x,y=find(i),find(j)
                         if x!=y:par[x]=y
+                    next_pos+=1
             parts=defaultdict(list)
             for i in range(len(projected)):parts[find(i)].append(i)
             for inds in parts.values():
@@ -590,7 +706,8 @@ def partition(data, inv):
         # keep it bounded by text height so widely spaced views stay separate.
         stroke=float(np.median(sizes)) if sizes else h
         cluster_radius=max(2.0*h,.75*stroke,1e-9)
-        comps=_bbox_components([e['bounds'] for e in core],cluster_radius)
+        bbox_stats={}
+        comps=_bbox_components([e['bounds'] for e in core],cluster_radius,bbox_stats)
         comp_rows=[]
         for comp in comps:
             members=[core[i] for i in comp]
@@ -644,9 +761,14 @@ def partition(data, inv):
             for i in indices:
                 assigned[i]['shared'].update(e['instance'] for e in members)
         frame=set();cross=set();unassigned=list(degenerate)
+        # Instances are unique keys in _spatial_entities. Object-equality list
+        # membership here used to compare each dict against thousands of others.
+        # Constant-time membership preserves identity and the original ordering.
+        core_instances={e['instance'] for e in core}
+        curve_instances={e['instance'] for e in curves}
         # Long lines are evidence but never allowed to bridge otherwise separate views.
         for e in curves:
-            if e in core:continue
+            if e['instance'] in core_instances:continue
             b=e['bounds'];d=math.hypot(b[2]-b[0],b[3]-b[1])
             if d>cutoff and (b[2]-b[0]>.7*(allbox[2]-allbox[0]) or b[3]-b[1]>.7*(allbox[3]-allbox[1])):
                 frame.add(e['instance']);continue
@@ -661,7 +783,7 @@ def partition(data, inv):
             else:unassigned.append(e['instance'])
         # Text, leaders and native tables attach to the nearest view. A label is
         # never used to merge two geometry regions; ambiguous associations remain explicit.
-        loose=[e for e in items if e not in curves]
+        loose=[e for e in items if e['instance'] not in curve_instances]
         for e in loose:
             b=e['bounds'];gaps=[_gap(b,s['bounds']) for s in assigned]
             margin=max(14*h,.10*diagonal) if 'TEXT' in e['types'] else max(5*h,.04*diagonal)
@@ -741,6 +863,7 @@ def partition(data, inv):
                            curve_chain_candidates=[{k:v for k,v in c.items() if k!='points'} for c in recovered],
                            drawing_frame_handles=sorted(frame),
                            cross_region_handles=sorted(cross),unassigned_handles=sorted(set(unassigned)),
+                           bbox_component_stats=bbox_stats,
                            partition_parameters=dict(median_text_height=h,cluster_radius=cluster_radius,
                                long_geometry_cutoff=cutoff,minimum_seed_entities=minimum)))
     return result
@@ -810,7 +933,8 @@ def inspect(data, inv, frames, axis_records):
             series=series,datum_labels=datum_labels,unit=unit,
             curve_chain_candidates=part.get('curve_chain_candidates',[]),
             drawing_frame_handles=part['drawing_frame_handles'],cross_region_handles=part['cross_region_handles'],
-            unassigned_handles=part['unassigned_handles'],partition_parameters=part['partition_parameters']))
+            unassigned_handles=part['unassigned_handles'],partition_parameters=part['partition_parameters'],
+            bbox_component_stats=part.get('bbox_component_stats',{})))
     return dict(source_sha256=inv['source_sha256'],layouts=output,origin='automatic_cad_only',installation_authorized=False)
 
 

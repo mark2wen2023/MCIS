@@ -1,0 +1,8 @@
+test_executed (test_quality_status.QualityStatusTest.test_executed) ... ok
+test_missing_dependency (test_quality_status.QualityStatusTest.test_missing_dependency) ... ok
+test_partial_execution (test_quality_status.QualityStatusTest.test_partial_execution) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.027s
+
+OK

@@ -1,0 +1,19 @@
+{
+  "baseline_patch_sha256": "ba3c2cdc346cdf9d401f95740bc8b6ecb62e58cdbd0171e8371edbe8b291ec81",
+  "blind_sample_accessed": false,
+  "candidate_branch": "fix/a13-bbox-strtree",
+  "candidate_commit": "bdda10ab482d4bcd77494f643730b9f7b276a4d3",
+  "candidate_source_bytes": 3597213,
+  "candidate_source_file_count": 285,
+  "candidate_source_tree_sha256": "78df87c4aba591376f9c1dcfa778854d1c7194116f4d20e80e87cece3c0b800d",
+  "linux_lock_sha256": "c3a91ad58c191b27791eb358206b0ae062a8b5d76eb8cfc3c06360f73e06854b",
+  "macos_lock_sha256": "5047eb1e11f10f1f66694fb34905bfee302cc73fadeba3db9ea8ba17536550e2",
+  "original_blind_baseline": "00bfeaa3ba92b121c2492b8f82f26d53fe46ee91",
+  "protocol_sha256": "e818c4fa909565dfa4608d2938151e2c5a77b0a8acd0a3e6a21cf8d46697afb8",
+  "protocol_version": "A13-final-blind-1.0",
+  "score_contract_sha256": "469e8bbb62e28612a21e521b341a00e65c41e7d158c3c08c2e411f5b1a022fe0",
+  "score_test_sha256": "a35efc930504344a620af010fc551d43d301976f7a6765426a7e6142d13fe86b",
+  "scorer_sha256": "5c32327fad8addb8c12b02790decb7ca0cf74ba89d4ee85114491726c91da1dd",
+  "status": "frozen pending independent Chat review and clean locked-environment preflight",
+  "test_environment_note": "actual logged tests used macOS CPython 3.13.2 layered environment; ezdxf 1.4.3 and scipy 1.16.1 differ from source requirements locks; final blind test must use a clean locked environment"
+}

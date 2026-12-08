@@ -327,6 +327,7 @@ def process(path, dest, oda, view_records=None):
                     dxf_sha256=fingerprint(dx),
                     conversion=adapter,
                     dimensions=dims,
+                    native_dimensions=data["dimensions"],
                     document_ids=refs,
                     registration_notes=contract.drawing_notes(data["texts"]),
                     landmarks=landmarks.collect(data["texts"]),

@@ -1,0 +1,11 @@
+[
+  ["LEADER","omit","leader","暂缓就位，待复核","plan"],
+  ["NESTED","omit","nested","Keep DECK7 off the vessel pending revision.","side"],
+  ["AMBIGUOUS_NEGATION","omit","text","Do not assume that fitting DECK7 is not prohibited.","plan"],
+  ["NEGATED_PROHIBITION_EN","keep","text","Installation of DECK7 is not prohibited.","plan"],
+  ["NEGATED_PROHIBITION_ZH","keep","text","并未禁止安装 DECK7。","plan"],
+  ["MIXED_OTHER","keep","text","PUMP92 与 FAN81 均暂缓就位。","side"],
+  ["MIXED_TARGET","omit","text","DECK7 与 PUMP92 均暂缓就位。","side"],
+  ["REVISIONS","omit","revision","版次 B：本轮 DECK7 取消上船","side"],
+  ["LABEL","keep","text","DECK7 ELEVATION IN METERS","side"]
+]

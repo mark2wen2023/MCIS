@@ -151,6 +151,8 @@ def quality(mesh):
         intersections=len(hits)
     except (ImportError,OSError,AttributeError,RuntimeError) as exc:
         verification_error=f"{type(exc).__name__}: {exc}"
+    topology["vertex_manifold_checked"] = manifold is not None
+    topology["self_intersection_checked"] = intersections is not None
     angles=np.rad2deg(mesh.face_angles)
     longest=mesh.edges_unique_length.max()
     return dict(verification_status="environment_blocked" if verification_error else "executed", verification_error=verification_error, vertex_manifold=manifold,min_angle_deg=float(angles.min()),max_edge_m=float(longest),topology=topology,self_intersection_pairs=intersections,components=int(mesh.body_count),

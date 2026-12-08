@@ -21,7 +21,65 @@ def xyz(p):
 
 
 def read(doc):
-    data = dict(texts=[], leaders=[], arrowheads=[], segments=[], native=[], curves=[], issues=[], counts=Counter())
+    data = dict(texts=[], leaders=[], arrowheads=[], segments=[], native=[], dimensions=[], curves=[], issues=[], counts=Counter())
+
+    def measurement_value(entity):
+        """Return ezdxf's geometric measurement without applying drawing units."""
+        try:
+            value = entity.get_measurement()
+            if isinstance(value, (int, float, np.number)):
+                return dict(state="available", value=float(value), shape="scalar")
+            if value is None:
+                return dict(state="unknown", value=None, shape=None)
+            return dict(state="available", value=[float(v) for v in value], shape="vector")
+        except (ValueError, TypeError, AttributeError, ZeroDivisionError, ArithmeticError) as exc:
+            return dict(state="unreadable", value=None, shape=None, reason=type(exc).__name__)
+
+    def dimension_record(entity, ref, parent):
+        # DIMENSION definition points are stored in the entity OCS. Preserve
+        # the raw values and a transformed WCS counterpart, but never infer
+        # metric units from $INSUNITS or from the number's magnitude.
+        point_names = ("defpoint", "defpoint2", "defpoint3", "defpoint4",
+                      "defpoint5", "defpoint6", "text_midpoint")
+        points = {}
+        ocs = entity.ocs()
+        for name in point_names:
+            if not entity.dxf.hasattr(name):
+                continue
+            raw = xyz(entity.dxf.get(name))
+            wcs = parent.transform(ocs.to_wcs(entity.dxf.get(name)))
+            points[name] = {"raw_ocs": raw, "wcs": xyz(wcs)}
+        dimtype = int(entity.dxf.get("dimtype", 0))
+        base_type = dimtype & 7
+        kind = {0: "rotated_linear", 1: "aligned_linear", 2: "angular",
+                3: "diameter", 4: "radius", 5: "three_point_angular",
+                6: "ordinate"}.get(base_type, "unknown")
+        geometry_block = entity.dxf.get("geometry")
+        rendered = []
+        try:
+            for index, virtual in enumerate(entity.virtual_entities()):
+                vtype = virtual.dxftype()
+                item = {"index": index, "type": vtype}
+                if vtype == "LINE":
+                    item["start_wcs"] = xyz(parent.transform(virtual.dxf.start))
+                    item["end_wcs"] = xyz(parent.transform(virtual.dxf.end))
+                elif vtype in ("ARC", "CIRCLE"):
+                    item["center_wcs"] = xyz(parent.transform(virtual.dxf.center))
+                    item["radius_raw"] = float(virtual.dxf.radius)
+                rendered.append(item)
+        except (ValueError, TypeError, AttributeError, ZeroDivisionError, ArithmeticError) as exc:
+            rendered = []
+            render_state = "unavailable"
+            render_reason = type(exc).__name__
+        else:
+            render_state = "derived_from_dimension_block"
+            render_reason = None
+        return dict(**ref, dimension_kind=kind, dimension_type_code=dimtype,
+                    dimstyle=entity.dxf.get("dimstyle"), geometry_block=geometry_block,
+                    text_override_raw=entity.dxf.get("text"), measurement=measurement_value(entity),
+                    points=points, rendered_geometry_state=render_state,
+                    rendered_geometry_reason=render_reason, rendered_geometry=rendered,
+                    unit_state="unknown", value_basis="cad_measurement_unscaled")
 
     def walk(layout, name, parent, path, blocks):
         for e in layout:
@@ -50,6 +108,9 @@ def read(doc):
                         [*path, token],
                         blocks | {e.dxf.name},
                     )
+                continue
+            if typ == "DIMENSION":
+                data["dimensions"].append(dimension_record(e, ref, parent))
                 continue
             if typ in ("TEXT", "MTEXT", "ATTRIB", "ATTDEF"):
                 if typ == "MTEXT":

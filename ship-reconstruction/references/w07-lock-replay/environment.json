@@ -1,0 +1,19 @@
+{
+  "python": "Python 3.13.2",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "lock_sha256": "5047eb1e11f10f1f66694fb34905bfee302cc73fadeba3db9ea8ba17536550e2",
+  "pip_freeze_sha256": "bbf7de1c7661dfd51f8f90ec2c1c6d115db8c368822db3fb5d78fe81c94deb11",
+  "thread_limits": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1"
+  },
+  "tests": {
+    "python": 112,
+    "asset_audit": 23,
+    "scorer": 7,
+    "total": 142
+  }
+}

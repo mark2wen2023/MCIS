@@ -1,0 +1,77 @@
+[
+  {
+    "path": "protocol/README-correction-package.txt",
+    "sha256": "af0afddac6d821bd5232add40e333372adda3ced913266f5384fb6bea5780678",
+    "bytes": 291
+  },
+  {
+    "path": "protocol/correction-test.log",
+    "sha256": "48c5696fc05812f4fa3fb6a8c8b8374820243316710b456ba8d038effb5655cf",
+    "bytes": 98
+  },
+  {
+    "path": "protocol/final-blind-test-protocol.md",
+    "sha256": "f38b8e8850576ad5f2a3f582397f55ff0697a4136c5ae22b5fd37aa825da0d5b",
+    "bytes": 6563
+  },
+  {
+    "path": "protocol/freeze.json",
+    "sha256": "026ee0b267907672e1baa5742aa53362cfe33059b662360eab91cd0b4ab813ea",
+    "bytes": 1394
+  },
+  {
+    "path": "protocol/generate_native_dimension_sample.py",
+    "sha256": "1efbe1c85c0268a03d906714a906cc9f1db863ecb50bcc50aef06f64ab7106c3",
+    "bytes": 871
+  },
+  {
+    "path": "protocol/native_dimension_fields.json",
+    "sha256": "f98f4b690e30d8eb7aeed0d13624fdf0731f90f9fbb36d13b7bd00583e31c70d",
+    "bytes": 1560
+  },
+  {
+    "path": "protocol/native_dimension_synthetic.dxf",
+    "sha256": "a37bd56ad29fd4b3efa155d04f7cc008432d726f7d65f2eefb087e19f77cd217",
+    "bytes": 22780
+  },
+  {
+    "path": "protocol/native_dimension_synthetic.json",
+    "sha256": "023bab601b87d4d1a24da353b9f7d1c94f20477dde8cc63aa904528b5eeb7c21",
+    "bytes": 9701
+  },
+  {
+    "path": "protocol/prediction-contract.md",
+    "sha256": "faf03c44ac1c63b6dec3fce524cff2cfa6df75adcb822357194b76e77f0fa23a",
+    "bytes": 1760
+  },
+  {
+    "path": "protocol/score-contract.json",
+    "sha256": "8be635eb10e17331266a669e7895269e711a32a7cd4bd50aeb7bb737917bef42",
+    "bytes": 1231
+  },
+  {
+    "path": "protocol/score_a13.py",
+    "sha256": "5caf578ecdd6a783651ccf915893f80d8046b0ca8c971dc71aa5cb630da15663",
+    "bytes": 14971
+  },
+  {
+    "path": "protocol/smoke/prediction.json",
+    "sha256": "2e7539c84ac9864542d24c00f3b07e5886e023be4b3a9d2a9e51a71fb34560be",
+    "bytes": 1153
+  },
+  {
+    "path": "protocol/smoke/run-meta.json",
+    "sha256": "b585402104256e623bd46cddaba7870f208e94e576ff1bc439cb5897a7df4740",
+    "bytes": 100
+  },
+  {
+    "path": "protocol/smoke/truth.json",
+    "sha256": "0269f955804f6880c42df887f813bf13cfe41d1c558f9839d55286c9401860d2",
+    "bytes": 1318
+  },
+  {
+    "path": "protocol/test_score_a13.py",
+    "sha256": "13081bb512a025c6d05723515d7f5387502dc2358ddd64d806e8528d75088e76",
+    "bytes": 2508
+  }
+]

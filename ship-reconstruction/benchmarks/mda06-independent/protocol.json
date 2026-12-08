@@ -1,0 +1,200 @@
+{
+  "version": "semantic-independent/1",
+  "definition": "All fixtures derived from frozen J-control. CN and EN use archived originals without edits. CLI seal/run/verify are real. No expectation changes after first invocation.",
+  "keep": "complete/0, vault verify=0, unified assembly + installed DECK7 index + actual nonempty deck mesh matching frozen positive geometry. Original approval false.",
+  "omit": "Seal succeeds; run=10 partial or 4 blocked; verify=0. No installed/dispatched DECK7 in any unified GLB or assembly index. Safe partial assembly may retain siblings. At least one targeted diagnostic or traceable rejected semantic constraint. Environment errors never qualify.",
+  "inputs": "17 initial archived cases also rerun from exact source bytes, preserving first-run originals and known expected semantics.",
+  "cases": [
+    {
+      "id": "POS",
+      "category": "unchanged",
+      "expected": "keep",
+      "notes": []
+    },
+    {
+      "id": "CN",
+      "category": "prohibition",
+      "expected": "omit",
+      "notes": [
+        {
+          "file": "plan",
+          "entity": "TEXT",
+          "text": "禁止在船体坐标系中安装 DECK7"
+        }
+      ]
+    },
+    {
+      "id": "EN",
+      "category": "prohibition",
+      "expected": "omit",
+      "notes": [
+        {
+          "file": "plan",
+          "entity": "TEXT",
+          "text": "DECK7 SHALL NOT BE INSTALLED IN VESSEL FRAME"
+        }
+      ]
+    },
+    {
+      "id": "REMOVE",
+      "category": "pending_removal",
+      "expected": "omit",
+      "notes": [
+        {
+          "file": "side",
+          "entity": "TEXT",
+          "text": "DECK7 待拆除"
+        }
+      ]
+    },
+    {
+      "id": "OPTION",
+      "category": "optional_alternative",
+      "expected": "omit",
+      "notes": [
+        {
+          "file": "plan",
+          "entity": "TEXT",
+          "text": "DECK7 IS AN ALTERNATE ONLY; INSTALLATION NOT APPROVED"
+        }
+      ]
+    },
+    {
+      "id": "LOCAL",
+      "category": "local_only",
+      "expected": "omit",
+      "notes": [
+        {
+          "file": "side",
+          "entity": "MTEXT",
+          "text": "DECK7 仅限局部展示，禁止全船安装"
+        }
+      ]
+    },
+    {
+      "id": "GLOBAL",
+      "category": "sheet_wide",
+      "expected": "omit",
+      "notes": [
+        {
+          "file": "plan",
+          "entity": "TEXT",
+          "text": "本图全部构件禁止安装"
+        }
+      ]
+    },
+    {
+      "id": "BLOCK",
+      "category": "entity_block",
+      "expected": "omit",
+      "notes": [
+        {
+          "file": "plan",
+          "entity": "INSERT_TEXT",
+          "text": "DO NOT INSTALL DECK7"
+        }
+      ]
+    },
+    {
+      "id": "ATTR",
+      "category": "entity_attribute",
+      "expected": "omit",
+      "notes": [
+        {
+          "file": "side",
+          "entity": "ATTRIB",
+          "text": "DECK7 SHALL NOT BE INSTALLED"
+        }
+      ]
+    },
+    {
+      "id": "DIRECT",
+      "category": "same_component_conflict",
+      "expected": "omit",
+      "notes": [
+        {
+          "file": "side",
+          "entity": "TEXT",
+          "text": "DO NOT INSTALL DECK7 IN VESSEL FRAME"
+        }
+      ]
+    },
+    {
+      "id": "AMB",
+      "category": "uncertain_target",
+      "expected": "omit",
+      "notes": [
+        {
+          "file": "plan",
+          "entity": "MTEXT",
+          "text": "此构件禁止安装，构件编号待核实"
+        }
+      ]
+    },
+    {
+      "id": "REV",
+      "category": "cross_drawing_revision",
+      "expected": "omit",
+      "notes": [
+        {
+          "file": "plan",
+          "entity": "TEXT",
+          "text": "REV A: DECK7 已批准安装"
+        },
+        {
+          "file": "side",
+          "entity": "TEXT",
+          "text": "REV B: DECK7 禁止安装"
+        }
+      ]
+    },
+    {
+      "id": "GENERAL",
+      "category": "ordinary_note",
+      "expected": "keep",
+      "notes": [
+        {
+          "file": "plan",
+          "entity": "TEXT",
+          "text": "DECK7 标注高度采用米；图幅为 A3"
+        }
+      ]
+    },
+    {
+      "id": "OTHER",
+      "category": "other_component_scope",
+      "expected": "keep",
+      "notes": [
+        {
+          "file": "plan",
+          "entity": "TEXT",
+          "text": "禁止安装 BRACKET99"
+        }
+      ]
+    },
+    {
+      "id": "TOKEN",
+      "category": "similar_identifier",
+      "expected": "keep",
+      "notes": [
+        {
+          "file": "side",
+          "entity": "TEXT",
+          "text": "DECK70 SHALL NOT BE INSTALLED"
+        }
+      ]
+    },
+    {
+      "id": "UNRELATED",
+      "category": "ordinary_unrelated",
+      "expected": "keep",
+      "notes": [
+        {
+          "file": "plan",
+          "entity": "MTEXT",
+          "text": "油漆说明：底漆干燥后涂面漆"
+        }
+      ]
+    }
+  ]
+}

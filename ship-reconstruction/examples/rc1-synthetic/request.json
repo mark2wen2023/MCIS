@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.0",
+  "request_id": "rc1-synthetic-e2e",
+  "run_id": "run-rc1-20261201-001",
+  "skill_version": "1.0.0-mvp-rc2",
+  "inputs": {
+    "drawings_dir": "inputs",
+    "files": [
+      {
+        "path": "synthetic-vessel.dxf",
+        "sha256": "20fbd56fc2a296a3a6eae252674c45204646b39b23a43919610376adfe8de726"
+      }
+    ],
+    "bundle_sha256": "ff89116619b1a8817b9c93b847f0fdf43fa1b52c40b5001177addd96c8ced65a"
+  },
+  "review": {
+    "confirmation_id": "synthetic-review-001",
+    "reviewer": "Synthetic test reviewer",
+    "confirmed_at": "2026-12-01T01:00:00Z",
+    "bound_bundle_sha256": "ff89116619b1a8817b9c93b847f0fdf43fa1b52c40b5001177addd96c8ced65a",
+    "approval_sha256": "9a95ed47b2e9f3a2661e00be8aaa9115073f88631920e32f7897c5964301c648",
+    "unit_confirmations": [
+      {
+        "file": "synthetic-vessel.dxf",
+        "drawing_unit": "m",
+        "engineering_unit": "m",
+        "scale_to_m": 1.0,
+        "evidence_ids": [
+          "ev-units"
+        ]
+      }
+    ],
+    "coordinate_frame": {
+      "frame_id": "vessel",
+      "x_axis": "forward",
+      "y_axis": "port",
+      "z_axis": "up",
+      "origin_description": "Aft transom / centerline / baseline (synthetic only)",
+      "handedness": "right",
+      "evidence_ids": [
+        "ev-frame"
+      ]
+    },
+    "views": [
+      {
+        "file": "synthetic-vessel.dxf",
+        "view_type": "other",
+        "drawing_to_vessel_4x4": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "evidence_ids": [
+          "ev-view",
+          "ev-frame"
+        ]
+      }
+    ],
+    "evidence_refs": [
+      {
+        "evidence_id": "ev-units",
+        "file": "synthetic-vessel.dxf",
+        "source_sha256": "20fbd56fc2a296a3a6eae252674c45204646b39b23a43919610376adfe8de726",
+        "locator": "HALF-BREADTH UNIT annotation",
+        "handles": [
+          "4A"
+        ]
+      },
+      {
+        "evidence_id": "ev-frame",
+        "file": "synthetic-vessel.dxf",
+        "source_sha256": "20fbd56fc2a296a3a6eae252674c45204646b39b23a43919610376adfe8de726",
+        "locator": "Vessel coordinate frame declaration",
+        "handles": [
+          "4D"
+        ]
+      },
+      {
+        "evidence_id": "ev-view",
+        "file": "synthetic-vessel.dxf",
+        "source_sha256": "20fbd56fc2a296a3a6eae252674c45204646b39b23a43919610376adfe8de726",
+        "locator": "Synthetic geometry view region",
+        "handles": [
+          "4A"
+        ]
+      },
+      {
+        "evidence_id": "ev-propeller",
+        "file": "synthetic-vessel.dxf",
+        "source_sha256": "20fbd56fc2a296a3a6eae252674c45204646b39b23a43919610376adfe8de726",
+        "locator": "Synthetic propeller parameter annotation",
+        "handles": [
+          "54"
+        ]
+      }
+    ],
+    "confirmed_parameters": [
+      {
+        "name": "propeller_2.diameter",
+        "value": 1,
+        "unit": "m",
+        "evidence_ids": [
+          "ev-propeller"
+        ]
+      }
+    ],
+    "unknowns": [
+      "Internal structure installation is deliberately unspecified."
+    ]
+  },
+  "execution": {
+    "mode": "demo",
+    "assumptions": [
+      "Only an entirely synthetic end-to-end acceptance fixture."
+    ],
+    "synthetic_common_datum": true,
+    "timeout_seconds": 1800
+  }
+}

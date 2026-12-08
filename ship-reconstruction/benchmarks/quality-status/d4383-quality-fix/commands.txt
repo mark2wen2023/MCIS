@@ -1,0 +1,4 @@
+<WORKSPACE>/work/s6-adapter-venv/bin/python -m unittest discover -s ship-reconstruction/tests -p 'test_quality_status.py' -v
+<WORKSPACE>/work/s6-adapter-venv/bin/python -m unittest discover -s ship-reconstruction/tests -v
+<WORKSPACE>/work/s6-adapter-venv/bin/python ship-reconstruction/scripts/s6.py <WORKSPACE>/outputs/W10.3/synthetic-input --out <WORKSPACE>/outputs/W10.3/quality-status-rerun/run-01 --mode demo --synthetic-common-datum --assumption '仅用于Skill适配合成验证' --assumption synthetic_common_datum
+<WORKSPACE>/work/s6-adapter-venv/bin/python ship-reconstruction/scripts/s6.py --verify --out <WORKSPACE>/outputs/W10.3/quality-status-rerun/run-01

@@ -1,0 +1,152 @@
+{
+  "A": {
+    "points": {
+      "O": "35",
+      "P1": "38",
+      "P2": "3B",
+      "P3": "3E",
+      "P4": "41",
+      "P5": "44",
+      "P6": "47"
+    },
+    "links": {
+      "O": {
+        "point": "35",
+        "text": "36",
+        "leader": "37"
+      },
+      "P1": {
+        "point": "38",
+        "text": "39",
+        "leader": "3A"
+      },
+      "P2": {
+        "point": "3B",
+        "text": "3C",
+        "leader": "3D"
+      },
+      "P3": {
+        "point": "3E",
+        "text": "3F",
+        "leader": "40"
+      },
+      "P4": {
+        "point": "41",
+        "text": "42",
+        "leader": "43"
+      },
+      "P5": {
+        "point": "44",
+        "text": "45",
+        "leader": "46"
+      },
+      "P6": {
+        "point": "47",
+        "text": "48",
+        "leader": "49"
+      }
+    },
+    "geometry": {
+      "lower": "4A",
+      "upper": "4B"
+    }
+  },
+  "B": {
+    "points": {
+      "O": "35",
+      "P1": "38",
+      "P2": "3B",
+      "P3": "3E",
+      "P4": "41",
+      "P5": "44",
+      "P6": "47"
+    },
+    "links": {
+      "O": {
+        "point": "35",
+        "text": "36",
+        "leader": "37"
+      },
+      "P1": {
+        "point": "38",
+        "text": "39",
+        "leader": "3A"
+      },
+      "P2": {
+        "point": "3B",
+        "text": "3C",
+        "leader": "3D"
+      },
+      "P3": {
+        "point": "3E",
+        "text": "3F",
+        "leader": "40"
+      },
+      "P4": {
+        "point": "41",
+        "text": "42",
+        "leader": "43"
+      },
+      "P5": {
+        "point": "44",
+        "text": "45",
+        "leader": "46"
+      },
+      "P6": {
+        "point": "47",
+        "text": "48",
+        "leader": "49"
+      }
+    },
+    "geometry": {}
+  },
+  "C": {
+    "points": {
+      "O": "35",
+      "P1": "38",
+      "P2": "3B",
+      "P3": "3E",
+      "P4": "41",
+      "P5": "44",
+      "P6": "47"
+    },
+    "links": {
+      "O": {
+        "point": "35",
+        "text": "36",
+        "leader": "37"
+      },
+      "P1": {
+        "point": "38",
+        "text": "39",
+        "leader": "3A"
+      },
+      "P2": {
+        "point": "3B",
+        "text": "3C",
+        "leader": "3D"
+      },
+      "P3": {
+        "point": "3E",
+        "text": "3F",
+        "leader": "40"
+      },
+      "P4": {
+        "point": "41",
+        "text": "42",
+        "leader": "43"
+      },
+      "P5": {
+        "point": "44",
+        "text": "45",
+        "leader": "46"
+      },
+      "P6": {
+        "point": "47",
+        "text": "48",
+        "leader": "49"
+      }
+    },
+    "geometry": {}
+  }
+}

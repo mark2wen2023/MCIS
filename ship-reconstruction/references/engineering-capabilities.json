@@ -1,0 +1,16 @@
+{
+  "command": "ship-reconstruction reconstruct DRAWINGS --out NEW_DIRECTORY",
+  "entries": [
+    {"id":"EVID-01","input":"原始 DWG/DXF","call":"research_workflow.prepare","output":"整套原件身份与文件指纹","limit":"重复来源须澄清"},
+    {"id":"EVID-02","input":"DWG 与本地转换工具或封存转换目录","call":"cad_input.convert / research_workflow.prepare","output":"conversion.json","limit":"回执核验文件身份，转换的几何保真度需独立评价"},
+    {"id":"GEOM-01","input":"整套 CAD 实体、刻度、型值及正投影","call":"plan_drawings.build_plan → projection_survey.run → local_controls.select；evidence_axes.run → evidence_graph","output":"图种、视图、单位候选、作用域、局部控制点、未观测轴","limit":"投影视图身份和面外坐标缺证须复核"},
+    {"id":"GEOM-02","input":"有来源的连续站与已核验曲线；或带审批的曲线配置","call":"s6.local_curve_fallback → curve_patch.deliver；surface_feedback.repair → waterline_grid.mesh_grid → surface_core.GridSurface","output":"局部单片或多片 GLB","limit":"每个符合要求的局部片最多一次 PCHIP；跨片统一坐标及水密需另验"},
+    {"id":"GEOM-03","input":"导出的三角网格及源曲线","call":"reconstruct.write_asset → geometry.read_exchange / geometry.quality","output":"坐标及 GLB 读回、网格质量、指纹、证据索引","limit":"无 CGAL 不放行已执行自交检测"},
+    {"id":"GEOM-07","input":"相同投影域、封存样本和前后 GLB","call":"surface_feedback.repair → holdout_quality.score","output":"逐点差值、分组评分、accept_local 或 retain_baseline","limit":"相对质量改进仅适用于可比域"},
+    {"id":"GEOM-11","input":"独立复核请求、可信共同基准和控制点","call":"agent_workflow.workflow → independent_cli.run_request → mda","output":"获对应资格的研究装配或局部资产","limit":"已验证的限定共同基准，不推定任意刚体资格"},
+    {"id":"EVID-05","input":"图纸中英文安装注记、图元关联及范围","call":"mda → installation_constraints","output":"安装约束、冲突、阻塞证据","limit":"未知和否定安装不产生已安装节点"},
+    {"id":"EVID-03","input":"单位来源及冲突","call":"independent_cli.check_source_units；evidence_graph.scope_rulers","output":"局部单位核验、冲突或待确认","limit":"综合单位推理仍待证据"},
+    {"id":"EVID-04","input":"封存的原始 DXF、原图句柄、单位与坐标依据、子集批准","call":"independent_cli.inspect_inputs → evidence_subset.materialize → 本地曲面重建或原图调查","output":"局部 GLB、逐面原图句柄、原件与派生文件指纹、排除项及原因","limit":"仅局部船体，关联尺寸、引线、块定义及整船安装须另审"},
+    {"id":"QA-01","input":"所有输出资产","call":"research_workflow / independent_cli","output":"工程计算授权关闭","limit":"研究结果不产生工程签认"}
+  ]
+}

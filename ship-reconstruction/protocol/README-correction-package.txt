@@ -1,0 +1,1 @@
+Base bdda10ab482d4bcd77494f643730b9f7b276a4d3. Pre-blind scorer correction only. No new sample accessed. Seven tests passed; no full reconstruction regression in this run. Other scorer paths not independently certified. Require independent review and clean locked environment before freeze.

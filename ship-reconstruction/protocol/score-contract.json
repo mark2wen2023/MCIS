@@ -1,0 +1,47 @@
+{
+  "schema_version": "a13-score-contract-1.1",
+  "source_keys": "layout|source_handle|instance_path",
+  "region_iou_threshold": 0.5,
+  "dimension_tolerance": "max(1e-6 CAD units, 1e-6 * abs(truth))",
+  "registration": {
+    "min_controls": 3,
+    "coverage": 0.8,
+    "rms_over_bbox_diagonal": 0.001,
+    "p95_over_bbox_diagonal": 0.002,
+    "max_angle_error_deg": 0.1,
+    "max_relative_scale_error": 0.001,
+    "mirror_mismatches": 0,
+    "require_all_sealed_controls": true
+  },
+  "geometry": {
+    "coverage": 0.8,
+    "per_family_coverage": 0.65,
+    "rmse_over_beam": 0.012,
+    "p95_over_beam": 0.025,
+    "max_over_beam": 0.05,
+    "p95_method": "nearest-rank ceil(0.95*n)"
+  },
+  "evidence": {
+    "coverage": 0.95,
+    "false_strict_release": 0,
+    "demo_assets_in_strict": 0
+  },
+  "resources": {
+    "wall_seconds": 1800,
+    "peak_rss_bytes": 8589934592,
+    "output_bytes": 2147483648
+  },
+  "all_applicable_gates_required": true,
+  "mandatory_metric_with_no_measurable_truth_fails": true,
+  "sample_exclusions": [
+    "7388",
+    "Blackfly",
+    "Mouse",
+    "Gunnerus",
+    "all other development or tuning vessels"
+  ],
+  "classification": {
+    "drawing_macro_f1": 0.85,
+    "matched_view_macro_f1": 0.85
+  }
+}

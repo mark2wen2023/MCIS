@@ -1,0 +1,94 @@
+{
+  "classifications": [
+    {
+      "id": "sheet",
+      "label": "profile"
+    }
+  ],
+  "views": [
+    {
+      "label": "profile",
+      "bbox": [
+        0,
+        0,
+        10,
+        10
+      ]
+    }
+  ],
+  "dimensions": [
+    {
+      "source_key": "L1|AB|",
+      "measurement": 5.0
+    }
+  ],
+  "units": [
+    {
+      "id": "L1|AB|",
+      "unit": "mm"
+    }
+  ],
+  "registrations": [
+    {
+      "view_id": "v1",
+      "diagonal": 10,
+      "angle_deg": 0,
+      "scale": 1,
+      "mirror": false,
+      "controls": [
+        {
+          "id": "c1",
+          "xyz": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "c2",
+          "xyz": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "c3",
+          "xyz": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "geometry_groups": [
+    {
+      "group_id": "hull",
+      "family": "round_bilge",
+      "characteristic_length": 10,
+      "holdout_points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ]
+      ]
+    }
+  ],
+  "valid_evidence_ids": [
+    "ev1"
+  ],
+  "release_controls": [
+    {
+      "id": "part1",
+      "strict_allowed": false
+    }
+  ]
+}

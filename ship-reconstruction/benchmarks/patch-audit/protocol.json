@@ -1,0 +1,8 @@
+{
+  "purpose": "Independent inspection of open unsigned half-breadth patches in their reviewed local reference. No physical side, hull closure or installation inference.",
+  "stitch": "Compare every pair; within twice the reported export vertex budget indicates numerical coincidence only. Check 3-D edge agreement, orientation, face sources and projected coverage. No approved physical seam tolerance is supplied. Never snap, mirror or bridge.",
+  "geometry_comparison": "Baseline and exactly one candidate: bisect each reviewed station interval once, re-evaluating the same original DXF constraint curves using the unchanged surface builder. Keep every original ordinate, curve selection and transform. Never use holdout values as inputs.",
+  "selection": "Use only common finite holdout residuals and reject any lost baseline-covered sample. Split distinct withheld curve handles sorted lexicographically: even indices development, odd indices independent confirmation. At least three paired samples per subset. In both sets require RMSE improvement greater than the original export vertex budget, with no P95 or maximum increase beyond that budget. No graph promotion, no automatic replacement or certification. In coverage-only regions retain the old surface. Five previously blocked regions stay blocked.",
+  "independent_validation": "Re-read raw GLB, DXF, original DWG hash and face sidecar, validate IGL topology and use an independent projected barycentric interpolation for held-out y. Where distinct overlapping faces predict different y do not silently select the first.",
+  "max_candidates_per_region": 1
+}

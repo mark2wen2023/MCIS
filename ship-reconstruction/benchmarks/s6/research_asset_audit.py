@@ -195,10 +195,35 @@ def _audit_strict_joints(data: dict[str, Any], errors: list[str]) -> None:
                 errors.append(f"{joint_id}: limits require ordered revolute values and source evidence")
 
 
+def _precision_summary(states, errors):
+    total = len(states)
+    counts = {k: states.count(k) for k in ('passed', 'rejected', 'insufficient_evidence', 'unevaluated', 'blocked', 'invalid')}
+    evaluated = counts['passed'] + counts['rejected']
+    if errors or counts['invalid']:
+        status, gate = 'invalid', False
+    elif counts['rejected']:
+        status, gate = 'rejected', False
+    elif total and counts['passed'] == total:
+        status, gate = 'passed', True
+    elif evaluated:
+        status, gate = 'partial', None
+    elif counts['insufficient_evidence']:
+        status, gate = 'insufficient_evidence', None
+    else:
+        status, gate = 'unevaluated', None
+    return dict(precision_status=status, precision_gate_passed=gate,
+                precision_total_regions=total, precision_evaluated_regions=evaluated,
+                precision_passed_regions=counts['passed'], precision_failed_regions=counts['rejected'],
+                precision_insufficient_regions=counts['insufficient_evidence'],
+                precision_unevaluated_regions=counts['unevaluated'], precision_blocked_regions=counts['blocked'],
+                precision_invalid_regions=counts['invalid'],
+                precision_coverage_ratio=evaluated / total if total else None)
+
+
 def audit_surfaces(report_path: Path, asset_root: Path) -> dict[str, Any]:
     report = json.loads(report_path.read_text(encoding="utf-8"))
     if not isinstance(report, dict):
-        return {"integrity_passed": False, "engineering_approved": False,
+        return {**_precision_summary([], True), "integrity_passed": False, "engineering_approved": False,
                 "region_count": 0, "partial_surface_count": 0, "blocked_count": 0,
                 "blocked_regions": [], "checked_assets": [],
                 "errors": ["surface report root must be an object"],
@@ -207,7 +232,8 @@ def audit_surfaces(report_path: Path, asset_root: Path) -> dict[str, Any]:
     regions = report.get("regions", [])
     checked = []
     errors = []
-    accuracy_states: list[bool] = []
+    accuracy_states = []
+    seen_ids = set()
     if not isinstance(regions, list) or not regions:
         errors.append("surface report must contain at least one region")
         regions = []
@@ -219,15 +245,21 @@ def audit_surfaces(report_path: Path, asset_root: Path) -> dict[str, Any]:
     elif report["engineering_approved"]:
         errors.append("this research asset auditor cannot accept or grant engineering approval")
     for region in regions:
+        accuracy_states.append("invalid")
         if not isinstance(region, dict):
             errors.append("surface report region entries must be objects")
             continue
         region_id = region.get("id")
+        if not isinstance(region_id, str) or not region_id.strip() or region_id in seen_ids:
+            errors.append("region ids must be non-empty and unique")
+            continue
+        seen_ids.add(region_id)
         status = region.get("status")
         asset = assets.get(region_id)
         if status == "blocked":
             if asset is not None or region.get("evidence"):
                 errors.append(f"{region_id}: blocked region carries deliverable asset/evidence")
+            accuracy_states[-1] = "blocked"
             continue
         if status != "partial_surface":
             errors.append(f"{region_id}: unsupported region state {status!r}")
@@ -253,13 +285,19 @@ def audit_surfaces(report_path: Path, asset_root: Path) -> dict[str, Any]:
             continue
         region_accuracy = region.get("accuracy")
         evidence_accuracy = evidence_data.get("accuracy") if isinstance(evidence_data, dict) else None
+        accuracy_state = "unevaluated"
         if region_accuracy is not None or evidence_accuracy is not None:
             if not isinstance(region_accuracy, dict) or region_accuracy != evidence_accuracy:
                 errors.append(f"{region_id}: reported accuracy gate differs from linked evidence")
-                accuracy_states.append(False)
+                accuracy_state = "invalid"
             else:
-                passed = region_accuracy.get("holdout_policy_passed") is True and region_accuracy.get("status") == "passed"
-                accuracy_states.append(passed)
+                state = region_accuracy.get("status")
+                flag = region_accuracy.get("holdout_policy_passed")
+                if (state == "passed" and flag is True) or (state in ("rejected", "insufficient_evidence") and flag is False):
+                    accuracy_state = state
+                else:
+                    errors.append(f"{region_id}: invalid accuracy status or flag")
+                    accuracy_state = "invalid"
         actual_hash = sha256(asset_path)
         try:
             actual_faces = glb_triangle_count(asset_path)
@@ -278,6 +316,7 @@ def audit_surfaces(report_path: Path, asset_root: Path) -> dict[str, Any]:
         quality = asset.get("quality", {})
         if quality.get("closed_verified"):
             errors.append(f"{region_id}: open research patch is incorrectly marked closed")
+        accuracy_states[-1] = accuracy_state
         checked.append({
             "id": region_id,
             "status": status,
@@ -286,12 +325,12 @@ def audit_surfaces(report_path: Path, asset_root: Path) -> dict[str, Any]:
             "evidence_sha256": evidence_hash,
             "closed_verified": quality.get("closed_verified"),
         })
-    if set(assets) - {r.get("id") for r in regions}:
+    if set(assets) - seen_ids:
         errors.append("asset table includes an unregistered region")
     return {
         "integrity_passed": not errors,
         "engineering_approved": False,
-        "precision_gate_passed": all(accuracy_states) if accuracy_states else None,
+        **_precision_summary(accuracy_states, errors),
         "declared_engineering_approved": report.get("engineering_approved"),
         "strict_mode": report.get("mode") == "strict",
         "region_count": len(regions),

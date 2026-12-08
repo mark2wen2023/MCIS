@@ -1,0 +1,23 @@
+{
+  "scope": "native DIMENSION extractor output from scripts/s2lib/cad.py",
+  "units_policy": "measurement is preserved as unscaled CAD-native numeric value; unit_state remains unknown unless independent drawing evidence establishes it",
+  "fields": {
+    "handle": "original source DIMENSION handle",
+    "instance": "empty for top-level entity; hierarchical path for entity expanded from an INSERT block reference",
+    "layout": "source layout name",
+    "dimension_kind": "normalized kind such as aligned_linear, rotated_linear, radius, diameter, angular, ordinate, or other",
+    "dimension_type_code": "raw DXF DIMENSION type bit code",
+    "dimstyle": "source dimension style name",
+    "geometry_block": "anonymous or named block used for rendered dimension graphics, when present",
+    "text_override_raw": "literal source text override; not silently normalized",
+    "measurement.state": "available or unreadable",
+    "measurement.value": "CAD-native measurement value when available",
+    "measurement.shape": "scalar or a structured value shape when the kind has multiple values",
+    "unit_state": "unknown unless backed by independent unit evidence",
+    "value_basis": "cad_measurement_unscaled",
+    "points.*.raw_ocs": "source definition point in entity OCS",
+    "points.*.wcs": "point transformed into WCS for that source/instance",
+    "rendered_geometry": "geometry expanded from the DIMENSION rendering block when available",
+    "rendered_geometry_state": "derived_from_dimension_block, unavailable, or an explicit failure state"
+  }
+}

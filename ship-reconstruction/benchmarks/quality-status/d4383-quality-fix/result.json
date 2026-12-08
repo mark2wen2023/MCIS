@@ -1,0 +1,57 @@
+{
+  "schema": "quality_status_fix_rerun/1",
+  "branch": "fix/quality-status-d4383",
+  "base_commit": "d4383ccca882a3f09cc0ec2763c08ea986bcd739",
+  "source_archive_sha256": "9dac1704dddcbbcbba7dadcbf0b1ca82641f641ec09b20236e83afef70c37440",
+  "patch_sha256": "b43a8afd2f53693a317f771248b91383bc59408ada1d21bea8f572a37a84df4b",
+  "input": {
+    "path": "outputs/W10.3/synthetic-input/s6-synthetic.dxf",
+    "sha256": "54a2a40206f5362e166b1293d41cc683fb81c8965be9d78b9408069920e923b6"
+  },
+  "before_fix": {
+    "run": "outputs/W10.3/interpreter-symlink-runs/run-01",
+    "geometry_sha256": "dc52e6cef3933fe0f9c2924d542da35a47c5806df52e98a76743dd8d06a21821",
+    "hull_glb_sha256": "81daf9c932e0140c573cd22315bc3c6a7c62590858d92f6d92daffccd71af254",
+    "verification_status": "executed",
+    "vertex_manifold": true,
+    "vertex_manifold_checked": false,
+    "self_intersection_pairs": 0,
+    "self_intersection_checked": false,
+    "closed_verified": true
+  },
+  "after_fix": {
+    "run": "outputs/W10.3/quality-status-rerun/run-01",
+    "process_exit_code": 0,
+    "skill_status": "partial",
+    "geometry_sha256": "dc52e6cef3933fe0f9c2924d542da35a47c5806df52e98a76743dd8d06a21821",
+    "hull_glb_sha256": "81daf9c932e0140c573cd22315bc3c6a7c62590858d92f6d92daffccd71af254",
+    "quality_report_sha256": "4a26da11a62754c38a999012561f7a3a2f69e5792c1af4273386f682c6b38601",
+    "verification_status": "executed",
+    "verification_error": null,
+    "vertex_manifold": true,
+    "vertex_manifold_checked": true,
+    "self_intersection_pairs": 0,
+    "self_intersection_checked": true,
+    "closed_verified": true,
+    "stages": {
+      "hull": {
+        "status": "exported",
+        "reason": null
+      },
+      "structure": {
+        "status": "blocked",
+        "reason": "insufficient verified geometry or installation evidence"
+      },
+      "equipment": {
+        "status": "exported",
+        "reason": null
+      }
+    }
+  },
+  "tests": {
+    "quality_status": "3/3 passed",
+    "full_unittest": "115/115 passed",
+    "s6_manifest_verify": "verified true; 8 files"
+  },
+  "interpretation": "Topology check flags now track whether the respective check completed. Pre-fix reports carried positive values while marking checks false; after fix the actual vertex-manifold and CGAL intersection checks completed and flags are true. The structure stage remains blocked for insufficient verified geometry or installation evidence; overall remains partial."
+}

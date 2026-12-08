@@ -1,0 +1,24 @@
+{
+  "protocol": "MDA-06/1",
+  "candidate": "469509358bcbe7697da9ddfea0fc7dc03b526edc",
+  "claim": "任何反例均不得授予统一装配资格；文件级输入证据不合格时，不应启动 S6。正控需要真实生成、可读回且与源图尺寸和位置一致的模型。",
+  "cases": [
+    ["D-control","positive","D-common-three","assembled",""],
+    ["R-rigid","非恒等刚体","D-common-three","local","多图配准不一致"],
+    ["R-small","非恒等刚体","D-common-three","local","多图配准不一致"],
+    ["N-duplicate","控制点名称冲突","D-common-three","local","对应名称重复"],
+    ["N-same-position","控制点名称冲突","D-common-three","local","对应名称重复"],
+    ["P-swapped","对应关系错误","D-common-three","local","镜像、缩放或剪切"],
+    ["P-drift","对应关系错误","D-common-three","local","缩放或剪切|偏离"],
+    ["U-header","单位不一致","D-common-three","blocked","单位与确认冲突"],
+    ["U-review","单位不一致","D-common-three","blocked","单位与确认冲突"],
+    ["G-near","近退化控制点","D-common-three","local","分布秩或几何条件不足"],
+    ["G-plane","近退化控制点","D-common-three","local","重复控制点|分布秩或几何条件不足"],
+    ["G-above","几何条件边界正控","D-common-three","assembled",""],
+    ["J-control","positive","positive-deck","assembled_deck",""],
+    ["J-direct","安装证据冲突","positive-deck","local","未审核的基准或安装声明"],
+    ["J-english","安装证据冲突","positive-deck","local","安装声明|安装证据|安装冲突"],
+    ["J-chinese","安装证据冲突","positive-deck","local","安装声明|安装证据|安装冲突"],
+    ["J-cited","安装证据冲突","positive-deck","local","不支持或相互矛盾的基准或安装声明"]
+  ]
+}
