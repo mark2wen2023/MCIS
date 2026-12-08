@@ -111,7 +111,16 @@ def extract(data, inv, tables, frames):
         if t["instance"] not in excluded and family(t["n"])
     ]
     lines_doc = bool({"lines", "section"} & set(inv["classes"]))
+    deck = {}
+    for t in tables:                                             # 各站甲板边线的高度（按这张表半宽的单位候选换算；定不出单位的表不提供）
+        u = (t.get("unit_candidate") or {}).get("unit")
+        if u:
+            for c in t["cells"]:
+                if re.search("甲板|deck", c["field_label"], re.I) and re.search("高度|height", re.sub(r"\s+", "", str(c["group"]).lower())) and c["value"] is not None and c["station_m"] is not None:
+                    deck.setdefault(c["station_m"], c["value"] * {"mm": 0.001, "cm": 0.01, "m": 1.0}[u])
     selected = []
+    all_matches = []                                             # 与 selected 一一对应：每条曲线对上的全部（种类, 站号或高度），不截断
+    all_tops = []                                                # 与 selected 一一对应：横剖线的上端点高度（米；不是样条剖面时为 None）
     for c in data["curves"]:
         if not lines_doc and not guide_labels:
             continue
@@ -127,6 +136,7 @@ def extract(data, inv, tables, frames):
         candidates = []
         geometry_matches = []
         physical = []
+        tops = []
         for f in frames:
             if f["layout"] != c["layout"] or "paper_bounds" not in f:
                 continue
@@ -165,6 +175,8 @@ def extract(data, inv, tables, frames):
                 candidates.append(dict(kind=tag, basis="view_family", view=f["view"]))
                 if c["type"] == "SPLINE":
                     geometry_matches.extend(offset_match(f, pp, cells, c))
+                    if f["view"] == "YZ":
+                        tops.append(float(np.max(np.abs(pp @ np.array(f["axes"]["Z"][:2]) + f["axes"]["Z"][2]))))
         labels = []
         for t, kind in guide_labels:
             if t["layout"] != c["layout"]:
@@ -311,7 +323,36 @@ def extract(data, inv, tables, frames):
                 "alignment_candidates": len(physical),
             }
         )
+        all_matches.append(matches)
+        all_tops.append(min(tops) if tops else None)
+    _resolve_tied_sections(selected, all_matches, all_tops, deck)
     return selected
+
+
+def _resolve_tied_sections(rows, all_matches, all_tops, deck, limit=0.025, reach=0.025):
+    """横剖线与站号。平行中体各站的型值表行一样，一根剖面同时与好几个站号对得一样好，“最像的站号要比第二像的好出一截”
+    这一条就过不了，整段平行中体的剖面都认不出站号。这样的剖面改为放在一起一一对应：一根曲线只对一个站号、一个站号只对一根曲线，
+    差小的先挑。表里甲板边线的高度各站不同的（有舷弧），上端点够不着那一行甲板边线高度的站排后面。
+    对上的站号记为它的站号，它与哪几个站号同样对得上（tied_stations）一并记下；自己就能分清站号的剖面不动。"""
+    ok = lambda m: m["kind"] == "section" and m["n"] == m["expected"] and m["rms_m"] < limit
+    off = lambda i, m: max(0.0, abs(all_tops[i] - deck[m["fixed_m"]]) - reach) if all_tops[i] is not None and m["fixed_m"] in deck else 0.0
+    taken_c, taken_s = {}, set()
+    for cost, rms, i, m in sorted(((m["rms_m"] + off(i, m), m["rms_m"], i, m) for i, ms in enumerate(all_matches) for m in ms if ok(m)), key=lambda r: (r[0], r[1], str(r[3]["fixed_m"]))):
+        if i in taken_c or m["fixed_m"] in taken_s:
+            continue
+        taken_c[i] = m
+        taken_s.add(m["fixed_m"])
+    for i, m in taken_c.items():
+        row = rows[i]
+        if row["kind"] == "section" and row["confidence"] == "cross_checked_candidate":
+            continue
+        ties = sorted({x["fixed_m"] for x in all_matches[i] if ok(x) and off(i, x) == 0.0} - {m["fixed_m"]})
+        if off(i, m) > 0.0:
+            continue                                             # 它的上端点够不着分到的那一行的甲板边线高度：不定站号
+        row.update(kind="section", confidence="cross_checked_candidate",
+                   offset_matches=[dict(m, tied_stations=ties,
+                                        station_basis="one_to_one_among_indistinguishable_rows" if ties else "deck_height_reached_by_section_top")]
+                   + [x for x in row["offset_matches"] if x["fixed_m"] != m["fixed_m"]])
 
 
 def locate_in_space(curve_rows, frames):

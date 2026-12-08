@@ -123,6 +123,32 @@ class ReadingRegressionTests(unittest.TestCase):
         _, _, with_line2, _, _ = self.pipeline("knuckle", dict(deck_center=True), "knuckle-deckcenter")
         self.assertEqual(with_line2["rep"]["梁拱"]["分布"], "const")                  # knuckle 船型的真值是“每个剖面一样大”
 
+    def test_labelled_grid_and_same_named_deck_columns_read_like_the_plain_drawing(self):
+        """格子线都画出来并标注、甲板边线的半宽和高度两列都叫“主甲板边线”（靠跨格表头区分）：与不加这些的同一张图认出一样的线。"""
+        _, _, plain, _, _ = self.pipeline("boxy", None, "boxy-plain")
+        status, rec, labelled, _, _ = self.pipeline("boxy", dict(grid=True, deck_same=True), "boxy-labelled")
+        self.assertIn(status, ("partial", "complete"), rec.get("blocked"))
+        self.assertEqual(lines_of(labelled["rep"]), lines_of(plain["rep"]))
+        self.assertEqual(len(labelled["rep"]["画的剖面"]), 18)
+        for key in ("型值表_对网格", "横剖线图剖面"):
+            a_, b_ = plain["q"][key], labelled["q"][key]
+            for k in ("平均毫米", "最大毫米"):
+                self.assertAlmostEqual(a_[k], b_[k], delta=0.05, msg=key + k)
+
+    def test_sections_drawn_only_up_to_the_knuckle_are_still_used(self):
+        """有折角的站，剖面画到折角线为止（真实图纸的画法）：剖面照认、照用，上端点停在折角线上。"""
+        h = Hull(CASES["knuckle"])
+        status, rec, extra, _, _ = self.pipeline("knuckle", dict(grid=True, deck_same=True, stop_at_knuckle=True), "knuckle-labelled")
+        self.assertIn(status, ("partial", "complete"), rec.get("blocked"))
+        rep = extra["rep"]
+        self.assertEqual(len(rep["画的剖面"]), 18)
+        for st in (13.0, 14.0, 15.0):
+            top = rep["画的剖面"][f"{st:g}"]["高度范围米"][1]
+            self.assertLess(top, h.deck_z(st * h.dx, h.f.B / 2) - 0.2)                  # 没画到甲板边线
+            self.assertAlmostEqual(top, h.knuckle_z(st * h.dx), delta=0.01)            # 停在折角线上
+        self.assertEqual(len(rep["折角线"]), 1)
+        self.assertEqual(extra["q"]["横剖线图剖面"]["剖面条数"], 18)               # 18 根都与模型比过（圈数取小时网格粗，不在这里卡 10 毫米）
+
     def test_station_without_section_is_blocked_with_its_name(self):
         src, _ = build(CASES["boxy"], None, out=self.root / "gen", name="boxy-plain")
         out = self.root / "run" / "blocked-gap"

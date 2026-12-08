@@ -56,6 +56,8 @@ VARIANTS = [
     ("knuckle_rot_mirror", "knuckle", dict(rot=90, mirror=True, units_per_m=20.0)),
     ("boxy_deck_center", "boxy", dict(deck_center=True)),                           # 纵剖面图里画了甲板中线：梁拱的分布可以从图上取
     ("knuckle_deck_center", "knuckle", dict(deck_center=True)),
+    ("boxy_labelled", "boxy", dict(grid=True, deck_same=True)),                       # 格子线都标注、甲板边线两列同名（真实图纸的画法）
+    ("knuckle_labelled", "knuckle", dict(grid=True, deck_same=True, stop_at_knuckle=True)),   # 同上，另有折角的站剖面画到折角线为止
     ("round_mm25", "round", dict(units_per_m=40.0, curve="fit_only")),
     ("round_noise", "round", dict(noise_mm=1.0, seed=3, table_quantum=0.01)),
 ]

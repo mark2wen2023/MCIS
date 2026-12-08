@@ -73,22 +73,26 @@ def select(doc, source, record, geometry):
     anchors = []
     for target, observations, signal in zip(rows, selected["stations"], signals):
         ids = observations["candidates"]
-        if not all(len(ids[k]) == 1 for k in ("XY", "XZ", "YZ")):
+        if not all(ids[k] for k in ("XY", "XZ", "YZ")) or len(ids["XY"]) != 1 or len(ids["XZ"]) != 1:
             continue
-        section = curves.get(ids["YZ"][0])
-        if not section:
+        # Several body-plan curves can pass through the same deck-edge point (the sections of a
+        # parallel middle body are identical). The section of this station is the one whose checked
+        # offsets are this station's; it has to be exactly one curve.
+        def qualifies(h):
+            c = curves.get(h)
+            if not c or c["kind"] != "section" or c["confidence"] != "cross_checked_candidate" or not c["offset_matches"]:
+                return False
+            m = c["offset_matches"][0]
+            return m["fixed_m"] == target["station_m"] and m["n"] == m["expected"] and m["n"] >= 3 and m["rms_m"] <= 0.001
+        chosen = [h for h in ids["YZ"] if qualifies(h)]
+        same_point = [
+            dict(handle=h, checked_station_m=(curves[h]["offset_matches"][0]["fixed_m"] if curves.get(h, {}).get("offset_matches") else None))
+            for h in ids["YZ"] if h not in chosen
+        ]
+        if len(chosen) != 1:
             continue
+        section = curves[chosen[0]]
         opts = section["offset_matches"]
-        if (
-            section["kind"] != "section"
-            or section["confidence"] != "cross_checked_candidate"
-            or not opts
-            or opts[0]["fixed_m"] != target["station_m"]
-            or opts[0]["n"] != opts[0]["expected"]
-            or opts[0]["n"] < 3
-            or opts[0]["rms_m"] > 0.001
-        ):
-            continue
         assoc = {}
         for role in ("y", "z"):
             cell = target[role]
@@ -107,6 +111,7 @@ def select(doc, source, record, geometry):
                 "curve_handles": {v: ids[v][0] for v in ids},
                 "section_other_ordinate_fit": opts[0],
                 "all_view_witnesses": signal["view_matches"],
+                "same_point_sections_not_used": same_point,
                 "side_status": "unknown_physical_side",
             }
         )
@@ -220,7 +225,9 @@ def select(doc, source, record, geometry):
         anchors=anchors,
         group_evidence=evidence,
         selected_frame_ids={v: f["i"] for v, f in frames.items()},
-        view_matrix_comparison_m=1e-6,
+        same_view_frame_consistency_limit_m=1e-6,
+        same_view_frame_consistency_meaning="门槛：同一视图里几种度量解释（坐标架）换算到图纸四角时允许的最大差别；不是量出来的对齐精度",
+        cross_sheet_common_frame="未定：各图之间的共同基准待人工确认，这一项与上一行无关",
         qualification="unsigned_local_research_only",
         signed_vessel_registration=False,
         waterline_third_view_limitation="XZ grid crossing is not an independent physical hull landmark",

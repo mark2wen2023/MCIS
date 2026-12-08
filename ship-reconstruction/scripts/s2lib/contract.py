@@ -1,5 +1,6 @@
 """S2.1 的建模范围由原始观测重算。所有准入仅限研究。"""
 import re
+from collections import defaultdict
 
 from cad_input import declarations
 
@@ -32,6 +33,15 @@ def fields(g):
             seen_signs.setdefault(c["source_sha256"],[]).append(c["instance"])
     for src,handles in seen_signs.items():
         ambiguities.append(dict(kind="transverse_sign",scope="signed_geometry_and_asymmetric_components",evidence=evidence(src,handles)))
+    tied = defaultdict(list)
+    for c in g["curves"]:                                       # 靠一一对应才定下站号的剖面：把依据和同样对得上的站号列出来
+        m = (c.get("offset_matches") or [{}])[0]
+        if m.get("tied_stations"):
+            tied[c["source_sha256"]].append((c["instance"], m["fixed_m"], m["tied_stations"]))
+    for src, items in tied.items():
+        ambiguities.append(dict(kind="section_station_by_one_to_one", scope="body_plan_sections",
+                                sections=[dict(curve=h, station_m=s, also_fits_stations_m=t) for h, s, t in sorted(items, key=lambda v: v[1])],
+                                evidence=evidence(src, [h for h, _, _ in items])))
     for t in g["tables"]:
         src = t["source_sha256"]
         for c in t["cells"]:
@@ -43,10 +53,26 @@ def fields(g):
             if c is None or c["value_m"] is None or not re.search("甲板|deck",c["field_label"],re.I):
                 continue
             residual=obs["geometry_height_m"]-c["value_m"]
-            if abs(residual)>0.025:
+            if abs(residual)>0.025 and residual<0 and obs.get("knuckle_lines"):
+                # The section stops on a line that several section ends share (a knuckle): the deck
+                # edge is simply higher than where the section was drawn to. That is a gap in the
+                # drawing, not a contradiction between the printed deck height and the section.
+                lines=obs["knuckle_lines"]
+                ambiguities.append(dict(kind="section_stops_below_deck_edge",scope="deck_to_section_join",station_m=c["station_m"],
+                                          deck_height_m=c["value_m"],section_endpoint_m=obs["geometry_height_m"],gap_m=-residual,
+                                          profile_lines=lines,evidence=evidence(src,[*c["instances"],obs["curve"],*(l["curve"] for l in lines)])))
+            elif abs(residual)>0.025:
                 conflicts.append(dict(kind="deck_note_vs_section_endpoint",station_m=c["station_m"],level_m=None,printed_m=c["value_m"],section_endpoint_m=obs["geometry_height_m"],residual_m=residual,comparison_limit_m=0.025,side_profile_candidates=obs.get("side_profile_candidates",[]),evidence=evidence(src,[*c["instances"],obs["curve"],*(h for p in obs.get("side_profile_candidates",[]) for h in [p["curve"],p["label"],*p["grid_handles"]])])))
     for item in conflicts:
         blocked.append(dict(scope="deck_to_section_join" if item["kind"].startswith("deck_") else "offset_cell",station_m=item["station_m"],level_m=item["level_m"],evidence=item["evidence"]))
+    knuckles={}
+    for t in g["tables"]:                                     # 剖面上端点共同落在上面的那条线，也列进船体特征
+        for obs in t.get("height_unit_check",{}).get("observations",[]):
+            for line in obs.get("knuckle_lines",[]):
+                knuckles.setdefault((t["source_sha256"],line["curve"]),dict(source_sha256=t["source_sha256"],**line))
+    for line in knuckles.values():
+        features.append(dict(kind="chine",confidence=line["method"],stations_m=line["stations_m"],
+                             evidence=evidence(line["source_sha256"],[line["curve"]])))
     # Acceptance uses a complete, explicitly bounded half-breadth dataset. A general
     # collection of measured points cannot by itself establish coverage or closure.
     state="blocked"

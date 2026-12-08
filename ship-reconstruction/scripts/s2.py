@@ -74,6 +74,38 @@ def table_unit(doc, table, dims):
             c["unit_candidate"] = unit
 
 
+def unit_inference(table, dims, curve_rows):
+    """图上没有写明单位时：表里数字的单位是从哪些证据对出来的、互相一致不一致；对不出来时缺的是什么。
+    只写说明，不改 unit_status（那是图上写明的单位）和各格已经绑好的 value_m。写明了单位的表不记这一项。"""
+    half = [c for c in table["cells"] if c["value"] is not None and re.search(r"半宽|halfbreadth", cad.norm(c["group"] or ""))]
+    cand = table.get("unit_candidate")
+    check = table.get("height_unit_check")
+    beam = one_value(dims, "beam")
+    located = sum(1 for c in curve_rows if c["kind"] == "section" and c["ship_coordinate_candidates"])
+    missing = []
+    if not cand:
+        if not half:
+            missing.append("表里没有归在“半宽”下的数字（跨格的表头没认出来，或者这张表不是型值表）")
+        elif beam is None:
+            missing.append("图上没有写船宽，半宽的单位没法从“半宽最大值×2 等于船宽”对出来")
+        else:
+            missing.append("半宽的最大值乘 2 与图上写的船宽对不上（毫米、米都不是）")
+    if not check:
+        if not located:
+            missing.append("没有与型值表对上站号的剖面，高度的单位没法从剖面的上端点和船底去核")
+        elif cand is None:
+            missing.append("半宽的单位没定下来，高度的单位要等它定了才能核")
+        else:
+            missing.append("拿剖面的上端点、船底去核高度的单位时，三种单位里符合的不是一个（观测的站不足，或者互相矛盾）")
+    a = dict(unit=cand["unit"], basis=cand["basis"]) if cand else None
+    b = (dict(unit=check["unit"], basis="cross_checked_section_heights",
+              median_abs_error_m={k: float(v) for k, v in check["median_abs_error_m"].items()}, observations=len(check["observations"]))
+         if check else None)
+    return dict(half_breadths=a, heights=b,
+                agree=(a["unit"] == b["unit"]) if a and b else None, missing=missing,
+                note="图上没有写明单位；这里的单位是从图上的数对出来的，两方面的证据一致时才算定下来")
+
+
 def sheet_regions(data, record):
     # Closed borders can be four independent lines. Use coincident endpoints
     # and right angles; never infer an authoritative boundary from text boxes.
@@ -373,6 +405,10 @@ def process(path, dest, oda, view_records=None):
                 inv["coverage_warnings"] = warnings
                 curves.geometry_handoff(cr, frames, found)
                 corroboration.side_profile_observations(cr,frames,found)
+                corroboration.knuckle_observations(cr,frames,found)
+                for t in found:
+                    if t["unit_status"] == "unknown":
+                        t["unit_inference"] = unit_inference(t, dims, cr)
                 for record in cr:
                     record["parameter_source"] = "converted_dxf" if adapter else "source_dxf"
                 if any(

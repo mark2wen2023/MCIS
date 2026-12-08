@@ -307,6 +307,18 @@ def grids(data, layout):
                         for v in grid.get((k, j) if tr else (i, k), [])
                         if re.search(GROUP, v["n"])
                     ]
+                    # A spanning group header is normally centred over its columns, so over an
+                    # even number of columns it sits exactly on a column line and is filed under
+                    # "boundaries". It still names the whole span between borders: count it when
+                    # the line it lies on is interior to that span.
+                    for k in range(low, high - 1):
+                        here, next_ = ((k, j), (k + 1, j)) if tr else ((i, k), (i, k + 1))
+                        beside = {v["instance"] for v in boundaries.get(next_, [])}
+                        candidates += [
+                            v
+                            for v in boundaries.get(here, [])
+                            if v["instance"] in beside and re.search(GROUP, v["n"])
+                        ]
                     return candidates[0] if len(candidates) == 1 else None
 
                 cells = interpret(grid, len(ys) - 1, len(xs) - 1, parents=parent)

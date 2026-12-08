@@ -239,6 +239,9 @@ DEFAULT_STYLE = dict(
     noise_mm=0.0,              # 曲线取样点上的随机偏差（毫米，1:1），模拟画图误差
     seed=1,
     dxfversion="R2013",
+    grid=False,                 # 三个视图的格子线都画出来并标注（站号、水线、纵剖线、中线、基线），甲板边线贴着标注
+    deck_same=False,            # 型值表里甲板边线的半宽、高度两列都叫“主甲板边线”（真实图纸的写法），靠跨格表头区分
+    stop_at_knuckle=False,      # 有折角的站，剖面画到折角线为止（真实图纸的画法），折角到甲板边线那一段不画
 )
 
 
@@ -485,6 +488,10 @@ def draw(hull: Hull, style=None):
     for s in drawn:
         sg = -1 if s <= f.n / 2 else 1                      # 船尾站在左半，船首站在右半
         pts = _section_points(hull, s * dx, max(nfit, 22))
+        if st["stop_at_knuckle"] and f.knuckle_from is not None and s * dx > f.knuckle_from * dx:
+            zk_ = hull.knuckle_z(s * dx)
+            yk_ = float(np.interp(zk_, pts[:, 1], pts[:, 0]))
+            pts = np.vstack([pts[pts[:, 1] < zk_ - 1e-9], [yk_, zk_]])
         if noise:                                           # 画图误差：沿剖面法向的随机偏差，两端的点不动
             d = np.gradient(pts, axis=0)
             nrm = np.column_stack([-d[:, 1], d[:, 0]])
@@ -493,6 +500,8 @@ def draw(hull: Hull, style=None):
         sh.curve([(xb + sg * y, z) for y, z in pts])
         if st["bilge_evidence"] == "arc" and s in (min(drawn), f.n / 2, max(drawn)):
             _bilge_arc(sh, hull, s * dx, xb, sg)
+    if st["grid"]:
+        _grid(sh, hull, st, x_left, x_right, xb, b2, zmax, yc)
     if st["bilge_evidence"] == "rdim":
         zk, zd, yd, yb, rc, hk = par(f.n / 2 * dx)
         sh.radius_dim((xb + yb + rc, zk + rc), rc, f"R{rc * 1000:g}")
@@ -511,12 +520,42 @@ def draw(hull: Hull, style=None):
     return sh.doc, layout, st
 
 
+def _grid(sh, hull, st, x_left, x_right, xb, b2, zmax, yc):
+    """三个视图的格子线都画出来并标注：站号写在纵剖面图基线与半宽水线图中线之间的一排上；水线（“500WL”）、基线（“BL”）、
+    纵剖线（“1000剖”）、中线（“CL”）贴在各自的线上。纵剖面图的甲板边线上贴一条“主甲板边线”的标注。"""
+    f = hull.f
+    tm, e = st["text_m"], 0.12 * st["text_m"]
+    for s in f.stations:
+        sh.text(f"{s:g}", (s * hull.dx, 0.55 * yc), align="MIDDLE_CENTER")
+    sh.text("BL", (x_left + 0.1, e))
+    for z in f.wls:
+        sh.line((x_left, z), (x_right, z))
+        sh.text(f"{z * 1000:g}WL", (x_left + 0.1, z + e))
+    sh.text("CL", (x_left + 0.1, yc + e))
+    for yb in f.buttocks:
+        sh.line((x_left, yc - yb), (x_right, yc - yb))
+        sh.text(f"{yb * 1000:g}剖", (x_left + 0.1, yc - yb + e))
+    xl = xb - b2 - 0.3 * f.B
+    sh.text("BL", (xl + 0.1, e))
+    for z in f.wls:
+        sh.line((xl, z), (xb + b2 + 0.3 * f.B, z))
+        sh.text(f"{z * 1000:g}WL", (xl + 0.1, z + e))
+    sh.text("CL", (xb + e, zmax - 0.3))
+    for yb in f.buttocks:
+        for sg in (1, -1):
+            sh.line((xb + sg * yb, -0.25 * f.D), (xb + sg * yb, zmax))
+        sh.text(f"{yb * 1000:g}剖", (xb + yb + e, zmax - 0.3))
+    x = 0.5 * hull.x_a if hull.x_a > 0 else 0.3 * hull.x_tip
+    sh.text("主甲板边线", (x, hull.deck_z(x, b2) + 0.12 * tm))
+
+
 def _table(sh, hull, st, x0, y_top, cw, rh):
     """型值表：站号沿行（每行一个站号，0 号站在最上面），项目沿列。上面两行是表头：第一行是跨格的“半宽值”“高度值”，第二行是项目名。"""
     f = hull.f
     rows = hull.table()
+    deck_z_name = "主甲板边线" if st["deck_same"] else "甲板边线"
     items = [("bl", None, "BL")] + [("wl", z, f"{z * 1000:g}WL") for z in f.wls] + [("deck_y", None, "主甲板边线")] \
-        + [("bottom", None, "船底")] + [("buttock", y, f"{y * 1000:g}剖") for y in f.buttocks] + [("deck_z", None, "甲板边线")]
+        + [("bottom", None, "船底")] + [("buttock", y, f"{y * 1000:g}剖") for y in f.buttocks] + [("deck_z", None, deck_z_name)]
     ncol = len(items) + 1
     n_sep = 1 + 1 + len(f.wls) + 1                                              # “站号｜半宽值｜高度值”之间两根竖线的下标：1 和 n_sep
     xs = [x0 + i * cw for i in range(ncol + 1)]
