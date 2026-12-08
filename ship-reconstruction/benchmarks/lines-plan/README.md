@@ -22,7 +22,7 @@ python -I $SKILL/benchmarks/lines-plan/synth_lines_plan.py --case boxy --out $OU
 python -I $SKILL/scripts/lines_plan.py $OUT/one/boxy.dxf --out $OUT/one/run
 python -I $SKILL/benchmarks/lines-plan/score.py $OUT/one/run $OUT/one/boxy.truth.json --dxf $OUT/one/boxy.dxf
 
-# 全套（33 个变体，约 1.5 小时；--out 必须是不存在的新目录）；只跑几个用 --only a,b；改了评分器可以只重新评分
+# 全套（35 个变体，约 1.6 小时；--out 必须是不存在的新目录）；只跑几个用 --only a,b；改了评分器可以只重新评分
 python -I $SKILL/benchmarks/lines-plan/run_suite.py --out $OUT/suite
 python -I $SKILL/benchmarks/lines-plan/run_suite.py --out $OUT/suite --skip-run
 
@@ -48,3 +48,4 @@ python -I -m unittest discover -s $SKILL/tests -p "test_lines_plan*.py"
 - 改了读图或拼船壳的代码，必须重跑套件并与 `baseline/` 逐项比；变好的、变坏的都记下来，再用新的结果替换 `baseline/`。
 - 真值是解析的，不经过被检验的流程；评分器不读流程的质量报告。不要为了“通过”去改真值或评分口径。
 - 套件结果只能说明“在这些合成画法下对不对”，不能代替真实图纸上的核验，更不是人工验收。
+- `grid`（格子线都画出来并标注：站号、水线、纵剖线、中线、基线，甲板边线上贴一条标注）、`deck_same`（甲板边线的半宽、高度两列同名）、`stop_at_knuckle`（有折角的站剖面画到折角线为止）：真实型线图常见的画法。`boxy_labelled`、`knuckle_labelled` 两个变体用它们；原证据链（S2）的读图测试也用这种画法（`tests/test_s21_lines_drawings.py`）。
