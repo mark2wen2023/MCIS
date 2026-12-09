@@ -38,6 +38,8 @@ python3.13 install.py --venv /绝对路径/一个还不存在的目录
 | `arrangement-find` | `arrangement_find.py` | 按位置、按字样找图元，给出句柄 |
 | `arrangement` | `arrangement.py` | 布置表 → 装配（船壳＋构件），逐个核来源 |
 | `grade` | `grade_by_use.py` | 按用途定级：视觉展示、科学几何、结构功能 |
+| `note` | `delivery_note.py` | 交付说明：把回执和定级结果读回来，写成给评审人先看的一页 |
+| `note` | `delivery_note.py` | 交付说明：把回执和定级结果读回来，写成给评审人先看的一页 |
 | `reconstruct` | `research_workflow.py` | 只给原图的自动路径：带证据的局部片体，**不是整船** |
 | `plan`、`workflow` | `plan_drawings.py`、`agent_workflow.py` | 原证据链：规划图纸；带审核记录的重建 |
 | `preflight`、`seal`、`run`、`verify` | `independent_cli.py` | 原证据链的独立入口：预检；封存（只在人工确认以后）；运行；校验输出 |
@@ -48,7 +50,7 @@ python3.13 install.py --venv /绝对路径/一个还不存在的目录
 ## 手册
 
 - `SKILL.md`：给人和智能体的手册。开头是“先选路径：按船舶、图纸与任务”，后面是各条入口的做法。
-- `references/`：手册引用的说明（工具说明、算法选择指南、船舶专业知识、历史失败经验、反馈修正策略、各条路径的做法和已知限制、按用途分级交付）。
+- `references/`：手册引用的说明（工具说明、算法选择指南、船舶专业知识、历史失败经验、反馈修正策略、各条路径的做法和已知限制、按用途分级交付、人工审核指引）。
 - `schemas/`、`templates/README.md`：原证据链请求包的格式。
 
 先读 `SKILL.md`。最常见的错是拿到一套有完整型值表的图纸，直接跑了默认的 `reconstruct`，拿到一块局部片体——要整船船壳应该走 `hull`。

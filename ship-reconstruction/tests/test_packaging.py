@@ -27,7 +27,7 @@ import register_agent as RA                                             # noqa: 
 P = "ship_reconstruction_skill/"
 OLD = {"plan": "plan_drawings.py", "reconstruct": "research_workflow.py", "workflow": "agent_workflow.py"}
 NEW = {"route": "route_drawings.py", "hull": "lines_plan.py", "arrangement-read": "arrangement_read.py", "arrangement-find": "arrangement_find.py",
-       "arrangement": "arrangement.py", "grade": "grade_by_use.py", "selftest": "selftest.py"}
+       "arrangement": "arrangement.py", "grade": "grade_by_use.py", "note": "delivery_note.py", "selftest": "selftest.py"}
 INDEPENDENT = ("preflight", "seal", "run", "verify")
 SELFTEST_STEPS = set(INDEPENDENT) | {"plan", "workflow_unapproved", *(sub for sub in NEW if sub != "selftest"), "unknown_subcommand"}
 

@@ -9,7 +9,7 @@ import subprocess
 
 # 登记入口里列出的子命令 → scripts/ 下的脚本（和 entrypoint.py 的 COMMANDS 一致）
 COMMANDS = ("route → route_drawings.py（判图种、分流）", "hull → lines_plan.py（型线图整船）", "arrangement-read → arrangement_read.py（读布置图）",
-            "arrangement-find → arrangement_find.py（按位置找图元）", "arrangement → arrangement.py（布置表 → 装配）", "grade → grade_by_use.py（按用途定级）",
+            "arrangement-find → arrangement_find.py（按位置找图元）", "arrangement → arrangement.py（布置表 → 装配）", "grade → grade_by_use.py（按用途定级）", "note → delivery_note.py（交付说明：给评审人的一页）", "note → delivery_note.py（交付说明：给评审人的一页）",
             "reconstruct → research_workflow.py（只给原图的自动路径：出局部片体）", "plan → plan_drawings.py", "workflow → agent_workflow.py",
             "preflight / seal / run / verify → independent_cli.py")
 CLIENTS = {"codex": ".agents/skills", "claude": ".claude/skills"}     # 客户端名 → 它找技能的目录（相对项目根）

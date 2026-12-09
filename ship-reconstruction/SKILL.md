@@ -72,7 +72,7 @@ python scripts/route_drawings.py <原图（文件或目录）> --out <新目录>
 
 ### 原证据链的几个入口是什么关系
 
-原证据链（S2–S6）有好几个入口，做的是同一件事的不同走法。安装后的 `ship-reconstruction` 只是下面这几个脚本的外壳（`reconstruct` 对应 `research_workflow.py`，`workflow` 对应 `agent_workflow.py`，`plan` 对应 `plan_drawings.py`，`preflight`、`seal`、`run`、`verify` 对应 `independent_cli.py`），参数相同。型线图、布置表、分流、按用途定级这几条路径从研究候选版（wheel 版本 `research.convergence`）起也在这个外壳里：`hull` 对应 `lines_plan.py`，`arrangement-read`、`arrangement-find`、`arrangement` 对应同名的三个脚本，`route` 对应 `route_drawings.py`，`grade` 对应 `grade_by_use.py`，参数相同；`ship-reconstruction selftest --out <新目录>` 是自检（只用合成图，装好以后跑一遍）。已安装的冻结版（`1.0.0rc2`）里没有这几个子命令，那里只有脚本形式。命令例子里的 `drawings`、`inputs` 是原图目录的名字，不是子命令。
+原证据链（S2–S6）有好几个入口，做的是同一件事的不同走法。安装后的 `ship-reconstruction` 只是下面这几个脚本的外壳（`reconstruct` 对应 `research_workflow.py`，`workflow` 对应 `agent_workflow.py`，`plan` 对应 `plan_drawings.py`，`preflight`、`seal`、`run`、`verify` 对应 `independent_cli.py`），参数相同。型线图、布置表、分流、按用途定级这几条路径从研究候选版（wheel 版本 `research.convergence`）起也在这个外壳里：`hull` 对应 `lines_plan.py`，`arrangement-read`、`arrangement-find`、`arrangement` 对应同名的三个脚本，`route` 对应 `route_drawings.py`，`grade` 对应 `grade_by_use.py`，`note` 对应 `delivery_note.py`，参数相同；`ship-reconstruction selftest --out <新目录>` 是自检（只用合成图，装好以后跑一遍）。已安装的冻结版（`1.0.0rc2`）里没有这几个子命令，那里只有脚本形式。命令例子里的 `drawings`、`inputs` 是原图目录的名字，不是子命令。
 
 | 要做的事 | 命令 | 回执 |
 |---|---|---|
@@ -233,6 +233,7 @@ RC2 使用行主序 4×4 矩阵。单位换算由单位声明单独描述。单�
 - **科学几何**：在视觉展示之上，船壳自量的数字都在门槛以内，弱项里只有允许带着假设的那几种；装配里装上的构件个个来自图纸、个个和图纸互核过。它说明的是“和图纸上的证据一致”，不是“和真船一致”。
 - 船壳和装配各报各级，整套取最低的那级：船壳到了科学几何，装配里的构件没到，就不把整套说成科学几何。
 - **结构功能**：在科学几何之上，结构件个个来自图纸、板厚不是假设、个个互核过，另外要有独立验收记录和工程批准。后两样这个 Skill 现在不出，所以这一道现在过不了。
+- 定级以后用 `python scripts/delivery_note.py --out <新目录> --grade <定级目录> [--route …] [--hull …] [--read …] [--assembly …] [--run …]`（安装后 `ship-reconstruction note …`）写一页 `交付说明.md` 给评审人先看：出了什么、依据是什么、哪里弱、哪里要人看。它只把回执和定级结果读回来重述，不重新量几何；读了哪些文件、各自的指纹记在 `说明依据.json`。
 - 按定到的那一级说，不改门槛来让结果通过；`assumptions.json` 随模型一起交。退出码：0 是 `--require` 要的那一类过了（缺省要求科学几何），10 是没过，4 是输入读不了。
 
 ## 人和智能体各做什么
@@ -252,6 +253,7 @@ RC2 使用行主序 4×4 矩阵。单位换算由单位声明单独描述。单�
 | [反馈修正策略](references/feedback-loop.md) | 回执怎么读、问题怎么归类、修的顺序、什么不能做 |
 | [型线图整船路径](references/lines-plan.md)、[布置表 → 装配](references/arrangement.md) | 这两条路径的做法、质量数字的口径、已核实的范围、已知限制 |
 | [按用途分级交付](references/use-classes.md) | 交付以前：三类模型各自的门禁、门槛是怎么标的、交付时怎么说、已知限制 |
+| [人工审核指引](references/review-guide.md) | 要人看图、判断、确认的事：每一步看什么、在哪看、判断完写回哪里；工具核不了的事 |
 | [能力与门槛](references/capabilities.md)、`references/engineering-capabilities.json` | 原证据链各模块的算法选择、质量规则和模块位置 |
 
 ## 改了代码以后必须重跑什么

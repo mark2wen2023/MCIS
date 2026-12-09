@@ -28,7 +28,7 @@ python3 packaging/build_package.py --wheel "$DIST_DIR/<轮包>" --wheelhouse mac
 ship-reconstruction selftest --out <新目录>          # 源码目录里：python scripts/selftest.py --out <新目录>
 ```
 
-只用合成图：预检；用包里自带的合成样例走 plan → workflow（没有审核记录）→ seal → run → verify；再用现场生成的合成图把判图种、整船船壳、读布置图、按位置找图元、装配、按用途定级各走一遍；最后试一个不认识的子命令。每一步都经启动命令走，每一步的退出码和关键结果都和已知的答案比，全过退出码 0；结果在输出目录的 `selftest.md`、`selftest.json`。`packaging/verify_install.py` 仍然只回放原证据链那一段。
+只用合成图：预检；用包里自带的合成样例走 plan → workflow（没有审核记录）→ seal → run → verify；再用现场生成的合成图把判图种、整船船壳、读布置图、按位置找图元、装配、按用途定级、写交付说明各走一遍；最后试一个不认识的子命令。每一步都经启动命令走，每一步的退出码和关键结果都和已知的答案比，全过退出码 0；结果在输出目录的 `selftest.md`、`selftest.json`。`packaging/verify_install.py` 仍然只回放原证据链那一段。
 
 ## 登记给智能体
 

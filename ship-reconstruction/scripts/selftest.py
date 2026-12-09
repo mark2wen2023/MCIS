@@ -13,10 +13,11 @@
   按位置找图元      人工读定的坐标架里按字样找字：句柄对得上
   装配              两个纯假设的构件装到船壳上：来源记成假设，读回一致
   按用途定级        船壳＋装配：只到视觉展示；结构功能卡在独立验收记录和工程批准
+  交付说明          把上面的回执和定级结果读回来写成给评审人的一页：结论和定级一致
   不认识的子命令    启动命令如实报错，退出码 2
 
 输出（--out 目录里）：selftest.json（每一步的子命令、退出码、耗时，每一项核对的期望值和实际值）、selftest.md（同样的表），以及各步自己的输出目录。
-退出码：0 全部和已知答案一致；10 有不一致的（看 selftest.json 里 ok 为假的项，碰到这一步以后的步骤不再做）；4 预检没过，后面不做；
+退出码：0 全部和已知答案一致；10 有不一致的（看 selftest.json 里 ok 为假的项：某一步的退出码不对时，后面的步骤不再做）；4 预检没过，后面不做；
        2 命令行参数写错；1 失败（异常）。"""
 import argparse
 import hashlib
@@ -233,6 +234,16 @@ def new_paths(t):
             "independent_acceptance_on_record、engineering_approved、structural_members_traced 在没过的项里", failed["structure"])
     t.check("grade", "假设清单", len(load(grade / "assumptions.json")["assembly"]["components"]) == 2, "装配的构件 2 个都列在假设清单里", len(load(grade / "assumptions.json")["assembly"]["components"]))
 
+    p = t.run("note", "note", ["--route", t.out / "route", "--hull", hull, "--read", read, "--assembly", asm, "--grade", grade, "--run", t.out / "result",
+                              "--out", t.out / "note"], {0})
+    page = (t.out / "note" / "交付说明.md").read_text(encoding="utf-8")
+    t.check("note", "结论和定级一致", f"**这套成果定到：{g['level_name']}。**" in page, f"这套成果定到：{g['level_name']}", "写了" if f"**这套成果定到：{g['level_name']}。**" in page else "没写")
+    t.check("note", "船壳指纹对得上", rec["asset"]["sha256"][:12] in page, rec["asset"]["sha256"][:12], "在" if rec["asset"]["sha256"][:12] in page else "不在")
+    sections = [h for h in ("## 出了什么", "## 依据是什么", "## 哪里弱", "## 哪里要人看", "## 不能用来做什么") if h in page]
+    t.check("note", "四问都在", len(sections) == 5, 5, len(sections))
+    basis = load(t.out / "note" / "说明依据.json")["files"]
+    t.check("note", "读了哪些文件都记了指纹", len(basis) == 7 and all(len(b["sha256"]) == 64 for b in basis), "7 个文件（分流、船壳、读图、装配、定级两份、原证据链），每个 64 位的指纹", len(basis))
+
     p = t.run("unknown_subcommand", "no-such-subcommand", [], {2})
     err = p.stderr.decode("utf-8", "replace").strip()
     t.check("unknown_subcommand", "不认识的子命令如实报错", "no-such-subcommand" in err, "退出码 2，错误里带着这个子命令的名字", err[-200:])
@@ -255,6 +266,8 @@ def main(argv=None):
             status = "blocked"
         else:
             new_paths(t)
+        if t.report()["failed"]:                           # 退出码都对、但有哪一项核对和已知答案不一致：也是没全过
+            status = "partial"
     except Stop as exc:
         status = "blocked" if exc.args[0] == "preflight" else "partial"      # 预检这一步就没跑成：后面的都做不了
     except Exception:                                           # noqa: BLE001 —— 失败也留下记录
