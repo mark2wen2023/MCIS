@@ -18,6 +18,7 @@ from arrangelib import crosscheck                                              #
 from arrangelib.extract import read                                            # noqa: E402
 from arrangelib.hullq import Hull                                              # noqa: E402
 from arrangement import check_plan, check_views                                # noqa: E402
+import arrangement_find as F                                             # noqa: E402
 
 PY = sys.executable
 
@@ -516,6 +517,139 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 4, err)
         self.assertTrue((self.dir / "out" / "receipt.json").is_file())
         self.assertIn("error", rec)
+
+
+class FindToolTests(unittest.TestCase):
+    """按位置找图元（scripts/arrangement_find.py、arrangelib/find.py）：合成图先读一遍，再在读出的视图里找。"""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        G.write_hull(self.dir / "hull.glb")
+        made = G.write_drawing(self.dir / "ga.dxf")
+        self.h = made["handles"]
+        self.dxf = self.dir / "ga.dxf"
+        self.cand = self.dir / "candidates.json"
+        self.read()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def read(self):
+        out = read(self.dxf, "ga", Hull(self.dir / "hull.glb"))
+        self.cand.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+        self.plan = next(n for n, v in out["views"].items() if v["axes"] == "xy")
+        self.profile = next(n for n, v in out["views"].items() if v["axes"] == "xz")
+
+    def run_find(self, view, *a, **kw):
+        return F.run(self.cand, "ga", view, self.dxf, None, *a, **kw)
+
+    def test_lines_by_position_in_a_view(self):
+        status, out = self.run_find(self.plan, [7.2, 13.5], [], None, 0.05, 0.3, [], False, [])
+        self.assertEqual(status, "complete")
+        self.assertEqual([(g["query"], [r["handle"] for r in g["lines"]]) for g in out["lines"]],
+                         [(dict(first=7.2), [self.h["c0_pw12"]]), (dict(first=13.5), [self.h["c0_pw23"]])])
+        row = out["lines"][0]["lines"][0]
+        self.assertEqual((row["first"], row["second"], row["length"], row["layer"]), (7.2, [-4.8, 4.8], 9.6, "0"))
+        self.assertEqual(row["drawing"], [[7200.0, 13200.0], [7200.0, 22800.0]])
+        self.assertEqual(out["cites"], dict(view=self.plan, lines=[self.h["c0_pw12"], self.h["c0_pw23"]], texts=[]))
+        self.assertEqual((out["view"]["drawing"], out["view"]["source"]), ("ga", "reader"))
+
+    def test_range_min_length_and_nothing_found(self):
+        status, out = self.run_find(self.plan, [], [3.2, -3.2], [14.0, 38.0], 0.05, 10.0, [], False, [])
+        self.assertEqual(status, "complete")
+        self.assertEqual([r["handle"] for g in out["lines"] for r in g["lines"]], [self.h["c0_h2"], self.h["c0_h1"]])
+        self.assertEqual((out["lines"][0]["lines"][0]["first"], out["lines"][0]["lines"][0]["second"]), ([14.0, 38.0], 3.2))
+        status, out = self.run_find(self.plan, [], [3.2], [20.0, 38.0], 0.05, 0.3, [], False, [])          # 线伸到范围以外：不算
+        self.assertEqual((status, out["empty"]), ("partial", [dict(second=3.2)]))
+        status, out = self.run_find(self.profile, [7.2], [], None, 0.05, 0.0, [], False, [])                 # 不限长度时，这一处还有刻度线
+        self.assertEqual([r["handle"] for r in out["lines"][0]["lines"]], sorted([self.h["c0_w12"], self.h["c0_t12"]]))
+        status, out = self.run_find(self.profile, [7.2], [], None, 0.05, 0.3, [], False, [])
+        self.assertEqual([r["handle"] for r in out["lines"][0]["lines"]], [self.h["c0_w12"]])                 # 缺省的长度下限把刻度线筛掉
+
+    def test_texts_and_handles(self):
+        status, out = self.run_find(self.profile, [], [], None, 0.05, 0.3, ["货舱"], False,
+                                    [self.h["c0_deck"], self.h["c0_w12"], self.h["c0_name3"], "FFFF"])
+        self.assertEqual(status, "partial")
+        self.assertEqual(out["empty"], [dict(handle="FFFF")])                                                # 图上没有的句柄
+        deck, wall, name = out["entities"]
+        self.assertEqual((deck["type"], deck["layer"], deck["start_m"], deck["end_m"]), ("LINE", "0", [6.0, 4.2], [36.0, 4.2]))
+        self.assertEqual((wall["start_m"], wall["end_m"]), ([7.2, 0.0], [7.2, 4.2]))
+        self.assertEqual((name["type"], name["text"], name["at"]), ("TEXT", "货舱", [24.5, 3.0]))
+        self.assertEqual([(t["handle"], t["at"]) for t in out["texts"]], [(self.h["c0_holdt"], [26.0, 0.0]), (self.h["c0_name3"], [24.5, 3.0])])
+        status, out = self.run_find(self.plan, [], [], None, 0.05, 0.3, ["货舱"], False, [])                   # 这两个字都在侧视图里
+        self.assertEqual((status, out["texts"], out["empty"]), ("partial", [], [dict(text=["货舱"])]))
+        status, out = self.run_find(self.plan, [], [], None, 0.05, 0.3, ["没有这个字"], False, [])
+        self.assertEqual((status, out["empty"]), ("partial", [dict(text=["没有这个字"])]))
+
+    def test_mirrored_drawing(self):
+        self.h = G.write_drawing(self.dxf, mirror=True)["handles"]
+        self.read()
+        status, out = self.run_find(self.plan, [7.2], [3.2] if False else [], None, 0.05, 0.3, [], False, [])
+        self.assertEqual((status, [(r["handle"], r["first"], r["second"]) for r in out["lines"][0]["lines"]]), ("complete", [(self.h["c0_pw12"], 7.2, [-4.8, 4.8])]))
+        status, out = self.run_find(self.plan, [], [3.2], None, 0.05, 0.3, [], False, [])
+        self.assertEqual((status, [(r["handle"], r["first"], r["second"]) for r in out["lines"][0]["lines"]]), ("complete", [(self.h["c0_h2"], [14.0, 38.0], 3.2)]))
+
+    def test_hand_view_and_blocks(self):
+        hand = dict(origin=[0.0, 0.0], units_per_m=1000.0, axes="xz", flip=False, at=None)
+        status, out = F.run(None, "ga", "sec", self.dxf, hand, [7.2], [], None, 0.05, 0.3, [], False, [])
+        self.assertEqual((status, out["view"]["source"], [r["handle"] for r in out["lines"][0]["lines"]]), ("complete", "hand", [self.h["c0_w12"], self.h["c0_pw12"]]))
+        status, out = F.run(None, "ga", "sec", self.dxf, hand, [7.2], [], [0.0, 5.0], 0.05, 0.3, [], False, [])   # 人工读的视图没有带，范围自己给
+        self.assertEqual([r["handle"] for r in out["lines"][0]["lines"]], [self.h["c0_w12"]])
+        status, out = F.run(None, "ga", "sec", self.dxf, dict(hand, axes="yz", at=7.2), [], [4.2], None, 0.05, 0.3, [], False, [])
+        self.assertEqual((status, out["view"]["x"], out["cites"]["lines"]), ("complete", 7.2, [self.h["c0_deck"]]))
+        doc = ezdxf.new("R2010")
+        msp = doc.modelspace()
+        doc.blocks.new(name="EQ").add_line((0, 0), (2000, 0))
+        block = msp.add_blockref("EQ", (12000, 2500), dxfattribs={"layer": "EQUIP"})
+        attr = block.add_attrib("NAME", "主机", (12000, 2500))
+        circle = msp.add_circle((30000, 4000), radius=500)
+        msp.add_lwpolyline([(0, 0), (1000, 1000)])
+        doc.saveas(str(self.dir / "eq.dxf"))
+        status, out = F.run(None, "eq", "side", self.dir / "eq.dxf", hand, [], [], None, 0.05, 0.3, ["主机"], False, [block.dxf.handle, attr.dxf.handle, circle.dxf.handle])
+        self.assertEqual((status, out["cites"]["texts"]), ("complete", [attr.dxf.handle]))                     # 块的属性也是字；块里炸出来的线没有句柄，不收
+        ins, att, ring = out["entities"]
+        self.assertEqual((ins["type"], ins["layer"], ins["at"]), ("INSERT", "EQUIP", [12.0, 2.5]))
+        self.assertEqual((att["type"], att["text"]), ("ATTRIB", "主机"))
+        self.assertEqual((ring["type"], ring["center"], ring["center_m"], ring["radius_m"]), ("CIRCLE", [30000.0, 4000.0], [30.0, 4.0], 0.5))
+
+    def test_blocked(self):
+        hand = dict(origin=[0.0, 0.0], units_per_m=1000.0, axes="xz", flip=False, at=None)
+        for hand_view, args, message in (
+                (hand, ([7.2], [], None), "只给一个"),
+                (None, ([7.2], [3.2], None), "分两次找"),
+                (None, ([], [], None), "要找什么"),
+                (None, ([7.2], [], None), "没有视图")):
+            with self.assertRaisesRegex(ValueError, message):
+                F.run(self.cand if hand_view is None else self.cand, "ga", "nope" if message == "没有视图" else self.plan, self.dxf, hand_view, *args, 0.05, 0.3, [], False, [])
+        with self.assertRaisesRegex(ValueError, "横剖面要给位置"):
+            F.run(None, "ga", "sec", self.dxf, dict(hand, axes="yz"), [], [4.2], None, 0.05, 0.3, [], False, [])
+        with self.assertRaisesRegex(ValueError, "不是 'structure'"):
+            F.run(self.cand, "structure", self.plan, self.dxf, None, [7.2], [], None, 0.05, 0.3, [], False, [])
+
+    def test_command_line(self):
+        script = str(SKILL / "scripts" / "arrangement_find.py")
+        dxf = str(self.dir / "ga.dxf")
+
+        def cli(*args):
+            r = subprocess.run([PY, "-I", script, "--drawing", dxf, "--candidates", str(self.cand), *args], capture_output=True, text=True)
+            return r.returncode, json.loads(r.stdout), r.stderr
+
+        code, out, err = cli("--view", self.profile, "--vline", "7.2", "99", "--text", "货舱")
+        self.assertEqual((code, out["status"], out["exit"]), (10, "partial", 10), err)
+        self.assertEqual((out["cites"], out["empty"]), (dict(view=self.profile, lines=[self.h["c0_w12"]], texts=[self.h["c0_holdt"], self.h["c0_name3"]]), [dict(first=99.0)]))
+        code, out, err = cli("--view", self.plan, "--hline", "3.2", "--range", "14", "38", "--min-length", "10", "--tol", "0.02")
+        self.assertEqual((code, out["cites"]["lines"], out["range"], out["tolerance_m"], out["min_length_m"]), (0, [self.h["c0_h2"]], [14.0, 38.0], 0.02, 10.0), err)
+        code, out, err = cli("--view", "nope", "--vline", "7.2")
+        self.assertEqual((code, out["status"]), (4, "blocked"), err)
+        self.assertIn(f"没有视图 'nope'", out["error"]["message"])
+        code, out, err = cli("--view", self.plan, "--vline", "7.2", "--hline", "3.2")
+        self.assertEqual((code, out["status"]), (4, "blocked"), err)
+        r = subprocess.run([PY, "-I", script, "--drawing", dxf, "--hand-view", "side", "--origin", "0", "0", "--units-per-m", "1000", "--axes", "xz",
+                            "--range", "0", "5", "--vline", "7.2", "--handles", self.h["c0_deck"]], capture_output=True, text=True)
+        out = json.loads(r.stdout)
+        self.assertEqual((r.returncode, out["view"]["source"], out["cites"], out["entities"][0]["end_m"]),
+                         (0, "hand", dict(view="side", lines=[self.h["c0_w12"]], texts=[]), [36.0, 4.2]), r.stderr)
 
 
 if __name__ == "__main__":
