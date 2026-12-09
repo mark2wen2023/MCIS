@@ -1,6 +1,7 @@
 """布置表里的每个构件、每条说明是哪来的：来自图纸（图名、句柄、原文——能对着打开的图纸核），还是假设（写明理由）。
 另外把图纸和表里的安装文字分一遍类：否定、待定、拆除、备选的安装文字要拦住它说到的构件。判文字用原证据链里现成的判法
-（installation_constraints 的 role_of、target_names），这里不另写一套。"""
+（installation_constraints 的 role_of、target_names），不另写一套；只有原判法归不了类的句子，再看是不是不带动作词的那类否定句
+（kind_of）。"""
 import re
 
 import ezdxf
@@ -15,6 +16,13 @@ KIND_NAME = dict(prohibited="禁止安装", removal="拆除", alternative="备�
                  local_only="只在局部视图里", unclassified="与安装无关的文字")
 STATUS_NAME = dict(traced="来自图纸（句柄核对无误）", traced_unchecked="号称来自图纸（图纸没打开，句柄没核）", partial="来自图纸（个别数是假设）",
                    assumed="假设", handles_not_found="号称来自图纸（句柄在图上找不到）", text_mismatch="号称来自图纸（原文对不上）")
+# 原判法认的是带着“安装”一类动作词的句子（禁止安装 WINCH2、DO NOT INSTALL …）。布置说明里还有一类不带：否定的是一类构件，
+# 不是哪个编号（“No transverse bulkheads are to be added in the hold”“敞舱内不得增设横舱壁”）。否定词、构件名、设置的动作三样都有才算；
+# 技术要求一类的句子（“舱壁设计不得小于…”，没有设置的动作）不算。
+_NEGATION = re.compile(r"禁止|不得|不应|不许|不允许|严禁|不能|不设|不装|不加|不增|无需|勿|\b(?:no|not|never|without|none|nor|forbid\w*|prohibit\w*)\b", re.I)
+_MEMBER = re.compile(r"\b(?:bulkhead|deck|coaming|plate|platform|floor|girder|frame|stiffener|stringer|pillar|tank|compartment)s?\b"
+                     r"|舱壁|甲板|围板|平台|内底|肋板|桁材|加强筋|纵骨|横梁|支柱|舱口|舱室", re.I)
+_PUT_IN = re.compile(r"\b(?:add\w*|install\w*|mount\w*|provid\w*|erect\w*)\b|不设|不装|不加|不增|增设|加设|另设|新设|设置|加装|安装|装设|装配|配置|添设", re.I)
 
 
 def _walk_texts(container, seen, blocks):
@@ -159,8 +167,13 @@ def _clauses(texts):
                 yield clause
 
 
+def kind_of(clause):
+    """一句话的类别：先用原判法；归不了类的，再看是不是不带动作词的那类否定句（认成禁止安装）。"""
+    return role_of(clause) or ("prohibited" if all(r.search(clause) for r in (_NEGATION, _MEMBER, _PUT_IN)) else None)
+
+
 def classify(clause):
-    kind = role_of(clause) or "unclassified"
+    kind = kind_of(clause) or "unclassified"
     return dict(clause=clause, kind=kind, kind_name=KIND_NAME[kind])
 
 
@@ -181,15 +194,20 @@ def notes_of(plan_notes, drawings):
 
 def scan(notes, components):
     """否定、待定、拆除、备选的安装文字说到了哪些构件：按构件 id 对（不分大小写），或说明里写明的 targets。
-    返回 (每个构件被哪些说明拦住 {id: [说明]}, 说不到具体构件的这类说明)。"""
+    返回 (每个构件被哪些说明拦住 {id: [说明]}, 说不到具体构件的这类说明)。
+    构件的 id 是个普通的英文词（HOLD、DECK，没有数字也没有分隔符）时，说明里的同一个词不一定说的是它：照拦，那一行里记 plain_word_targets，要人核对。"""
     known = [c["id"] for c in components]
     hit, unresolved = {}, []
     for n in notes:
         if n["kind"] not in BLOCKING:
             continue
-        names = {str(t).casefold() for t in n.get("targets") or []} | target_names(n["clause"], known)
+        explicit = {str(t).casefold() for t in n.get("targets") or []}
+        names = explicit | target_names(n["clause"], known)
         ids = sorted(c["id"] for c in components if c["id"].casefold() in names)
         row = dict(clause=n["clause"], kind=n["kind"], kind_name=n["kind_name"], targets=ids, source=n.get("source"))
+        plain = [i for i in ids if i.isascii() and i.isalpha() and len(i) > 1 and i.casefold() not in explicit]
+        if plain:
+            row["plain_word_targets"] = plain
         if ids:
             for i in ids:
                 hit.setdefault(i, []).append(row)
@@ -204,7 +222,7 @@ def scan_drawings(drawings):
     for name in drawings.docs:
         for handle, t in drawings.texts(name):
             for clause in _clauses([t]):
-                kind = role_of(clause)
+                kind = kind_of(clause)
                 if kind in BLOCKING:
                     out.append(dict(clause=clause, kind=kind, kind_name=KIND_NAME[kind], targets=[], source=dict(drawing=name, handles=[handle])))
     return out

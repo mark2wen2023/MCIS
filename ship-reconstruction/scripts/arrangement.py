@@ -502,6 +502,9 @@ def run(hull_path, plan_path, out, drawing_pairs, geometry_tol=0.15, overlap=0.6
                     f"（部分假设 {totals['partial']}，假设 {totals['assumed']}，没核上 {totals['unverified']}）")
     if totals["withheld"]:
         weak.append(f"components_withheld: {totals['withheld']} 个构件被否定、待定、拆除、备选的安装文字拦住，没有装")
+    plain = sorted({i for r in rows for w in r["withheld_by"] for i in w.get("plain_word_targets", [])})
+    if plain:
+        weak.append(f"note_target_plain_word: {plain} 的 id 是个普通的英文词，说明里的同一个词对上了它——核对它是不是真的被说到了（表里写明 targets，或者 id 带上编号）")
     if totals["not_built"]:
         weak.append(f"components_not_built: {totals['not_built']} 个构件在这条船壳上搭不出来")
     if unresolved:

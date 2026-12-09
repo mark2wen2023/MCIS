@@ -12,6 +12,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import ezdxf
 import numpy as np
 import trimesh
 
@@ -429,6 +430,31 @@ class EvidenceTests(Fixtures, unittest.TestCase):
         hit, unresolved = scan(loose, rows)
         self.assertEqual((hit, unresolved[0]["clause"]), ({}, "暂缓就位"))
 
+    def test_negative_notes_that_name_a_kind_of_member(self):
+        """不带“安装”这类动作词的否定句，否定的是一类构件：原判法归不了类，认成禁止安装。对不到哪个编号的列出来、不拦；
+        表里写明了 targets 的拦。技术要求一类的句子（没有设置的动作）不算。"""
+        rows = [dict(id="BH2"), dict(id="WINCH2")]
+        for clause in ("No transverse bulkheads are to be added in the open hold.", "敞舱内不得增设横舱壁", "货舱区域不设横舱壁"):
+            notes = notes_of([dict(text=clause)], self.d)
+            self.assertEqual((notes[0]["clause"], notes[0]["kind"], notes[0]["kind_name"]), (clause, "prohibited", "禁止安装"), clause)
+            hit, unresolved = scan(notes, rows)
+            self.assertEqual((hit, [u["clause"] for u in unresolved]), ({}, [clause]), clause)
+        hit, unresolved = scan(notes_of([dict(text="No transverse bulkheads must be added", targets=["BH2"])], self.d), rows)
+        self.assertEqual((sorted(hit), unresolved), (["BH2"], []))
+        rows.append(dict(id="HOLD"))
+        clause = "No transverse bulkheads are to be added in the open cargo hold at any frame."
+        hit, unresolved = scan(notes_of([dict(text=clause)], self.d), rows)
+        self.assertEqual((sorted(hit), hit["HOLD"][0]["plain_word_targets"], unresolved), (["HOLD"], ["HOLD"], []))    # id 是个普通的词：照拦，记下来要人核对
+        hit, unresolved = scan(notes_of([dict(text=clause, targets=["HOLD"])], self.d), rows)
+        self.assertEqual((sorted(hit), "plain_word_targets" in hit["HOLD"][0], unresolved), (["HOLD"], False, []))      # 表里写明了是它的，不用再核
+        for clause in ("Deck load shall not exceed 5 t/m2", "舱壁设计不得小于规范要求", "No smoking on deck", "甲板以上不得焊接"):
+            self.assertEqual(notes_of([dict(text=clause)], self.d)[0]["kind"], "unclassified", clause)
+        doc = ezdxf.new("R2010")
+        doc.modelspace().add_text("No pillars may be added inside the tank.")
+        doc.saveas(str(self.dir / "ga_more.dxf"))
+        found = scan_drawings(Drawings([f"GA={self.dir / 'ga_more.dxf'}"]))
+        self.assertEqual([(n["clause"], n["kind"]) for n in found], [("No pillars may be added inside the tank.", "prohibited")])
+
     def test_drawing_scan_finds_negative_installation_notes(self):
         self.assertEqual(scan_drawings(self.d), [])
         kinds = {n["clause"]: n["kind"] for n in scan_drawings(Drawings([f"GA={self.dir / 'ga_notes.dxf'}"]))}
@@ -515,6 +541,20 @@ class CliTests(Fixtures, unittest.TestCase):
         self.assertEqual(sorted(n["clause"] for n in rec["unresolved_notes"]), sorted([S.TEXTS["note"], S.TEXTS["loose"]]))
         self.assertIn("unresolved_notes: 2 条否定、待定、拆除、备选的安装文字说不到具体构件", rec["weak"])
         self.assertEqual(rec["summary"]["installed"], 8)
+
+    def test_a_plain_word_id_hit_by_a_note_is_flagged(self):
+        """构件的 id 是个普通的英文词（HOLD），说明里正好有这个词：拦住了，回执里单列一项说明是怎么对上的，要人核对。"""
+        plan = self.dir / "plan_plain.json"
+        p = complete_plan(self.h)
+        next(c for c in p["components"] if c["id"] == "HOLD1")["id"] = "HOLD"
+        p["notes"] = [dict(text="No pillars may be added inside the cargo hold at any frame.")]
+        write_json(plan, p)
+        code, line, rec = run_cli(self.dir / "hull.glb", plan, self.dir / "out_plain", [f"GA={self.dir / 'ga.dxf'}"])
+        self.assertEqual((code, rec["summary"]["withheld"], rec["summary"]["installed"], rec["summary"]["unresolved_notes"]), (10, ["HOLD"], 8, 0))
+        self.assertIn("components_withheld: 1 个构件被否定、待定、拆除、备选的安装文字拦住，没有装", rec["weak"])
+        self.assertIn("note_target_plain_word: ['HOLD'] 的 id 是个普通的英文词，说明里的同一个词对上了它——核对它是不是真的被说到了（表里写明 targets，或者 id 带上编号）",
+                      rec["weak"])
+        self.assertEqual([(n["clause"], n["kind"]) for n in rec["notes"]], [("No pillars may be added inside the cargo hold at any frame.", "prohibited")])
 
     def test_a_component_without_the_drawing_open_is_unverified(self):
         plan = self.dir / "plan_complete.json"
