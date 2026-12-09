@@ -22,12 +22,15 @@
                   cylinder    圆柱：geometry {a: [x, y, z], b: [x, y, z], radius}
                   compartment 舱室（只算体积，不出网格）：geometry {x: [起, 止], z: [起, 止], y?: [起, 止]}
                 位置写 x 的地方都可以写成 {"frame": 肋位}（按肋位表换算）。
-                source = {"drawing": 图名, "handles": [句柄…], "text"?: 原文, "view"?: 视图名, "views"?: {视图名: [句柄…]}} 是来自图纸；{"assumed": 理由} 是假设；
+                source = {"drawing": 图名, "handles": [句柄…], "text"?: 原文, "view"?: 视图名, "views"?: {视图名: [句柄…]},
+                          "more"?: [{drawing, handles, text?}], "text_only"?: [句柄…]} 是来自图纸；{"assumed": 理由} 是假设；
                 另可写 assumed_fields = {字段: 理由}（只有这几项是假设）
                 source 里写了 view（布置表 views 里的视图名）的构件，打开图纸以后会互核：它引用的图元按视图的坐标架换算到船体坐标，
                 量落不落在搭出来的构件上（线、尺寸标注只看落在构件范围里的那一截，要有几成在容差以内；文字只要求离构件不远）。
                 一个构件在几张视图里都有证据时，用 source.views 把句柄分给各自的视图（这些句柄也要写在 handles 里），
-                没分的归 source.view；每一份都对上了才算对上
+                没分的归 source.view；每一份都对上了才算对上。
+                同一个构件在别的图上也有证据时写 source.more（各张图分开核，哪张图上出了问题，整体就是那个状态）；
+                视图可以在这些图里的任何一张上。只核文字、不量位置的句柄（引线标注）写进 text_only
   views         视图（可选）：{视图名: {drawing, origin: [x, y], units_per_m, axes: "xz"（侧视图）| "xy"（俯视图）| "yz"（横剖面），
                 flip?, frame? 或 x?（横剖面的位置）, source?}}。读图工具（scripts/arrangement_read.py）给的，或人工读定的
                 openings 是矩形开口的列表 [[x 起, x 止], [y 起, y 止]]
@@ -329,14 +332,15 @@ def check_views(plan, frames):
         extra = src.get("views") or {}
         if not isinstance(extra, dict):
             raise ValueError(f"构件 {c['id']}：source.views 要写成 {{视图名: [句柄…]}}")
+        own = {src.get("drawing"): src.get("handles")} | {m.get("drawing"): m.get("handles") for m in (src.get("more") or []) if isinstance(m, dict)}
         for name in ([src["view"]] if src.get("view") is not None else []) + list(extra):
+            if name in out and out[name]["drawing"] not in own:
+                raise ValueError(f"构件 {c['id']}：source.view 指的视图在图 {out[name]['drawing']!r} 上，这张图不是它的来源（source.drawing、source.more 里都没有）")
             if name not in out:
                 raise ValueError(f"构件 {c['id']}：source.view 指的视图 {name!r} 不在布置表的 views 里")
-            if out[name]["drawing"] != src.get("drawing"):
-                raise ValueError(f"构件 {c['id']}：source.view 指的视图在图 {out[name]['drawing']!r} 上，和它 source.drawing 写的 {src.get('drawing')!r} 不是同一张图")
         for name, hs in extra.items():
-            if not isinstance(hs, list) or not hs or not all(isinstance(h, str) and h in src.get("handles", []) for h in hs):
-                raise ValueError(f"构件 {c['id']}：source.views 里 {name!r} 的句柄要写成 source.handles 里有过的句柄的列表")
+            if not isinstance(hs, list) or not hs or not all(isinstance(h, str) and h in (own.get(out[name]["drawing"] if name in out else None) or []) for h in hs):
+                raise ValueError(f"构件 {c['id']}：source.views 里 {name!r} 的句柄要写成那张图的 handles 里有过的句柄的列表")
     return out
 
 
@@ -358,16 +362,23 @@ def geometry_checks(plan, rows, meshes, views, drawings, frames, hull, tol, over
         row["geometry_check"] = None
         if not isinstance(src, dict) or src.get("assumed") is not None or (src.get("view") is None and not src.get("views")):
             continue
-        if src["drawing"] not in drawings.docs:
+        by_drawing = {src["drawing"]: [e["handle"] for e in row["source"]["entities"] if e["found"]]}
+        for m in row["source"].get("more", []):
+            by_drawing.setdefault(m["drawing"], []).extend(e["handle"] for e in m["entities"] if e["found"])
+        skip = set(row["source"].get("text_only") or [])
+        if not any(d in drawings.docs for d in by_drawing):
             row["geometry_check"] = dict(status="not_checked", note="图纸没打开")
             continue
-        found = [e["handle"] for e in row["source"]["entities"] if e["found"]]
-        extra = {v: [h for h in hs if h in found] for v, hs in (src.get("views") or {}).items()}
-        groups = ([(src["view"], [h for h in found if not any(h in hs for hs in extra.values())])] if src.get("view") is not None else []) + list(extra.items())
+        extra = {v: [h for h in hs if h in by_drawing.get(views[v]["drawing"], []) and h not in skip] for v, hs in (src.get("views") or {}).items()}
+        groups = ([(src["view"], [h for h in by_drawing.get(views[src["view"]]["drawing"], []) if not any(h in hs for hs in extra.values()) and h not in skip])]
+                  if src.get("view") is not None else []) + list(extra.items())
         results = {}
         for name, hs in groups:                                     # 每个视图各量各的
             view = views[name]
-            res = crosscheck.check(drawings.docs[src["drawing"]], view, hs, _shape(meshes.get(row["id"]), c["geometry"], view, frames, hull), tol, overlap)
+            if view["drawing"] not in drawings.docs:
+                res = dict(status="not_checked", note="图纸没打开", entities=[])
+            else:
+                res = crosscheck.check(drawings.docs[view["drawing"]], view, hs, _shape(meshes.get(row["id"]), c["geometry"], view, frames, hull), tol, overlap)
             res["view"] = name
             results[name] = res
         res = dict(next(iter(results.values())))
@@ -376,7 +387,8 @@ def geometry_checks(plan, rows, meshes, views, drawings, frames, hull, tol, over
             res.update(status="mismatch" if "mismatch" in states else "ok" if "ok" in states else res["status"],
                        also={k: r for k, r in results.items() if k != res["view"]},
                        failed=sorted({h for r in results.values() for h in r.get("failed", [])}),
-                       max_distance_m=round(max(r["max_distance_m"] for r in results.values() if r.get("max_distance_m") is not None), 3))
+                       max_distance_m=round(max(r["max_distance_m"] for r in results.values() if r.get("max_distance_m") is not None), 3) if any(
+                           r.get("max_distance_m") is not None for r in results.values()) else None)
         row["geometry_check"] = res
         done, bad = done + 1, bad + (res["status"] == "mismatch")
     return done, bad
@@ -398,7 +410,7 @@ def run(hull_path, plan_path, out, drawing_pairs, geometry_tol=0.15, overlap=0.6
     views = check_views(plan, frames)
     drawings = Drawings(drawing_pairs)
     rec["hull"].update(vertices=int(len(hull.mesh.vertices)), faces=int(len(hull.mesh.faces)), closed=hull.closed,
-                       size_m=[round(float(v), 4) for v in (hull.hi - hull.lo)], x_range_m=[round(float(v), 4) for v in (hull.lo[:1] + hull.hi[:1])],
+                       size_m=[round(float(v), 4) for v in (hull.hi - hull.lo)], x_range_m=[round(float(hull.lo[0]), 4), round(float(hull.hi[0]), 4)],
                        coordinates=hull.meta)
     rec["drawings"] = {n: dict(file=Path(p).name, sha256=fingerprint(Path(p)), texts=len(drawings.text[n]), undecoded_texts=drawings.undecoded[n])
                        for n, p in drawings.files.items()}

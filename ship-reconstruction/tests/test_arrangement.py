@@ -194,6 +194,14 @@ class BuilderTests(Fixtures, unittest.TestCase):
         self.assertAlmostEqual(m.volume / 0.008, area, delta=area * 0.002)
         self.assertIn("随船壳顶面", note)
 
+    def test_deck_reaches_the_ends_of_the_hull(self):
+        # 板的范围正好压在船壳首尾端点上（或者略伸出去一点）：端点上问不到顶面，原来会整整让掉一格（一个站距），首尾缺一条
+        m, note = B.plate(self.hull, -0.37, S.L + 0.23, 0.008)
+        self.assert_closed(m)
+        self.assertTrue(-1e-3 < m.vertices[:, 0].min() < 0.01, m.vertices[:, 0].min())
+        self.assertTrue(S.L - 0.01 < m.vertices[:, 0].max() < S.L + 1e-3, m.vertices[:, 0].max())
+        self.assertIn("船壳在这里只到", note)
+
     def test_flat_plate_sits_at_its_height_inside_the_hull(self):
         m, note = B.plate(self.hull, 2.0, 38.0, 0.006, 0.8)
         self.assert_closed(m)
@@ -245,6 +253,36 @@ class BuilderTests(Fixtures, unittest.TestCase):
         np.testing.assert_allclose(bottom[:, 2], self.hull.top_z(bottom[:, 0], bottom[:, 1]) - 0.001, atol=1e-6)
         self.assertIsNone(B.coaming([12.0, 20.0, -2.5, 2.5, 0.3], 4.4, 3.2, 0.006)[0])
         self.assertIsNone(B.coaming([12.0, 20.0, -2.5, 2.5, 0.3], None, 4.4, 0.4, self.hull.top_z)[0])
+
+    def test_coaming_bottom_follows_a_deck_with_sheer_along_the_long_sides(self):
+        # 甲板沿船长有脊弧（中段低、两头高）：长边的中段也要贴着甲板，不能只在四个角上取高度、中间连成直线
+        sheer = lambda x, y: 4.0 + 0.01 * (np.asarray(x, float) - 16.0) ** 2
+        m, note = B.coaming([12.0, 20.0, -2.5, 2.5, 0.3], None, 5.0, 0.006, sheer)
+        self.assert_closed(m)
+        bottom = m.vertices[np.abs(m.vertices[:, 2] - 5.0) > 1e-6]
+        self.assertGreater(len(bottom), 100)
+        np.testing.assert_allclose(bottom[:, 2], sheer(bottom[:, 0], bottom[:, 1]) - 0.001, atol=1e-6)
+        outer, inner = B.matched_rings(B.roundrect(12.0, 20.0, -2.5, 2.5, 0.3), B.roundrect(12.006, 19.994, -2.494, 2.494, 0.294))
+        lo = np.concatenate([sheer([p[0] for p in outer], [p[1] for p in outer]), sheer([p[0] for p in inner], [p[1] for p in inner])]) - 0.001
+        n, expected = len(outer), 0.0
+        for i in range(n):                                               # 一段一段的棱柱：底面四边形在平面上的面积 × 顶到四个底点平均高度
+            j = (i + 1) % n
+            q = np.array([outer[i], outer[j], inner[j], inner[i]])
+            area = 0.5 * abs(np.dot(q[:, 0], np.roll(q[:, 1], -1)) - np.dot(q[:, 1], np.roll(q[:, 0], -1)))
+            expected += area * (5.0 - 0.25 * (lo[i] + lo[j] + lo[n + i] + lo[n + j]))
+        self.assertAlmostEqual(m.volume, expected, delta=1e-6)
+        self.assertGreater(m.volume, 0.138)                              # 只在四个角上取高度的旧做法是 0.129
+        self.assertIn("底边随甲板", note)
+
+    def test_rounded_rectangle_has_tangent_points_and_straight_sides(self):
+        from shapely.geometry import Polygon
+        for ring, n, area in ((B.roundrect(12.0, 20.0, -2.5, 2.5, 0.3), 36, 40.0 - (4 - np.pi) * 0.09),      # 圆角 0.3：每个圆角 8 段，加 4 个切点
+                              (B.roundrect(12.0, 20.0, -2.5, 2.5, 0.0), 4, 40.0),                              # 没有圆角：4 个角
+                              (B.roundrect(12.0, 14.0, -1.0, 1.0, 1.0), 33, np.pi)):                           # 圆角收满（成了圆）：重合的切点只留一个
+            self.assertEqual(len(ring), n)
+            for a, b in zip(ring, ring[1:] + ring[:1]):                  # 直边都和坐标轴平行
+                self.assertTrue(np.hypot(b[0] - a[0], b[1] - a[1]) < 0.5 or abs(a[0] - b[0]) < 1e-9 or abs(a[1] - b[1]) < 1e-9, (a, b))
+            self.assertAlmostEqual(Polygon(ring).area, area, delta=0.03)         # 只是圆弧用弦代替的差（成了圆时最大，约 0.02）
 
     def test_prism_flat_following_and_bad_outlines(self):
         m, note = B.prism(self.hull, [[29.0, -2.0], [31.0, -2.0], [31.0, 2.0], [29.0, 2.0]], 3.2, 6.0)
@@ -351,6 +389,19 @@ class EvidenceTests(Fixtures, unittest.TestCase):
         self.assertEqual(self.item(dict(drawing="GA", handles=[h["deck"], "FF"]))["status"], "handles_not_found")
         layer = self.d.docs["GA"].layers.get("0").dxf.handle
         self.assertEqual(self.item(dict(drawing="GA", handles=[h["deck"], layer]))["status"], "handles_not_found")   # 图层的句柄不是图上的实体
+        other = Drawings([f"GA={self.dir / 'ga.dxf'}", f"ST={self.dir / 'ga.dxf'}"])          # 同一个构件在另一张图上的证据：各张图分开核
+        both = lambda source: provenance(dict(id="X", source=source), other)
+        two = both(dict(drawing="GA", handles=[h["deck"], h["coaming"]], text="主甲板", text_only=[h["coaming"]],
+                        more=[dict(drawing="ST", handles=[h["deck"]], text="主甲板")]))
+        self.assertEqual((two["status"], [m["status"] for m in two["more"]], two["text_only"]), ("traced", ["ok"], [h["coaming"]]))
+        self.assertEqual(both(dict(drawing="GA", handles=[h["deck"]], more=[dict(drawing="ST", handles=["FF"])]))["status"], "handles_not_found")
+        self.assertEqual(both(dict(drawing="GA", handles=[h["deck"]], more=[dict(drawing="ST", handles=[h["deck"]], text="不是图上的话")]))["status"], "text_mismatch")
+        self.assertEqual(both(dict(drawing="GA", handles=[h["deck"]], more=[dict(drawing="XX", handles=[h["deck"]])]))["status"], "traced_unchecked")
+        for bad in (dict(drawing="GA", handles=[h["deck"]], more=[dict(drawing="GA", handles=[h["coaming"]])]),
+                    dict(drawing="GA", handles=[h["deck"]], more=[dict(drawing="ST", handles="A1")]),
+                    dict(drawing="GA", handles=[h["deck"]], text_only=["FFFF"]), dict(drawing="GA", handles=[h["deck"]], text_only="A1")):
+            with self.subTest(source=bad), self.assertRaises(ValueError):
+                self.item(bad)
         self.assertEqual(self.item(dict(drawing="GA", handles=[h["deck"]], text="不是图上的话"))["status"], "text_mismatch")
         self.assertEqual(self.item(dict(drawing="NOPE", handles=["A1"]))["status"], "traced_unchecked")
         dim = self.item(dict(drawing="GA", handles=[h["bulkhead"]], text="2500"))
@@ -397,6 +448,7 @@ class CliTests(Fixtures, unittest.TestCase):
         self.assertEqual(sorted(rec["asset"]["installed"]), sorted(["deck__DECK1", "plate__TANKTOP1", "bulkhead__BH1", "coaming__COM1", "prism__HOUSE1",
                                                                       "box__WINCH1", "cylinder__PIPE1", "frame__FR30"]))
         self.assertTrue(rec["asset"]["readback_ok"])
+        self.assertEqual(rec["hull"]["x_range_m"], [0.0, round(S.L, 4)])        # 船壳首尾的 x（原来两头加到了一起，只剩一个数）
         rows = {r["id"]: r for r in json.loads((out / "assembly-index.json").read_text(encoding="utf-8"))}
         self.assertEqual([r for r in rows if not rows[r]["installed"]], [])
         self.assertAlmostEqual(rows["HOLD1"]["volume_m3"], B.compartment_volume(self.hull, 2.0, 38.0, 0.8, 3.2)[0], delta=1e-3)

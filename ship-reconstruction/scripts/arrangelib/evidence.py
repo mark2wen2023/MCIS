@@ -87,10 +87,34 @@ class Drawings:
         return self.text[name].items()
 
 
+def _wanted(text):
+    return [str(w) for w in (text if isinstance(text, list) else [text])] if text else []
+
+
+def _checked(drawings, name, handles, want):
+    """一张图上的句柄核对：在不在、是什么实体、文字对不对得上。status 是 ok，或者 traced_unchecked、handles_not_found、text_mismatch。"""
+    checked = []
+    for h in handles:
+        e = drawings.entity(name, h)
+        checked.append(dict(handle=h, **({"found": False} if e is None else dict(found=True, **e))))
+    shown = [c["text"] or "" for c in checked if c["found"]] + [f"{c['measurement']:g}" for c in checked if c.get("measurement") is not None]
+    mismatch = [w for w in want if not any(normalized(w) in normalized(t) for t in shown)]
+    status = ("traced_unchecked" if name not in drawings.docs else "handles_not_found" if not all(c["found"] for c in checked)
+              else "text_mismatch" if mismatch else "ok")
+    return dict(drawing=name, entities=checked, text=want or None, text_not_found=mismatch or None, status=status)
+
+
+def _handles(ident, where, name, handles):
+    if not isinstance(name, str) or not name or not isinstance(handles, list) or not handles or not all(isinstance(h, str) for h in handles):
+        raise ValueError(f"{ident}：{where}要写图名（drawing）和句柄（handles，字符串的列表）")
+
+
 def provenance(item, drawings):
     """构件或说明的来源。source = {"drawing": 图名, "handles": [句柄…], "text"?: 原文（字符串或列表）} 是来自图纸；
     source = {"assumed": 理由} 是假设。另有 assumed_fields = {字段: 理由} 时，这个构件只有这几项是假设。
-    图纸打开了就逐个核句柄（在不在、是什么实体、文字对不对得上）；没打开的图只能记“没核”。写得不合规矩抛 ValueError。"""
+    source.more = [{drawing, handles, text?}] 是同一构件在别的图上的证据，照样核；source.text_only = [句柄…] 是只核文字、
+    不量位置的句柄（引线标注一类），它们也要写在 handles 里。图纸打开了就逐个核句柄（在不在、是什么实体、文字对不对得上）；
+    没打开的图只能记“没核”。写得不合规矩抛 ValueError。"""
     ident = str(item.get("id") or item.get("text", "")[:20])
     src = item.get("source")
     fields = item.get("assumed_fields") or {}
@@ -102,28 +126,29 @@ def provenance(item, drawings):
         if not str(src["assumed"]).strip():
             raise ValueError(f"{ident}：假设要写明理由")
         return dict(status="assumed", status_name=STATUS_NAME["assumed"], assumed=str(src["assumed"]), assumed_fields=fields,
-                    drawing=None, entities=[], text=None, text_not_found=None)
+                    drawing=None, entities=[], text=None, text_not_found=None, more=[], text_only=[])
     name, handles = src.get("drawing"), src.get("handles")
-    if not isinstance(name, str) or not name or not isinstance(handles, list) or not handles or not all(isinstance(h, str) for h in handles):
-        raise ValueError(f"{ident}：来自图纸要写图名（drawing）和句柄（handles，字符串的列表）；是假设就写 assumed")
-    checked = []
-    for h in handles:
-        e = drawings.entity(name, h)
-        checked.append(dict(handle=h, **({"found": False} if e is None else dict(found=True, **e))))
-    shown = [c["text"] or "" for c in checked if c["found"]] + [f"{c['measurement']:g}" for c in checked if c.get("measurement") is not None]
-    want = src.get("text")
-    want = [str(w) for w in (want if isinstance(want, list) else [want])] if want else []
-    mismatch = [w for w in want if not any(normalized(w) in normalized(t) for t in shown)]
-    if name not in drawings.docs:
-        status = "traced_unchecked"
-    elif not all(c["found"] for c in checked):
-        status = "handles_not_found"
-    elif mismatch:
-        status = "text_mismatch"
-    else:
+    _handles(ident, "来自图纸要写", name, handles)
+    more = src.get("more")
+    if more is not None and not isinstance(more, list):
+        raise ValueError(f"{ident}：source.more 要写成列表，每一项是另一张图上的 {{drawing, handles, text?}}")
+    checked = [_checked(drawings, name, handles, _wanted(src.get("text")))]
+    for m in more or []:
+        if not isinstance(m, dict) or m.get("drawing") == name:
+            raise ValueError(f"{ident}：source.more 的每一项要写另一张图的图名（drawing）和句柄（handles）")
+        _handles(ident, "source.more 里", m.get("drawing"), m.get("handles"))
+        checked.append(_checked(drawings, m["drawing"], m["handles"], _wanted(m.get("text"))))
+    text_only = src.get("text_only") or []
+    if not isinstance(text_only, list) or not all(isinstance(h, str) and h in handles for h in text_only):
+        raise ValueError(f"{ident}：source.text_only 要写成 handles 里有过的句柄的列表")
+    rank = dict(ok=0, traced_unchecked=1, text_mismatch=2, handles_not_found=3)      # 哪张图上出的问题最重，整体就是那个状态
+    worst = max(checked, key=lambda c: rank[c["status"]])
+    status = worst["status"]
+    if status == "ok":
         status = "partial" if fields else "traced"
-    return dict(status=status, status_name=STATUS_NAME[status], assumed=None, assumed_fields=fields, drawing=name, entities=checked,
-                text=want or None, text_not_found=mismatch or None)
+    first = checked[0]
+    return dict(status=status, status_name=STATUS_NAME[status], assumed=None, assumed_fields=fields, drawing=name, entities=first["entities"],
+                text=first["text"], text_not_found=first["text_not_found"], more=checked[1:], text_only=text_only)
 
 
 def _clauses(texts):
@@ -148,6 +173,7 @@ def notes_of(plan_notes, drawings):
         prov = provenance({**item, "id": item.get("id") or str(item.get("text") or item.get("source"))[:20],
                            "source": item.get("source") or {"assumed": "表里直接写的说明，没有对应图纸句柄"}}, drawings)
         texts = [c["text"] for c in prov["entities"] if c["found"] and c["text"]] + (prov["text"] or []) + [item["text"] for _ in [0] if item.get("text")]
+        texts += [c["text"] for m in prov.get("more", []) for c in m["entities"] if c["found"] and c["text"]] + [t for m in prov.get("more", []) for t in (m["text"] or [])]
         for clause in _clauses(texts):
             out.append(dict(**classify(clause), targets=list(item.get("targets") or []), source=prov))
     return out

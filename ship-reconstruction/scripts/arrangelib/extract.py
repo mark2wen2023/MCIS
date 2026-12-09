@@ -11,6 +11,7 @@
    图上没有肋距文字时，拿俯视图里几何的范围对船壳的宽度和长度取（记为假设）。有肋距文字时也拿船壳对一遍。
 4. 肋位表：每把尺逐格量肋距，各尺表决——相差不到 2% 的归一簇，取票最多的一簇的中位数；肋距相同的连续格并成一段。
    一把尺上缺刻度线的格子，位置按两边的刻度线推（凑两侧的肋距，凑不上就等分），记 frames_interpolated。
+   各把尺合出肋位表以后，每把尺上的真刻度线再按表对一遍号（_renumber）：按等分编错的改正，没认领的认回来。
 5. 高度线：侧视图里够长的横线，同一高度上的并成一组（断成几段画的算一条），旁边写着名字（甲板、平台……）的记下名字。
 6. 横向边界线：侧视图里从基线往上够长的竖线；俯视图里跨过中线够长的竖线。落在肋位上的记肋位号。
 7. 舱室名：侧视图里其它的文字（上下摞着、左右对齐的几行并成一个名字；数字、型材规格、高度线的名字不算），归到左右最近的
@@ -287,7 +288,7 @@ def _ruler(d, run, h, weak, rows):
     xs0, xs1 = min(L["x_text"] for L in labels), max(L["x_text"] for L in labels)
     long_lines = [(y, a, b, hd) for y, a, b, hd in rows if min(b, xs1) - max(a, xs0) >= 0.7 * (xs1 - xs0)]     # 贯穿这排数字七成以上的横线
     axis = [t for t in d.texts if _norm(t.text) in AXIS and xs0 - 25 * h <= _center(t) <= xs1 + 25 * h]
-    lost, line_y, line, tick_based, marks = [], None, None, False, []
+    lost, line_y, line, tick_based, marks, loose = [], None, None, False, [], []
     near = [(L, c) for L in labels for c in d.vlines if abs(c[0] - L["x_text"]) <= 1.5 * h and c[2] - c[1] <= 3 * h
             and c[1] >= L["y"] - 4 * h and c[2] <= L["y"] + L["h"] + 4 * h]            # 数字旁边的短竖线 (x, y0, y1, 句柄)
     groups = []
@@ -316,6 +317,7 @@ def _ruler(d, run, h, weak, rows):
                 exact.setdefault(x if k is None else k, []).append(hd)
         xs = sorted(exact)
         marks = _count_ticks(labels, xs, exact, h)
+        loose = [(x, exact[x]) for x in xs if all(abs(x - mx) > 0.02 * h for _, mx, _ in marks)]      # 按等分没认领的刻度线：有了肋位表再认
         if marks:
             have = {n: hs for n, _, hs in marks}
             tick_based = sum(1 for L in labels if L["handle"] not in have.get(L["frame"], [L["handle"]])) >= max(2, len(labels) // 2)
@@ -354,7 +356,8 @@ def _ruler(d, run, h, weak, rows):
     return dict(kind=kind, line_y=line_y, line=(line[3] if line else None), axis_labels=[t.handle for t in axis], axis_texts=[t.text.strip() for t in axis],
                 u=h, tick_based=tick_based, labels=labels, ticks=[dict(frame=n, x=x, handle=hd) for n, x, hd in frames], segments=segs,
                 direction=(frames[-1][1] > frames[0][1]) - (frames[-1][1] < frames[0][1]) or 1, low=min(ys), high=max(ys),
-                x_range=sorted((x_of_frame(segs, frames[0][0]), x_of_frame(segs, frames[-1][0]))), frame_range=[frames[0][0], frames[-1][0]], marks=frames)
+                x_range=sorted((x_of_frame(segs, frames[0][0]), x_of_frame(segs, frames[-1][0]))), frame_range=[frames[0][0], frames[-1][0]],
+                marks=frames, loose=loose if tick_based else [])
 
 
 def _distinct(vals, rel=0.015):
@@ -555,6 +558,48 @@ def _retable(r, table, rel=0.02):
     return segs
 
 
+def _renumber(r, table, labels, loose=(), rel=0.12):
+    """按合并后的肋位表给一把尺上的真刻度线重新对号，改了返回 True。
+    两个数字之间肋距变过、中间又缺刻度线时，按等分编的号会错开一两格（位置是对的，号错了）：每根真刻度线认表上离它最近、
+    而且差不到那一格的一成二的肋位，差得更多的不动（另报 ruler_local_mismatch）。第一遍按等分没认领的刻度线（loose）也这样认，
+    那一号已经有的不给。两头上的标记是这把尺起点和方向的依据，它们要改号就不改；认完有重号的也不改。
+    改了以后，中间还没有位置的肋位按两头的刻度线分摊（没有句柄，照旧记 frames_interpolated）。"""
+    real = [(n, x, hd) for n, x, hd in r["marks"] if hd and hd not in labels]
+    if not real or not table:
+        return False
+    frames = range(r["marks"][0][0] - 1, r["marks"][-1][0] + 2)
+    pos = {m: x_of_frame(r["segments"], m) for m in frames}
+    typical = float(np.median(list(table.values())))
+
+    def number(x):
+        m = min(frames, key=lambda k: abs(pos[k] - x))
+        return m if abs(pos[m] - x) <= rel * table.get(m, typical) else None
+    new = [(number(x) if number(x) is not None else n, x, hd) for n, x, hd in real]
+    changed = [n for n, _, _ in new] != [n for n, _, _ in real]
+    ends = [r["marks"][0], r["marks"][-1]]
+    if any(hd and hd not in labels and dict((h, m) for m, _, h in new)[hd] != n for n, _, hd in ends):
+        return False
+    taken = {n for n, _, _ in new}
+    for x, hs in loose or ():
+        m = number(x)
+        if m is not None and m not in taken:
+            new.append((m, x, hs[0]))
+            taken.add(m)
+            changed = True
+    if not changed:
+        return False
+    if len(taken) != len(new):
+        return False
+    old = {n: (x, hd) for n, x, hd in r["marks"] if not hd or hd in labels}       # 按数字估的位置：那一号还没有真刻度线的照旧留着
+    marks = sorted(new + [(n, x, hd) for n, (x, hd) in old.items() if n not in taken])
+    out = []
+    for (n0, x0, hd0), (n1, x1, hd1) in zip(marks, marks[1:]):
+        out.append((n0, x0, hd0))
+        out += [(k, x0 + (x1 - x0) * (k - n0) / (n1 - n0), None) for k in range(n0 + 1, n1)]
+    r["marks"] = out + [marks[-1]]
+    return True
+
+
 def _split(d, y0, y1, h):
     """相邻两条轴线之间（y0 到 y1）几何最稀的一带：数每格里线头（线的端点、曲线上的点）的个数，穿过去的长线不算数。
     有空带取最长的空带的中点，没有空带取最稀的一格的中点。"""
@@ -682,6 +727,8 @@ def read(path, name="drawing", hull=None):
     for r in rulers:
         r["segments"] = _retable(r, table)
         labels = {L["handle"] for L in r["labels"]}
+        if _renumber(r, table, labels, r.pop("loose", [])):            # 中间缺刻度线的尺：真刻度线按表重新对号以后再排一遍
+            r["segments"] = _retable(r, table)
         digits.update({L["handle"]: len(L["text"].strip()) for L in r["labels"]})
         off = [(n, abs(x_of_frame(r["segments"], n) - x), x_of_frame(r["segments"], n) - x) for n, x, hd in r["marks"] if hd and hd not in labels]   # 只认真刻度线，数字的位置本来就是估的
         far = [o for o in off if table and o[1] > 0.12 * float(np.median(list(table.values())))]

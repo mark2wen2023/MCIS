@@ -139,7 +139,8 @@ def _extrude(ring, lo, hi, to3d, clean=True):
 
 
 def roundrect(xa, xb, ya, yb, r, steps=8):
-    """圆角矩形（逆时针，(x, y)），四个圆角各取 steps 段；半径比边的一半还大时收到边的一半。"""
+    """圆角矩形（逆时针，(x, y)），四个圆角各取 steps 段，直边从圆角的切点连到下一个圆角的切点；
+    半径比边的一半还大时收到边的一半（这时直边的长度是零，重合的切点只留一个）。"""
     xa, xb, ya, yb, r = float(xa), float(xb), float(ya), float(yb), float(r)
     if not (xb > xa and yb > ya):
         raise ValueError("圆角矩形的止要大于起")
@@ -148,8 +149,10 @@ def roundrect(xa, xb, ya, yb, r, steps=8):
         return [(xa, ya), (xb, ya), (xb, yb), (xa, yb)]
     out = []
     for cx, cy, t0 in ((xb - r, ya + r, -np.pi / 2), (xb - r, yb - r, 0.0), (xa + r, yb - r, np.pi / 2), (xa + r, ya + r, np.pi)):
-        for t in np.linspace(t0, t0 + np.pi / 2, steps + 1)[:-1]:
-            out.append((cx + r * np.cos(t), cy + r * np.sin(t)))
+        for t in np.linspace(t0, t0 + np.pi / 2, steps + 1):
+            p = (cx + r * np.cos(t), cy + r * np.sin(t))
+            if not out or np.hypot(p[0] - out[-1][0], p[1] - out[-1][1]) > 1e-9:
+                out.append(p)
     return out
 
 
@@ -197,6 +200,22 @@ def plate(hull, x0, x1, thickness, z=None, openings=(), inset=0.01, sink=0.001, 
         if np.any(np.diff(xs[ok]) > 1.5 * spacing + 1e-9):
             return None, "船壳在中间断开，板没法连成一整块"
         xs, ye = xs[ok], ye[ok]
+
+        def edge(x):
+            return hull.deck_edge(np.array([x]), slope=edge_slope)[0][0] if flat is None else hull.half_breadth(x, flat - thickness / 2)
+
+        def pull(x_out, x_in):                                         # x_out 问不到船壳、x_in 问得到：对分找出最靠外还问得到的位置
+            for _ in range(12):
+                mid = 0.5 * (x_out + x_in)
+                y = edge(mid)
+                x_out, x_in = (x_out, mid) if np.isfinite(y) and y > 0.0 else (mid, x_in)
+            return x_in
+        if xs[0] > x0 + 1e-9:                                          # 头一个站位正好压在船壳端点上，或者伸到了外面：不留一格宽的缺口
+            x = pull(x0, xs[0])
+            xs, ye = np.r_[x, xs], np.r_[edge(x), ye]
+        if xs[-1] < x1 - 1e-9:
+            x = pull(x1, xs[-1])
+            xs, ye = np.r_[xs, x], np.r_[ye, edge(x)]
         outline = Polygon([(x, y) for x, y in zip(xs, ye)] + [(x, -y) for x, y in zip(xs[::-1], ye[::-1])])
         if not outline.is_valid:
             outline = outline.buffer(0)
@@ -341,9 +360,22 @@ def stiffener(hull, axis, pos, breadth, thickness, u=None, v=None):
     return m, note
 
 
-def coaming(outline, z0, z1, thickness, deck_z=None, steps=8):
+def matched_rings(outer, inner, step=0.5):
+    """里外两圈逐段对应着插点，每段不超过 step 米，两圈的点数保持相等（底边要随甲板起伏时，长边的中段也要有底点）。"""
+    out_o, out_i = [], []
+    for k in range(len(outer)):
+        a, b = outer[k], outer[(k + 1) % len(outer)]
+        c, d = inner[k], inner[(k + 1) % len(inner)]
+        n = max(1, int(np.ceil(np.hypot(b[0] - a[0], b[1] - a[1]) / step)))
+        out_o += [(a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n) for j in range(n)]
+        out_i += [(c[0] + (d[0] - c[0]) * j / n, c[1] + (d[1] - c[1]) * j / n) for j in range(n)]
+    return out_o, out_i
+
+
+def coaming(outline, z0, z1, thickness, deck_z=None, steps=8, step=0.5):
     """一圈围板（舱口围板）：外轮廓 [x 起, x 止], [y 起, y 止], 圆角半径；从 z0 到 z1，板厚 thickness。
-    z0 是数时两面都是平的；deck_z 给了（取 (x, y) 的函数）时底边随它起伏。返回 (网格, 说明) 或 (None, 原因)。"""
+    z0 是数时两面都是平的；deck_z 给了（取 (x, y) 的函数）时底边随它起伏（里外两圈都插到每段不超过 step 米，
+    所以甲板有脊弧时长边的中段也贴着甲板）。返回 (网格, 说明) 或 (None, 原因)。"""
     xa, xb, ya, yb, r = (float(v) for v in outline)
     thickness, z1 = float(thickness), float(z1)
     if not thickness > 0:
@@ -351,9 +383,11 @@ def coaming(outline, z0, z1, thickness, deck_z=None, steps=8):
     if deck_z is None and not z1 > float(z0):
         return None, "围板的顶要比底高"
     outer, inner = roundrect(xa, xb, ya, yb, r, steps), roundrect(xa + thickness, xb - thickness, ya + thickness, yb - thickness, r - thickness, steps)
-    n = len(outer)
-    if len(inner) != n:
+    if len(inner) != len(outer):
         return None, "板厚比圆角还大"
+    if deck_z is not None:
+        outer, inner = matched_rings(outer, inner, step)
+    n = len(outer)
     if deck_z is not None:
         pts = outer + inner
         lo = np.asarray(deck_z([p[0] for p in pts], [p[1] for p in pts]), float)
@@ -375,7 +409,7 @@ def coaming(outline, z0, z1, thickness, deck_z=None, steps=8):
     m = _solid(V, F)
     if m is None:
         return None, "围板围不拢"
-    return m, (f"圆角矩形围板 x {xa:g}–{xb:g}、y {ya:g}–{yb:g}，圆角 {r:g}；" + ("底边随甲板" if deck_z is not None else f"z {float(z0):g} 到")
+    return m, (f"圆角矩形围板 x {xa:g}–{xb:g}、y {ya:g}–{yb:g}，圆角 {r:g}；" + (f"底边随甲板（每段不超过 {step:g} 米）" if deck_z is not None else f"z {float(z0):g} 到")
                + f" {z1:g}，板厚 {thickness:g}")
 
 

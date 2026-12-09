@@ -97,12 +97,13 @@ def truth(scale=1000.0, origin=(0.0, 0.0), first_frame=0, mirror=False, gap=GAP,
 
 
 def write_drawing(path, scale=1000.0, origin=(0.0, 0.0), copies=1, ticks="up", notes=True, align="LEFT", first_frame=0, mirror=False,
-                  distractors=True, dup_ticks=False, label_step=5, gap=GAP, mirror_text=False, axis_labels=True):
+                  distractors=True, dup_ticks=False, label_step=5, gap=GAP, mirror_text=False, axis_labels=True, drop_ticks=()):
     """画一张合成布置图。返回 {"truth": 真值（见 truth）, "handles": 关键实体的句柄}。各个开关是画法上的变体：
     scale 每米多少图纸单位；origin 侧视图基线上肋位 0 的图纸坐标；copies 整张图上下画几份；ticks 刻度线在轴线哪一侧（up 在视图里、
     down 在数字那一侧、none 不画）；notes 写不写肋距文字；align 数字文字的对齐；first_frame 数字从几号开始（负数是肋位 0 以后）；
     mirror 首朝左（整张图转 180 度）；distractors 标题栏和不相干的文字；dup_ticks 每根刻度线画两遍；label_step 每隔几肋标一个数字；
-    mirror_text 文字都是镜像过的（插入点存在它自己的坐标系里，x 反号、拉伸方向朝下）；axis_labels 写不写 BL、CL。"""
+    mirror_text 文字都是镜像过的（插入点存在它自己的坐标系里，x 反号、拉伸方向朝下）；axis_labels 写不写 BL、CL；
+    drop_ticks 俯视图那把尺上不画的刻度线（肋位号）。"""
     doc = ezdxf.new("R2010")
     msp = doc.modelspace()
     h = TEXT_H * scale / 1000.0
@@ -185,7 +186,7 @@ def write_drawing(path, scale=1000.0, origin=(0.0, 0.0), copies=1, ticks="up", n
             text("CL", (xb + 0.5 * h, cy + 0.2 * h))
         for n in range(first_frame, last + 1):
             cx = P(frame_x(n), 0)[0]
-            if ticks != "none":
+            if ticks != "none" and n not in drop_ticks:
                 d = 0.26 * h if ticks == "up" else -0.26 * h
                 line((cx, cy), (cx, cy + d), f"c{copy}_p{n}")
             if n % label_step == 0:

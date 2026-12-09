@@ -40,7 +40,9 @@ class ReadTests(unittest.TestCase):
         path = self.dir / "ga.dxf"
         if path.exists():
             path.unlink()
-        return path, G.write_drawing(path, **kw)["truth"]
+        made = G.write_drawing(path, **kw)
+        self.handles = made["handles"]
+        return path, made["truth"]
 
     def check(self, truth, out, copies=1, levels=True, walls=True, upto=999):
         """读出来的对真值：肋位表、比例、各视图的坐标架、高度线、横向边界线、舱室名。"""
@@ -126,6 +128,25 @@ class ReadTests(unittest.TestCase):
     def test_ticks_drawn_twice(self):
         path, truth = self.drawing(dup_ticks=True)
         self.check(truth, read(path, "ga", self.hull))
+
+    def test_ticks_missing_in_the_middle_of_a_ruler(self):
+        # 俯视图那把尺：三个数字（15、20、25）旁边的刻度线都没有，中间又隔一根缺一根，肋距还在这段里变了（20 号起 0.6 变 0.5）。
+        # 只按两个数字之间等分来编号会错开一格（位置是对的，号错了），有的刻度线还认领不到：要按合并后的肋位表重新对号、把没认领的认回来
+        path, truth = self.drawing(drop_ticks=(11, 13, 15, 17, 19, 20, 22, 24, 25, 26, 28))
+        out = read(path, "ga", self.hull)
+        self.check(truth, out)
+        self.assertNotIn("ruler_local_mismatch", weak_kinds(out))
+        plan = next(r for r in out["rulers"] if r["kind"] == "plan")
+        got = {t["frame"]: (t["x"] - truth["views"]["plan"][0]) / truth["scale"] for t in plan["ticks"]}
+        self.assertEqual([f for f in sorted(got) if 10 <= f <= 30], [10, 12, 14, 16, 18, 21, 23, 27, 29, 30])
+        for f in (12, 14, 16, 18, 21, 23, 27, 29):
+            self.assertAlmostEqual(got[f], G.frame_x(f), places=3)
+        self.assertEqual({t["handle"] for t in plan["ticks"] if t["frame"] in (16, 18, 21, 23)},
+                         {self.handles[f"c0_p{f}"] for f in (16, 18, 21, 23)})                        # 对上的还是图上那几根刻度线
+        guessed = [w for w in out["weak"] if w.startswith("frames_interpolated")]
+        self.assertEqual(len(guessed), 1)
+        for f in (11, 13, 20, 25):                                                     # 缺的照旧报成推出来的
+            self.assertIn(f"{f}（", guessed[0])
 
     def test_labels_every_ten(self):
         path, truth = self.drawing(label_step=10)
@@ -242,6 +263,14 @@ class CrossCheckTests(unittest.TestCase):
         self.assertEqual(res["entities"][0]["in_range_m"], 0.0)
         self.assertAlmostEqual(res["entities"][0]["max_distance_m"], 24.47, places=2)   # 离板最近有多远
         self.assertEqual(res["outline_covered"], 0.0)
+
+    def test_line_across_a_thin_member(self):
+        # 很薄的构件（一根杆在侧视图里只有 0.1 米宽）：横穿它的线一个采样点都落不进它的范围，线进出范围的那两处也要量
+        bar = crosscheck.projected(plate([[12.0, 0.0, 8.0], [12.1, 0.0, 8.0], [12.1, 0.0, 8.008], [12.0, 0.0, 8.008]]), "xz")
+        res = self.run_check([self.line((8000, 8000), (17000, 8000))], bar)
+        self.assertEqual(res["status"], "ok")
+        self.assertTrue(0.2 < res["entities"][0]["in_range_m"] <= 0.4, res["entities"][0]["in_range_m"])   # 杆宽加两头各一个容差，按采样段计
+        self.assertLess(res["entities"][0]["max_distance_m"], 0.01)             # 进出范围的地方就在杆上（原来只量得到容差边上的点，报 0.15）
 
     def test_outline_coverage_is_reported(self):
         res = self.run_check([self.line((6000, 4200), (20000, 4200))])       # 线只对到板的前半段：照判通过，但边线只有一半有线对着
@@ -403,6 +432,33 @@ class CliTests(unittest.TestCase):
         report = self.report("asm2")
         self.assertEqual(list(report["geometry_mismatched"]), [hold["id"]])
         self.assertEqual(report["geometry_mismatched"][hold["id"]]["failed"], [h["c0_pw12"]])
+        # 同一个舱室在另一张图上也有证据（这里拿同一份 DXF 换个图名充数）：各张图分开核
+        hold["source"]["handles"] = [x for x in hold["source"]["handles"] if x != h["c0_pw12"]]   # 去掉上一步那条够不着的线
+        plan["views"]["plan_copy"] = dict(plan["views"]["plan_2"], drawing="copy")
+        hold["source"]["views"] = {"plan_copy": [h["c0_pw23"]]}
+        hold["source"]["more"] = [dict(drawing="copy", handles=[h["c0_pw23"]])]
+        name_handles = hold["source"]["handles"][:1]                      # 舱室名的句柄排在最前面
+        hold["source"]["text_only"] = name_handles                       # 舱室名只核文字，不量位置
+        (self.dir / "views4.json").write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
+        copy = f"--drawing=copy={self.dir / 'ga.dxf'}"
+        code, rec, err = self.assemble(self.dir / "views4.json", copy, name="asm4")
+        self.assertEqual(code, 10, err)
+        row = next(r for r in json.loads((self.dir / "asm4" / "assembly-index.json").read_text(encoding="utf-8")) if r["id"] == hold["id"])
+        self.assertEqual((row["source"]["status"], row["source"]["more"][0]["drawing"], row["geometry_check"]["status"]), ("partial", "copy", "ok"))
+        self.assertFalse(any(e["handle"] in name_handles for g in [row["geometry_check"]] + list(row["geometry_check"]["also"].values()) for e in g["entities"]))
+        hold["source"]["more"] = [dict(drawing="copy", handles=["FFFF"])]  # 另一张图上的句柄找不到：整体按“句柄找不到”记
+        hold["source"]["views"] = {"plan_copy": ["FFFF"]}
+        (self.dir / "views5.json").write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
+        code, rec, err = self.assemble(self.dir / "views5.json", copy, name="asm5")
+        self.assertEqual(code, 10, err)
+        row = next(r for r in json.loads((self.dir / "asm5" / "assembly-index.json").read_text(encoding="utf-8")) if r["id"] == hold["id"])
+        self.assertEqual((row["source"]["status"], row["source"]["more"][0]["status"]), ("handles_not_found", "handles_not_found"))
+        hold["source"]["more"], hold["source"]["text_only"] = [], []
+        hold["source"]["views"] = {"plan_copy": [h["c0_pw23"]]}              # 视图在 copy 图上，可 copy 不再是它的来源图：阻塞
+        (self.dir / "views6.json").write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
+        code, rec, err = self.assemble(self.dir / "views6.json", copy, name="asm6")
+        self.assertEqual(code, 4, err)
+        self.assertIn("不是它的来源", err + json.dumps(rec, ensure_ascii=False))
         hold["source"]["views"] = {"plan_2": ["FFFF"]}                         # 分给视图的句柄没写在 handles 里：布置表不合法
         (self.dir / "views3.json").write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
         code, rec, err = self.assemble(self.dir / "views3.json", name="asm3")
@@ -422,7 +478,7 @@ class CliTests(unittest.TestCase):
         for k, (mutate, msg) in enumerate((
                 (lambda p: p["views"]["profile_1"].__setitem__("axes", "abz"), "axes 只能是"),
                 (lambda p: p["views"].__setitem__("side", p["views"].pop("profile_1")), "不在布置表的 views 里"),
-                (lambda p: p["views"]["profile_1"].__setitem__("drawing", "another"), "不是同一张图"),
+                (lambda p: p["views"]["profile_1"].__setitem__("drawing", "another"), "不是它的来源"),
                 (lambda p: p["views"]["plan_2"].__setitem__("origin", [0.0]), "origin 要写 [x, y]"))):
             bad = json.loads(json.dumps(plan))
             mutate(bad)

@@ -130,6 +130,21 @@ def _outline(x0, a0, x1, a1, step=0.25):
     return shapely.points(np.array([ring.interpolate(t).coords[0] for t in at]))
 
 
+def _crossings(p, x0, a0, x1, a1):
+    """折线落在矩形范围 [x0, x1] × [a0, a1] 里的那几截的端点（船体坐标，米）。板、杆这类很薄的构件，采样点常常一个都落不进它的范围。"""
+    if len(p) < 2:
+        return np.zeros((0, 2))
+    inner = shapely.intersection(shapely.linestrings(p), shapely.box(x0, a0, x1, a1))
+    pts = []
+    for g in shapely.get_parts(inner):
+        c = shapely.get_coordinates(g)
+        if len(c) and g.geom_type == "LineString":
+            pts += [c[0], c[-1]]
+        elif len(c) and g.geom_type == "Point":
+            pts.append(c[0])
+    return np.array(pts, float) if pts else np.zeros((0, 2))
+
+
 def check(doc, view, handles, shape, tol, overlap=0.6):
     """一个构件的互核。shape 是 projected 或 rectangle 的结果；tol 是线、尺寸标注离构件多远（米）算落在上面；
     overlap 是一条线落在构件范围里的那一截要有几成在容差以内。量法：图元换算到船体坐标，构件投到同一个平面；
@@ -153,7 +168,7 @@ def check(doc, view, handles, shape, tol, overlap=0.6):
             p2 = _along(p2)
         pts_geom = shapely.points(p2)
         dist = shapely.distance(pts_geom, fill) if kind == "text" and fill is not None else shapely.distance(pts_geom, geoms[tree.nearest(pts_geom)])
-        hit = dist <= limit
+        hit = dist <= limit + 1e-9                                     # 和下面“范围加容差”用的是同一个界，留一点浮点的余量
         length, in_range, far = 0.0, 1.0, float(dist.max())
         if kind == "line":
             inside = (p2[:, 0] >= x0 - limit) & (p2[:, 0] <= x1 + limit) & (p2[:, 1] >= a0 - limit) & (p2[:, 1] <= a1 + limit)   # 构件范围加容差以内的点
@@ -162,7 +177,11 @@ def check(doc, view, handles, shape, tol, overlap=0.6):
             length = float(seg.sum())
             in_range = float((seg * (inside[:-1] & inside[1:])).sum())
             inside_length = float((seg * (hit[:-1] & hit[1:])).sum())
-            far = float(dist[core].max()) if core.any() else float(dist[inside].max()) if inside.any() else float(dist.min())   # 范围以内的最远距离；只到容差边上或者一点都没到，就记已经到的那部分
+            within = [float(v) for v in dist[core]] if core.any() else []       # 范围以内的最远距离：落在范围里的采样点，加上线进出范围的地方
+            cross = shapely.points(_crossings(p2, x0, a0, x1, a1))
+            if len(cross):
+                within += [float(v) for v in shapely.distance(cross, geoms[tree.nearest(cross)])]
+            far = max(within) if within else float(dist[inside].max()) if inside.any() else float(dist.min())   # 一点都没到范围里，就记已经到容差边上的那部分
             if len(p2) > 1:
                 cover = np.minimum(cover, shapely.distance(ring, LineString(p2)))
         frac = inside_length / in_range if kind == "line" and in_range > 0 else float(hit.mean())
