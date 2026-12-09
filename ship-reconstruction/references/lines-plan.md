@@ -68,6 +68,8 @@ python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> [--opts '<JS
 
 `assumptions` 里逐条写着搭的时候用了哪些假设（例如梁拱的分布、首端收成一点）。
 
+回执 `summary.size_m` 是船壳包围盒的长、宽、高（米）。高是从基线到船壳最高点，含首尾的脊弧（舷升）和梁拱，比型深 D 大；拿它去对图签的型深对不上，不说明读错了。
+
 **所有输出的 `engineering_approved`、`formal_calculation_authorized` 都是 false。研究状态不等于工程批准。**
 
 ## 搭法的开关（`--opts`）

@@ -564,6 +564,15 @@ class CliTests(Fixtures, unittest.TestCase):
         self.assertEqual(rec["summary"]["totals"]["unverified"], 9)
         self.assertIn("components_not_all_traced: 9 个构件不是“来自图纸且句柄核对无误”（部分假设 0，假设 0，没核上 9）", rec["weak"])
 
+    def test_a_hull_without_coordinate_contract_is_blocked_with_a_reason(self):
+        """来源不明的船壳 GLB（没有坐标契约）：是输入的问题，报阻塞并说清缺什么、怎么办，不报成程序失败。"""
+        trimesh.creation.box(extents=[10.0, 2.0, 1.0]).export(self.dir / "bare_hull.glb")     # 封闭的一整块，但没有 asset.extras.coordinates
+        write_json(self.dir / "plan_for_bare.json", complete_plan(self.h))
+        code, line, rec = run_cli(self.dir / "bare_hull.glb", self.dir / "plan_for_bare.json", self.dir / "out_bare_hull")
+        self.assertEqual((code, rec["status"]), (4, "blocked"))
+        self.assertIn("坐标契约", rec["error"]["message"])
+        self.assertFalse((self.dir / "out_bare_hull" / "assembly.glb").exists())
+
     def test_invalid_inputs_are_blocked(self):
         hull = self.dir / "hull.glb"
         (self.dir / "not_a_glb.glb").write_text("这不是船壳", encoding="utf-8")

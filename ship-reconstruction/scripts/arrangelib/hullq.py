@@ -14,7 +14,12 @@ UP = np.array([0.0, 0.0, 1.0])
 
 class Hull:
     def __init__(self, path):
-        meta = read_meta(Path(path))["coordinates"]
+        extras = read_meta(Path(path))
+        if "coordinates" not in extras:
+            raise ValueError("船壳 GLB 里没有坐标契约（asset.extras.coordinates）：不知道它的坐标轴、原点和单位，装配不了。"
+                             "型线图路径出的 hull.glb 带着它；别的来源的船壳要先按坐标契约（scripts/coordinate_contract.py）写明坐标轴、原点和单位，"
+                             "并说明船壳是怎么来的")
+        meta = extras["coordinates"]
         scene = trimesh.load_scene(str(path), process=False)
         if len(scene.geometry) != 1:
             raise ValueError("船壳 GLB 里不止一个网格")

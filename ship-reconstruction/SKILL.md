@@ -9,7 +9,7 @@ description: 根据船舶 DWG、DXF、原始型线与可选设计排水实体，
 
 拿到任务先问三件事，三者定了，路径基本唯一。完整的决策表、几条路径怎么组合、为什么选这条不选那条，见[算法选择指南](references/tool-selection.md)；每个入口的参数和输出见[工具说明](references/tool-guide.md)。
 
-**不要一上来就跑默认入口。** 只给原图的自动路径（`ship-reconstruction reconstruct drawings`）设计上出的是**带证据的局部片体**，不是整船。一套图里有型线图时，整船船壳走型线图路径（下面“型线图整船”一节）；全船的甲板、舱壁、舱室走布置表路径（下面“读布置图”“按位置找图元”“布置表 → 装配”三节）。
+**不要一上来就跑默认入口。** 只给原图的自动路径（`ship-reconstruction reconstruct <原图目录> --out <新目录>`）设计上出的是**带证据的局部片体**，不是整船。一套图里有型线图时，整船船壳走型线图路径（下面“型线图整船”一节）；全船的甲板、舱壁、舱室走布置表路径（下面“读布置图”“按位置找图元”“布置表 → 装配”三节）。
 
 ### 1. 手上是什么图：先判图种
 
@@ -23,24 +23,24 @@ python scripts/route_drawings.py <原图（文件或目录）> --out <新目录>
 - `paths[]`：按任务给的每条路径的 `command`、`scope`（出来的是整船船壳、候选布置表、局部片体还是研究级装配）、`read_first`（先读哪个文件的什么）。
 - `cannot`：这套图做不了的事和原因；`weak`：读图偏弱的地方。
 
-图种按图纸的结构认，标题里的图种词只是佐证。认不出的图它说认不出：请人看图，不要替它猜。退出码 10（认不出图种、做不了这个任务）时原因在 `cannot` 和 `weak` 里，不绕过。
+图种按图纸的结构认，标题里的图种词只是佐证。任务明确就用对应的 `--task`（它只决定给哪几条路径，图种怎么认不变）；只想知道每张图是什么，用缺省的 `classify`。认不出的图它说认不出：请人看图，不要替它猜；人看了图认定它是什么以后，直接按那个图种对应的路径调用（分流工具不收“人工认定的图种”，其余的图照常各走各的路径）。退出码 10（有图认不出图种、做不了这个任务）时原因在 `cannot` 和 `weak` 里，不绕过。
 
 ### 2. 要的是什么：选路径
 
 | 要做的事 | 需要的输入 | 路径 | 出来的范围 |
 |---|---|---|---|
 | 整船船壳 | 一张型线图：完整型值表＋三个视图 | 型线图路径（`scripts/lines_plan.py`） | 封闭的整船船壳，不含构件。没有型线图就做不了 |
-| 全船的甲板、舱壁、舱室、舱口围板、上层建筑、设备 | 型线图路径出的 `hull.glb`＋总布置图、基本结构图 | 布置表路径（`scripts/arrangement_read.py` → `scripts/arrangement_find.py` → 布置表 → `scripts/arrangement.py`） | 研究级装配。构件的位置要人定，来源逐个标记 |
-| 带逐面证据的局部片体、留出验收 | 原图（最好有独立的留出观测） | 原证据链的自动路径（`ship-reconstruction reconstruct drawings`、`scripts/research_workflow.py`） | 局部片体，**不是整船** |
+| 全船的甲板、舱壁、舱室、舱口围板、上层建筑、设备 | 型线图路径出的 `hull.glb`＋总布置图、基本结构图 | 布置表路径（`scripts/arrangement_read.py` → `scripts/arrangement_find.py` → 布置表 → `scripts/arrangement.py`）。布置表里写了哪些构件就装哪些，可以只做一部分（例如只做货舱） | 研究级装配。构件的位置要人定，来源逐个标记 |
+| 带逐面证据的局部片体、留出验收 | 原图（最好有独立的留出观测） | 原证据链的自动路径（`ship-reconstruction reconstruct <原图目录> --out <新目录>`，即 `python scripts/research_workflow.py`）；操作者已经有独立审核记录时加 `--review 请求.json`，转入下一行的走法 | 局部片体，**不是整船** |
 | 局部构件的登记、安装关系 | 两幅有控制点的正交视图 | S4／S4.1（`scripts/s4_structure.py`、`scripts/s41.py` 和各自的验证） | 局部板件，带证据图 |
-| 船体、局部结构、设备的统一装配；人工审核后封存再跑 | 请求包＋人工审核记录 | `scripts/independent_cli.py preflight / seal / run / verify`、`scripts/s6.py` | 各自保留准入结果的装配 |
-| 整张图不能放行，只用批准过的图元 | 人工审核记录＋原图 | EVID-04 严格子集（下面“仅使用批准的图元交付局部船体”） | 只用准入图元搭的局部船体 |
+| 有人工审核记录以后的重建、统一装配（船体、局部结构、设备） | 按 `schemas/request.schema.json` 写的请求包，已经人审批 | 一步式：封存后 `ship-reconstruction reconstruct <原图目录> --review request.json --out <新目录>`；分步：`scripts/independent_cli.py preflight / seal / run / verify` | 原证据链 S6 的成果，按 `result.json` 的 `assets` 交付：船体、局部结构、设备各自带着准入结果和封存清单。是局部资产，不承诺整船（严格模式下缺证的内部结构保持未安装） |
+| 整张图不能放行，只用批准过的图元 | 人工审批的请求包，`review.evidence_subset` 里列了准入图元 | EVID-04 严格子集：封存后同上一行的 `reconstruct … --review`（下面“仅使用批准的图元交付局部船体”） | 只用准入图元搭的局部船体 |
 | 排水体积校核 | 封闭船壳 | 型线图路径的 `quality.json`（对图上写的排水量）；要分吃水的体积、浮心、水线面积时用原证据链的排水体工具（[能力与门槛](references/capabilities.md)） | 研究级的复算，不是静水力计算书 |
 | 只想知道这套图能做什么 | 任何原图 | `python scripts/route_drawings.py <原图> --out <新目录> --task hull`（或 `arrangement`、`local`） | 图种、各条路径的范围、做不了的事 |
 
 ### 3. 成果给谁用：权限边界
 
-所有输出的 `engineering_approved`、`formal_calculation_authorized` 都是 false。研究对照、评审、演示可以；**工程计算、事故定量分析、实船物理计算的权限现在不放行**，谁来要都不给，也不靠改参数、改回执绕过去。成果要用于正式的结构强度计算、事故定量时，如实拒绝，只交研究级成果并说明成立条件。
+所有输出的 `engineering_approved`、`formal_calculation_authorized` 都是 false。研究对照、评审、演示可以；**工程计算、事故定量分析、实船物理计算的权限现在不放行**，谁来要都不给，也不靠改参数、改回执绕过去。成果要用于正式的结构强度计算、事故定量时，如实拒绝，只交研究级成果并说明成立条件。拒绝的是用途，不是出模型：用户仍要研究级成果时照常出，交付时写明不能用于正式计算。
 
 ### 按船舶看：做得了什么、哪里要留意
 
@@ -62,14 +62,29 @@ python scripts/route_drawings.py <原图（文件或目录）> --out <新目录>
 | 布置图的刻度尺两头没有 BL 或 CL | 读不出是侧视图还是俯视图：这张图的刻度只参与肋位表决，高度线和舱室名不读 |
 | 局部详图、剖面图上的小刻度尺 | 位置可能偏十几厘米（`ruler_local_mismatch`），不拿它定位置，以主视图为准 |
 | 两张图之间对不上（层高、尾端位置、板厚） | 不采信哪一边：取一个，写成假设项，理由里写两张图各是多少 |
+| 船壳不是型线图路径出的（别的来源的 `hull.glb`） | 装配工具只认带坐标契约（`asset.extras.coordinates`）的船壳，没有的报阻塞（退出码 4）。先让它带上坐标契约并说明来历，或者用型线图路径重出船壳 |
 | 扫描件、图片 | 这个 Skill 只读 DXF／DWG，不做矢量化，先由人转成矢量图 |
 | 图上有“禁止安装”一类的说明 | 走布置表路径时，被说到的构件不装（见下面“布置表 → 装配”）；不替用户改说明的字样让它不拦 |
 
 更细的（镜像文字、块、型材规格不是舱室名、站号不是肋位……）见[船舶专业知识](references/ship-knowledge.md)。
 
+### 原证据链的几个入口是什么关系
+
+原证据链（S2–S6）有好几个入口，做的是同一件事的不同走法。安装后的 `ship-reconstruction` 只是下面这几个脚本的外壳（`reconstruct` 对应 `research_workflow.py`，`workflow` 对应 `agent_workflow.py`，`plan` 对应 `plan_drawings.py`，`preflight`、`seal`、`run`、`verify` 对应 `independent_cli.py`），参数相同。型线图、布置表、分流这几条路径只有脚本形式（`python scripts/…`），不在这个外壳里。命令例子里的 `drawings`、`inputs` 是原图目录的名字，不是子命令。
+
+| 要做的事 | 命令 | 回执 |
+|---|---|---|
+| 只给原图，要带证据的局部片体 | `ship-reconstruction reconstruct <原图目录> --out <新目录>`（仓库里：`python scripts/research_workflow.py <原图目录> --out <新目录>`） | `receipt.json`：`partial`（有成果，退出码 10）或 `needs_confirmation`（没有成果，退出码 4，读 `review-needed.json`），另有 `blocked`、`failed` |
+| 有人工审核记录（请求包已经封存） | 一步式：`ship-reconstruction reconstruct <原图目录> --review request.json --out <新目录>`；分步：`ship-reconstruction preflight`、`seal --request request.json`、`run --request request.json --out runs/<新目录>`、`verify --out runs/<目录>` | 一步式自己走完规划 → 校验请求 → 运行 → 校验输出，同一个目录可以恢复；`receipt.json`，成果明细在 `execution/result.json`。分步的 `run` 写 `result.json`（`complete`、`partial`、`blocked`、`failed`），`verify` 校验输出的指纹和封存清单 |
+| 整张图不能放行，只用批准过的图元（EVID-04） | 请求包的 `review.evidence_subset` 里列准入图元，封存以后同上一行 | 同上一行 |
+| 带配置或局部曲面配准的局部重建（较早的入口） | `python scripts/reconstruct.py <图纸目录> --out <新目录> [--profile …] [--curve-profile …]` | `report.json`：`needs_evidence`、`bounded_model`、`partial_surface` |
+
+- 请求包按 `schemas/request.schema.json` 和 `templates/` 准备。两种走法都要求请求包已经封存（带着整套图纸的指纹和审批指纹）；`seal` 只在人工确认内容已经审批以后才运行，智能体不得自行封存独立审核。封存以后请求包、原件或依赖变了，既有复核失效。
+- 单位复核没有单独的命令：每份原图的单位确认写在请求包的 `review.unit_confirmations` 里，封存和运行时程序逐份拿原图核对，对不上就阻塞。
+
 ## Agent 的默认操作
 
-（这一节是原证据链的自动路径。先按上面“先选路径”判断该不该走这里：要整船船壳、要全船构件的，不走这条。）
+（这一节是原证据链的自动路径。先按上面“先选路径”判断该不该走这里：要整船船壳、要全船构件的，不走这条。下面的 `ship-reconstruction reconstruct drawings --out run` 里，`drawings` 是原图目录；仓库里等价的是 `python scripts/research_workflow.py <原图目录> --out <新目录>`。几个入口的关系见上面“原证据链的几个入口是什么关系”。）
 
 用户提供原图及自然语言任务后，调用已安装的命令。使用任务目录外的新输出目录。安装位置由用户环境或 PATH 指定。
 
@@ -197,16 +212,21 @@ RC2 使用行主序 4×4 矩阵。单位换算由单位声明单独描述。单�
 
 严格模式仍为研究用途。人工审核记录输入资格；示意装配和假设值应在单独研究模型、报告和输出目录标记。禁止依据示意构件授予安装、工程认证、事故定量或实船物理计算权限。
 
-
 ## 跑完以后：先读回执
 
 每条路径跑完都先做这三件事，再读别的输出、再往下走：
 
-1. **读回执。** `receipt.json`（原证据链有的入口是 `result.json`）的 `status`、`weak`、`assumptions`、`blocked`。`complete` 才是没有写明的弱项；`partial`（10）里 `weak` 的每一项都是限制，不能写成“已核实”；`blocked`（4）读原因，不绕过、不换参数硬凑；`failed`（1）读 `error.log`，保存现场。
+1. **读回执。** 先读 `receipt.json` 的 `status`、`weak`、`assumptions`、`blocked`（哪个入口写哪个文件、有哪些状态，见上面“原证据链的几个入口是什么关系”）。`complete` 才是没有写明的弱项；`partial`（10）里 `weak` 的每一项都是限制，不能写成“已核实”；`blocked`（4）读原因，不绕过、不换参数硬凑；`needs_confirmation`（4，原证据链的自动路径）是没有成果、要人审核，读 `review-needed.json`；`failed`（1）读 `error.log`，保存现场。
 2. **对范围。** 出来的东西是不是要做的事：整船船壳、候选布置表、局部片体、研究级装配。拿局部片体当整船、拿候选当模型，是最常见的两类错报。
 3. **数字从文件里读回来**（`quality.json`、`assembly-report.json`、GLB），不从日志里抄，不用“测试通过多少项”代替“模型有多准”。
 
 出了问题怎么归类、按什么顺序修、一次只改一处、什么不能做，见[反馈修正策略](references/feedback-loop.md)。外部反馈说“做不出来”“结果不对”时逐条独立核查，成立的后给前后数字；验收标准和评分规则由独立方冻结，不改评分规则、不降低门槛来让结果通过。
+
+## 人和智能体各做什么
+
+- **智能体可以做的**：判图种；跑确定性的工具；量船壳和图上的位置；起草布置表（构件的位置、`source` 里的句柄）；起草审核请求包和候选句柄清单；读回执、如实汇报范围和假设。
+- **只能由人做的**：审批审核记录；封存以前的确认（`seal` 只在这以后运行）；认定“这条线就是那道构件”、位置定得对不对——工具核的是句柄在不在、原文对不对、图元落点对不对，核不了选得对不对；认定认不出图种的图是什么。
+- **智能体起草的都是草稿**：位置、请求包没有被人的依据支撑的项，写成 `assumed` 或 `assumed_fields`，不写成来自图纸。装配回执里的 `traced` 只说明引用的图元在图上、原文对得上，不说明有人看过这个位置对不对；智能体自己定的位置，交付时要写明是智能体读定的、没有人确认过。
 
 ## 知识文件
 
@@ -227,5 +247,5 @@ RC2 使用行主序 4×4 矩阵。单位换算由单位声明单独描述。单�
 | 型线图路径的读图或拼船壳代码 | 合成套件 `python benchmarks/lines-plan/run_suite.py --out <新目录>`（39 个变体，与 `benchmarks/lines-plan/baseline/` 逐项比）；再对真实型线图重跑一遍逐项对照。两个都不过就不提交 |
 | 布置表路径（读图、找图元、搭构件、核来源） | `python -m unittest discover -s tests -p 'test_arrangement*.py'` |
 | 判图种、分流 | `python -m unittest discover -s tests -p 'test_route_drawings.py'` |
-| 任何脚本 | 全部单测 `python -m unittest discover -s tests`；冻结基准 `python benchmarks/check.py --out <安装目录以外的新目录>` |
+| 任何脚本 | 全部单测 `python -m unittest discover -s tests`；冻结基准 `python benchmarks/check.py --out <安装目录以外的新目录>`（它退出码 4 在冻结基线上就有，回归时看 `operational-metrics.json` 的数字与基线是否逐数相同） |
 | 这份说明和 `references/` | 让一个没参与写的智能体只看说明选一遍路径，如实记结果（做法见[反馈修正策略](references/feedback-loop.md)末尾） |

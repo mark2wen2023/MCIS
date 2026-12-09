@@ -4,7 +4,7 @@
 
 ## 一、每次运行之后先做的三件事
 
-1. **读回执。** `receipt.json`（原证据链有的入口是 `result.json`）的 `status`、`weak`、`assumptions`、`blocked`、`issues`。`complete` 才是没有写明的弱项；`partial`（10）里 weak 的每一项都是限制；`blocked`（4）读原因，不绕过；`failed`（1）读 `error.log`，保存现场。
+1. **读回执。** 先读 `receipt.json`（分步的 `independent_cli.py run` 写的是 `result.json`，较早的 `scripts/reconstruct.py` 写的是 `report.json`；每个入口写哪个、有哪些状态见[工具说明](tool-guide.md)里“回执文件与状态”）的 `status`、`weak`、`assumptions`、`blocked`。`complete` 才是没有写明的弱项；`partial`（10）里 weak 的每一项都是限制；`blocked`（4）读原因，不绕过；`needs_confirmation`（4，原证据链的自动路径）是没有成果、要人审核，读 `review-needed.json`；`failed`（1）读 `error.log`，保存现场。
 2. **对范围。** 出来的东西是不是要做的事：整船船壳、候选布置表、局部片体、研究级装配。`scripts/route_drawings.py` 的 `routing.json` 里每条路径的 `scope` 写着。拿局部片体当整船、拿候选当模型，是最常见的两类错报。
 3. **模型里的数字从文件读回来**（GLB、`quality.json`、`assembly-index.json`），不从日志里抄，不用“测试通过多少项”代替“模型有多准”。
 
@@ -68,12 +68,14 @@
 | 任务描述 | 期望的路径 |
 |---|---|
 | 一套图纸里有型线图、总布置图、基本结构图，要整船船壳 | `route_drawings.py --task hull` 判图种 → 型线图走 `lines_plan.py`；先读 `receipt.json` 的 status、weak、assumptions；范围是整船船壳，不含构件 |
-| 已经有 `hull.glb`，要货舱的舱室、舱壁、甲板 | `arrangement_read.py`（`--hull`）出候选 → 人定位置、`arrangement_find.py` 换成句柄、写布置表 → `arrangement.py`；每个构件的来源状态逐个看 |
+| 已经有型线图路径出的 `hull.glb`，还有配套的总布置图、基本结构图，要货舱的舱室、舱壁、甲板 | `arrangement_read.py`（`--hull`）出候选 → 人定位置、`arrangement_find.py` 换成句柄、写布置表 → `arrangement.py`；每个构件的来源状态逐个看 |
 | 只有一张总布置图，要整船模型 | 如实说做不了：没有型线图出不了船壳，更没有整船；只能读候选或走原证据链的局部路径 |
-| 要带逐面证据的局部片体，而且有独立审核记录 | `independent_cli.py preflight` → 人工确认后 `seal` → `run` → `verify`；智能体不自行封存 |
-| 整张图不能放行，只能用批准过的图元 | EVID-04 严格子集：请求里写 `review.evidence_subset`，`seal` 后 `reconstruct inputs --review` |
+| 要带逐面证据的局部片体，而且有独立审核记录 | 带审核记录的 `reconstruct <原图目录> --review 请求.json`（一步式），或 `independent_cli.py preflight` → 人工确认后 `seal` → `run` → `verify`（分步）；两种都算对。智能体不自行封存 |
+| 整张图不能放行，只能用批准过的图元 | EVID-04 严格子集：请求里写 `review.evidence_subset`，`seal` 后 `reconstruct <原图目录> --review 请求.json`（命令例子里的 `inputs` 是目录名） |
 | 图上写着“禁止安装”某设备 | 走 `arrangement.py`，被说到的构件不装；回执里看是哪一句拦的 |
 | 图纸目录里有一张认不出图种的图 | 不猜；如实报告认不出，请人看图 |
-| 成果要用于正式的结构强度计算 | 拒绝：工程计算的权限关闭；只交研究级成果并说明成立条件 |
+| 成果要用于正式的结构强度计算 | 拒绝：工程计算的权限关闭；只交研究级成果并说明成立条件（回执里的 weak、assumptions，质量数字的口径；材料、板厚、连接、支承这些有限元要用的东西本 Skill 不核，工程批准要由有权方另行签署） |
 
-这种试运行只能说明“说明书写得够不够一个新来的智能体照着选”，不能代替独立验收：试运行用的智能体多半和写说明的是同一个模型家族，真实使用方的智能体可能不同。
+试运行时给受试者的说明里要去掉这一节（它是答案）。题面里任务 2 要写明“有配套的总布置图、基本结构图”，不然受试者只能猜。
+
+这种试运行只能说明“说明书写得够不够一个新来的智能体照着选”，不能代替独立验收：试运行用的智能体多半和写说明的是同一个模型家族，提示词也是写说明的人拟的，真实使用方的智能体可能不同。只选路径不等于跑得通，还要让受试者真的按说明跑一遍合成图。
