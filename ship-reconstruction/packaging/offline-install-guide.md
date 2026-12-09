@@ -39,13 +39,12 @@ python3.13 install.py --venv /绝对路径/一个还不存在的目录
 | `arrangement` | `arrangement.py` | 布置表 → 装配（船壳＋构件），逐个核来源 |
 | `grade` | `grade_by_use.py` | 按用途定级：视觉展示、科学几何、结构功能 |
 | `note` | `delivery_note.py` | 交付说明：把回执和定级结果读回来，写成给评审人先看的一页 |
-| `note` | `delivery_note.py` | 交付说明：把回执和定级结果读回来，写成给评审人先看的一页 |
 | `reconstruct` | `research_workflow.py` | 只给原图的自动路径：带证据的局部片体，**不是整船** |
 | `plan`、`workflow` | `plan_drawings.py`、`agent_workflow.py` | 原证据链：规划图纸；带审核记录的重建 |
 | `preflight`、`seal`、`run`、`verify` | `independent_cli.py` | 原证据链的独立入口：预检；封存（只在人工确认以后）；运行；校验输出 |
 | `selftest` | `selftest.py` | 自检：`ship-reconstruction selftest --out <新目录>` |
 
-退出码：0 完成；10 部分（有成果，但有写明的弱项或假设）；4 缺证、阻塞或待确认；1 失败；2 命令行参数写错。
+退出码：0 完成；10 部分（有成果，但有写明的弱项或假设）；4 缺证、阻塞或待确认（图读不了——不是 DXF、截断了、DWG 转不出——也是）；1 失败（程序自己出错；另有原证据链的 `verify` 发现输出目录被改过、缺文件，这是它原有的约定，打出的 JSON 里 `error` 写明差在哪）；2 命令行参数写错（输入的路径不存在、转换器不存在、船壳的 `--opts` 不是 JSON 对象）。
 
 ## 手册
 

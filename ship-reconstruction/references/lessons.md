@@ -74,7 +74,8 @@
 |---|---|---|---|
 | 给评审人的输出 | 定级表、交付说明里带构件编号清单的实测值印成一段 JSON（`{"count": 67, "ids": […]}`），评审人读不了 | 写成人话：“67 个：A、B、C 等（前 20 个见 grading.json）”；结构化的原值仍在 `grading.json` | `tests/test_grade_by_use.py` 的 `ShownValueTests`、`tests/test_delivery_note.py` |
 | 入口的参数 | 判图种给一个不存在的路径、船壳的 `--opts` 不是 JSON、`--oda` 指向不存在的文件：打出崩溃栈，退出码 1 | 当成参数写错：说清是哪一项，退出码 2，不建输出目录 | `tests/test_route_drawings.py`、`tests/test_lines_plan.py` |
-| 读不了的图 | 不是 DXF、截断了、随机字节的文件，在船壳、判图种、读布置图里报成“程序失败”（退出码 1，盘上留崩溃栈）；DWG 转不出 DXF 也是 | 一律报阻塞（退出码 4），原因写进回执（`drawing_unreadable`，带着转换器说的话）；退出码 1 只留给程序自己出错 | `tests/test_lines_plan.py`、`tests/test_route_drawings.py`、`tests/test_arrangement_read.py` |
+| 读不了的图 | 不是 DXF、截断了、随机字节的文件，在船壳、判图种、读布置图里报成“程序失败”（退出码 1，盘上留崩溃栈）；DWG 转不出 DXF 也是 | 一律报阻塞（退出码 4），原因写进回执（`drawing_unreadable`，带着转换器说的话）；这几条路径里退出码 1 只留给程序自己出错（原证据链的 `verify` 报输出被改过或缺失时退出 1，是它原有的约定，没有动） | `tests/test_lines_plan.py`、`tests/test_route_drawings.py`、`tests/test_arrangement_read.py` |
 | 站号之间拼不出剖面 | 图线抖动得厉害的合成图：站号自己都拼得出剖面，最后一站到首端之间都拼不出，搭网格时以 `TypeError: 'NoneType' object is not iterable` 失败 | 搭网格以前先查有没有拼不出的圈，有就报阻塞，说清是哪一段（`ring_without_section`） | `tests/test_lines_plan.py` |
 | 布置表的错 | 横舱壁放在船外（x = 500 米）或板厚是负数：报一句不相干的“x 要写成 2 个数的列表” | 板厚不大于零当面说（阻塞）；放在船外的构件搭不出来、点名列出，别的照搭（退出码 10） | `tests/test_arrangement.py` |
+| 改说明 | 往表里加行的脚本把同一行加了两遍（包内使用说明的 `note`、工具说明的“读不了的输入”），写交付说明的那一行加在了空行后面、脱开了表头；提交前的检查只查敏感字样，没有查出来 | 加一个单测扫三样：紧挨着的重复行、没有表头的表格行、相对链接指向的文件在不在；改说明以后跑 | `tests/test_docs.py` |
 | 回执里的弱项 | 句柄在图上找不到的构件只有一个个数（“没核上 1”），要翻索引才知道是哪个 | 弱项里列出构件编号（最多 20 个） | `tests/test_arrangement.py` |
