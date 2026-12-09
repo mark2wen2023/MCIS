@@ -80,6 +80,9 @@ class DeliveryNoteTests(unittest.TestCase):
         for component in ("DECK_SELFTEST", "BH_SELFTEST"):
             self.assertIn(component, page)
         self.assertIn("视觉展示（研究模型）", page)                        # 自检的小船只到视觉展示
+        self.assertNotIn('{"count"', page)                                # T09（F-1）：带清单的实测值写成人话
+        self.assertNotIn('{"ok"', page)
+        self.assertNotIn('{"线数"', page)
 
     def test_two_runs_write_the_same_page(self):
         self.note("a", *self.full())

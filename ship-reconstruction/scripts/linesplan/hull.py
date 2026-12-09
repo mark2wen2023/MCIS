@@ -1911,6 +1911,38 @@ def cap_tris(P):
     return out
 
 
+class SectionGap(ValueError):
+    """站号自己都拼得出剖面，可是站号之间、或者最后一站到首端之间有位置拼不出（所以 section_gaps 查不到它）。
+    带着拼不出的位置（米，从小到大）和站号的位置。"""
+
+    def __init__(self, xs, stations):
+        self.xs = sorted(float(x) for x in xs)
+        self.stations = [float(s) for s in stations]
+        super().__init__(self.message())
+
+    def message(self):
+        a, b, last = self.xs[0], self.xs[-1], max(self.stations) if self.stations else None
+        where = f"最后一站（x = {last:g} 米）到首端" if last is not None and a > last + 1e-9 else "站号之间"
+        return (f"ring_without_section: {where}有 {len(self.xs)} 个位置拼不出剖面（x = {a:.3g} 到 {b:.3g} 米）。"
+                "原因要看图：常见的是首柱头认错了（离最后一站很远），或者这一段的线对不上")
+
+
+class SectionGap(ValueError):
+    """站号自己都拼得出剖面，可是站号之间、或者最后一站到首端之间有位置拼不出（所以 section_gaps 查不到它）。
+    带着拼不出的位置（米，从小到大）和站号的位置。"""
+
+    def __init__(self, xs, stations):
+        self.xs = sorted(float(x) for x in xs)
+        self.stations = [float(s) for s in stations]
+        super().__init__(self.message())
+
+    def message(self):
+        a, b, last = self.xs[0], self.xs[-1], max(self.stations) if self.stations else None
+        where = f"最后一站（x = {last:g} 米）到首端" if last is not None and a > last + 1e-9 else "站号之间"
+        return (f"ring_without_section: {where}有 {len(self.xs)} 个位置拼不出剖面（x = {a:.3g} 到 {b:.3g} 米）。"
+                "原因要看图：常见的是首柱头认错了（离最后一站很远），或者这一段的线对不上")
+
+
 def build(M, dx=0.1, N=None, ND=11, skip=()):
     """搭网格：0 号站到最前端，每 dx 米一圈，站号处必有一圈；stern 打开时再向船尾伸到端线；fair_mm 打开时再做纵向光顺。
     两端的端盖按圈的形状剖成三角形（cap_tris）。skip：假装这几个站号的剖面没画（检验画了的剖面之间过渡得准不准）。"""
@@ -1921,6 +1953,9 @@ def build(M, dx=0.1, N=None, ND=11, skip=()):
     xs = np.unique(np.concatenate([grid, [M.x_tip], stations]))
     xs = xs[np.concatenate([[True], np.diff(xs) > 1e-6])]      # 最前端与某个等距圈只差小数点后十几位时只留一个（否则两面一模一样的圈之间是一圈零面积的三角形）
     secs = [M.section_points(float(x), skip=skip) for x in xs]
+    missing = [x for x, s in zip(xs, secs) if s is None]
+    if missing:                                    # 站号自己拼得出（section_gaps 查过），可是站号之间、或最后一站到首端之间有拼不出的：说清在哪一段
+        raise SectionGap(missing, stations)
     halves = [resample(densify(s) if M.opts.get("dense") else s, N) for s in secs]
     rings = [ring_of(float(x), h, M, ND) for x, h in zip(xs, halves)]
     cut = None

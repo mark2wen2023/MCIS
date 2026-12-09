@@ -17,6 +17,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import lines_plan as cli                                              # noqa: E402
 from linesplan.dxfio import BIGFONTS, Drawing, clean_text, pick_bigfont, unescape_bigfont   # noqa: E402
 from linesplan.hull import _turn, cap_tris                             # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks" / "lines-plan"))
+from synth_lines_plan import CASES, build                                # noqa: E402
 
 
 def hull_section_ring():
@@ -220,14 +222,74 @@ class LinesPlanCliTests(unittest.TestCase):
         self.assertTrue(rec["blocked"][0].startswith("no_station_column"), rec["blocked"])
         self.assertGreaterEqual(rec["tables_found"], 1)
 
-    def test_corrupt_file_fails_with_traceback_on_disk(self):
-        src = self.root / "corrupt.dxf"
-        src.write_bytes(b"not a dxf at all\n" * 50)
+    def test_an_unreadable_file_is_blocked_with_the_reason(self):
+        """读不进来的图（不是 DXF、截断了、随机字节）是输入的问题：报阻塞、原因写进回执、不出模型。
+        T09 改：以前报成程序失败、在盘上留崩溃栈。"""
+        doc = ezdxf.new("R2018")
+        doc.modelspace().add_line((0, 0), (1000, 0))
+        doc.saveas(self.root / "ok.dxf")
+        good = (self.root / "ok.dxf").read_bytes()
+        files = (("text.dxf", b"not a dxf at all\n" * 50), ("cut.dxf", good[: len(good) // 2]), ("junk.dxf", bytes(range(256)) * 40))
+        for k, (name, data) in enumerate(files):
+            (self.root / name).write_bytes(data)
+            code, rec, out = self.run_cli(self.root / name, name=f"o{k}")
+            self.assertEqual((code, rec["status"]), (cli.EXIT["blocked"], "blocked"), name)
+            self.assertTrue(rec["blocked"][0].startswith("drawing_unreadable"), rec["blocked"])
+            self.assertEqual([p.name for p in out.iterdir()], ["receipt.json"])
+            self.assertNotIn("asset", rec)
+            self.assertFalse(rec["engineering_approved"])
+
+    def test_opts_must_be_a_json_object(self):
+        """T09：--opts 不是 JSON、或者不是对象（列表、单个值）是参数写错（退出码 2），不是程序崩溃。"""
+        src = self.root / "plain.dxf"
+        doc = ezdxf.new("R2018")
+        doc.modelspace().add_line((0, 0), (1000, 0))
+        doc.saveas(src)
+        for k, bad in enumerate(("{not json", "[1, 2]", "3", '"text"')):
+            with self.subTest(opts=bad), patch.object(sys, "argv", ["lines_plan.py", str(src), "--out", str(self.root / f"o{k}"), "--opts", bad]), \
+                    contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as cm:
+                    cli.main()
+            self.assertEqual(cm.exception.code, 2)
+            self.assertFalse((self.root / f"o{k}").exists())
+
+    def test_a_missing_converter_is_a_usage_error(self):
+        """T09：--oda 给的转换器不存在是参数写错（退出码 2）；以前带着一句不相干的 FileNotFoundError 报成程序失败。"""
+        src = self.root / "plain.dxf"
+        doc = ezdxf.new("R2018")
+        doc.modelspace().add_line((0, 0), (1000, 0))
+        doc.saveas(src)
+        with patch.object(sys, "argv", ["lines_plan.py", str(src), "--out", str(self.root / "o"), "--oda", str(self.root / "no_such_converter")]), \
+                contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as cm:
+                cli.main()
+        self.assertEqual(cm.exception.code, 2)
+        self.assertFalse((self.root / "o").exists())
+
+    def test_a_dwg_the_converter_cannot_read_is_blocked_with_what_it_said(self):
+        """T09：DWG 转不出 DXF 是输入的问题：报阻塞、把转换器说的话带上，不报成程序失败。"""
+        src = self.root / "fake.dwg"                                   # 不是真的 DWG：只是让转换器被调用
+        src.write_bytes(b"not a drawing; only here so that the converter gets called")
+        exe = self.root / "fail.sh"
+        exe.write_text("#!/bin/sh\necho 'error: invalid DWG magic number' >&2\nexit 3\n")
+        exe.chmod(exe.stat().st_mode | 0o100)
+        code, rec, out = self.run_cli(src, extra=["--oda", str(exe)])
+        self.assertEqual((code, rec["status"]), (cli.EXIT["blocked"], "blocked"))
+        self.assertTrue(rec["blocked"][0].startswith("drawing_unreadable"), rec["blocked"])
+        self.assertIn("退出码 3", rec["blocked"][0])
+        self.assertIn("error: invalid DWG magic number", rec["blocked"][0])
+        self.assertEqual([p.name for p in out.iterdir()], ["receipt.json"])
+
+    def test_sections_missing_between_the_last_station_and_the_bow_are_blocked_with_the_range(self):
+        """T09：图线抖动得厉害的合成图——站号自己都拼得出剖面，可是最后一站到首端之间都拼不出。
+        以前搭网格时以 TypeError 失败；现在报阻塞，说清是哪一段。"""
+        src, _ = build(CASES["boxy"], dict(noise_mm=100.0, seed=5), out=self.root, name="noisy")
         code, rec, out = self.run_cli(src)
-        self.assertEqual(code, cli.EXIT["failed"])
-        self.assertEqual(rec["status"], "failed")
-        self.assertIn("type", rec["error"])
-        self.assertTrue((out / "error.log").is_file())
+        self.assertEqual((code, rec["status"]), (cli.EXIT["blocked"], "blocked"))
+        self.assertTrue(rec["blocked"][0].startswith("ring_without_section: 最后一站"), rec["blocked"])
+        self.assertIn("个位置拼不出剖面（x = 58.9 到 77.8 米）", rec["blocked"][0])
+        self.assertGreater(len(rec["rings_without_section"]), 100)
+        self.assertEqual([p.name for p in out.iterdir()], ["receipt.json"])
 
     def test_existing_output_directory_is_refused(self):
         src = self.root / "plain.dxf"

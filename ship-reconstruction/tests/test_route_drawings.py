@@ -160,6 +160,31 @@ class RouteTests(unittest.TestCase):
             a = (self.dir / "cli4" / name).read_bytes()
             self.assertEqual(a, (self.dir / "cli5" / name).read_bytes())                   # 连跑两遍逐字节一样
 
+    def test_bad_paths_and_unreadable_files_are_reported_not_crashed(self):
+        """T09：输入的路径不存在、--oda 不存在是参数写错（退出码 2）——以前路径不存在时打出崩溃栈；
+        读不进来的 DXF 记成“读不了”，一套图都读不了时报阻塞（退出码 4）——以前报成程序失败。"""
+        def cli(*args):
+            r = subprocess.run([PY, "-I", str(SKILL / "scripts" / "route_drawings.py"), *[str(a) for a in args]], capture_output=True, text=True)
+            return r.returncode, json.loads(r.stdout.strip().splitlines()[-1]) if r.stdout.strip() else {}, r.stderr
+        code, rec, err = cli(self.dir / "no_such_dir", "--out", self.dir / "cli_missing")
+        self.assertEqual((code, rec), (2, {}), err)
+        self.assertNotIn("Traceback", err)
+        self.assertFalse((self.dir / "cli_missing").exists())
+        code, rec, err = cli(self.dir / "ga.dxf", "--out", self.dir / "cli_oda", "--oda", self.dir / "no_such_converter")
+        self.assertEqual((code, rec), (2, {}), err)
+        self.assertNotIn("Traceback", err)
+        self.assertFalse((self.dir / "cli_oda").exists())
+        (self.dir / "junk").mkdir()
+        (self.dir / "junk" / "text.dxf").write_text("这不是图纸\n" * 20, encoding="utf-8")
+        whole = (self.dir / "tiny.dxf").read_bytes()
+        (self.dir / "junk" / "cut.dxf").write_bytes(whole[: len(whole) // 2])
+        code, rec, err = cli(self.dir / "junk", "--out", self.dir / "cli_junk")
+        self.assertEqual((code, rec["status"]), (4, "blocked"), err)
+        self.assertEqual(rec["kinds"], {"cut.dxf": "unreadable", "text.dxf": "unreadable"})
+        routing = json.loads((self.dir / "cli_junk" / "routing.json").read_text(encoding="utf-8"))
+        self.assertEqual(routing["paths"], [])
+        self.assertEqual([r["kind"] for r in routing["drawings"]], ["unreadable", "unreadable"])
+
 
 if __name__ == "__main__":
     unittest.main()

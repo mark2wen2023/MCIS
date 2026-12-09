@@ -64,6 +64,10 @@ python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> [--opts '<JS
 | `no_unit_evidence` | 拿不出“图纸单位是多少米”的证据 |
 | `no_deck_edge` | 半宽水线图或纵剖面图里没有认出甲板边线 |
 | `station_without_section` | 列出哪几个站号拼不出剖面（取不到甲板边线的半宽或高度） |
+| `ring_without_section` | 站号自己都拼得出剖面，可是站号之间、或最后一站到首端之间有位置拼不出（图线抖动得厉害、首柱头认错了时会这样）：说清是哪一段，位置逐个列在 `rings_without_section` |
+| `drawing_unreadable` | 图读不进来：不是 DXF、截断了，或者 DWG 转不出 DXF（带着转换器说的话） |
+| `ring_without_section` | 站号自己都拼得出剖面，可是站号之间、或最后一站到首端之间有位置拼不出（图线抖动得厉害、首柱头认错了时会这样）：说清是哪一段，位置逐个列在 `rings_without_section` |
+| `drawing_unreadable` | 图读不进来：不是 DXF、截断了，或者 DWG 转不出 DXF（带着转换器说的话） |
 | `mesh_failed` | 搭网格时出错，后面是异常的类型和原话（例如端盖剖分不了、面的方向不一致） |
 
 `assumptions` 里逐条写着搭的时候用了哪些假设（例如梁拱的分布、首端收成一点）。
@@ -83,6 +87,10 @@ python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> [--opts '<JS
 | `stern` | true | 补船尾上部外飘 |
 | `camber` | "law" | "const" 每个剖面的梁拱一样大；"law" 梁拱曲线全船同一条、剖面越窄梁拱越小。纵剖面图里画了甲板中线时以图为准，这个开关只在没画时起作用；没画时**这是假设**，回执的 `assumptions` 里有 |
 | `fair_mm` | 不开 | 纵向光顺：任何一点离光顺前的位置都不超过这么多毫米（硬限） |
+
+`--opts` 要写成一个 JSON 对象；不是 JSON、或者不是对象（列表、单个值）是命令行参数写错（退出码 2）。没有的开关原样记在回执的 `opts` 里，算法不用它。
+
+`--opts` 要写成一个 JSON 对象；不是 JSON、或者不是对象（列表、单个值）是命令行参数写错（退出码 2）。没有的开关原样记在回执的 `opts` 里，算法不用它。
 
 ### 平底与船侧之间怎么画（舭部）
 

@@ -172,11 +172,11 @@ def build(a):
                 L.append(f"- **{G.CLASS_NAME[cls]}**：门禁项全过。")
                 continue
             L.append(f"- **{G.CLASS_NAME[cls]}**：{len(failed[cls])} 项没过——")
-            L += [f"  - {G.ITEM_NAME.get(x['name'], x['name'])}（`{x['name']}`）：实测 {cell(x.get('actual'))}；门槛 {limit_of(x)}。"
+            L += [f"  - {G.ITEM_NAME.get(x['name'], x['name'])}（`{x['name']}`）：实测 {G.shown(x.get('actual'), base=cell)}；门槛 {limit_of(x)}。"
                   for x in failed[cls]]
         rep = (g or {}).get("report") or {}
         if rep:
-            L.append("- 只报不卡的数字：" + "；".join(f"{REPORT.get(k, k)} {cell(v)}" for k, v in rep.items()) + "。")
+            L.append("- 只报不卡的数字：" + "；".join(f"{REPORT.get(k, k)} {G.shown(v, base=cell)}" for k, v in rep.items()) + "。")
     else:
         L.append("- 没有定级结果：这一节只列各条回执里的弱项和假设。")
     if hull:

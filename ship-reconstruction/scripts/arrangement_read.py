@@ -27,6 +27,8 @@ import sys
 import traceback
 from pathlib import Path
 
+from ezdxf import DXFError
+
 SKILL = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SKILL / "scripts"))
 from arrangement import CLASSES, EXIT, check_plan, check_views, dump, version                      # noqa: E402
@@ -159,7 +161,7 @@ def main():
     try:
         status, rec = run(drawing, a.name, out, hull, plan, a.bulkhead_thickness)
     except Exception as exc:
-        status = "blocked" if isinstance(exc, (ValueError, FileNotFoundError)) else "failed"
+        status = "blocked" if isinstance(exc, (ValueError, OSError, DXFError)) else "failed"    # 文件读不了、图读不进来是阻塞；其余是程序失败
         rec.update(status=status, error=dict(type=type(exc).__name__, message=str(exc), traceback=traceback.format_exc()))
         out.mkdir(parents=True, exist_ok=True)
         (out / "error.log").write_text(rec["error"]["traceback"], encoding="utf-8")

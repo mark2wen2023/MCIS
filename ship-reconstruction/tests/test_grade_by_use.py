@@ -327,6 +327,11 @@ class WithAssembly(Base):
         self.assertEqual(items["thickness_from_drawing"]["actual"], dict(count=1, ids=["DECK1"]))
         self.assertEqual(items["structural_members_all_built"]["actual"], dict(count=1, ids=["BH9"]))
         self.assertEqual(items["structural_members_cross_checked"]["actual"], dict(ok=3, total=4, unchecked=["FR1"]))
+        page = (out / "grading.md").read_text(encoding="utf-8")                # T09（F-1）：带清单的实测值写成人话，定级表里不再印 JSON
+        self.assertNotIn('{"', page)
+        self.assertIn("| 1 个：BH1 |", page)
+        self.assertIn("| 2/4：DECK1、BH1 |", page)
+        self.assertIn("| 3/4：FR1 |", page)
 
     def test_a_hull_that_is_scientific_does_not_lift_an_assembly_that_is_not(self):
         hull = hull_run(self.root)
@@ -493,6 +498,24 @@ class EndToEnd(Fixtures, Base):
         self.assertEqual(items["thickness_from_drawing"]["actual"], "没有假设的板厚")
         index = load(self.root / "assembly" / "assembly-index.json")
         self.assertEqual(len(load(out / "assumptions.json")["assembly"]["components"]), len(index))
+
+
+class ShownValueTests(unittest.TestCase):
+    """T09（F-1）：带构件编号清单的实测值，在定级表、交付说明里写成人话；结构化的原值仍在 grading.json 里。"""
+
+    def test_id_lists_are_written_in_words(self):
+        twenty = [f"C{i:02d}" for i in range(20)]
+        self.assertEqual(G.shown(dict(count=67, ids=twenty)), "67 个：C00、C01、C02、C03、C04 等（前 20 个见 grading.json）")
+        self.assertEqual(G.shown(dict(count=2, ids=["A", "B"])), "2 个：A、B")
+        self.assertEqual(G.shown(dict(count=0, ids=[])), "0 个")
+        self.assertEqual(G.shown(dict(ok=8, total=140, not_traced=twenty)), "8/140：C00、C01、C02、C03、C04 等（不是来自图纸的共 132 个，前 20 个见 grading.json）")
+        self.assertEqual(G.shown(dict(ok=2, total=4, not_traced=["DECK1", "BH1"])), "2/4：DECK1、BH1")
+        self.assertEqual(G.shown(dict(ok=140, total=140, unchecked=[])), "140/140")
+        self.assertEqual(G.shown(dict(线数=74, **{"最远不到20毫米的线": 73, "全部线里最远毫米": 29.8})), "线数 74，最远不到20毫米的线 73，全部线里最远毫米 29.8")
+        self.assertEqual((G.shown([]), G.shown(["a", "b"])), ("没有", "a、b"))
+        self.assertEqual((G.shown(None), G.shown(0.42), G.shown("全部")), ("—", "0.42", "全部"))
+        self.assertEqual(G.shown(dict(ok=1, total=2, unchecked=["X"]), base=lambda v: "是" if v else "否"), "1/2：X")   # base 只管单个值
+        self.assertEqual(G.shown(dict(a=dict(b=1))), '{"a": {"b": 1}}')           # 嵌套的字典原样按 JSON
 
 
 if __name__ == "__main__":

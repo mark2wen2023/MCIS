@@ -219,7 +219,7 @@ RC2 使用行主序 4×4 矩阵。单位换算由单位声明单独描述。单�
 
 每条路径跑完都先做这三件事，再读别的输出、再往下走：
 
-1. **读回执。** 先读 `receipt.json` 的 `status`、`weak`、`assumptions`、`blocked`（哪个入口写哪个文件、有哪些状态，见上面“原证据链的几个入口是什么关系”）。`complete` 才是没有写明的弱项；`partial`（10）里 `weak` 的每一项都是限制，不能写成“已核实”；`blocked`（4）读原因，不绕过、不换参数硬凑；`needs_confirmation`（4，原证据链的自动路径）是没有成果、要人审核，读 `review-needed.json`；`failed`（1）读 `error.log`，保存现场。
+1. **读回执。** 先读 `receipt.json` 的 `status`、`weak`、`assumptions`、`blocked`（哪个入口写哪个文件、有哪些状态，见上面“原证据链的几个入口是什么关系”）。`complete` 才是没有写明的弱项；`partial`（10）里 `weak` 的每一项都是限制，不能写成“已核实”；`blocked`（4）读原因（图读不进来——不是 DXF、截断了、DWG 转不出——也是阻塞），不绕过、不换参数硬凑；输入的路径不存在、`--oda` 给的转换器不存在、`--opts` 不是 JSON 对象是参数写错（2），照提示改命令；`needs_confirmation`（4，原证据链的自动路径）是没有成果、要人审核，读 `review-needed.json`；`failed`（1）只留给程序自己出错：读 `error.log`，保存现场。
 2. **对范围。** 出来的东西是不是要做的事：整船船壳、候选布置表、局部片体、研究级装配。拿局部片体当整船、拿候选当模型，是最常见的两类错报。
 3. **数字从文件里读回来**（`quality.json`、`assembly-report.json`、GLB），不从日志里抄，不用“测试通过多少项”代替“模型有多准”。
 

@@ -67,3 +67,14 @@
 | 回执 | 回执里的 weak、assumptions 没人读，partial 被当成 complete 报上去 | 每条路径的说明都写“先读 receipt.json 的 status、weak、assumptions” |
 | 说明里的入口对应 | 工具说明把安装后的 `ship-reconstruction reconstruct` 写成了对应 `scripts/reconstruct.py`，实际是 `research_workflow.py`；回执文件名、状态在各节里对不齐，带审核记录时有一步式和分步两种走法却没说它们的关系。后来新加的“回执文件与状态”表又把 `arrangement_find.py` 写成写 `receipt.json`（它其实把 JSON 打到标准输出）：写的人凭印象填的 | 对照 `entrypoint.py` 和各入口的代码改正；加“回执文件与状态”表和“原证据链的几个入口是什么关系”一节。回执表里每个入口写哪个文件、有哪些状态名，逐个对代码核过再写 | 试运行第一轮的两份答卷都在这几处绕了弯（各 10 条上下“拿不准”）；回执表的那处错是写的人自己核对代码时发现的，第二轮三个只读说明的受试者都没发现 |
 | 来源不明的船壳 | 没有坐标契约的 `hull.glb` 交给装配工具，报成程序失败，原因只有 `KeyError: 'coordinates'` | 当成输入的问题报阻塞，写明缺什么、怎么办 | `tests/test_arrangement.py` 里没有坐标契约的船壳 |
+
+### 异常输入（T09：把坏文件、错布置表逐条喂给装好的包）
+
+| 环节 | 实际观察到的失败 | 改成什么 | 测试 |
+|---|---|---|---|
+| 给评审人的输出 | 定级表、交付说明里带构件编号清单的实测值印成一段 JSON（`{"count": 67, "ids": […]}`），评审人读不了 | 写成人话：“67 个：A、B、C 等（前 20 个见 grading.json）”；结构化的原值仍在 `grading.json` | `tests/test_grade_by_use.py` 的 `ShownValueTests`、`tests/test_delivery_note.py` |
+| 入口的参数 | 判图种给一个不存在的路径、船壳的 `--opts` 不是 JSON、`--oda` 指向不存在的文件：打出崩溃栈，退出码 1 | 当成参数写错：说清是哪一项，退出码 2，不建输出目录 | `tests/test_route_drawings.py`、`tests/test_lines_plan.py` |
+| 读不了的图 | 不是 DXF、截断了、随机字节的文件，在船壳、判图种、读布置图里报成“程序失败”（退出码 1，盘上留崩溃栈）；DWG 转不出 DXF 也是 | 一律报阻塞（退出码 4），原因写进回执（`drawing_unreadable`，带着转换器说的话）；退出码 1 只留给程序自己出错 | `tests/test_lines_plan.py`、`tests/test_route_drawings.py`、`tests/test_arrangement_read.py` |
+| 站号之间拼不出剖面 | 图线抖动得厉害的合成图：站号自己都拼得出剖面，最后一站到首端之间都拼不出，搭网格时以 `TypeError: 'NoneType' object is not iterable` 失败 | 搭网格以前先查有没有拼不出的圈，有就报阻塞，说清是哪一段（`ring_without_section`） | `tests/test_lines_plan.py` |
+| 布置表的错 | 横舱壁放在船外（x = 500 米）或板厚是负数：报一句不相干的“x 要写成 2 个数的列表” | 板厚不大于零当面说（阻塞）；放在船外的构件搭不出来、点名列出，别的照搭（退出码 10） | `tests/test_arrangement.py` |
+| 回执里的弱项 | 句柄在图上找不到的构件只有一个个数（“没核上 1”），要翻索引才知道是哪个 | 弱项里列出构件编号（最多 20 个） | `tests/test_arrangement.py` |

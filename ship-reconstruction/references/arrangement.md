@@ -118,9 +118,11 @@ python scripts/arrangement.py <hull.glb> --plan <布置表.json> --out <新目�
 | 4 | blocked | 船壳或布置表读不了、布置表不合法；原因在 `error`，现场在 `error.log` |
 | 1 | failed | 程序自己出错；`error` 和 `error.log` 里有现场 |
 
-输入文件不存在、输出目录已存在、船壳不是 `.glb`，是命令行参数错误（退出码 2，不出回执）。
+输入文件不存在、输出目录已存在、船壳不是 `.glb`，是命令行参数错误（退出码 2，不出回执）。板厚要大于零：写成零或负数是布置表不合法（退出码 4），原因里说出是哪个构件的哪一项。
 
 `weak` 里可能出现的项：`frames_assumed`、`frames_partial`、`frames_traced_unchecked`、`frames_handles_not_found`、`frames_text_mismatch`（肋位表的来源没有核上，按肋位定位的构件位置跟着算不准）、`hull_not_closed`、`components_not_all_traced`、`components_withheld`、`components_not_built`、`unresolved_notes`、`components_geometry_mismatch`（有构件互核不过）、`note_target_plain_word`（有构件是被说明里同名的普通词对上的，要核对）。
+
+`components_not_all_traced`、`components_not_built` 里列着没核上、没搭出来的构件编号（最多 20 个，整份在 `assembly-index.json` 里）。没搭出来的构件为什么搭不出来，见索引里它的 `geometry_note`；它没有形状，互核记成 `not_checked`。
 
 ## 读布置图：图纸 → 候选布置表
 

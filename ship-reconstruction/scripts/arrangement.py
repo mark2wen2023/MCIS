@@ -131,6 +131,13 @@ def _num(v, what):
     return float(v)
 
 
+def _positive(v, what):
+    t = _num(v, what)
+    if not t > 0:
+        raise ValueError(f"{what} 要大于零")
+    return t
+
+
 def _span(g, key, frames, what, open_ended=False):
     """geometry 里的一个范围 [起, 止]；open_ended 时两头都可以是 null（这一头到船壳）。"""
     if g.get(key) is None:
@@ -178,7 +185,7 @@ def build_component(c, hull, frames):
             if not isinstance(o, list) or len(o) != 2:
                 raise ValueError(f"{w}.openings：每个开口写成 [[x 起, x 止], [y 起, y 止]]")
             openings.append([_vec(o[0], frames, f"{w}.openings 的 x", 2), _vec(o[1], frames, f"{w}.openings 的 y", 2)])
-        return B.plate(hull, x0, x1, _num(g.get("thickness"), f"{w}.thickness"), None if cls == "deck" else _pos(g["z"], frames, f"{w}.z"),
+        return B.plate(hull, x0, x1, _positive(g.get("thickness"), f"{w}.thickness"), None if cls == "deck" else _pos(g["z"], frames, f"{w}.z"),
                        openings=openings, inset=0.01 if g.get("inset") is None else _num(g.get("inset"), f"{w}.inset"),
                        edge_slope=0.8 if g.get("edge_slope") is None else _num(g.get("edge_slope"), f"{w}.edge_slope"))
     if cls == "bulkhead":
@@ -188,11 +195,11 @@ def build_component(c, hull, frames):
             if g.get("x") is None and g.get("frame") is None:
                 raise ValueError(f"{w}：横舱壁要给位置 x 或 frame")
             pos = _pos({"frame": g["frame"]} if g.get("x") is None else g["x"], frames, f"{w}.x")
-            return B.bulkhead(hull, 0, pos, _num(g.get("thickness"), f"{w}.thickness"), z, _span(g, "y", frames, w, True))
+            return B.bulkhead(hull, 0, pos, _positive(g.get("thickness"), f"{w}.thickness"), z, _span(g, "y", frames, w, True))
         if axis in ("y", 1):
             if g.get("y") is None or g.get("x") is None:
                 raise ValueError(f"{w}：纵舱壁要给位置 y 和 x 范围")
-            return B.bulkhead(hull, 1, _pos(g["y"], frames, f"{w}.y"), _num(g.get("thickness"), f"{w}.thickness"), z, _span(g, "x", frames, w, True))
+            return B.bulkhead(hull, 1, _pos(g["y"], frames, f"{w}.y"), _positive(g.get("thickness"), f"{w}.thickness"), z, _span(g, "x", frames, w, True))
         raise ValueError(f"{w}.axis 只能是 x（横舱壁）或 y（纵舱壁）")
     if cls == "frame":
         axis = g.get("axis", "x")
@@ -203,7 +210,7 @@ def build_component(c, hull, frames):
         if g.get(name) is None and not (key == 0 and g.get("frame") is not None):
             raise ValueError(f"{w}：加强筋要给位置 {name}" + ("（或 frame）" if key == 0 else ""))
         pos = _pos({"frame": g["frame"]} if g.get(name) is None else g[name], frames, f"{w}.{name}")
-        return B.stiffener(hull, key, pos, _num(g.get("breadth"), f"{w}.breadth"), _num(g.get("thickness"), f"{w}.thickness"),
+        return B.stiffener(hull, key, pos, _num(g.get("breadth"), f"{w}.breadth"), _positive(g.get("thickness"), f"{w}.thickness"),
                            None if g.get(ukey) is None else _pair(g[ukey], frames, f"{w} 的 {ukey}", f"{w} 的 {ukey}"),
                            None if g.get(vkey) is None else _pair(g[vkey], frames, f"{w} 的 {vkey}", f"{w} 的 {vkey}"))
     if cls == "coaming":
@@ -216,7 +223,7 @@ def build_component(c, hull, frames):
             raise ValueError(f"{w}.z 要写 [底, 顶]")
         follow = z[0] == "deck"
         return B.coaming(outline, None if follow else _pos(z[0], frames, f"{w}.z"), _pos(z[1], frames, f"{w}.z"),
-                         _num(g.get("thickness"), f"{w}.thickness"), hull.top_z if follow else None)
+                         _positive(g.get("thickness"), f"{w}.thickness"), hull.top_z if follow else None)
     if cls == "prism":
         if g.get("outline_xy") is not None and g.get("hull_sides") is None:
             if not isinstance(g["outline_xy"], list):
@@ -362,6 +369,9 @@ def geometry_checks(plan, rows, meshes, views, drawings, frames, hull, tol, over
         row["geometry_check"] = None
         if not isinstance(src, dict) or src.get("assumed") is not None or (src.get("view") is None and not src.get("views")):
             continue
+        if meshes.get(row["id"]) is None and c["class"] != "compartment":    # 没搭出来的构件没有形状可核（舱室按范围核）
+            row["geometry_check"] = dict(status="not_checked", note="构件没搭出来，没有形状可核")
+            continue
         by_drawing = {src["drawing"]: [e["handle"] for e in row["source"]["entities"] if e["found"]]}
         for m in row["source"].get("more", []):
             by_drawing.setdefault(m["drawing"], []).extend(e["handle"] for e in m["entities"] if e["found"])
@@ -497,16 +507,22 @@ def run(hull_path, plan_path, out, drawing_pairs, geometry_tol=0.15, overlap=0.6
         weak.append(f"frames_{rec['frames']['source']['status']}: 肋位表的来源没有核上（{rec['frames']['source']['status_name']}），按肋位定位的构件位置跟着算不准")
     if not hull.closed:
         weak.append("hull_not_closed: 船壳网格不闭合（或不是一整块），板的轮廓和剖面可能不对")
+    def named(ids):                                 # 弱项里列出构件编号：最多 20 个，其余的在 assembly-index.json 里逐个有
+        return "、".join(ids[:20]) + (f" 等 {len(ids)} 个" if len(ids) > 20 else "")
+
     if totals["traced"] != totals["total"]:
+        lost = [r["id"] for r in rows if BUCKET.get(r["source"]["status"], "unverified") == "unverified"]
         weak.append(f"components_not_all_traced: {totals['total'] - totals['traced']} 个构件不是“来自图纸且句柄核对无误”"
-                    f"（部分假设 {totals['partial']}，假设 {totals['assumed']}，没核上 {totals['unverified']}）")
+                    f"（部分假设 {totals['partial']}，假设 {totals['assumed']}，没核上 {totals['unverified']}）"
+                    + (f"；没核上的是 {named(lost)}" if lost else ""))
     if totals["withheld"]:
         weak.append(f"components_withheld: {totals['withheld']} 个构件被否定、待定、拆除、备选的安装文字拦住，没有装")
     plain = sorted({i for r in rows for w in r["withheld_by"] for i in w.get("plain_word_targets", [])})
     if plain:
         weak.append(f"note_target_plain_word: {plain} 的 id 是个普通的英文词，说明里的同一个词对上了它——核对它是不是真的被说到了（表里写明 targets，或者 id 带上编号）")
     if totals["not_built"]:
-        weak.append(f"components_not_built: {totals['not_built']} 个构件在这条船壳上搭不出来")
+        weak.append(f"components_not_built: {totals['not_built']} 个构件在这条船壳上搭不出来：{named([r['id'] for r in rows if not r['built']])}"
+                    "（各自为什么搭不出来见 assembly-index.json 的 geometry_note）")
     if unresolved:
         weak.append(f"unresolved_notes: {len(unresolved)} 条否定、待定、拆除、备选的安装文字说不到具体构件")
     if mismatched:

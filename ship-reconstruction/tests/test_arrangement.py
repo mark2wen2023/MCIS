@@ -562,7 +562,8 @@ class CliTests(Fixtures, unittest.TestCase):
         code, line, rec = run_cli(self.dir / "hull.glb", plan, self.dir / "out_unchecked")
         self.assertEqual(code, 10)
         self.assertEqual(rec["summary"]["totals"]["unverified"], 9)
-        self.assertIn("components_not_all_traced: 9 个构件不是“来自图纸且句柄核对无误”（部分假设 0，假设 0，没核上 9）", rec["weak"])
+        self.assertTrue(any(w.startswith("components_not_all_traced: 9 个构件不是“来自图纸且句柄核对无误”（部分假设 0，假设 0，没核上 9）") for w in rec["weak"]), rec["weak"])
+        self.assertIn("没核上 9）；没核上的是 DECK1、TANKTOP1、BH1、COM1、HOUSE1、WINCH1、PIPE1、FR30、HOLD1", " ".join(rec["weak"]))
 
     def test_a_hull_without_coordinate_contract_is_blocked_with_a_reason(self):
         """来源不明的船壳 GLB（没有坐标契约）：是输入的问题，报阻塞并说清缺什么、怎么办，不报成程序失败。"""
@@ -623,6 +624,57 @@ class CliTests(Fixtures, unittest.TestCase):
         self.assertEqual((code, rec["status"], rec["error"]["type"]), (1, "failed", "RuntimeError"))
         self.assertIn("模拟程序出错", (self.dir / "out_failed" / "error.log").read_text(encoding="utf-8"))
         self.assertFalse((self.dir / "out_failed" / "assembly.glb").exists())
+
+    def test_thickness_that_is_not_positive_is_said_plainly(self):
+        """T09：板厚是负数或零，当面说“板厚要大于零”；以前到后面才以一句不相干的“x 要写成 2 个数的列表”报出来。"""
+        for k, bad in enumerate((-0.006, 0.0)):
+            plan = json.loads(json.dumps(complete_plan(self.h)))
+            plan["components"][1]["geometry"]["thickness"] = bad
+            path = self.dir / f"plan_thickness_{k}.json"
+            write_json(path, plan)
+            code, line, rec = run_cli(self.dir / "hull.glb", path, self.dir / f"out_thickness_{k}", [f"GA={self.dir / 'ga.dxf'}"])
+            self.assertEqual((code, rec["status"]), (4, "blocked"))
+            self.assertIn("TANKTOP1 的 geometry.thickness 要大于零", rec["error"]["message"])
+            self.assertFalse((self.dir / f"out_thickness_{k}" / "assembly.glb").exists())
+
+    def test_a_component_outside_the_hull_is_not_built_and_said_by_name(self):
+        """T09：构件放在船壳范围以外：这一个搭不出来，别的照搭；回执的弱项和索引里都点名说清，不报成程序出错。"""
+        plan = json.loads(json.dumps(complete_plan(self.h)))
+        plan["views"] = {"profile": dict(drawing="GA", origin=[0.0, 0.0], units_per_m=100.0, axes="xz")}
+        plan["components"][2]["geometry"] = dict(x=500.0, thickness=0.006, z=[0.0, None])          # BH1：从按肋位改成放在 x = 500 米
+        plan["components"][2]["source"]["view"] = "profile"                                      # 它带着要互核的图元
+        path = self.dir / "plan_outside.json"
+        write_json(path, plan)
+        code, line, rec = run_cli(self.dir / "hull.glb", path, self.dir / "out_outside", [f"GA={self.dir / 'ga.dxf'}"])
+        self.assertEqual((code, rec["status"]), (10, "partial"))
+        self.assertTrue(any(w.startswith("components_not_built: 1 个构件在这条船壳上搭不出来：BH1") for w in rec["weak"]), rec["weak"])
+        rows = json.loads((self.dir / "out_outside" / "assembly-index.json").read_text(encoding="utf-8"))
+        row = next(r for r in rows if r["id"] == "BH1")
+        self.assertEqual((row["built"], row["geometry_check"]["status"]), (False, "not_checked"))
+        self.assertTrue(row["geometry_note"])
+        self.assertTrue((self.dir / "out_outside" / "assembly.glb").is_file())
+
+    def test_the_weak_entry_names_the_components_whose_handles_were_not_found(self):
+        """T09：布置表里的句柄在图上找不到：那个构件记成“句柄在图上找不到”、不算来自图纸，弱项里点名（以前只有个数）。"""
+        plan = json.loads(json.dumps(complete_plan(self.h)))
+        plan["components"][0]["source"]["handles"] = ["DEAD"]
+        path = self.dir / "plan_lost_handle.json"
+        write_json(path, plan)
+        code, line, rec = run_cli(self.dir / "hull.glb", path, self.dir / "out_lost", [f"GA={self.dir / 'ga.dxf'}"])
+        self.assertEqual((code, rec["status"]), (10, "partial"))
+        entry = next(w for w in rec["weak"] if w.startswith("components_not_all_traced"))
+        self.assertTrue(entry.endswith("没核上 1）；没核上的是 DECK1"), entry)
+
+    def test_an_unreadable_drawing_blocks_with_its_name(self):
+        """T09：布置表引用的图纸读不进来（截断的 DXF）：报阻塞、说出是哪张图，不报成程序失败。"""
+        whole = (self.dir / "ga.dxf").read_bytes()
+        (self.dir / "cut.dxf").write_bytes(whole[: len(whole) // 2])
+        write_json(self.dir / "plan_cut.json", complete_plan(self.h))
+        code, line, rec = run_cli(self.dir / "hull.glb", self.dir / "plan_cut.json", self.dir / "out_cut", [f"GA={self.dir / 'cut.dxf'}"])
+        self.assertEqual((code, rec["status"]), (4, "blocked"))
+        self.assertTrue(rec["error"]["message"].startswith("GA"), rec["error"]["message"])
+        self.assertIn("DXF 读不了", rec["error"]["message"])
+        self.assertFalse((self.dir / "out_cut" / "assembly.glb").exists())
 
     def test_two_runs_are_byte_identical(self):
         good = self.dir / "plan_complete.json"

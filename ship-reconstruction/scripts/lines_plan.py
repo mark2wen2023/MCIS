@@ -17,7 +17,8 @@
 --bigfont：有的 DWG→DXF 转换器把大字体（SHX 中文大字体）的字原样写成转义 \\M+nXXXX（XXXX 是这个字在大字体里的编码），
   不解开的话带中文的行表头、组表头认不出来。不给这个参数时按 gb18030、big5、cp932、cp949 依次试，取第一个能全部解开的，结果记在 receipt.json。
 
-退出码：0 完成；10 部分（模型已出，但有写明的假设或证据偏弱）；4 阻塞（没有模型，原因在 receipt.json）；1 失败（异常）。
+退出码：0 完成；10 部分（模型已出，但有写明的假设或证据偏弱）；4 阻塞（没有模型，原因在 receipt.json；图读不了——不是 DXF、截断了、DWG 转不出——也是阻塞）；
+        1 失败（程序自己出错）。
 研究用途：所有输出的 engineering_approved、formal_calculation_authorized 都是 false。
 
 --opts 是搭法的开关（JSON）：
@@ -40,6 +41,7 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
+from ezdxf import DXFError
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cad_input import convert                                   # noqa: E402
@@ -47,7 +49,7 @@ from coordinate_contract import contract, export_mesh           # noqa: E402
 from core.drawing_parser import fingerprint                     # noqa: E402
 from geometry import hydro, quality                             # noqa: E402
 from linesplan.dxfio import Drawing                             # noqa: E402
-from linesplan.hull import COARSE_REL, Model, build                         # noqa: E402
+from linesplan.hull import COARSE_REL, Model, SectionGap, build          # noqa: E402
 from linesplan.lines import analyze, provisional_units, strength, strong, unit_evidence   # noqa: E402
 from linesplan.metrics import MeshAccess, table_check           # noqa: E402
 from linesplan.report import ModelAccess, drawing_lines, dump, measure   # noqa: E402
@@ -73,9 +75,13 @@ def run(src, out, opts, dx, oda, bigfont=None):
         rec.update(blocked=list(blocked), assumptions=[n for n in extra.pop("notes", [])], **extra)
         return "blocked", rec, dict(blocked=list(blocked), **extra)
 
-    dxf, adapter = convert(src, out, oda)
+    try:
+        dxf, adapter = convert(src, out, oda)
+        d = Drawing(dxf, bigfont=bigfont)
+    except (OSError, ValueError, DXFError) as exc:   # 图读不了（不是 DXF、截断了、DWG 转不出）：是输入的问题，写明原因、不出模型，不算程序失败
+        blocked.append(f"drawing_unreadable: {src.name} 读不了（{exc}）")
+        return stop()
     rec["dxf"] = dict(sha256=fingerprint(dxf), conversion=adapter)
-    d = Drawing(dxf, bigfont=bigfont)
     rec["text_encoding"] = d.text_encoding
     tabs = find_tables(d)
     rec["tables_found"] = len(tabs)
@@ -110,6 +116,9 @@ def run(src, out, opts, dx, oda, bigfont=None):
         return stop(table_summary=ot.summary(), notes=lp.notes, stations_without_section=gaps)
     try:
         res = build(M, dx=dx)
+    except SectionGap as exc:                        # 站号之间、最后一站到首端之间有位置拼不出剖面：是图的问题，写明在哪一段
+        blocked.append(exc.message())
+        return stop(table_summary=ot.summary(), notes=lp.notes + M.notes, rings_without_section=[round(x, 4) for x in exc.xs])
     except Exception as exc:                         # 搭网格失败：留下原因和现场，不让它以一句异常退出
         rec.update(error=dict(type=type(exc).__name__, message=str(exc), traceback=traceback.format_exc()),
                    blocked=list(blocked) + [f"mesh_failed: 搭网格时出错（{type(exc).__name__}）：{exc}"], assumptions=list(lp.notes + M.notes))
@@ -208,11 +217,19 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("drawing", type=Path)
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--opts", default=None, help="搭法的开关（JSON）；不给就用默认")
+    p.add_argument("--opts", default=None, help="搭法的开关（JSON 对象）；不给就用默认")
     p.add_argument("--dx", type=float, default=0.1, help="沿船长方向的圈间距（米）")
     p.add_argument("--oda", help="DWG 转换器（ODA File Converter 可执行文件）；不给就用本机 dwg2dxf")
     p.add_argument("--bigfont", help="图上大字体转义文字（\\M+nXXXX）用的编码，例如 gb18030、big5；不给就按 gb18030、big5、cp932、cp949 依次试")
     a = p.parse_args()
+    if a.oda and not Path(a.oda).expanduser().is_file():
+        p.error(f"--oda 给的转换器不存在：{a.oda}")
+    try:
+        given = json.loads(a.opts or "{}")
+    except ValueError as exc:
+        p.error(f"--opts 要写成一个 JSON 对象（{{\"开关\": 值}}）：{exc}")
+    if not isinstance(given, dict):
+        p.error("--opts 要写成一个 JSON 对象（{\"开关\": 值}），不是列表或单个值")
     try:
         src = a.drawing.resolve(strict=True)
         out = a.out.resolve()
@@ -223,7 +240,7 @@ def main():
         out.mkdir(parents=True)
     except (OSError, ValueError) as exc:
         p.error(str(exc))
-    opts = dict(DEFAULT_OPTS, **json.loads(a.opts or "{}"))
+    opts = dict(DEFAULT_OPTS, **given)
     rec = dict(schema="lines-plan/1", engineering_approved=False, formal_calculation_authorized=False, opts=opts)
     try:
         status, rec, extra = run(src, out, opts, a.dx, a.oda, a.bigfont)

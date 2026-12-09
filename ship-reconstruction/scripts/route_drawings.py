@@ -29,6 +29,8 @@ import traceback
 from collections import Counter
 from pathlib import Path
 
+from ezdxf import DXFError
+
 SKILL = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SKILL / "scripts"))
 from arrangelib import extract                                              # noqa: E402
@@ -199,7 +201,13 @@ def run(source, out, task, oda=None):
             weak.append(f"drawing_unreadable: {src.name} 读不了（{exc}）")
             rows.append(dict(file=src.name, sha256=sha, kind="unreadable", kind_name="读不了", why=str(exc)))
             continue
-        rows.append(dict(file=src.name, sha256=sha, dxf_sha256=fingerprint(dxf), **look(dxf, src.stem)))
+        try:
+            found = look(dxf, src.stem)
+        except (OSError, ValueError, DXFError) as exc:     # DXF 读不进来（不是 DXF、截断了、是随机字节）：和转不出 DXF 一样记成读不了
+            weak.append(f"drawing_unreadable: {src.name} 读不了（{exc}）")
+            rows.append(dict(file=src.name, sha256=sha, dxf_sha256=fingerprint(dxf), kind="unreadable", kind_name="读不了", why=str(exc)))
+            continue
+        rows.append(dict(file=src.name, sha256=sha, dxf_sha256=fingerprint(dxf), **found))
     kinds = [(r["file"], r["kind"]) for r in rows]
     for name, kind in kinds:
         if kind == "unreadable":
@@ -221,8 +229,13 @@ def main(argv=None):
     p.add_argument("--task", choices=("classify", "hull", "arrangement", "local"), default="classify")
     p.add_argument("--oda", help="本机 ODAFileConverter 可执行路径（DWG 要转换时用）")
     a = p.parse_args(argv)
+    if a.oda and not Path(a.oda).expanduser().is_file():
+        p.error(f"--oda 给的转换器不存在：{a.oda}")
     out = a.out.resolve()
-    src = a.drawings.resolve(strict=True)
+    try:
+        src = a.drawings.resolve(strict=True)
+    except OSError as exc:
+        p.error(f"输入的图纸或目录不存在：{exc}")
     if out.is_relative_to(src) or src.is_relative_to(out):
         p.error("输入与输出目录须分离")
     try:

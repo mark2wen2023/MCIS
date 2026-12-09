@@ -511,6 +511,17 @@ class CliTests(unittest.TestCase):
             code, rec, err = self.run_cli(*args)
             self.assertEqual(code, 2, err)
 
+    def test_an_unreadable_drawing_is_blocked(self):
+        """T09：读不进来的 DXF（不是 DXF、截断了）报阻塞（退出码 4），和说明里写的一样；以前报成程序失败。"""
+        (self.dir / "text.dxf").write_text("这不是图纸\n" * 20, encoding="utf-8")
+        whole = (self.dir / "ga.dxf").read_bytes()
+        (self.dir / "cut.dxf").write_bytes(whole[: len(whole) // 2])
+        for k, name in enumerate(("text.dxf", "cut.dxf")):
+            code, rec, err = self.run_cli(self.dir / name, "--out", self.dir / f"o{k}", "--name", "x", "--hull", self.dir / "hull.glb")
+            self.assertEqual((code, rec["status"]), (4, "blocked"), err)
+            self.assertIn("error", rec)
+            self.assertFalse((self.dir / f"o{k}" / "plan.json").exists())
+
     def test_bad_base_plan_blocks(self):
         (self.dir / "bad.json").write_text("{}", encoding="utf-8")
         code, rec, err = self.run_cli(self.dir / "ga.dxf", "--out", self.dir / "out", "--hull", self.dir / "hull.glb", "--plan", self.dir / "bad.json")

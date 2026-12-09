@@ -343,6 +343,31 @@ def cell(v):
     return json.dumps(v, ensure_ascii=False) if isinstance(v, (dict, list)) else "—" if v is None else str(v)
 
 
+SHOWN = 5                     # 表里带构件编号的实测值最多列几个编号；整份清单在 grading.json 里
+LIST_NAME = dict(not_traced="不是来自图纸的", unchecked="没互核过的")
+
+
+def shown(v, base=cell, ids=SHOWN):
+    """一个实测值写成给人看的一句话（定级表、交付说明里用；结构化的原值仍在 grading.json 里）。
+    带构件编号清单的三种写法——{"count", "ids"}、{"ok", "total", "not_traced"}、{"ok", "total", "unchecked"}——写成
+    “67 个：A、B、C 等（前 20 个见 grading.json）”；别的扁平字典按“键 值”并排；空清单写“没有”；其余交给 base。"""
+    if isinstance(v, dict):
+        if {"count", "ids"} <= set(v) and isinstance(v["ids"], list):
+            more = v["count"] > len(v["ids"])
+            return f"{v['count']} 个" + (f"：{'、'.join(map(str, v['ids'][:ids]))}{' 等' if len(v['ids']) > ids else ''}" if v["ids"] else "") \
+                + (f"（前 {len(v['ids'])} 个见 grading.json）" if more else "")
+        lists = [k for k in v if isinstance(v[k], list)]
+        if {"ok", "total"} <= set(v) and len(lists) == 1:
+            xs, miss = v[lists[0]], v["total"] - v["ok"]
+            tail = f"（{LIST_NAME.get(lists[0], lists[0])}共 {miss} 个，前 {len(xs)} 个见 grading.json）" if miss > len(xs) else ""
+            return f"{v['ok']}/{v['total']}：{'、'.join(map(str, xs[:ids]))}{' 等' if len(xs) > ids else ''}{tail}" if xs else f"{v['ok']}/{v['total']}"
+        if v and all(not isinstance(x, (dict, list)) for x in v.values()):
+            return "，".join(f"{k} {base(x)}" for k, x in v.items())
+    if isinstance(v, list):
+        return "、".join(base(x) for x in v) if v else "没有"
+    return base(v)
+
+
 def md(res):
     whole = "整套" if res["assets"]["assembly"] is not None else ""
     L = ["# 按用途定级", "", f"**{whole}能交付到的一级：{res['level_name']}**", ""]
@@ -365,7 +390,7 @@ def md(res):
         if its is None:
             continue
         L += [f"## {CLASS_NAME[k]}", "", "| 项 | 过没过 | 实测 | 门槛 | 说明 |", "|---|---|---|---|---|"]
-        L += [f"| {ITEM_NAME[x['name']]}（`{x['name']}`） | {'过' if x['passed'] else '**没过**'} | {cell(x['actual'])} | {cell(x['limit'])} | {x['note']} |" for x in its]
+        L += [f"| {ITEM_NAME[x['name']]}（`{x['name']}`） | {'过' if x['passed'] else '**没过**'} | {shown(x['actual']).replace('|', '/')} | {cell(x['limit'])} | {x['note']} |" for x in its]
         L.append("")
     r = res["report"]
     L += ["## 只报不卡的数字（科学几何）", "",
