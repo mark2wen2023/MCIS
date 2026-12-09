@@ -1,6 +1,7 @@
 """说明文档本身的测试（SKILL.md、README.md、references/、packaging/ 里的说明）。守三类实际出过的缺陷：同一行加了两遍、
 表格行加在空行后面脱开了表头、相对链接指向的文件不存在。不读任何图纸。"""
 import re
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -52,6 +53,25 @@ class DocsTests(unittest.TestCase):
                 if len(t) < 2 or not set(t[1][1]) <= set("|-: "):
                     bad.append((p.relative_to(SKILL), t[0][0], t[0][1][:60]))
         self.assertEqual(bad, [], "表格行前面没有表头（多半是加在空行后面，脱开了表）")
+
+    def test_relative_links_point_to_files_that_ship_with_the_wheel(self):
+        """随轮包发的说明（SKILL.md、references/ 顶层的）里的相对链接，目标也得随轮包发——不然装好的环境里跟不到。"""
+        cfg = tomllib.loads((SKILL / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["setuptools"]
+        shipped = {p.relative_to(SKILL).as_posix() for pat in cfg["package-data"]["ship_reconstruction_skill"] for p in SKILL.glob(pat)}
+        for pkg in cfg["packages"]:
+            shipped |= {f.relative_to(SKILL).as_posix() for f in (SKILL / pkg.removeprefix("ship_reconstruction_skill")).glob("*.py")}
+        bad = []
+        for p in DOCS:
+            if p.name != "SKILL.md" and p.parent != SKILL / "references":
+                continue                                   # 只看随轮包发的
+            for m in re.finditer(r"\]\(([^)\s]+)\)", p.read_text(encoding="utf-8")):
+                t = m.group(1)
+                if t.startswith(("http://", "https://", "#", "mailto:")):
+                    continue
+                r = (p.parent / t.split("#")[0]).resolve()
+                if not r.is_relative_to(SKILL) or r.relative_to(SKILL).as_posix() not in shipped:
+                    bad.append((p.relative_to(SKILL).as_posix(), t))
+        self.assertEqual(bad, [], "说明里的相对链接指向没有随轮包发的文件")
 
     def test_relative_links_point_to_files_that_exist(self):
         bad = []

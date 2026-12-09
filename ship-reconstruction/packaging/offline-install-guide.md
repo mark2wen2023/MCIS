@@ -51,6 +51,7 @@ python3.13 install.py --venv /绝对路径/一个还不存在的目录
 - `SKILL.md`：给人和智能体的手册。开头是“先选路径：按船舶、图纸与任务”，后面是各条入口的做法。
 - `references/`：手册引用的说明（工具说明、算法选择指南、船舶专业知识、历史失败经验、反馈修正策略、各条路径的做法和已知限制、按用途分级交付、人工审核指引）。
 - `schemas/`、`templates/README.md`：原证据链请求包的格式。
+- `benchmarks/fixed-domain/`：手册里“同域曲面与跨图取证”一节链接到的说明。
 
 先读 `SKILL.md`。最常见的错是拿到一套有完整型值表的图纸，直接跑了默认的 `reconstruct`，拿到一块局部片体——要整船船壳应该走 `hull`。
 
@@ -62,7 +63,7 @@ python3.13 install.py --venv /绝对路径/一个还不存在的目录
 | `install.py` | 上面的安装程序 |
 | `dist/` | Skill 的 wheel |
 | `wheelhouse/<平台>/` | 该平台的 15 个运行依赖轮包，和锁逐个对得上 |
-| `SKILL.md`、`references/`、`schemas/`、`templates/` | 手册和说明（和轮包里的相同，不用进环境就能读） |
+| `SKILL.md`、`references/`、`schemas/`、`templates/`、`benchmarks/fixed-domain/` | 手册和说明（和轮包里的相同，不用进环境就能读） |
 | `ship-reconstruction/packaging/`、`ship-reconstruction/references/*.lock` | 安装程序、登记脚本、各平台的依赖锁（带哈希） |
 
 包里没有任何真实船舶的图纸、模型或调查资料。

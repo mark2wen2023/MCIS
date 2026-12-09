@@ -11,7 +11,7 @@
   SHA256SUMS、使用说明.md、install.py、PACKAGE.json
   dist/<轮包>
   wheelhouse/<平台>/*.whl
-  SKILL.md、references/、schemas/、templates/README.md     手册和它引用的说明（给人和智能体读；和轮包里的相同）
+  SKILL.md、references/、schemas/、templates/README.md、benchmarks/fixed-domain/*.md     手册和它引用的说明（给人和智能体读；和轮包里的相同）
   ship-reconstruction/packaging/、ship-reconstruction/references/*.lock    安装程序要用的脚本和锁
 """
 import argparse
@@ -111,6 +111,9 @@ def main(argv=None):
                 shutil.copyfile(f, out / name / f.name)
     (out / "templates").mkdir()
     shutil.copyfile(SOURCE / "templates" / "README.md", out / "templates" / "README.md")
+    (out / "benchmarks" / "fixed-domain").mkdir(parents=True)              # SKILL.md“同域曲面与跨图取证”一节链接到的说明
+    for f in sorted((SOURCE / "benchmarks" / "fixed-domain").glob("*.md")):
+        shutil.copyfile(f, out / "benchmarks" / "fixed-domain" / f.name)
     (out / "ship-reconstruction" / "packaging").mkdir(parents=True)
     (out / "ship-reconstruction" / "references").mkdir()
     for name in PACKAGING:

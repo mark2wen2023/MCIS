@@ -38,7 +38,7 @@
 
 ## 4. 带审核记录的路径（原证据链、EVID-04 严格子集）
 
-- 请求包按 `schemas/request.schema.json` 和 `templates/README.md` 准备。审批是谁、什么时候批的，由人写在 `review` 里（`reviewer`、`confirmed_at`、`confirmation_id`、`approval_sha256`）。
+- 请求包按 `schemas/request.schema.json` 准备，随包的样例是 `examples/rc1-synthetic/request.json`（源码目录里另有 `templates/README.md` 讲配置起点，不随安装包发）。审批是谁、什么时候批的，由人写在 `review` 里（`reviewer`、`confirmed_at`、`confirmation_id`、`approval_sha256`）。
 - **`seal` 只在确认内容已经审批以后运行。** 它会把整套图纸的指纹和审批指纹写进请求文件；改写以前，原来那一份另存为 `<请求文件>.before-seal-<指纹前 12 位>`——那一份就是人确认时看的，核对它和你批的是不是同一份（`seal` 的回执里记着它的文件名和指纹）。封存是完整性绑定，不是身份签名。
 - 封存以后请求包、原件或依赖变了，既有复核失效（`verify` 会报）。
 - EVID-04：`review.evidence_subset` 里 `admit` 只列批准的图元，没有列入的默认排除。派生出来的 DXF 每次写出同一串字节，它的指纹和“原图元 → 派生图元”的对照记在 `subset-index.json` 的 `sources` 里，可以逐面回查。

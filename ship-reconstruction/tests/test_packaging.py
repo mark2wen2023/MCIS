@@ -6,6 +6,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import shutil
 import stat
 import subprocess
@@ -307,6 +308,22 @@ class PackageBuilderTests(unittest.TestCase):
                      "ship-reconstruction/packaging/install_wheel.py", "ship-reconstruction/references/macos-arm64-cp313.lock"):
             self.assertTrue((pkg / name).is_file(), name)
         self.assertEqual((pkg / "install.py").read_bytes(), (SKILL / "packaging" / "offline_install.py").read_bytes())
+
+    def test_every_link_in_the_package_manuals_resolves_inside_the_package(self):
+        """包顶层是“不用进环境就能读”的手册：它里面的相对链接不能指向只有装好以后才有的文件。"""
+        wheel = self.root / "ship_reconstruction_skill-9.9rc1+test-py3-none-any.whl"
+        self.wheel(wheel, self.FILES)
+        house = self.root / "house"
+        house.mkdir()
+        with patch.object(PK, "check_wheelhouse", lambda platform, h: (SKILL / "references" / (platform + ".lock"), {})), patch("sys.stdout", io.StringIO()):
+            self.assertEqual(PK.main(["--wheel", str(wheel), "--wheelhouse", f"macos-arm64-cp313={house}", "--out", str(self.root / "pkg"), "--source-commit", "abc123"]), 0)
+        pkg = self.root / "pkg"
+        docs = [pkg / "SKILL.md", pkg / "使用说明.md", *sorted((pkg / "references").glob("*.md")), pkg / "templates" / "README.md",
+                *sorted((pkg / "benchmarks").rglob("*.md")), *sorted((pkg / "ship-reconstruction" / "packaging").glob("*.md"))]
+        bad = [(d.relative_to(pkg).as_posix(), m.group(1)) for d in docs if d.is_file() for m in re.finditer(r"\]\(([^)\s]+)\)", d.read_text(encoding="utf-8"))
+               if not m.group(1).startswith(("http://", "https://", "#", "mailto:")) and not (d.parent / m.group(1).split("#")[0]).exists()]
+        self.assertGreaterEqual(len(docs), 25)
+        self.assertEqual(bad, [], "包顶层手册里的相对链接指向包里没有的文件")
 
 
 if __name__ == "__main__":
