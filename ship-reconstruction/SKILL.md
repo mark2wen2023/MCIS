@@ -83,7 +83,7 @@ python -m unittest discover -s tests
 
 ### 布置表 → 装配（研究级，独立路径）
 
-已有封闭船壳（型线图路径出的 `hull.glb`）和一张布置表时，运行 `python scripts/arrangement.py <hull.glb> --plan <布置表.json> --out <新目录> [--drawing 图名=文件.dxf …]`，得到研究级装配（船壳加上甲板、舱壁、加强筋、舱口围板、上层建筑、设备）和逐个构件的来源索引。先读 receipt.json 的 status、weak、assumptions，再看 assembly-report.json 里每类构件“来自图纸／假设”的数字；partial（10）时只有 `traced` 的构件算完全来自图纸，`partial` 的构件来自图纸、但 `assumed_fields` 里写明的几项是假设，其余按回执写明的假设处理；被否定安装文字拦住的构件不在装配文件里，blocked（4）时读原因，failed（1）时读 error.log。布置表里有视图的坐标架（`views`）、构件写了 `source.view`、又用 `--drawing` 打开了图纸时，还会做图元的落点互核：`weak` 里有 `components_geometry_mismatch` 的，那些构件引用的图元和搭出来的构件对不上，不能算来自图纸；互核记着“没核”（图纸没打开、量不了）的，不算核过。布置表可以由读图工具出候选、人来补和改；这条路径自己不从图上读几何，独立于 S2–S6，没有并入 s6.py，也不改变它们的任何行为。做法、来源核对、互核、拦挡规则、已核实的范围和已知限制见[布置表 → 装配](references/arrangement.md)；已知限制里列的情形不要凭结果推断，改动读图、搭构件或核来源的代码后必须重跑 `python -m unittest discover -s tests -p 'test_arrangement*.py'`。
+已有封闭船壳（型线图路径出的 `hull.glb`）和一张布置表时，运行 `python scripts/arrangement.py <hull.glb> --plan <布置表.json> --out <新目录> [--drawing 图名=文件.dxf …]`，得到研究级装配（船壳加上甲板、舱壁、加强筋、舱口围板、上层建筑、设备）和逐个构件的来源索引。先读 receipt.json 的 status、weak、assumptions，再看 assembly-report.json 里每类构件“来自图纸／假设”的数字；partial（10）时只有 `traced` 的构件算完全来自图纸，`partial` 的构件来自图纸、但 `assumed_fields` 里写明的几项是假设，其余按回执写明的假设处理；被否定安装文字拦住的构件不在装配文件里，blocked（4）时读原因，failed（1）时读 error.log。布置表里有视图的坐标架（`views`）、构件写了 `source.view`（几张视图里都有证据时用 `source.views` 分开写）、又用 `--drawing` 打开了图纸时，还会做图元的落点互核：`weak` 里有 `components_geometry_mismatch` 的，那些构件引用的图元和搭出来的构件对不上，不能算来自图纸；互核记着“没核”（图纸没打开、量不了）的，不算核过。布置表可以由读图工具出候选、人来补和改；这条路径自己不从图上读几何，独立于 S2–S6，没有并入 s6.py，也不改变它们的任何行为。做法、来源核对、互核、拦挡规则、已核实的范围和已知限制见[布置表 → 装配](references/arrangement.md)；已知限制里列的情形不要凭结果推断，改动读图、搭构件或核来源的代码后必须重跑 `python -m unittest discover -s tests -p 'test_arrangement*.py'`。
 
 ### S2.1 图纸配准与 S4 构件预研
 

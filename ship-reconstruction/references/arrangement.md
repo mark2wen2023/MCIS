@@ -72,6 +72,7 @@ python scripts/arrangement.py <hull.glb> --plan <布置表.json> --out <新目�
 |---|---|
 | `views` 里的一个视图 | `{drawing, origin: [x, y], units_per_m, axes, flip?, frame? 或 x?, source?}`。`origin` 是视图原点的图纸坐标（侧视图是基线上的 0 号肋位，俯视图是中线上的 0 号肋位，横剖面是中线和基线的交点）；`units_per_m` 是每米多少图纸单位；`axes` 是 `xz`（侧视图）、`xy`（俯视图）或 `yz`（横剖面）；`flip` 为 true 时图上肋位号随 x 减小（首朝左）；横剖面还要给位置 `frame`（肋位）或 `x`（米）；`source` 是坐标架的来源，没写按“假设：视图的坐标架没写来源”记 |
 | 构件的 `source.view` | 视图名。必须在 `views` 里，而且和 `source.drawing` 是同一张图，否则布置表不合法（阻塞） |
+| 构件的 `source.views`（可选） | `{视图名: [句柄…]}`：一个构件在几张视图里都有证据时，把句柄分给各自的视图。这些句柄也要写在 `source.handles` 里，没分的归 `source.view`。每个视图各量各的，有一份不过就是不过；别的视图的结果记在互核结果的 `also` 里 |
 
 装配时，对每个写了 `source.view`、来自图纸、图纸又打开了的构件：把它引用的图元按视图的坐标架换算到船体坐标（米），构件的网格投到同一个平面，量两者的距离。
 
@@ -87,6 +88,8 @@ python scripts/arrangement.py <hull.glb> --plan <布置表.json> --out <新目�
 一个构件能量化的图元都没有时记 `not_checkable`，图纸没打开时记 `not_checked`，这两种都不算通过。其余是 `ok` 或 `mismatch`。每个图元的换算结果（船体坐标里的取样点、容差、落在范围里的长度、落在容差以内的成数、范围以内的最远距离、过不过）都记着。另有一个只报告、不参与判断的数 `outline_covered`：构件的边线有几成离某条引用的线不远。
 
 互核不过的构件列在 `assembly-report.json` 的 `geometry_mismatched` 里（视图、不过的句柄、最远距离），`weak` 里有 `components_geometry_mismatch`，状态是 partial。互核只回答“引用的图元和搭出来的构件对不对得上”，不回答构件该不该这么大：板比引用的线短、长，都不在这里判。
+
+一个构件只能引用同一张图上的视图。几张图（总布置图、基本结构图、典型剖面图）都有同一个构件的证据时，按图拆成几个构件，或者只引用其中一张图。
 
 ## 输出文件
 

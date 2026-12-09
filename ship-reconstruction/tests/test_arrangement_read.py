@@ -284,6 +284,8 @@ class CrossCheckTests(unittest.TestCase):
         res = self.run_check([e.dxf.handle for e in self.msp], box)
         self.assertEqual(res["status"], "mismatch")
         self.assertEqual([e["ok"] for e in res["entities"]], [True, True, True, False, False])
+        far = {e["handle"]: e["max_distance_m"] for e in res["entities"]}
+        self.assertEqual((far[self.msp[0].dxf.handle], far[self.msp[1].dxf.handle]), (0.0, 0.0))   # 边界线伸出格子以外的部分不计入最远距离
 
     def test_unmeasurable_entity(self):
         point = self.msp.add_point((6000, 4200)).dxf.handle
@@ -379,6 +381,33 @@ class CliTests(unittest.TestCase):
         self.assertAlmostEqual(report["geometry_mismatched"]["BH01"]["max_distance_m"], 0.495, places=3)   # 板厚 0.01：线离板面半米减板厚的一半
         code, rec, err = self.assemble(self.dir / "out" / "plan.json", "--geometry-tolerance", "0", name="asm2")
         self.assertEqual(code, 2)
+
+    def test_evidence_in_several_views(self):
+        plan = self.read_plan()
+        h = G.write_drawing(self.dir / "ga2.dxf")["handles"]                    # 同样的画法，句柄一样
+        hold = next(c for c in plan["components"] if c.get("label") == "货舱")
+        hold["source"]["handles"].append(h["c0_pw23"])                         # 俯视图里 23 号肋位上跨过船宽的横线：在这个舱室的左边线上
+        hold["source"]["views"] = {"plan_2": [h["c0_pw23"]]}
+        (self.dir / "views.json").write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
+        code, rec, err = self.assemble(self.dir / "views.json")
+        self.assertEqual(code, 10, err)
+        index = json.loads((self.dir / "asm" / "assembly-index.json").read_text(encoding="utf-8"))
+        row = next(r for r in index if r["id"] == hold["id"])
+        self.assertEqual((row["geometry_check"]["status"], set(row["geometry_check"]["also"])), ("ok", {"plan_2"}))   # 侧视图、俯视图两份证据都对上
+        self.assertEqual(rec["summary"]["geometry_mismatched"], 0)
+        hold["source"]["views"] = {"plan_2": [h["c0_pw12"]]}                    # 换成 12 号肋位上的横线：够不着这个舱室
+        hold["source"]["handles"][-1] = h["c0_pw12"]
+        (self.dir / "views2.json").write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
+        code, rec, err = self.assemble(self.dir / "views2.json", name="asm2")
+        self.assertEqual(code, 10, err)
+        report = self.report("asm2")
+        self.assertEqual(list(report["geometry_mismatched"]), [hold["id"]])
+        self.assertEqual(report["geometry_mismatched"][hold["id"]]["failed"], [h["c0_pw12"]])
+        hold["source"]["views"] = {"plan_2": ["FFFF"]}                         # 分给视图的句柄没写在 handles 里：布置表不合法
+        (self.dir / "views3.json").write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
+        code, rec, err = self.assemble(self.dir / "views3.json", name="asm3")
+        self.assertEqual(code, 4, err)
+        self.assertIn("source.views 里", err + json.dumps(rec, ensure_ascii=False))
 
     def test_geometry_not_checked_without_drawing(self):
         self.read_plan()

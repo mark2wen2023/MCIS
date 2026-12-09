@@ -156,12 +156,13 @@ def check(doc, view, handles, shape, tol, overlap=0.6):
         hit = dist <= limit
         length, in_range, far = 0.0, 1.0, float(dist.max())
         if kind == "line":
-            inside = (p2[:, 0] >= x0 - limit) & (p2[:, 0] <= x1 + limit) & (p2[:, 1] >= a0 - limit) & (p2[:, 1] <= a1 + limit)   # 落在构件范围里的点
+            inside = (p2[:, 0] >= x0 - limit) & (p2[:, 0] <= x1 + limit) & (p2[:, 1] >= a0 - limit) & (p2[:, 1] <= a1 + limit)   # 构件范围加容差以内的点
+            core = (p2[:, 0] >= x0) & (p2[:, 0] <= x1) & (p2[:, 1] >= a0) & (p2[:, 1] <= a1)                     # 真正落在构件范围里的点
             seg = _lengths(p2)
             length = float(seg.sum())
             in_range = float((seg * (inside[:-1] & inside[1:])).sum())
             inside_length = float((seg * (hit[:-1] & hit[1:])).sum())
-            far = float(dist[inside].max()) if inside.any() else float(dist.min())          # 范围以内的最远距离；一点都没到范围里就记最近有多远
+            far = float(dist[core].max()) if core.any() else float(dist[inside].max()) if inside.any() else float(dist.min())   # 范围以内的最远距离；只到容差边上或者一点都没到，就记已经到的那部分
             if len(p2) > 1:
                 cover = np.minimum(cover, shapely.distance(ring, LineString(p2)))
         frac = inside_length / in_range if kind == "line" and in_range > 0 else float(hit.mean())

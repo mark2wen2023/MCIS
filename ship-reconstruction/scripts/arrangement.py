@@ -22,10 +22,12 @@
                   cylinder    圆柱：geometry {a: [x, y, z], b: [x, y, z], radius}
                   compartment 舱室（只算体积，不出网格）：geometry {x: [起, 止], z: [起, 止], y?: [起, 止]}
                 位置写 x 的地方都可以写成 {"frame": 肋位}（按肋位表换算）。
-                source = {"drawing": 图名, "handles": [句柄…], "text"?: 原文, "view"?: 视图名} 是来自图纸；{"assumed": 理由} 是假设；
+                source = {"drawing": 图名, "handles": [句柄…], "text"?: 原文, "view"?: 视图名, "views"?: {视图名: [句柄…]}} 是来自图纸；{"assumed": 理由} 是假设；
                 另可写 assumed_fields = {字段: 理由}（只有这几项是假设）
                 source 里写了 view（布置表 views 里的视图名）的构件，打开图纸以后会互核：它引用的图元按视图的坐标架换算到船体坐标，
-                量落不落在搭出来的构件上（线、尺寸标注只看落在构件范围里的那一截，要有几成在容差以内；文字只要求离构件不远）
+                量落不落在搭出来的构件上（线、尺寸标注只看落在构件范围里的那一截，要有几成在容差以内；文字只要求离构件不远）。
+                一个构件在几张视图里都有证据时，用 source.views 把句柄分给各自的视图（这些句柄也要写在 handles 里），
+                没分的归 source.view；每一份都对上了才算对上
   views         视图（可选）：{视图名: {drawing, origin: [x, y], units_per_m, axes: "xz"（侧视图）| "xy"（俯视图）| "yz"（横剖面），
                 flip?, frame? 或 x?（横剖面的位置）, source?}}。读图工具（scripts/arrangement_read.py）给的，或人工读定的
                 openings 是矩形开口的列表 [[x 起, x 止], [y 起, y 止]]
@@ -322,38 +324,59 @@ def check_views(plan, frames):
                          flip=v.get("flip", False), x=x, source=v.get("source") or {"assumed": "视图的坐标架没写来源"})
     for c in plan["components"]:
         src = c.get("source")
-        name = src.get("view") if isinstance(src, dict) else None
-        if name is None:
+        if not isinstance(src, dict) or (src.get("view") is None and not src.get("views")):
             continue
-        if name not in out:
-            raise ValueError(f"构件 {c['id']}：source.view 指的视图 {name!r} 不在布置表的 views 里")
-        if out[name]["drawing"] != src.get("drawing"):
-            raise ValueError(f"构件 {c['id']}：source.view 指的视图在图 {out[name]['drawing']!r} 上，和它 source.drawing 写的 {src.get('drawing')!r} 不是同一张图")
+        extra = src.get("views") or {}
+        if not isinstance(extra, dict):
+            raise ValueError(f"构件 {c['id']}：source.views 要写成 {{视图名: [句柄…]}}")
+        for name in ([src["view"]] if src.get("view") is not None else []) + list(extra):
+            if name not in out:
+                raise ValueError(f"构件 {c['id']}：source.view 指的视图 {name!r} 不在布置表的 views 里")
+            if out[name]["drawing"] != src.get("drawing"):
+                raise ValueError(f"构件 {c['id']}：source.view 指的视图在图 {out[name]['drawing']!r} 上，和它 source.drawing 写的 {src.get('drawing')!r} 不是同一张图")
+        for name, hs in extra.items():
+            if not isinstance(hs, list) or not hs or not all(isinstance(h, str) and h in src.get("handles", []) for h in hs):
+                raise ValueError(f"构件 {c['id']}：source.views 里 {name!r} 的句柄要写成 source.handles 里有过的句柄的列表")
     return out
 
 
+def _shape(mesh, g, view, frames, hull):
+    """构件在某个视图平面上的形状：有网格的投过去，舱室按范围。"""
+    if mesh is not None:
+        return crosscheck.projected(mesh, view["axes"])
+    x0, x1 = sorted(_vec(g["x"], frames, "x", 2))
+    a0, a1 = sorted(_vec(g["z"], frames, "z", 2)) if view["axes"] != "xy" else sorted(
+        _span(g, "y", frames, "舱室", True) or [float(hull.lo[1]), float(hull.hi[1])])
+    return crosscheck.rectangle(x0, x1, a0, a1)
+
+
 def geometry_checks(plan, rows, meshes, views, drawings, frames, hull, tol, overlap):
-    """给写了 source.view 的构件做互核，结果记在 row["geometry_check"] 里。返回 (做了互核的个数, 不过的个数)。"""
+    """给写了 source.view（或 source.views）的构件做互核，结果记在 row["geometry_check"] 里。返回 (做了互核的个数, 不过的个数)。"""
     done, bad = 0, 0
     for c, row in zip(plan["components"], rows):
-        name = c["source"].get("view") if isinstance(c.get("source"), dict) else None
+        src = c.get("source")
         row["geometry_check"] = None
-        if name is None or c["source"].get("assumed") is not None:
+        if not isinstance(src, dict) or src.get("assumed") is not None or (src.get("view") is None and not src.get("views")):
             continue
-        view = views[name]
-        if view["drawing"] not in drawings.docs:
+        if src["drawing"] not in drawings.docs:
             row["geometry_check"] = dict(status="not_checked", note="图纸没打开")
             continue
-        mesh, g = meshes.get(row["id"]), c["geometry"]
-        if mesh is not None:
-            tree = crosscheck.projected(mesh, view["axes"])
-        else:                                                       # 舱室没有网格：按它的范围
-            x0, x1 = sorted(_vec(g["x"], frames, "x", 2))
-            a0, a1 = sorted(_vec(g["z"], frames, "z", 2)) if view["axes"] != "xy" else sorted(
-                _span(g, "y", frames, "舱室", True) or [float(hull.lo[1]), float(hull.hi[1])])
-            tree = crosscheck.rectangle(x0, x1, a0, a1)
-        res = crosscheck.check(drawings.docs[view["drawing"]], view, [e["handle"] for e in row["source"]["entities"] if e["found"]], tree, tol, overlap)
-        res["view"] = name
+        found = [e["handle"] for e in row["source"]["entities"] if e["found"]]
+        extra = {v: [h for h in hs if h in found] for v, hs in (src.get("views") or {}).items()}
+        groups = ([(src["view"], [h for h in found if not any(h in hs for hs in extra.values())])] if src.get("view") is not None else []) + list(extra.items())
+        results = {}
+        for name, hs in groups:                                     # 每个视图各量各的
+            view = views[name]
+            res = crosscheck.check(drawings.docs[src["drawing"]], view, hs, _shape(meshes.get(row["id"]), c["geometry"], view, frames, hull), tol, overlap)
+            res["view"] = name
+            results[name] = res
+        res = dict(next(iter(results.values())))
+        if len(results) > 1:                                        # 几个视图都有证据：有一份不过就不过；有一份对上就算对上
+            states = [r["status"] for r in results.values()]
+            res.update(status="mismatch" if "mismatch" in states else "ok" if "ok" in states else res["status"],
+                       also={k: r for k, r in results.items() if k != res["view"]},
+                       failed=sorted({h for r in results.values() for h in r.get("failed", [])}),
+                       max_distance_m=round(max(r["max_distance_m"] for r in results.values() if r.get("max_distance_m") is not None), 3))
         row["geometry_check"] = res
         done, bad = done + 1, bad + (res["status"] == "mismatch")
     return done, bad
