@@ -4,6 +4,7 @@
 
 用法：
   python scripts/arrangement.py <hull.glb> --plan <布置表.json> --out <新目录> [--drawing 图名=文件.dxf …]
+                         [--geometry-tolerance 米] [--geometry-overlap 成]
 
 布置表（JSON，长度都是米，schema = "arrangement/1"）：
   frames        肋位表（可选）：{"ranges": [[起始肋位, 终止肋位, 肋距], …]（首尾相接）, "x0": 起始肋位的 x（缺省 0）, "source": …}
@@ -21,22 +22,29 @@
                   cylinder    圆柱：geometry {a: [x, y, z], b: [x, y, z], radius}
                   compartment 舱室（只算体积，不出网格）：geometry {x: [起, 止], z: [起, 止], y?: [起, 止]}
                 位置写 x 的地方都可以写成 {"frame": 肋位}（按肋位表换算）。
-                source = {"drawing": 图名, "handles": [句柄…], "text"?: 原文} 是来自图纸；{"assumed": 理由} 是假设；
+                source = {"drawing": 图名, "handles": [句柄…], "text"?: 原文, "view"?: 视图名} 是来自图纸；{"assumed": 理由} 是假设；
                 另可写 assumed_fields = {字段: 理由}（只有这几项是假设）
+                source 里写了 view（布置表 views 里的视图名）的构件，打开图纸以后会互核：它引用的图元按视图的坐标架换算到船体坐标，
+                量落不落在搭出来的构件上（线、尺寸标注只看落在构件范围里的那一截，要有几成在容差以内；文字只要求离构件不远）
+  views         视图（可选）：{视图名: {drawing, origin: [x, y], units_per_m, axes: "xz"（侧视图）| "xy"（俯视图）| "yz"（横剖面），
+                flip?, frame? 或 x?（横剖面的位置）, source?}}。读图工具（scripts/arrangement_read.py）给的，或人工读定的
                 openings 是矩形开口的列表 [[x 起, x 止], [y 起, y 止]]
   notes         安装说明（可选）：{"text": …} 或 {"source": {drawing, handles}}，可带 targets: [构件 id]
---drawing 把布置表引用的图纸打开（图名=DXF 文件）：核句柄在不在、原文对不对，并把图上否定、待定、拆除、备选的安装句子找出来。
+--drawing 把布置表引用的图纸打开（图名=DXF 文件）：核句柄在不在、原文对不对，并把图上否定、待定、拆除、备选的安装句子找出来；
+              写了 source.view 的构件还做互核（--geometry-tolerance 线、尺寸标注离构件多远算落在上面，缺省 0.15 米；
+              --geometry-overlap 一条线落在构件范围里的那一截要有几成在容差以内，缺省 0.6）。
 
 输出（都在 --out 目录里）：
   assembly.glb          船壳 + 装上的构件（glTF，Y 向上；节点名是 hull 和“类别__id”；asset.extras 里有坐标契约、
                         formal_calculation_authorized=false；每个构件的节点和网格的 extras 里记着它的来源状态）
-  assembly-index.json   逐个构件：类别、位置尺寸、来源（图纸句柄核对的结果，或假设的理由）、网格核对、被哪条说明拦住
+  assembly-index.json   逐个构件：类别、位置尺寸、来源（图纸句柄核对的结果，或假设的理由）、网格核对、互核的结果、被哪条说明拦住
   assembly-report.json  每类构件多少来自图纸、多少部分假设、多少假设、多少没核上、多少被拦、多少没搭出来；说明的归类；
                         图上扫到的否定安装文字；说不到具体构件的说明；问题清单
   receipt.json          状态、输入指纹、肋位表来源、装配文件摘要和读回核对、各项结论
 
 否定、待定、拆除、备选的安装文字说到的构件不装（拦住，在索引和报告里写明是哪一句拦的）；说不到具体构件的这类文字列出来，状态记“部分”。
-退出码：0 完成；10 部分（有假设的构件、没核上的构件、没搭出来的构件、被拦的构件，或有说不清说到谁的说明）；4 阻塞（船壳或布置表读不了、布置表不合法）；1 失败（异常）。
+退出码：0 完成；10 部分（有假设的构件、没核上的构件、没搭出来的构件、被拦的构件、互核不过的构件，或有说不清说到谁的说明）；
+        4 阻塞（船壳或布置表读不了、布置表不合法）；1 失败（异常）。
 研究用途：所有输出的 engineering_approved、formal_calculation_authorized 都是 false；构件之间不做布尔合并。
 """
 import argparse
@@ -51,7 +59,7 @@ import trimesh
 
 SKILL = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SKILL / "scripts"))
-from arrangelib import build as B                                                           # noqa: E402
+from arrangelib import build as B, crosscheck                                                # noqa: E402
 from arrangelib.evidence import Drawings, notes_of, provenance, scan, scan_drawings           # noqa: E402
 from arrangelib.hullq import Hull                                                           # noqa: E402
 from coordinate_contract import convert, contract                                           # noqa: E402
@@ -83,11 +91,18 @@ def glb_json(path):
 
 
 def frame_x(frames, frame):
-    """肋位 → x（米）：各段肋距沿肋位累加，两头以外按最靠边那一段的肋距。"""
-    f0, f, x = float(frames.get("x0", 0.0)), float(frame), 0.0
-    for a, b, s in sorted(frames["ranges"]):
-        x += s * max(0.0, min(max(f, f0), b) - max(min(f, f0), a))     # 这一段肋位落在 f0 到 f 之间的长度
-    return x
+    """肋位 → x（米）。x0 是头一段起始肋位的 x（缺省 0）；各段肋距沿肋位累加，两头以外按最靠边那一段的肋距往外推。"""
+    ranges = sorted(frames["ranges"])
+    f, x = float(frame), float(frames.get("x0", 0.0))
+    if not ranges:
+        return x
+    if f < ranges[0][0]:
+        return x - ranges[0][2] * (ranges[0][0] - f)
+    for a, b, s in ranges:
+        x += s * (min(f, b) - a)                                    # f 在这一段里走过的肋位数（不在就是 0）
+        if f <= b:
+            break
+    return x + (ranges[-1][2] * (f - ranges[-1][1]) if f > ranges[-1][1] else 0.0)
 
 
 def _pos(v, frames, what):
@@ -268,7 +283,83 @@ def check_plan(plan):
     return frames
 
 
-def run(hull_path, plan_path, out, drawing_pairs):
+def check_views(plan, frames):
+    """布置表的 views（可选）合不合规矩：{视图名: {drawing, origin: [x, y], units_per_m, axes: "xz" | "xy" | "yz", flip?, frame? 或 x?, source?}}。
+    写了 source.view 的构件必须指向一个视图，而且视图所在的图要和它 source.drawing 是同一张。
+    返回整理好的 {视图名: {…}}（横剖面的位置已按肋位表算成 x）。不合规矩抛 ValueError（阻塞）。"""
+    views = plan.get("views")
+    if views is None:
+        views = {}
+    if not isinstance(views, dict):
+        raise ValueError("views 要写成 {视图名: 视图}")
+    out = {}
+    for name, v in views.items():
+        if not isinstance(name, str) or not name.strip() or "__" in name:
+            raise ValueError(f"视图名不合法：{name!r}（非空的字符串，不含连续两个下划线）")
+        if not isinstance(v, dict) or not isinstance(v.get("drawing"), str) or not v["drawing"].strip():
+            raise ValueError(f"视图 {name}：要写 drawing（图名）")
+        if not isinstance(v.get("origin"), list) or len(v["origin"]) != 2:
+            raise ValueError(f"视图 {name}：origin 要写 [x, y]（视图原点的图纸坐标：侧视图是基线上 0 号肋位，俯视图是中线上 0 号肋位，横剖面是中线和基线的交点）")
+        S = _num(v.get("units_per_m"), f"视图 {name} 的 units_per_m")
+        if not S > 0:
+            raise ValueError(f"视图 {name}：units_per_m（每米多少图纸单位）要大于零")
+        axes = v.get("axes")
+        if axes not in crosscheck.AXES:
+            raise ValueError(f"视图 {name}：axes 只能是 xz（侧视图）、xy（俯视图）、yz（横剖面）")
+        if not isinstance(v.get("flip", False), bool):
+            raise ValueError(f"视图 {name}：flip 要写 true 或 false（图上肋位号是不是随 x 减小）")
+        x = None
+        if axes == "yz":
+            if v.get("x") is not None:
+                x = _num(v.get("x"), f"视图 {name} 的 x")
+            elif v.get("frame") is not None:
+                if frames is None:
+                    raise ValueError(f"视图 {name}：横剖面按肋位给位置，但布置表里没有肋位表 frames")
+                x = frame_x(frames, _num(v.get("frame"), f"视图 {name} 的 frame"))
+            else:
+                raise ValueError(f"视图 {name}：横剖面要给位置 frame（肋位）或 x（米）")
+        out[name] = dict(drawing=v["drawing"], origin=[_num(t, f"视图 {name} 的 origin") for t in v["origin"]], units_per_m=S, axes=axes,
+                         flip=v.get("flip", False), x=x, source=v.get("source") or {"assumed": "视图的坐标架没写来源"})
+    for c in plan["components"]:
+        src = c.get("source")
+        name = src.get("view") if isinstance(src, dict) else None
+        if name is None:
+            continue
+        if name not in out:
+            raise ValueError(f"构件 {c['id']}：source.view 指的视图 {name!r} 不在布置表的 views 里")
+        if out[name]["drawing"] != src.get("drawing"):
+            raise ValueError(f"构件 {c['id']}：source.view 指的视图在图 {out[name]['drawing']!r} 上，和它 source.drawing 写的 {src.get('drawing')!r} 不是同一张图")
+    return out
+
+
+def geometry_checks(plan, rows, meshes, views, drawings, frames, hull, tol, overlap):
+    """给写了 source.view 的构件做互核，结果记在 row["geometry_check"] 里。返回 (做了互核的个数, 不过的个数)。"""
+    done, bad = 0, 0
+    for c, row in zip(plan["components"], rows):
+        name = c["source"].get("view") if isinstance(c.get("source"), dict) else None
+        row["geometry_check"] = None
+        if name is None or c["source"].get("assumed") is not None:
+            continue
+        view = views[name]
+        if view["drawing"] not in drawings.docs:
+            row["geometry_check"] = dict(status="not_checked", note="图纸没打开")
+            continue
+        mesh, g = meshes.get(row["id"]), c["geometry"]
+        if mesh is not None:
+            tree = crosscheck.projected(mesh, view["axes"])
+        else:                                                       # 舱室没有网格：按它的范围
+            x0, x1 = sorted(_vec(g["x"], frames, "x", 2))
+            a0, a1 = sorted(_vec(g["z"], frames, "z", 2)) if view["axes"] != "xy" else sorted(
+                _span(g, "y", frames, "舱室", True) or [float(hull.lo[1]), float(hull.hi[1])])
+            tree = crosscheck.rectangle(x0, x1, a0, a1)
+        res = crosscheck.check(drawings.docs[view["drawing"]], view, [e["handle"] for e in row["source"]["entities"] if e["found"]], tree, tol, overlap)
+        res["view"] = name
+        row["geometry_check"] = res
+        done, bad = done + 1, bad + (res["status"] == "mismatch")
+    return done, bad
+
+
+def run(hull_path, plan_path, out, drawing_pairs, geometry_tol=0.15, overlap=0.6):
     """主流程。返回 (状态, 回执字典)。"""
     rec = dict(schema="arrangement/1", skill_version=version(), engineering_approved=False, formal_calculation_authorized=False,
                hull=dict(file=hull_path.name, sha256=fingerprint(hull_path)), plan=dict(file=plan_path.name, sha256=fingerprint(plan_path)))
@@ -281,6 +372,7 @@ def run(hull_path, plan_path, out, drawing_pairs):
     except ValueError as exc:
         raise ValueError(f"布置表不是合法的 JSON：{exc}") from None
     frames = check_plan(plan)
+    views = check_views(plan, frames)
     drawings = Drawings(drawing_pairs)
     rec["hull"].update(vertices=int(len(hull.mesh.vertices)), faces=int(len(hull.mesh.faces)), closed=hull.closed,
                        size_m=[round(float(v), 4) for v in (hull.hi - hull.lo)], x_range_m=[round(float(v), 4) for v in (hull.lo[:1] + hull.hi[:1])],
@@ -306,6 +398,8 @@ def run(hull_path, plan_path, out, drawing_pairs):
                 issues.append(f"{cid}：网格没有通过“封闭、绕向一致、一整块、无自交”的核验")
             meshes[cid] = built
         rows.append(row)
+    checked, mismatched = geometry_checks(plan, rows, meshes, views, drawings, frames, hull, geometry_tol, overlap)
+    rec["views"] = {n: dict(drawing=v["drawing"], axes=v["axes"], source=provenance(dict(id=f"视图 {n}", source=v["source"]), drawings)) for n, v in views.items()}
     notes = notes_of(plan.get("notes"), drawings)
     scanned = scan_drawings(drawings)
     withheld, unresolved = scan(notes + scanned, rows)
@@ -377,6 +471,8 @@ def run(hull_path, plan_path, out, drawing_pairs):
         weak.append(f"components_not_built: {totals['not_built']} 个构件在这条船壳上搭不出来")
     if unresolved:
         weak.append(f"unresolved_notes: {len(unresolved)} 条否定、待定、拆除、备选的安装文字说不到具体构件")
+    if mismatched:
+        weak.append(f"components_geometry_mismatch: {mismatched} 个构件引用的图元按视图的坐标架换算以后没有落在搭出来的构件上（容差 {geometry_tol} 米）")
     frame_note = [f"肋位表按假设（{rec['frames']['source']['assumed']}）"] if rec["frames"] and rec["frames"]["used"] and rec["frames"]["source"]["status"] == "assumed" else []
     rec.update(assumptions=[f"{r['id']}：{r['source']['assumed']}" for r in rows if r["source"]["status"] == "assumed"]
                + [f"{r['id']}：{k} 按假设（{v}）" for r in rows for k, v in r["source"]["assumed_fields"].items()]
@@ -384,15 +480,19 @@ def run(hull_path, plan_path, out, drawing_pairs):
                notes=[dict({k: n[k] for k in ("clause", "kind", "kind_name")}, targets=n["targets"],
                            source_status=n["source"]["status"], drawing=n["source"]["drawing"], handles=[e["handle"] for e in n["source"]["entities"]]) for n in notes],
                scanned_notes=scanned, unresolved_notes=unresolved, issues=issues, weak=weak,
+               geometry_checked=checked, geometry_mismatched=[r["id"] for r in rows if r["geometry_check"] and r["geometry_check"]["status"] == "mismatch"],
                summary=dict(classes=classes, totals=totals, installed=len(marks), withheld=sorted(withheld), unresolved_notes=len(unresolved),
-                            not_built=[r["id"] for r in rows if not r["built"]], readback_ok=ok))
+                            not_built=[r["id"] for r in rows if not r["built"]], readback_ok=ok, geometry_checked=checked, geometry_mismatched=mismatched))
     dump(rows, out / "assembly-index.json")
     dump(dict(schema="arrangement/1", engineering_approved=False, formal_calculation_authorized=False,
               hull=rec["hull"], frames=rec["frames"], drawings=rec["drawings"], classes=classes, totals=totals,
               components=[dict({k: r[k] for k in ("id", "class", "label", "built", "installed")}, **({"volume_m3": r["volume_m3"]} if "volume_m3" in r else {}),
                                source_status=r["source"]["status"], source_name=r["source"]["status_name"], withheld_by=[w["clause"] for w in r["withheld_by"]])
                           for r in rows],
-              notes=rec["notes"], scanned_notes=scanned, unresolved_notes=unresolved, issues=issues, weak=weak, asset=rec["asset"]), out / "assembly-report.json")
+              notes=rec["notes"], scanned_notes=scanned, unresolved_notes=unresolved, issues=issues, weak=weak, asset=rec["asset"],
+              views=rec["views"], geometry_checked=checked,
+              geometry_mismatched={r["id"]: dict(view=r["geometry_check"]["view"], failed=r["geometry_check"]["failed"], max_distance_m=r["geometry_check"]["max_distance_m"])
+                                   for r in rows if r["geometry_check"] and r["geometry_check"]["status"] == "mismatch"}), out / "assembly-report.json")
     return ("partial" if weak or issues else "complete"), rec
 
 
@@ -402,6 +502,8 @@ def main():
     p.add_argument("--plan", type=Path, required=True, help="布置表（JSON，schema = arrangement/1）")
     p.add_argument("--out", type=Path, required=True, help="输出目录（必须是新目录）")
     p.add_argument("--drawing", action="append", default=[], help="布置表引用的图纸：图名=文件.dxf（可以给多个）")
+    p.add_argument("--geometry-tolerance", type=float, default=0.15, help="互核：线、尺寸标注离构件多远（米）算落在上面（缺省 0.15）")
+    p.add_argument("--geometry-overlap", type=float, default=0.6, help="互核：一条线要有几成落在容差以内才算落在构件上（缺省 0.6）")
     a = p.parse_args()
     try:
         hull, plan, out = a.hull.resolve(strict=True), a.plan.resolve(strict=True), a.out.resolve()
@@ -409,11 +511,15 @@ def main():
             raise ValueError("船壳必须是一个 GLB 文件")
         if out.exists():
             raise ValueError("输出目录必须是新的")
+        if not 0.0 < a.geometry_tolerance < 5.0:
+            raise ValueError("--geometry-tolerance 要写在 0 到 5 米之间")
+        if not 0.0 < a.geometry_overlap <= 1.0:
+            raise ValueError("--geometry-overlap 要写在 0 到 1 之间")
     except (OSError, ValueError) as exc:
         p.error(str(exc))
     rec = dict(schema="arrangement/1", skill_version=version(), engineering_approved=False, formal_calculation_authorized=False)
     try:
-        status, rec = run(hull, plan, out, a.drawing)
+        status, rec = run(hull, plan, out, a.drawing, a.geometry_tolerance, a.geometry_overlap)
     except Exception as exc:                      # 阻塞或失败也留下回执
         status = "blocked" if isinstance(exc, (ValueError, FileNotFoundError)) else "failed"   # 布置表写得不对是阻塞；程序自己出错是失败，不混在一起
         rec.update(status=status, error=dict(type=type(exc).__name__, message=str(exc), traceback=traceback.format_exc()))

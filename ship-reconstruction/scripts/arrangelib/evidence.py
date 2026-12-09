@@ -62,12 +62,12 @@ class Drawings:
             self.undecoded[name] = sum(1 for t in self.text[name].values() if "\\M+" in t)
 
     def entity(self, name, handle):
-        """图上的一个实体：{"found": …}；找不到返回 None。文字实体带 text；尺寸标注带图上显示的文字和量得的数。"""
+        """图上的一个实体：{"found": …}；找不到（或者指到的不是图上的实体）返回 None。文字实体带 text；尺寸标注带图上显示的文字和量得的数。"""
         doc = self.docs.get(name)
         if doc is None or not isinstance(handle, str) or not re.fullmatch(r"[0-9A-Fa-f]+", handle):
             return None
         e = doc.entitydb.get(handle)
-        if e is None:
+        if e is None or not ezdxf.entities.is_graphic_entity(e):   # 图纸数据库里还有图层、线型、字典这些不是图上实体的东西，句柄指到它们不算
             return None
         out = dict(type=e.dxftype(), text=None)
         if e.dxftype() == "DIMENSION":

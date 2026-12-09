@@ -328,7 +328,10 @@ class BuilderTests(Fixtures, unittest.TestCase):
         self.assertIsNone(B.stiffener(self.hull, 0, S.L + 5.0, 0.1, 0.008, None, [0.0, 2.0])[0])
 
     def test_frame_positions(self):
-        self.assertEqual([A.frame_x(FRAMES, f) for f in (0, 10, 20, 40, 53, 66, 80, -4)], [0.0, 5.0, 10.0, 20.0, 28.125, 36.25, 36.25, 0.0])
+        self.assertEqual([A.frame_x(FRAMES, f) for f in (0, 10, 20, 40, 53, 66, 80, -4)], [0.0, 5.0, 10.0, 20.0, 28.125, 36.25, 45.0, -2.0])   # 两头以外按最靠边那一段的肋距
+        shifted = dict(FRAMES, x0=-3.0)
+        self.assertEqual([A.frame_x(shifted, f) for f in (0, 40, 66, 80, -4)], [-3.0, 17.0, 33.25, 42.0, -5.0])
+        self.assertEqual(A.frame_x({"ranges": [[3, 9, 0.5]], "x0": 1.0}, 0), -0.5)
 
 
 class EvidenceTests(Fixtures, unittest.TestCase):
@@ -346,6 +349,8 @@ class EvidenceTests(Fixtures, unittest.TestCase):
         self.assertEqual(self.item(dict(drawing="GA", handles=[h["deck"]], text="主甲板"), assumed_fields={"thickness": "图上没注"})["status"], "partial")
         self.assertEqual(self.item({"assumed": "测试"})["status"], "assumed")
         self.assertEqual(self.item(dict(drawing="GA", handles=[h["deck"], "FF"]))["status"], "handles_not_found")
+        layer = self.d.docs["GA"].layers.get("0").dxf.handle
+        self.assertEqual(self.item(dict(drawing="GA", handles=[h["deck"], layer]))["status"], "handles_not_found")   # 图层的句柄不是图上的实体
         self.assertEqual(self.item(dict(drawing="GA", handles=[h["deck"]], text="不是图上的话"))["status"], "text_mismatch")
         self.assertEqual(self.item(dict(drawing="NOPE", handles=["A1"]))["status"], "traced_unchecked")
         dim = self.item(dict(drawing="GA", handles=[h["bulkhead"]], text="2500"))
