@@ -8,6 +8,7 @@ import ezdxf
 import numpy as np
 
 import independent_cli as cli
+import stable_dxf
 
 # Only self-contained WCS/OCS primitives. In particular do not expand a block,
 # associative dimension or leader, even when its top-level handle was approved.
@@ -92,7 +93,7 @@ def materialize(request, drawings, target, profile):
             snapshot = Path(tmp)/"source.dxf"
             snapshot.write_bytes(data)
             doc = ezdxf.readfile(snapshot)
-        derived = ezdxf.new("R2018", units=doc.units)
+        derived = stable_dxf.new("R2018", units=doc.units)      # 时间、GUID 取固定值：同一份证据每次写出同一串字节
         derived.header["$INSBASE"] = doc.header["$INSBASE"]
         allowed = set(spec["admit"])
         mapping = {}
@@ -111,7 +112,7 @@ def materialize(request, drawings, target, profile):
             raise ValueError("实际派生实体与准入清单不一致")
         dest = target / name
         dest.parent.mkdir(parents=True,exist_ok=True)
-        derived.saveas(dest)
+        stable_dxf.saveas(derived, dest)
         derivative = cli.sha256(dest)
         row = dict(file=name,source_sha256=expected,derived_sha256=derivative,source_to_derived=mapping,
                    declared_dependencies=spec["dependencies"],disputed=spec["disputed"],

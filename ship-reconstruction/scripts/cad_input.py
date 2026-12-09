@@ -40,11 +40,19 @@ def convert(path, out, oda=None):
                 raise ValueError("需要本机 dwg2dxf 或 --oda 可执行文件")
             command = [exe, "-o", str(target), str(src)]
         process = subprocess.run(command, cwd=tmp, capture_output=True, timeout=150)
+        # 转换器说的话以前只留退出码，告警都丢了。现在各自的末尾写进转换记录；本机的临时目录不外带。
+        said = {"stdout": converter_tail(process.stdout, tmp), "stderr": converter_tail(process.stderr, tmp),
+                "stdout_bytes": len(process.stdout), "stderr_bytes": len(process.stderr)}
         if process.returncode or not target.is_file() or target.is_symlink():
-            raise ValueError(f"DWG 转换未生成可读 DXF，退出码 {process.returncode}")
+            raise ValueError(f"DWG 转换未生成可读 DXF，退出码 {process.returncode}；转换器的输出末尾：{said['stderr'] or said['stdout'] or '（没有输出）'}")
         shutil.copyfile(target, dest)
     return dest, {"tool": Path(exe).name, "tool_sha256": fingerprint(exe),
-                  "source_sha256": fingerprint(path), "dxf_sha256": fingerprint(dest)}
+                  "source_sha256": fingerprint(path), "dxf_sha256": fingerprint(dest), "converter_output": said}
+
+
+def converter_tail(raw, tmp, limit=2000):
+    """转换器输出（字节）的末尾 limit 个字符；本机临时目录的路径换成 <tmp>。"""
+    return raw.replace(str(tmp).encode(), b"<tmp>").decode("utf-8", "replace").strip()[-limit:]
 
 
 def classify(parsed):

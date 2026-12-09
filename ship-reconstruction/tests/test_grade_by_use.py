@@ -323,10 +323,10 @@ class WithAssembly(Base):
         items = {x["name"]: x for x in load(out / "grading.json")["classes"]["structure"]}
         self.assertEqual([n for n in items if n.startswith("structural_") or n.startswith("thickness") or n == "no_unresolved_notes" if not items[n]["passed"]],
                          ["structural_members_all_built", "structural_members_traced", "thickness_from_drawing", "structural_members_cross_checked"])
-        self.assertEqual(items["structural_members_traced"]["actual"], "2/4")                # 建出来、装上的结构件 4 个（舱室不算，BH9 没建）
+        self.assertEqual(items["structural_members_traced"]["actual"], dict(ok=2, total=4, not_traced=["DECK1", "BH1"]))   # 建出来、装上的结构件 4 个（舱室不算，BH9 没建）
         self.assertEqual(items["thickness_from_drawing"]["actual"], dict(count=1, ids=["DECK1"]))
         self.assertEqual(items["structural_members_all_built"]["actual"], dict(count=1, ids=["BH9"]))
-        self.assertEqual(items["structural_members_cross_checked"]["actual"], "3/4")
+        self.assertEqual(items["structural_members_cross_checked"]["actual"], dict(ok=3, total=4, unchecked=["FR1"]))
 
     def test_a_hull_that_is_scientific_does_not_lift_an_assembly_that_is_not(self):
         hull = hull_run(self.root)

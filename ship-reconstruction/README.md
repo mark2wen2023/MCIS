@@ -2,6 +2,14 @@
 
 This package runs the existing S2-S6 ship reconstruction pipeline without MCIS. It has no case database dependency. The RC2 CLI validates the request, confirms the complete input drawing bundle and human-review binding, checks the locked geometry runtime, then delegates to the existing `scripts/s6.py`. It does not contain a second reconstruction algorithm.
 
+## 研究候选版新增：新路径的子命令、自检、离线安装包（wheel 版本 `research.convergence`）
+
+研究候选版，没有经过独立验收。原证据链（S2–S6）和 EVID-04 的算法没有改动；下面是它新增的东西。选路径的做法以 `SKILL.md` 开头的“先选路径”为准。
+
+- **轮包安装的环境里**，启动命令是 `ship-reconstruction <子命令>`，参数和 `SKILL.md` 里 `python scripts/<脚本>` 的写法相同：`route`、`hull`、`arrangement-read`、`arrangement-find`、`arrangement`、`grade` 是新增的路径；`reconstruct`、`plan`、`workflow`、`preflight`、`seal`、`run`、`verify` 是原有的。
+- **自检**：`ship-reconstruction selftest --out <新目录>`（源码目录里是 `python scripts/selftest.py --out <新目录>`）。只用合成图，把原证据链和新增的各条路径各走一遍，每一步和已知的答案比；全过退出码 0。
+- **离线安装包**：`python packaging/build_package.py --wheel <轮包> --wheelhouse <平台>=<依赖轮包目录> --out <新目录>` 把轮包、依赖轮包、安装程序和手册打成一个包；使用者解压后一条命令安装并自检：`python3.13 install.py --venv <新环境>`。做法见 [离线安装与自检](packaging/offline-install-guide.md)。`scripts/install_env.py` 只建依赖环境，不装 Skill 本身。
+
 ## Quick start
 
 1. Use a clean Python 3.13 environment for one of the supported platforms: macOS arm64 or Linux x86_64.

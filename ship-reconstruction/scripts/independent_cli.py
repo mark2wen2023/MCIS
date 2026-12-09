@@ -304,15 +304,33 @@ def inspect_inputs(request_path: Path, request: dict, *, require_approval=True):
 
 def seal_request(request_path: Path):
     request_path = request_path.resolve(strict=True)
-    request = json.loads(request_path.read_text(encoding="utf-8"))
+    original = request_path.read_bytes()               # 人确认时看的那一份
+    request = json.loads(original.decode("utf-8"))
     validate_schema(request)
     _, _, bundle_sha, review_binding, _ = inspect_inputs(request_path, request, require_approval=False)
     request["review"]["bound_bundle_sha256"] = bundle_sha
     request["review"]["approval_sha256"] = review_binding
     validate_schema(request)
+    keep = keep_before_seal(request_path, original, request)
     write_json(request_path, request)
     return {"request_id": request.get("request_id"), "bundle_sha256": bundle_sha,
-            "approval_sha256": request["review"]["approval_sha256"], "sealed": True}
+            "approval_sha256": request["review"]["approval_sha256"], "sealed": True, "pre_seal": keep}
+
+
+def keep_before_seal(request_path: Path, original: bytes, sealed: dict):
+    """封存会改写请求文件。改写以前把原来那一份另存一份、记下指纹，事后分得清“人确认时看的那一份”和“封存后的那一份”。
+    另存的文件名是请求文件名加 .before-seal-<原来那份指纹的前 12 位>：内容变了就是另一个名字，以前的不会被覆盖；
+    请求文件已经就是封存后的样子（再封存一次）就不另存。"""
+    if json.loads(original.decode("utf-8")) == sealed:
+        return None
+    digest = hashlib.sha256(original).hexdigest()
+    copy = request_path.with_name(request_path.name + ".before-seal-" + digest[:12])
+    if copy.exists():
+        if copy.read_bytes() != original:
+            raise ValueError(f"封存前的请求另存文件已经存在且内容不同，保留原文件：{copy.name}")
+    else:
+        copy.write_bytes(original)
+    return {"file": copy.name, "sha256": digest}
 
 
 def write_json(path: Path, value):

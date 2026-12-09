@@ -12,9 +12,38 @@ python3.13 -m venv /tmp/ship-build
 SOURCE_DATE_EPOCH=315532800 /tmp/ship-build/bin/python -m pip wheel --no-index --no-deps --no-build-isolation --no-cache-dir -w "$DIST_DIR" .
 ```
 
+## 打离线安装包
+
+先按上面的命令构建 wheel，再打包。打包以前会核三件事：轮包的名字；每个平台的依赖轮包和 `references/` 里带哈希的锁逐个对得上；轮包里有安装和自检要用的文件（装配工具的 `arrangelib`、自检脚本、自检用的合成样例和合成图发生器），而且手册和说明与源码逐字节相同。
+
+```sh
+python3 packaging/build_package.py --wheel "$DIST_DIR/<轮包>" --wheelhouse macos-arm64-cp313="$WHEELHOUSE_MAC" --wheelhouse linux-amd64-cp313="$WHEELHOUSE_LINUX" --out "$NEW_PACKAGE" --source-commit <提交号>
+```
+
+使用者拿到包以后的做法见 [离线安装与自检](offline-install-guide.md)（包里是 `使用说明.md`）：`python3.13 install.py --venv <新环境>` 一条命令安装并自检。
+
+## 自检
+
+```sh
+ship-reconstruction selftest --out <新目录>          # 源码目录里：python scripts/selftest.py --out <新目录>
+```
+
+只用合成图：预检；用包里自带的合成样例走 plan → workflow（没有审核记录）→ seal → run → verify；再用现场生成的合成图把判图种、整船船壳、读布置图、按位置找图元、装配、按用途定级各走一遍；最后试一个不认识的子命令。每一步都经启动命令走，每一步的退出码和关键结果都和已知的答案比，全过退出码 0；结果在输出目录的 `selftest.md`、`selftest.json`。`packaging/verify_install.py` 仍然只回放原证据链那一段。
+
+## 登记给智能体
+
+在项目里写一份入口 `SKILL.md`，只指向本机的启动命令和安装里的手册：说明（name、description、when_to_use）从安装里的 `SKILL.md` 原样抄过来，不另写一套；正文列出全部子命令，并提醒先按手册选路径。已有的不同内容不会被覆盖。
+
+```sh
+python3.13 packaging/register_agent.py --project "$PROJECT" --launcher "$NEW_VENV/bin/ship-reconstruction" --client codex      # 或 --client claude
+python3.13 packaging/register_agent.py --project "$PROJECT" --launcher "$NEW_VENV/bin/ship-reconstruction" --skills-dir .zcode/skills   # 别的宿主：自己指定目录
+```
+
+`codex` 登记到 `.agents/skills/`，`claude` 登记到 `.claude/skills/`；`--skills-dir` 给相对项目根的目录。离线安装包的 `install.py --agent-project` 会一次登记前两种（`--agent-skills-dir` 再加别的）。
+
 ## 内网安装与验收
 
-WHEEL 指向上述项目 wheel。WHEEL_SHA256 取自独立交付指纹，WHEELHOUSE 只需提供该平台 references 锁中的 15 个运行依赖 wheel。不要将真实船舶资产加入安装目录。以下命令从空环境开始。
+要用一个现成的离线安装包（推荐给使用者），见上面“打离线安装包”。下面是只用脚本的手工做法：WHEEL 指向上述项目 wheel。WHEEL_SHA256 取自独立交付指纹，WHEELHOUSE 只需提供该平台 references 锁中的 15 个运行依赖 wheel。不要将真实船舶资产加入安装目录。以下命令从空环境开始。
 
 ```sh
 python3.13 packaging/install_wheel.py --venv "$NEW_VENV" --wheelhouse "$WHEELHOUSE" --wheel "$WHEEL" --sha256 "$WHEEL_SHA256"

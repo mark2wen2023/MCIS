@@ -215,7 +215,7 @@ def gate_assembly_scientific(asm, reads):
     if reads:                                       # 给了读图目录：读图时图和船壳对不上，装配就不算“和图纸证据一致”
         off_hull = [r.drawing.get("file") for r in reads if set(weak_kinds(r.rec.get("weak"))) & set(HULL_DISAGREE)]
         items.append(item("reads_agree_with_hull", not off_hull, off_hull or f"{len(reads)} 个读图目录都对得上", [],
-                          "读布置图时按肋距文字算的比例、俯视图的长度和船壳对得上（相差 3% 以内）"))
+                          "读布置图时按肋距文字算的比例、俯视图的长度和船壳对得上（相差 3% 以内）；差多少写在这份读图回执的 weak 里"))
     return items
 
 
@@ -277,10 +277,14 @@ def gate_structure(hull, asm, reads, sci_passed, basis_passed):
         item("shared_basis_passed", basis_passed, "过" if basis_passed else "没过", "要过", "装配和船壳是同一个船壳、同一套坐标"),
         item("structural_members_present", bool(live), len(live), "至少 1 个", "甲板、板、舱壁、加强筋：建出来并且装上的"),
         item("structural_members_all_built", not not_built, dict(count=len(not_built), ids=not_built[:20]) if not_built else "都建了", [], "布置表里的结构件没有建不出来的"),
-        item("structural_members_traced", bool(live) and len(traced) == len(live), f"{len(traced)}/{len(live)}", "全部", "个个来自图纸、句柄核对无误，没有假设项"),
+        item("structural_members_traced", bool(live) and len(traced) == len(live),
+             f"{len(traced)}/{len(live)}" if len(traced) == len(live) else dict(ok=len(traced), total=len(live), not_traced=[x.get("id") for x in live if x not in traced][:20]),
+             "全部", "个个来自图纸、句柄核对无误，没有假设项；没过的列出前 20 个"),
         item("thickness_from_drawing", not thick, dict(count=len(thick), ids=thick[:20]) if thick else "没有假设的板厚", [],
              "板厚不能是假设：图上有标注、人看过，并把 thickness 从 assumed_fields 里去掉。工具不比标注里的数和板厚是不是一致，这个数要人核"),
-        item("structural_members_cross_checked", bool(live) and len(checked) == len(live), f"{len(checked)}/{len(live)}", "全部", "个个和图纸互核过（打开图纸、量图元的落点）"),
+        item("structural_members_cross_checked", bool(live) and len(checked) == len(live),
+             f"{len(checked)}/{len(live)}" if len(checked) == len(live) else dict(ok=len(checked), total=len(live), unchecked=[x.get("id") for x in live if x not in checked][:20]),
+             "全部", "个个和图纸互核过（打开图纸、量图元的落点）；没过的列出前 20 个"),
         item("no_unresolved_notes", not unresolved, len(unresolved), 0, "没有说不清拦谁的安装文字"),
         item("reads_on_same_basis", bool(reads) and not off_basis, off_basis or f"{len(reads)} 个读图目录都在",
              "给了读图目录，而且个个都在", "每个读图目录用的船壳就是定级的这个，读的那张图就是装配时打开的那一张（按指纹）"),

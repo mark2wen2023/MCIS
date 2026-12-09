@@ -72,7 +72,7 @@ python scripts/route_drawings.py <原图（文件或目录）> --out <新目录>
 
 ### 原证据链的几个入口是什么关系
 
-原证据链（S2–S6）有好几个入口，做的是同一件事的不同走法。安装后的 `ship-reconstruction` 只是下面这几个脚本的外壳（`reconstruct` 对应 `research_workflow.py`，`workflow` 对应 `agent_workflow.py`，`plan` 对应 `plan_drawings.py`，`preflight`、`seal`、`run`、`verify` 对应 `independent_cli.py`），参数相同。型线图、布置表、分流这几条路径只有脚本形式（`python scripts/…`），不在这个外壳里。命令例子里的 `drawings`、`inputs` 是原图目录的名字，不是子命令。
+原证据链（S2–S6）有好几个入口，做的是同一件事的不同走法。安装后的 `ship-reconstruction` 只是下面这几个脚本的外壳（`reconstruct` 对应 `research_workflow.py`，`workflow` 对应 `agent_workflow.py`，`plan` 对应 `plan_drawings.py`，`preflight`、`seal`、`run`、`verify` 对应 `independent_cli.py`），参数相同。型线图、布置表、分流、按用途定级这几条路径从研究候选版（wheel 版本 `research.convergence`）起也在这个外壳里：`hull` 对应 `lines_plan.py`，`arrangement-read`、`arrangement-find`、`arrangement` 对应同名的三个脚本，`route` 对应 `route_drawings.py`，`grade` 对应 `grade_by_use.py`，参数相同；`ship-reconstruction selftest --out <新目录>` 是自检（只用合成图，装好以后跑一遍）。已安装的冻结版（`1.0.0rc2`）里没有这几个子命令，那里只有脚本形式。命令例子里的 `drawings`、`inputs` 是原图目录的名字，不是子命令。
 
 | 要做的事 | 命令 | 回执 |
 |---|---|---|
@@ -82,6 +82,7 @@ python scripts/route_drawings.py <原图（文件或目录）> --out <新目录>
 | 带配置或局部曲面配准的局部重建（较早的入口） | `python scripts/reconstruct.py <图纸目录> --out <新目录> [--profile …] [--curve-profile …]` | `report.json`：`needs_evidence`、`bounded_model`、`partial_surface` |
 
 - 请求包按 `schemas/request.schema.json` 和 `templates/` 准备。两种走法都要求请求包已经封存（带着整套图纸的指纹和审批指纹）；`seal` 只在人工确认内容已经审批以后才运行，智能体不得自行封存独立审核：审批是谁、什么时候批的，由人写在请求包的 `review` 里（`reviewer`、`confirmed_at`、`confirmation_id`、`approval_sha256`），智能体不替人填这些，没得到人“已审批”的明确确认就不运行 `seal`；封存是完整性绑定，不是身份签名。封存以后请求包、原件或依赖变了，既有复核失效。
+- `seal` 会改写请求文件（写进整套图纸的指纹和审批指纹）。改写以前，原来那一份另存为 `<请求文件>.before-seal-<指纹前 12 位>`，就是人确认时看的那一份；`seal` 打出的回执里记着它的文件名和指纹。请求文件已经就是封存后的样子时不另存。
 - 单位复核没有单独的命令：每份原图的单位确认写在请求包的 `review.unit_confirmations` 里，封存和运行时程序逐份拿原图核对，对不上就阻塞。
 
 ## Agent 的默认操作

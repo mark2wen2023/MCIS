@@ -1,7 +1,7 @@
 # 工具说明：每个入口做什么、出来的是什么
 
 这个 Skill 的工具分三层：**路径入口**（智能体直接调用的命令）、**库模块**（路径入口用的，不直接调用）、**环境与自检**。
-所有路径入口都是确定性的：同一份输入连跑两遍，输出逐字节相同；都不联网、不改原图、不猜值；所有输出里的 `engineering_approved` 和 `formal_calculation_authorized` 都是 false——出来的是研究级成果，不是工程批准。
+所有路径入口都是确定性的：同一份输入连跑两遍，输出逐字节相同（原证据链分步运行的 `result.json` 里的起止时间、耗时，和记着它的 `SHA256SUMS`，是运行记录，每次不同）；都不联网、不改原图、不猜值；所有输出里的 `engineering_approved` 和 `formal_calculation_authorized` 都是 false——出来的是研究级成果，不是工程批准。
 
 ## 通用约定
 
@@ -12,7 +12,7 @@
 | 先读什么 | 先读回执（哪个入口写哪个文件见下面“回执文件与状态”）：status、weak、assumptions 或 blocked，再读别的输出 |
 | partial（10） | 成果可以用，但 weak 里列的每一项都要当假设或限制处理，不能写成“已核实” |
 | 坐标 | 船体坐标：x 向首、y 向左舷、z 自基线向上，单位米。GLB 按 glTF 的 Y 向上存，`asset.extras.coordinates` 里记着换算关系（`coordinate_contract.py`） |
-| 从哪运行 | 从 Skill 目录运行（`python scripts/…`），用安装时锁定的解释器 |
+| 从哪运行 | Skill 目录里的说明和脚本：从 Skill 目录运行（`python scripts/…`），用安装时锁定的解释器。用轮包装好的环境：`ship-reconstruction <子命令>`，子命令和脚本的对应见 SKILL.md“原证据链的几个入口是什么关系” |
 
 ### 回执文件与状态
 
@@ -20,6 +20,7 @@
 |---|---|---|
 | `route_drawings.py`、`lines_plan.py`、`arrangement_read.py`、`arrangement.py` | `receipt.json`（在 `--out` 目录里） | `complete`（0）、`partial`（10）、`blocked`（4）、`failed`（1） |
 | `grade_by_use.py` | `grading.json`（在 `--out` 目录里；另有 `grading.md`、`assumptions.json`、`SHA256SUMS`） | `complete`（0：`--require` 要的那一类过了）、`partial`（10：没过）、`blocked`（4）、`failed`（1） |
+| `selftest.py`（安装后 `ship-reconstruction selftest`） | `selftest.json`、`selftest.md`（在 `--out` 目录里） | `complete`（0：每一步都和已知答案一致）、`partial`（10：有不一致的）、`blocked`（4：预检没过）、`failed`（1） |
 | `arrangement_find.py` | 不写文件：JSON 打印在标准输出里（`status`、`exit`、`view`、`lines`、`texts`、`cites`、`empty`） | `complete`（0）、`partial`（10：有的项没找到，看 `empty`）、`blocked`（4）、`failed`（1） |
 | 安装后的 `ship-reconstruction reconstruct …`（仓库里 `research_workflow.py`；`ship-reconstruction workflow` 即 `agent_workflow.py`） | `receipt.json` | 不带 `--review` 的自动路径：`partial`（10）、`needs_confirmation`（4：没有成果、要人审核，读 `review-needed.json`）、`blocked`（4）、`failed`（1）。带 `--review`：`complete`、`partial`、`blocked`、`failed`，成果明细在 `execution/result.json` |
 | 分步的 `independent_cli.py run` | `result.json`（在 `--out` 目录里） | `complete`、`partial`、`blocked`、`failed` |
@@ -76,8 +77,8 @@ python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> [--opts '<JS
 | `python scripts/s4_structure.py <输入> --out <新目录> [--mode model|observe] [--hull-glb 船壳.glb]`；`scripts/s4_validate.py <输出>`；`scripts/s4_hull.py <船壳> <构件> --out <新目录>` | 从两幅有控制点的正交视图登记并验证有标注的结构轮廓；读回复验；在共同船轴里核对闭合船体和结构实体的相交、接触与裁切 | 局部构件候选和验证结果 |
 | `python scripts/s41.py …`；`python scripts/s41_validate.py <目录> [--source 原图] [--hull-glb 船壳]` | 从原始图纸重建结构证据图，定构件的安装位置；读回复验 | 局部板件的安装关系（船轴投影、定位），带证据 |
 | `python scripts/s6.py [图纸目录] --out <新目录> [--local-reference …] [--synthetic-common-datum] [--mode strict|demo] [--curve-profile …] [--recover-from …]`；`--verify --out <运行目录>` | 统一图纸入口：船体、局部结构和设备各自保留准入结果；校验已封存的运行 | 严格模式只装配有安装证据的资产；`demo` 只对登记了共同基准假设的合成输入 |
-| `python scripts/independent_cli.py preflight / seal --request 请求.json / run --request 请求.json --out runs/<新目录> / verify --out runs/<目录>` | 独立 Skill 的统一入口，**分步**做上面一步式的那件事：校验请求包；`seal` 把人工审核记录封存绑定到整套图纸指纹（只在人工确认以后运行）；`run` 调用冻结的 S6 入口，写 `result.json`；`verify` 校验输出指纹和封存清单 | 同 S6；每一步有回执。封存是完整性绑定，不是身份签名 |
-| EVID-04 严格子集（`scripts/evidence_subset.py`；请求包封存后 `ship-reconstruction reconstruct <原图目录> --review 请求.json --out <新目录>`，或分步的 `run`、`verify`）：`review.evidence_subset` 里按输入 DXF 分列 `admit`、`disputed`、`dependencies` | 整张图不能放行时，只用批准的图元建模；没有列入准入集的实体默认排除 | **只用批准的图元交付的局部船体**；partial 只交付局部模型，blocked 的 assets 为空 |
+| `python scripts/independent_cli.py preflight / seal --request 请求.json / run --request 请求.json --out runs/<新目录> / verify --out runs/<目录>` | 独立 Skill 的统一入口，**分步**做上面一步式的那件事：校验请求包；`seal` 把人工审核记录封存绑定到整套图纸指纹（只在人工确认以后运行）；`run` 调用冻结的 S6 入口，写 `result.json`；`verify` 校验输出指纹和封存清单 | 同 S6；每一步有回执。封存是完整性绑定，不是身份签名。`seal` 改写请求文件以前，把原来那一份另存为 `<请求文件>.before-seal-<指纹前 12 位>`，回执里记着它的文件名和指纹 |
+| EVID-04 严格子集（`scripts/evidence_subset.py`；请求包封存后 `ship-reconstruction reconstruct <原图目录> --review 请求.json --out <新目录>`，或分步的 `run`、`verify`）：`review.evidence_subset` 里按输入 DXF 分列 `admit`、`disputed`、`dependencies` | 整张图不能放行时，只用批准的图元建模；没有列入准入集的实体默认排除 | **只用批准的图元交付的局部船体**；partial 只交付局部模型，blocked 的 assets 为空。派生的 DXF 每次写出同一串字节（`scripts/stable_dxf.py`），记着它指纹的 `subset-index.json`、回执、逐面证据两次运行逐字节相同 |
 
 各步的契约、退出码和失败状态见 [S2 工具契约](s2.md)、[S4](s4-structure.md)、[S4.1](s41.md)、[S6](s6.md)、[跨视图证据](cross-view-evidence.md)、[局部曲面配准](curve-patches.md)、[能力与门槛](capabilities.md)。
 
@@ -106,6 +107,8 @@ python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> [--opts '<JS
 |---|---|
 | `python scripts/preflight.py` | 校验 CAD 读取、空间查询、网格拓扑、CGAL 自交和点到曲面距离在本机能不能真的执行；缺依赖时登记环境阻塞 |
 | `python scripts/install_env.py --venv <新目录> --wheelhouse <wheel 仓> [--lock 平台锁文件]` | 全新目录建独立环境，默认从本地 wheel 仓离线安装 |
+| `python scripts/selftest.py --out <新目录>`（安装后 `ship-reconstruction selftest --out <新目录>`） | 自检：预检，用包里自带的合成样例走一遍原证据链，再用现场生成的合成图把判图种、整船船壳、读布置图、找图元、装配、按用途定级各走一遍，每一步和已知的答案比。装好以后跑一遍；约 10 秒 |
+| DWG 转换（各入口的 `--oda`，或本机 `dwg2dxf`） | 转换器打到标准输出、标准错误里的话，各自末尾 2000 个字符记在转换记录的 `converter_output` 里（一步式的 `cad/conversion.json`、型线图路径回执的 `dxf.conversion`）；转换失败时错误信息带着它的末尾。转换器、原件、转换件分别记指纹；本机的临时目录路径不外带 |
 | `python scripts/run_assertion_tests.py <文件>` | 跑一个“零参数断言”的测试文件，不加运行时依赖 |
 | `python -m unittest discover -s tests` | 全部单测（只用现场生成的合成图和合成船壳） |
 | `python benchmarks/check.py --out <安装目录以外的新目录>` | 先核冻结基准的指纹（`benchmarks/frozen.sha256.json`），再对两张冻结的合成图纸重跑一遍、按八项几何测量评分，结果写在输出目录的 `operational-metrics.json`。**它的退出码 4 在冻结基线上就有**（B 图的型宽相对误差 0.00925 超过门槛 0.0075，其余 15 项测量和两张图的型值表对照都过）：回归时看的是这 16 项测量和型值表对照的数字与基线逐数相同，不是退出码 0；门槛和评分程序不动 |
