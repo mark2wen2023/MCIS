@@ -77,6 +77,10 @@ python -m unittest discover -s tests
 
 一张图里同时有完整型值表和三个视图（型线图）时，运行 `python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录>`，直接得到研究级整船船壳和逐项证据文件。先读 receipt.json 的 status、weak、assumptions；partial（10）时只把回执里列明的假设当作假设，blocked（4）时读原因，failed（1）时读 error.log。这条路径独立于 S2–S6，没有并入 s6.py，也不改变它们的任何行为。读图的依据、质量数字的口径、已核实的范围和已知限制见[型线图整船路径](references/lines-plan.md)；已知限制里列的情形不要凭结果推断，改动读图或拼船壳的代码后必须重跑 `benchmarks/lines-plan/run_suite.py` 并与基线逐项比。
 
+### 布置表 → 装配（研究级，独立路径）
+
+已有封闭船壳（型线图路径出的 `hull.glb`）和一张布置表时，运行 `python scripts/arrangement.py <hull.glb> --plan <布置表.json> --out <新目录> [--drawing 图名=文件.dxf …]`，得到研究级装配（船壳加上甲板、舱壁、加强筋、舱口围板、上层建筑、设备）和逐个构件的来源索引。先读 receipt.json 的 status、weak、assumptions，再看 assembly-report.json 里每类构件“来自图纸／假设”的数字；partial（10）时只有 `traced` 的构件算来自图纸，其余按回执写明的假设处理；被否定安装文字拦住的构件不在装配文件里，blocked（4）时读原因，failed（1）时读 error.log。这条路径不从图上读几何，布置表现在要由人或上游程序来写；它独立于 S2–S6，没有并入 s6.py，也不改变它们的任何行为。做法、来源核对、拦挡规则、已核实的范围和已知限制见[布置表 → 装配](references/arrangement.md)；已知限制里列的情形不要凭结果推断，改动搭构件或核来源的代码后必须重跑 `python -m unittest discover -s tests -p 'test_arrangement.py'`。
+
 ### S2.1 图纸配准与 S4 构件预研
 
 先运行 scripts/preflight.py 查看当前环境；离线安装使用 scripts/install_env.py --venv NEW --wheelhouse WHEELS。锁与已测平台见 references 下的 cp313.lock。DXF 提取仍可独立调用。涉及闭合、自交、点到网格误差的验收依赖 libigl/CGAL，无法执行时登记环境阻塞。
