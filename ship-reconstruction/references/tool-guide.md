@@ -19,6 +19,7 @@
 | 入口 | 回执文件 | 状态 |
 |---|---|---|
 | `route_drawings.py`、`lines_plan.py`、`arrangement_read.py`、`arrangement.py` | `receipt.json`（在 `--out` 目录里） | `complete`（0）、`partial`（10）、`blocked`（4）、`failed`（1） |
+| `grade_by_use.py` | `grading.json`（在 `--out` 目录里；另有 `grading.md`、`assumptions.json`、`SHA256SUMS`） | `complete`（0：`--require` 要的那一类过了）、`partial`（10：没过）、`blocked`（4）、`failed`（1） |
 | `arrangement_find.py` | 不写文件：JSON 打印在标准输出里（`status`、`exit`、`view`、`lines`、`texts`、`cites`、`empty`） | `complete`（0）、`partial`（10：有的项没找到，看 `empty`）、`blocked`（4）、`failed`（1） |
 | 安装后的 `ship-reconstruction reconstruct …`（仓库里 `research_workflow.py`；`ship-reconstruction workflow` 即 `agent_workflow.py`） | `receipt.json` | 不带 `--review` 的自动路径：`partial`（10）、`needs_confirmation`（4：没有成果、要人审核，读 `review-needed.json`）、`blocked`（4）、`failed`（1）。带 `--review`：`complete`、`partial`、`blocked`、`failed`，成果明细在 `execution/result.json` |
 | 分步的 `independent_cli.py run` | `result.json`（在 `--out` 目录里） | `complete`、`partial`、`blocked`、`failed` |
@@ -79,6 +80,14 @@ python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> [--opts '<JS
 | EVID-04 严格子集（`scripts/evidence_subset.py`；请求包封存后 `ship-reconstruction reconstruct <原图目录> --review 请求.json --out <新目录>`，或分步的 `run`、`verify`）：`review.evidence_subset` 里按输入 DXF 分列 `admit`、`disputed`、`dependencies` | 整张图不能放行时，只用批准的图元建模；没有列入准入集的实体默认排除 | **只用批准的图元交付的局部船体**；partial 只交付局部模型，blocked 的 assets 为空 |
 
 各步的契约、退出码和失败状态见 [S2 工具契约](s2.md)、[S4](s4-structure.md)、[S4.1](s41.md)、[S6](s6.md)、[跨视图证据](cross-view-evidence.md)、[局部曲面配准](curve-patches.md)、[能力与门槛](capabilities.md)。
+
+### 5. 交付以前按用途定级：`scripts/grade_by_use.py`
+
+| 命令 | 做什么 | 出来的范围 |
+|---|---|---|
+| `python scripts/grade_by_use.py --hull <型线图路径的运行目录> [--assembly <布置表路径的运行目录>] [--read <读布置图的运行目录> …] --out <新目录> [--require display\|scientific\|structure\|none]` | 只读各条路径已经写出的文件：视觉展示、科学几何、结构功能三类各过一道门禁，核装配和船壳是不是同一个船壳、同一套坐标，把研究模型的假设逐条列成清单；船壳、装配各报各级，整套取最低的那级 | **定级，不是模型**：`grading.json`、`grading.md`（三类各过没过、每一项的实测和门槛、能交付到哪一级）、`assumptions.json`、`SHA256SUMS` |
+
+**范围：确定性，不重新量几何。** 科学几何的数字是流程自量的，不是独立验收；结构功能那一道现在过不了（缺独立验收记录和工程批准）。门槛是研发侧的交付分级门槛。做法和已知限制见 [按用途分级交付](use-classes.md)。
 
 ## 库模块（不直接调用）
 

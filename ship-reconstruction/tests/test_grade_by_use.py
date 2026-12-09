@@ -1,0 +1,499 @@
+"""按用途定级（scripts/grade_by_use.py）的测试。运行目录大多是现场搭的（回执、质量数字、模型文件的内容随意，指纹对得上就行），
+再用两条路径真跑出来的小船核一遍定级工具读的是不是它们实际写的格式。不读任何真实图纸。
+
+三类各过各的门禁：视觉展示看网格和共用基准，科学几何看船壳自量的数字、弱项和读图时图跟船壳对不对得上，
+结构功能看结构件的来源、板厚、互核，和两项这个 Skill 现在拿不出的东西（独立验收记录、工程批准）；
+每道门槛超了只翻自己那一项；文件和回执记的指纹对不上是阻塞；假设逐条列进清单；连跑两遍输出逐字节一样。"""
+import contextlib
+import hashlib
+import io
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+SKILL = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SKILL / "scripts"))
+sys.path.insert(0, str(SKILL / "benchmarks" / "lines-plan"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import grade_by_use as G                                             # noqa: E402
+import lines_plan as cli                                              # noqa: E402
+from synth_lines_plan import CASES, Form, build                        # noqa: E402
+from test_arrangement import Fixtures, complete_plan, run_cli, write_json   # noqa: E402
+
+TINY = Form(name="tiny", L=8.0, B=2.4, D=1.0, n=4, stations=[0, 1, 2, 3, 4], wls=[0.3, 0.6, 0.9], buttocks=[0.5, 1.0],
+            aft_body=1.0, fore_body=3.0, bow_overhang=0.4, bilge=0.15, camber=0.03, sheer_aft=0.02, sheer_fwd=0.04,
+            drafts={"A": 0.5, "B": 0.6})
+CONTRACT = dict(version="S6.1", reference_frame="vessel", storage="gltf_y_up", unit="m", origin_in_reference_m=[0.0, 0.0, 0.0],
+                reference_to_storage_rotation=[[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]])
+POP = object()
+# 各项都在门槛以内的质量数字（数值取合成套件里常见的量级）
+GOOD = dict(
+    网格与拓扑=dict(verification_status="executed", closed_verified=True, self_intersection_pairs=0, components=1, topology={k: 0 for k in G.BAD_MESH}),
+    型值表_对网格=dict(比了的格数=308, 平均毫米=0.3, 最大毫米=3.0),
+    横剖线图剖面=dict(剖面条数=18, 平均毫米=0.4, 最大毫米=5.0, 不到10毫米的剖面="18/18"),
+    留一法=dict(平均毫米=0.8, 最大毫米=24.0, 不到10毫米的剖面="17/18"),
+    图线落在模型上=dict(线数=56, 最远不到20毫米的线=44, 全部线里最远毫米=1687.0),
+    排水体积={"A级": dict(模型立方米=100.0, 图上吨=100.05, 差百分比=-0.05)})
+
+
+def digest(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def put(path, obj):
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    Path(path).write_text(json.dumps(obj, ensure_ascii=False), encoding="utf-8")
+
+
+def load(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def changed(base, **over):
+    """复制一份，按路径改几项：changed(GOOD, **{"型值表_对网格.平均毫米": 2.5})；值给 POP 是删掉这一项。"""
+    q = json.loads(json.dumps(base))
+    for path, v in over.items():
+        keys, o = path.split("."), q
+        for k in keys[:-1]:
+            o = o[k]
+        if v is POP:
+            del o[keys[-1]]
+        else:
+            o[keys[-1]] = v
+    return q
+
+
+def hull_run(root, name="hull", status="partial", weak=("stern_flat: 测试",), assumptions=("测试：梁拱的分布是假设",), quality=None, glb=b"hull-bytes",
+             coordinates=None, **receipt):
+    d = root / name
+    d.mkdir(parents=True)
+    (d / "hull.glb").write_bytes(glb)
+    put(d / "quality.json", GOOD if quality is None else quality)
+    rec = dict(schema="test", status=status, engineering_approved=False, formal_calculation_authorized=False, weak=list(weak), assumptions=list(assumptions),
+               source=dict(file="lines.dxf", sha256="0" * 64), summary=dict(size_m=dict(length=58.8, breadth=11.0, height=4.4)),
+               asset=dict(file="hull.glb", sha256=digest(glb), coordinates=CONTRACT if coordinates is None else coordinates))
+    rec.update(receipt)
+    put(d / "receipt.json", rec)
+    return d
+
+
+def member(cid, cls, status="traced", assumed_fields=None, built=True, check="ok", closed=True, **src):
+    s = dict(status=status, status_name="来自图纸" if status == "traced" else "别的", assumed=None, assumed_fields=dict(assumed_fields or {}),
+             drawing="ga", entities=[dict(handle="A1", found=True)])
+    s.update(src)
+    mesh = None if cls == "compartment" else dict(closed_verified=closed, watertight=closed, winding_consistent=closed, pieces=1, self_intersection_pairs=0)
+    return dict(id=cid, **{"class": cls}, label=cid, source=s, geometry_spec=dict(thickness=0.008), mesh=mesh,
+                geometry_check=None if check is None else dict(status=check), withheld_by=[], built=built, installed=built)
+
+
+def assembly_run(root, hull, name="assembly", components=(), drawings=None, unresolved=(), assumptions=(), weak=("components_not_all_traced: 测试",),
+                 status="partial", readback_ok=True, glb=b"assembly-bytes", size=(58.8, 11.0, 4.4), hull_sha=None, coordinates=None, **receipt):
+    d = root / name
+    d.mkdir(parents=True)
+    (d / "assembly.glb").write_bytes(glb)
+    rec = dict(schema="arrangement/1", status=status, engineering_approved=False, formal_calculation_authorized=False,
+               hull=dict(file="hull.glb", sha256=hull_sha or load(hull / "receipt.json")["asset"]["sha256"], size_m=list(size),
+                         coordinates=CONTRACT if coordinates is None else coordinates),
+               plan=dict(file="plan.json", sha256="1" * 64), drawings={"ga": dict(file="ga.dxf", sha256="2" * 64)} if drawings is None else drawings,
+               asset=dict(file="assembly.glb", sha256=digest(glb), nodes=len(components) + 1, readback_ok=readback_ok, extras=dict(coordinates=CONTRACT)),
+               assumptions=list(assumptions), weak=list(weak), unresolved_notes=list(unresolved))
+    rec.update(receipt)
+    put(d / "receipt.json", rec)
+    put(d / "assembly-index.json", list(components))
+    put(d / "assembly-report.json", dict(components=[]))
+    return d
+
+
+def read_run(root, hull=None, name="read", weak=(), drawing_sha="2" * 64, status="partial", hull_sha=None):
+    d = root / name
+    d.mkdir(parents=True)
+    put(d / "receipt.json", dict(schema="arrangement-candidates/1", status=status, weak=list(weak),
+                                 drawing=dict(name="ga", file="ga.dxf", sha256=drawing_sha),
+                                 hull=dict(file="hull.glb", sha256=hull_sha or (load(hull / "receipt.json")["asset"]["sha256"] if hull else "9" * 64))))
+    return d
+
+
+def grade(root, hull, assembly=None, reads=(), where="out", extra=()):
+    out = root / where
+    argv = ["--hull", str(hull), "--out", str(out)] + (["--assembly", str(assembly)] if assembly else []) + sum([["--read", str(r)] for r in reads], [])
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        code = G.main(argv + list(extra))
+    return code, json.loads(buf.getvalue()), out
+
+
+def lines_plan_cli(src, out, ring_n=None):
+    """型线图路径的命令行入口（输出目录要它自己建）：回执文件是它写的。"""
+    opts = ["--opts", json.dumps(dict(ring_n=ring_n))] if ring_n else []
+    buf = io.StringIO()
+    with patch.object(sys, "argv", ["lines_plan.py", str(src), "--out", str(out)] + opts), contextlib.redirect_stdout(buf):
+        code = cli.main()
+    return code, json.loads(buf.getvalue()), load(out / "receipt.json")
+
+
+def failed(out, cls):
+    return [x["name"] for x in load(out / "grading.json")["classes"][cls] if not x["passed"]]
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+
+    def usage_error(self, argv):
+        """命令行参数写错：退出码 2，不写任何文件。"""
+        with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as cm:
+            G.main(argv)
+        return cm.exception.code
+
+
+class HullOnly(Base):
+    def test_a_good_hull_is_delivered_as_scientific_geometry(self):
+        hull = hull_run(self.root)
+        code, line, out = grade(self.root, hull)
+        self.assertEqual((code, line["status"], line["level"]), (0, "complete", "scientific"))
+        self.assertEqual(line["passed"], dict(display=True, scientific=True, structure=None))
+        res = load(out / "grading.json")
+        self.assertEqual(res["classes"]["structure"], None)                           # 没给装配：结构功能是“没评”，不是“没过”
+        self.assertEqual(res["assets"]["hull"]["sha256"], load(hull / "receipt.json")["asset"]["sha256"])
+        self.assertEqual(res["engineering_approved"], False)
+        self.assertEqual(res["shared_basis"], dict(checked=False, passed=None, evidence={}))
+        for f in ("grading.json", "grading.md", "assumptions.json", "SHA256SUMS"):
+            self.assertTrue((out / f).is_file(), f)
+        self.assertIn("**能交付到的一级：科学几何（研究级）**", (out / "grading.md").read_text(encoding="utf-8"))
+
+    def test_every_assumption_and_weak_item_goes_into_the_inventory(self):
+        hull = hull_run(self.root, weak=("stern_flat: 测试甲", "bilge_assumed: 测试乙"), assumptions=("假设一", "假设二"))
+        code, line, out = grade(self.root, hull)
+        inv = load(out / "assumptions.json")
+        self.assertEqual(inv["hull"], dict(status="partial", assumptions=["假设一", "假设二"], weak=["stern_flat: 测试甲", "bilge_assumed: 测试乙"]))
+        self.assertEqual(inv["reads"], [])
+        self.assertIsNone(inv["assembly"])
+        c = load(out / "grading.json")["assumptions_count"]
+        self.assertEqual((c["hull"], c["hull_weak"]), (2, 2))
+
+    def test_each_limit_over_turns_only_its_own_item(self):
+        cases = {"型值表_对网格.平均毫米": 2.5, "型值表_对网格.最大毫米": 12.0, "横剖线图剖面.平均毫米": 2.5, "留一法.平均毫米": 3.5,
+                 "排水体积.A级.差百分比": 1.5, "排水体积.A级.差百分比": -1.5}
+        names = {"型值表_对网格.平均毫米": "table_vs_mesh_mean", "型值表_对网格.最大毫米": "table_vs_mesh_max", "横剖线图剖面.平均毫米": "body_sections_mean",
+                 "留一法.平均毫米": "loo_mean", "排水体积.A级.差百分比": "displacement_vs_drawing"}
+        for i, (path, v) in enumerate(cases.items()):
+            with self.subTest(path=path, value=v):
+                code, line, out = grade(self.root, hull_run(self.root, name=f"hull{i}", quality=changed(GOOD, **{path: v})), where=f"out{i}")
+                self.assertEqual((code, line["level"]), (10, "display"))
+                self.assertEqual(line["passed"]["display"], True)
+                self.assertEqual(failed(out, "scientific"), [names[path]])
+
+    def test_numbers_that_are_missing_or_not_numbers_do_not_pass(self):
+        for i, q in enumerate((changed(GOOD, **{"留一法": POP}), changed(GOOD, **{"型值表_对网格.平均毫米": "0.3"}), changed(GOOD, **{"横剖线图剖面.平均毫米": True}))):
+            with self.subTest(i=i):
+                code, line, out = grade(self.root, hull_run(self.root, name=f"hull{i}", quality=q), where=f"out{i}")
+                self.assertEqual(line["passed"]["scientific"], False)
+                self.assertEqual(line["passed"]["display"], True)
+
+    def test_a_drawing_without_a_displacement_figure_is_not_penalised(self):
+        code, line, out = grade(self.root, hull_run(self.root, quality=changed(GOOD, 排水体积={})))
+        self.assertEqual(line["level"], "scientific")
+        item = [x for x in load(out / "grading.json")["classes"]["scientific"] if x["name"] == "displacement_vs_drawing"][0]
+        self.assertEqual((item["passed"], item["actual"], item["note"]), (True, None, "图上没写排水量，没比"))
+
+    def test_weak_items_that_carry_assumptions_are_allowed_and_others_block(self):
+        cases = ((("bilge_assumed: 甲", "stern_flat: 乙", "no_camber: 丙"), True), (("weak_registration: 甲",), False), (("coarse_table: 甲",), False),
+                 (("scale_from_header_only: 甲",), False), (("something_new: 甲",), False))
+        for i, (weak, ok) in enumerate(cases):
+            with self.subTest(weak=weak):
+                code, line, out = grade(self.root, hull_run(self.root, name=f"hull{i}", weak=weak), where=f"out{i}")
+                self.assertEqual(line["passed"]["scientific"], ok, weak)
+                self.assertEqual("no_blocking_weak" in failed(out, "scientific"), not ok, weak)
+                rep = load(out / "grading.json")["report"]["allowed_weak_present"]
+                self.assertEqual(rep, sorted(w.split(":")[0] for w in weak) if ok else [])
+
+    def test_reported_but_not_gated_numbers_come_from_the_quality_file(self):
+        code, line, out = grade(self.root, hull_run(self.root))
+        r = load(out / "grading.json")["report"]
+        self.assertEqual((r["body_sections_max_mm"], r["body_sections_within_10mm"], r["loo_max_mm"]), (5.0, "18/18", 24.0))
+        self.assertEqual(r["curves_on_model"], dict(线数=56, 最远不到20毫米的线=44, 全部线里最远毫米=1687.0))
+        # 留一法最大、剖面对模型最大很大，也不卡科学几何
+        q = changed(GOOD, **{"留一法.最大毫米": 159.2, "横剖线图剖面.最大毫米": 19.8})
+        code, line, out = grade(self.root, hull_run(self.root, name="h2", quality=q), where="out2")
+        self.assertEqual(line["level"], "scientific")
+
+    def test_mesh_defects_fail_display(self):
+        cases = {"网格与拓扑.closed_verified": False, "网格与拓扑.self_intersection_pairs": 3, "网格与拓扑.components": 2,
+                 "网格与拓扑.topology.boundary_edges": 4, "网格与拓扑.topology.degenerate_faces": 1}
+        for i, (path, v) in enumerate(cases.items()):
+            with self.subTest(path=path):
+                code, line, out = grade(self.root, hull_run(self.root, name=f"hull{i}", quality=changed(GOOD, **{path: v})), where=f"out{i}")
+                self.assertEqual((code, line["level"]), (10, "none"))
+                self.assertEqual(line["passed"], dict(display=False, scientific=False, structure=None))
+
+    def test_a_hull_without_a_coordinate_contract_is_not_delivered(self):
+        bare = hull_run(self.root, asset=dict(file="hull.glb", sha256=digest(b"hull-bytes"), coordinates=None))
+        code, line, out = grade(self.root, bare)
+        self.assertEqual((code, line["level"]), (10, "none"))
+        self.assertEqual(failed(out, "display"), ["hull_has_contract"])
+
+    def test_gates_can_be_tightened_and_the_gates_used_are_recorded(self):
+        code, line, out = grade(self.root, hull_run(self.root), extra=["--gates", '{"table_mean_mm": 0.1}'])
+        self.assertEqual((code, failed(out, "scientific")), (10, ["table_vs_mesh_mean"]))
+        self.assertEqual(load(out / "grading.json")["gates_used"]["table_mean_mm"], 0.1)
+        self.assertEqual(load(out / "grading.json")["gates_used"]["table_max_mm"], G.GATES["scientific"]["table_max_mm"])
+        hull = hull_run(self.root, name="h2")
+        self.assertEqual(self.usage_error(["--hull", str(hull), "--out", str(self.root / "x"), "--gates", '{"table_mean": 0.1}']), 2)
+        self.assertEqual(self.usage_error(["--hull", str(hull), "--out", str(self.root / "x"), "--gates", "[1]"]), 2)
+        self.assertFalse((self.root / "x").exists())
+
+    def test_require_decides_the_exit_code_not_the_level(self):
+        q = changed(GOOD, **{"型值表_对网格.平均毫米": 2.5})
+        hull = hull_run(self.root, quality=q)
+        for i, (req, code) in enumerate((("display", 0), ("scientific", 10), ("none", 0))):
+            with self.subTest(require=req):
+                c, line, out = grade(self.root, hull, where=f"out{i}", extra=["--require", req])
+                self.assertEqual((c, line["status"], line["level"]), (code, "complete" if code == 0 else "partial", "display"))
+        hull = hull_run(self.root, name="h2")
+        self.assertEqual(self.usage_error(["--hull", str(hull), "--out", str(self.root / "x"), "--require", "structure"]), 2)
+
+    def test_a_model_file_that_changed_after_the_run_is_blocked(self):
+        hull = hull_run(self.root)
+        (hull / "hull.glb").write_bytes(b"hull-bytes-and-more")
+        code, line, out = grade(self.root, hull)
+        self.assertEqual((code, line["status"]), (4, "blocked"))
+        self.assertIn("指纹对不上", load(out / "grading.json")["error"]["message"])
+        self.assertFalse((out / "assumptions.json").exists())
+
+    def test_inputs_that_cannot_be_graded_are_blocked_with_a_reason(self):
+        cases = [hull_run(self.root, name="b0", status="blocked"), hull_run(self.root, name="b1", status="failed")]
+        miss = hull_run(self.root, name="b2")
+        (miss / "quality.json").unlink()
+        bad = hull_run(self.root, name="b3")
+        (bad / "receipt.json").write_text("{", encoding="utf-8")
+        cases += [miss, bad]
+        for i, d in enumerate(cases):
+            with self.subTest(d=d.name):
+                code, line, out = grade(self.root, d, where=f"out{i}")
+                self.assertEqual((code, line["status"]), (4, "blocked"), d.name)
+                self.assertTrue(load(out / "grading.json")["error"]["message"])
+
+    def test_output_directory_rules(self):
+        hull = hull_run(self.root)
+        (self.root / "exists").mkdir()
+        self.assertEqual(self.usage_error(["--hull", str(hull), "--out", str(self.root / "exists")]), 2)
+        self.assertEqual(self.usage_error(["--hull", str(hull), "--out", str(hull / "inside")]), 2)
+        self.assertEqual(self.usage_error(["--hull", str(hull), "--out", str(self.root)]), 2)
+        self.assertFalse((hull / "inside").exists())
+
+    def test_two_runs_are_byte_identical(self):
+        hull = hull_run(self.root)
+        grade(self.root, hull, where="out1")
+        grade(self.root, hull, where="out2")
+        for f in ("grading.json", "grading.md", "assumptions.json", "SHA256SUMS"):
+            self.assertEqual((self.root / "out1" / f).read_bytes(), (self.root / "out2" / f).read_bytes(), f)
+
+
+class WithAssembly(Base):
+    TRACED = (member("DECK1", "deck"), member("TOP1", "plate"), member("BH1", "bulkhead"), member("FR1", "frame"), member("HOLD1", "compartment"))
+
+    def test_structural_members_all_traced_still_lack_the_two_things_this_skill_cannot_issue(self):
+        hull = hull_run(self.root)
+        asm = assembly_run(self.root, hull, components=self.TRACED, weak=())
+        read = read_run(self.root, hull)
+        code, line, out = grade(self.root, hull, asm, [read])
+        self.assertEqual((code, line["level"]), (0, "scientific"))
+        self.assertEqual(line["passed"], dict(display=True, scientific=True, structure=False))
+        self.assertEqual(failed(out, "display"), [])
+        self.assertEqual(failed(out, "structure"), ["independent_acceptance_on_record", "engineering_approved"])
+        res = load(out / "grading.json")
+        self.assertEqual(res["shared_basis"]["passed"], True)
+        self.assertEqual(res["shared_basis"]["evidence"]["drawings"], {"ga": dict(file="ga.dxf", sha256="2" * 64)})
+        self.assertEqual(res["evidence"]["assembly"].keys(), {"receipt.json", "assembly.glb", "assembly-report.json", "assembly-index.json"})
+
+    def test_untraced_members_assumed_thickness_and_missing_cross_checks_are_listed(self):
+        comps = (member("DECK1", "deck", status="partial", assumed_fields={"thickness": "图上没注板厚"}), member("BH1", "bulkhead", status="assumed"),
+                 member("FR1", "frame", check=None), member("BH9", "bulkhead", built=False), member("TOP1", "plate"), member("HOLD1", "compartment", status="partial"))
+        hull = hull_run(self.root)
+        asm = assembly_run(self.root, hull, components=comps)
+        code, line, out = grade(self.root, hull, asm, [read_run(self.root, hull)], extra=["--require", "none"])
+        self.assertEqual((code, line["level"]), (0, "display"))                        # 有纯假设的构件：装配到不了科学几何
+        self.assertEqual(failed(out, "scientific"), ["components_from_drawings", "components_cross_checked"])
+        self.assertEqual({x["name"]: x for x in load(out / "grading.json")["classes"]["scientific"]}["components_from_drawings"]["actual"], dict(count=1, ids=["BH1"]))
+        items = {x["name"]: x for x in load(out / "grading.json")["classes"]["structure"]}
+        self.assertEqual([n for n in items if n.startswith("structural_") or n.startswith("thickness") or n == "no_unresolved_notes" if not items[n]["passed"]],
+                         ["structural_members_all_built", "structural_members_traced", "thickness_from_drawing", "structural_members_cross_checked"])
+        self.assertEqual(items["structural_members_traced"]["actual"], "2/4")                # 建出来、装上的结构件 4 个（舱室不算，BH9 没建）
+        self.assertEqual(items["thickness_from_drawing"]["actual"], dict(count=1, ids=["DECK1"]))
+        self.assertEqual(items["structural_members_all_built"]["actual"], dict(count=1, ids=["BH9"]))
+        self.assertEqual(items["structural_members_cross_checked"]["actual"], "3/4")
+
+    def test_a_hull_that_is_scientific_does_not_lift_an_assembly_that_is_not(self):
+        hull = hull_run(self.root)
+        asm = assembly_run(self.root, hull, components=(member("BH1", "bulkhead"), member("FR1", "frame", status="assumed", assumed="测试：位置是猜的")))
+        code, line, out = grade(self.root, hull, asm, extra=["--require", "none"])
+        res = load(out / "grading.json")
+        self.assertEqual((res["assets"]["hull"]["level"], res["assets"]["assembly"]["level"], res["level"]), ("scientific", "display", "display"))
+        self.assertEqual(line["passed"], dict(display=True, scientific=False, structure=False))
+        text = (out / "grading.md").read_text(encoding="utf-8")
+        self.assertIn("| 船壳（`hull.glb`） | 科学几何（研究级） |", text)
+        self.assertIn("| 船壳＋装配（`assembly.glb`） | 视觉展示（研究模型） |", text)
+        grade(self.root, hull, where="hull-only")
+        self.assertEqual(load(self.root / "hull-only" / "grading.json")["level"], "scientific")     # 船壳单独定级是科学几何
+        code, line, out = grade(self.root, hull, asm, where="req-display", extra=["--require", "display"])
+        self.assertEqual(code, 0)
+
+    def test_without_structural_members_the_structure_gate_fails(self):
+        hull = hull_run(self.root)
+        asm = assembly_run(self.root, hull, components=(member("HOLD1", "compartment"),))
+        code, line, out = grade(self.root, hull, asm, [read_run(self.root, hull)])
+        self.assertIn("structural_members_present", failed(out, "structure"))
+
+    def test_an_unresolved_note_blocks_structure(self):
+        hull = hull_run(self.root)
+        asm = assembly_run(self.root, hull, components=self.TRACED, weak=(), unresolved=[dict(clause="测试：禁止安装 WINCH2", kind="prohibited", kind_name="禁止安装")])
+        code, line, out = grade(self.root, hull, asm, [read_run(self.root, hull)])
+        self.assertEqual(failed(out, "structure"), ["no_unresolved_notes", "independent_acceptance_on_record", "engineering_approved"])
+        self.assertEqual(load(out / "assumptions.json")["assembly"]["unresolved_notes"], [dict(clause="测试：禁止安装 WINCH2", kind_name="禁止安装")])
+
+    def test_reads_must_be_given_and_belong_to_this_delivery(self):
+        hull = hull_run(self.root)
+        asm = assembly_run(self.root, hull, components=self.TRACED, weak=())
+        code, line, out = grade(self.root, hull, asm)
+        self.assertIn("reads_on_same_basis", failed(out, "structure"))                       # 没给读图目录：图和船壳对没对上无从核
+        self.assertEqual(line["passed"]["scientific"], True)                                  # 没给读图目录不影响科学几何
+        for i, read in enumerate((read_run(self.root, name="r1", hull_sha="9" * 64), read_run(self.root, hull, name="r2", drawing_sha="8" * 64))):
+            with self.subTest(i=i):
+                code, line, out = grade(self.root, hull, asm, [read], where=f"out{i}")
+                self.assertIn("reads_on_same_basis", failed(out, "structure"))
+                self.assertEqual(line["passed"]["scientific"], True)
+
+    def test_a_drawing_that_disagrees_with_the_hull_fails_scientific_geometry(self):
+        hull = hull_run(self.root)
+        asm = assembly_run(self.root, hull, components=self.TRACED, weak=())
+        for i, weak in enumerate((("hull_scale_mismatch: 测试",), ("hull_extent_mismatch: 测试",), ("frames_interpolated: 测试", "ruler_ticks_missing: 测试"))):
+            with self.subTest(weak=weak):
+                code, line, out = grade(self.root, hull, asm, [read_run(self.root, hull, name=f"r{i}", weak=weak)], where=f"out{i}")
+                agree = "hull_" in weak[0]
+                self.assertEqual(line["passed"]["scientific"], not agree, weak)
+                self.assertEqual(line["passed"]["display"], True, weak)
+                self.assertEqual("reads_agree_with_hull" in failed(out, "scientific"), agree, weak)
+                self.assertEqual(load(out / "assumptions.json")["reads"][0]["weak"], list(weak))
+
+    def test_an_assembly_of_another_hull_or_frame_is_not_delivered_with_this_hull(self):
+        hull = hull_run(self.root)
+        other = dict(size=(44.4, 9.6, 4.4))
+        frame = dict(coordinates=dict(CONTRACT, reference_frame="world"))
+        for i, kw in enumerate((dict(hull_sha="7" * 64), other, frame, dict(size=(58.8, 11.0)))):
+            with self.subTest(kw=kw):
+                asm = assembly_run(self.root, hull, name=f"a{i}", components=self.TRACED, weak=(), **kw)
+                code, line, out = grade(self.root, hull, asm, where=f"out{i}")
+                self.assertEqual((code, line["level"]), (10, "none"))
+                self.assertEqual(len(failed(out, "display")), 1)
+
+    def test_an_assembly_is_not_delivered_when_its_hull_is_not(self):
+        hull = hull_run(self.root, quality=changed(GOOD, **{"网格与拓扑.closed_verified": False}))
+        asm = assembly_run(self.root, hull, components=self.TRACED, weak=())
+        code, line, out = grade(self.root, hull, asm)
+        self.assertEqual((code, line["level"]), (10, "none"))
+        res = load(out / "grading.json")
+        self.assertEqual((res["assets"]["hull"]["level"], res["assets"]["assembly"]["level"]), ("none", "none"))
+        self.assertEqual(failed(out, "display"), ["hull_mesh_closed"])
+
+    def test_assembly_mesh_problems_fail_display(self):
+        hull = hull_run(self.root)
+        for i, (comps, kw) in enumerate((((member("BH1", "bulkhead", closed=False),), {}), (self.TRACED, dict(readback_ok=False)))):
+            with self.subTest(i=i):
+                asm = assembly_run(self.root, hull, name=f"a{i}", components=comps, weak=(), **kw)
+                code, line, out = grade(self.root, hull, asm, where=f"out{i}")
+                self.assertEqual(line["passed"]["display"], False)
+                self.assertEqual(failed(out, "display"), ["components_mesh_closed"] if i == 0 else ["assembly_readback"])
+
+    def test_the_inventory_lists_every_component_with_its_source_state(self):
+        comps = (member("DECK1", "deck", status="partial", assumed_fields={"thickness": "图上没注板厚"}), member("BH7", "bulkhead", status="assumed", assumed="测试：位置是猜的"),
+                 member("HOLD1", "compartment"), member("WINCH1", "box", status="assumed", assumed="测试"))
+        hull = hull_run(self.root)
+        asm = assembly_run(self.root, hull, components=comps, assumptions=("假设一", "假设二"))
+        grade(self.root, hull, asm)
+        a = load(self.root / "out" / "assumptions.json")["assembly"]
+        self.assertEqual((a["assumptions"], len(a["components"])), (["假设一", "假设二"], 4))
+        self.assertEqual([(c["id"], c["status"], c["assumed_fields"]) for c in a["components"]][:2],
+                         [("DECK1", "partial", {"thickness": "图上没注板厚"}), ("BH7", "assumed", {})])
+        c = load(self.root / "out" / "grading.json")["assumptions_count"]
+        self.assertEqual((c["components"], c["installed"], c["installed_not_traced"], c["assembly"]), (4, 4, 3, 2))
+
+    def test_every_item_has_a_chinese_name(self):
+        hull = hull_run(self.root)
+        asm = assembly_run(self.root, hull, components=(member("BH1", "bulkhead"),), unresolved=[dict(clause="测试", kind_name="禁止安装")])
+        grade(self.root, hull, asm, [read_run(self.root, hull, weak=("hull_extent_mismatch: 测试",))])
+        res = load(self.root / "out" / "grading.json")
+        names = {x["name"] for its in res["classes"].values() for x in its}
+        self.assertEqual(names, set(G.ITEM_NAME))
+        self.assertIn("船壳网格封闭（`hull_mesh_closed`）", (self.root / "out" / "grading.md").read_text(encoding="utf-8"))
+
+    def test_the_sum_file_lists_inputs_and_outputs(self):
+        hull = hull_run(self.root)
+        asm = assembly_run(self.root, hull, components=self.TRACED, weak=())
+        grade(self.root, hull, asm, [read_run(self.root, hull)])
+        lines = (self.root / "out" / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
+        listed = {l.split("  ", 1)[1]: l.split("  ", 1)[0] for l in lines}
+        self.assertEqual(set(listed), {"hull/receipt.json", "hull/hull.glb", "hull/quality.json", "assembly/receipt.json", "assembly/assembly.glb",
+                                       "assembly/assembly-report.json", "assembly/assembly-index.json", "read_1/receipt.json",
+                                       "grading.json", "assumptions.json", "grading.md"})
+        self.assertEqual(listed["hull/hull.glb"], digest(b"hull-bytes"))
+        self.assertEqual(listed["grading.md"], digest((self.root / "out" / "grading.md").read_bytes()))
+        self.assertNotIn(str(self.root), "\n".join(lines))                                    # 清单里不带本机路径
+
+
+class EndToEnd(Fixtures, Base):
+    """两条路径真跑出来的运行目录：定级工具读的就是它们实际写的格式。"""
+
+    def test_a_small_ship_from_the_lines_plan_path_is_graded_from_its_own_numbers(self):
+        src, _ = build(TINY, {}, out=self.root / "gen", name="tiny")
+        code, line, rec = lines_plan_cli(src, self.root / "hull", ring_n=24)
+        self.assertIn(line["status"], ("partial", "complete"), rec.get("blocked"))
+        self.assertIn("weak_registration", [w.split(":")[0] for w in rec["weak"]])      # 这张只有 5 个站的小图认出的线不够多
+        code, line, out = grade(self.root, self.root / "hull")
+        self.assertEqual((code, line["level"]), (10, "display"))                        # 所以只能当视觉展示：科学几何被弱项卡住
+        self.assertEqual(failed(out, "scientific"), ["no_blocking_weak"])
+        q = load(self.root / "hull" / "quality.json")
+        items = {x["name"]: x for x in load(out / "grading.json")["classes"]["scientific"]}
+        for name, group, key in (("table_vs_mesh_mean", "型值表_对网格", "平均毫米"), ("table_vs_mesh_max", "型值表_对网格", "最大毫米"),
+                                 ("body_sections_mean", "横剖线图剖面", "平均毫米"), ("loo_mean", "留一法", "平均毫米")):
+            self.assertEqual(items[name]["actual"], q[group][key], name)
+        self.assertTrue(all(items[n]["passed"] for n in ("table_vs_mesh_mean", "table_vs_mesh_max", "body_sections_mean", "loo_mean")))
+        self.assertEqual(load(out / "assumptions.json")["hull"]["assumptions"], rec["assumptions"])
+
+    def test_the_standard_synthetic_ship_is_scientific_geometry(self):
+        src, _ = build(CASES["boxy"], {}, out=self.root / "gen", name="boxy")
+        code, line, rec = lines_plan_cli(src, self.root / "hull")
+        self.assertIn(line["status"], ("partial", "complete"), rec.get("blocked"))
+        code, line, out = grade(self.root, self.root / "hull")
+        self.assertEqual((code, line["status"], line["level"]), (0, "complete", "scientific"), failed(out, "scientific"))
+        self.assertEqual(failed(out, "display"), [])
+        self.assertEqual(load(out / "grading.json")["report"]["allowed_weak_present"], ["stern_flat"])
+        self.assertEqual(load(out / "assumptions.json")["hull"]["weak"], rec["weak"])
+
+    def test_an_assembly_from_the_arrangement_tool_is_graded(self):
+        plan = self.root / "plan.json"
+        write_json(plan, complete_plan(self.h))
+        code, line, arec = run_cli(self.dir / "hull.glb", plan, self.root / "assembly", [f"GA={self.dir / 'ga.dxf'}"])
+        self.assertEqual(code, 0)
+        size = arec["hull"]["size_m"]
+        hull = hull_run(self.root, glb=(self.dir / "hull.glb").read_bytes(), coordinates=arec["hull"]["coordinates"],      # 这个合成船壳不是型线图路径出的，回执是搭的
+                        summary=dict(size_m=dict(zip(("length", "breadth", "height"), size))))
+        code, line, out = grade(self.root, hull, self.root / "assembly")
+        self.assertEqual((code, line["level"]), (10, "display"))                        # 布置表里没写视图，构件没有和图纸互核过
+        self.assertEqual(failed(out, "display"), [])
+        self.assertEqual(failed(out, "scientific"), ["components_cross_checked"])
+        self.assertEqual(failed(out, "structure"), ["scientific_gate_passed", "structural_members_cross_checked", "reads_on_same_basis",
+                                                     "independent_acceptance_on_record", "engineering_approved"])
+        items = {x["name"]: x for x in load(out / "grading.json")["classes"]["structure"]}
+        self.assertEqual(items["structural_members_traced"]["actual"], "4/4")                    # 甲板、内底板、横舱壁、肋板都来自图纸
+        self.assertEqual(items["thickness_from_drawing"]["actual"], "没有假设的板厚")
+        index = load(self.root / "assembly" / "assembly-index.json")
+        self.assertEqual(len(load(out / "assumptions.json")["assembly"]["components"]), len(index))
+
+
+if __name__ == "__main__":
+    unittest.main()

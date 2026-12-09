@@ -68,7 +68,7 @@ python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> [--opts '<JS
 
 `assumptions` 里逐条写着搭的时候用了哪些假设（例如梁拱的分布、首端收成一点）。
 
-回执 `summary.size_m` 是船壳包围盒的长、宽、高（米）。高是从基线到船壳最高点，含首尾的脊弧（舷升）和梁拱，比型深 D 大；拿它去对图签的型深对不上，不说明读错了。
+回执 `summary.size_m` 是船壳包围盒的长、宽、高（米）。高是从基线到船壳最高点，含首尾的脊弧（舷升）和梁拱，比型深 D 大；拿它去对图签的型深对不上，不说明读错了。要正向核对型深，用型值表里甲板边线高度一列在舯部的数（`table-vs-model.csv` 里逐格列着表里的数和模型上的数），不用包围盒的高。
 
 **所有输出的 `engineering_approved`、`formal_calculation_authorized` 都是 false。研究状态不等于工程批准。**
 
@@ -214,4 +214,5 @@ python -I -m unittest discover -s tests -p "test_lines_plan*.py"
 
 - `scripts/s2.py`（S2）从陌生图纸提取带证据的局部几何，保留空格与镜像候选；本路径不做这些。两者在同一张图上可以互相印证，目前没有接。
 - `scripts/reconstruct.py`、`scripts/s6.py` 走原来的证据链（EVID-04 门禁不变）；本路径没有并入，也不改变它们的任何行为。
+- 交付以前由 `scripts/grade_by_use.py` 按用途定级（见[按用途分级交付](use-classes.md)）：本路径 `quality.json` 里的数字就是科学几何那一道门禁的数字来源，回执的 `weak`、`assumptions` 进假设清单。
 - 型值表有两个各自独立的解析器：`scripts/core/drawing_parser.py`（原证据链用）和 `scripts/linesplan/table.py`（本路径用）。研发侧有一个互校脚本，把同一张图上两套读法的读数逐格比过（不随 Skill 发布）；Skill 内部还没有接。
