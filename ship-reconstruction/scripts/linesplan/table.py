@@ -35,6 +35,7 @@ class Table:
     tol: float = 2.0                             # 列线归到哪一列的容差（图纸单位）；找表时按列距设成相对值
     transposed: bool = False                     # 这张表是按行列互换读的（见 transposed）
     borderless: bool = False                     # 这张表没有行线、列线，是按格里的文字排成的阵列找出来的（见 _find_borderless）
+    through: tuple = (0, 0)                      # 从表外横穿表格、没有当格线用的线（横线数, 竖线数）（见 _without_through）
 
     def to(self, frame):
         """表坐标架里的点 → 转了 frame 度的坐标架。按行列互换读的表先把行列换回去。"""
@@ -216,7 +217,9 @@ def _find_in_frame(d, f, frame, min_rows, min_cols):
         ys = [g["v"] for g in cluster(hy, 0.01 * u)]
         if len(ys) < min_rows + 1:
             continue
-        t = Table(xs, ys); t.frame = frame; t.f = f
+        xs_, ys_ = _without_through(V, xs, (xa, xb), (ya, yb), 0.01 * u), _without_through(H, ys, (ya, yb), (xa, xb), 0.01 * u)   # 从表外横穿表格的线不是格线
+        t = Table(xs_, ys_); t.frame = frame; t.f = f
+        t.through = (len(ys) - len(ys_), len(xs) - len(xs_))              # 没当格线用的横线、竖线各几根：回执里说明
         t.tol = 0.2 * float(min(np.diff(xs)))     # 相邻列线间距的两成：远小于列距，远大于列线的归并容差
         t._v = [(x, y0, y1, h) for x, y0, y1, h in V if xs[0] - 0.01 * u <= x <= xs[-1] + 0.01 * u]
         t._h = [(y, x0, x1, h) for y, x0, x1, h in H if ys[0] - 0.01 * u <= y <= ys[-1] + 0.01 * u]   # 行线连同起止范围：表按行列互换读时用
@@ -417,7 +420,9 @@ def transposed(t):
     ya, yb, xa, xb = t.rows[0], t.rows[-1], t.cols[0], t.cols[-1]
     rows_ = [g["v"] for g in cluster([x for x, y0, y1, h in t._v if min(y1, yb) - max(y0, ya) >= 0.5 * rh], t._ct)]
     cols_ = [g["v"] for g in cluster([y for y, x0, x1, h in t._h if min(x1, xb) - max(x0, xa) >= 0.5 * cw], t._ct)]
+    rows_, cols_ = _without_through(t._v, rows_, (xa, xb), (ya, yb), t._ct), _without_through(t._h, cols_, (ya, yb), (xa, xb), t._ct)   # 从表外横穿表格的线同样不是格线
     tt = Table(cols_, rows_)
+    tt.through = t.through
     tt.frame, tt.transposed = t.frame, True
     tt.f = lambda x, y: swap(f0(x, y))
     tt.tol, tt._ct = 0.2 * rh, t._ct
@@ -432,25 +437,60 @@ def transposed(t):
     return tt
 
 
+def _without_through(segs, pos, along, across, ct):
+    """格线位置里去掉“从表外横穿表格的线”：位置在表的中间（不在两头的外框上），两头都伸到 across 以外（出头超过四分之一格），
+    而且同一位置上没有一根不出头的线（表格自己的线）和它重合。这样的线是图框、别的视图伸过来的，不是格线；当成格线会把表头的合并格、
+    某一站的格切开（合并的表头被切开时，“甲板边线”这一列会认错是半宽还是高度）。
+    segs 的每一项是 (位置, 起, 止, 句柄)；along 是位置方向的两头表框，across 是线长方向的两头表框。"""
+    if len(pos) < 3:
+        return pos
+    cell = float(min(np.diff(pos)))
+    far = lambda s: s[1] < across[0] - 0.25 * cell and s[2] > across[-1] + 0.25 * cell       # 两头都伸到表框以外
+    bad = []
+    for p in pos:
+        if not along[0] + ct < p < along[-1] - ct:                                          # 两头的外框上的线不动
+            continue
+        at = [s for s in segs if abs(s[0] - p) <= ct]                                       # 这个位置上的全部线段
+        if at and all(far(s) for s in at):
+            bad.append(p)
+    return [p for p in pos if not any(abs(p - b) <= ct for b in bad)]
+
+
+def _known(ot):
+    """表头认得出含义的列数（不算站号列和认不出的列）。"""
+    return sum(1 for c in ot.columns if c.role not in (STATION, UNKNOWN))
+
+
+def _sensible(ot):
+    """这样读像不像一张型值表：读得出站号列，而且表头认得出含义的列占多数（至少 3 列）。
+    转置着画的表按平常的方向读时，某一列的数（同一个项目沿各站变化）碰巧沿行单调递增，也会被当成站号列；
+    这时认得出含义的列很少，不该就这样定下来。"""
+    known = _known(ot)
+    return bool(ot.station_of_row) and known >= 3 and 2 * known >= len(ot.columns)
+
+
 def read_offset_table(tables):
-    """从找到的表里读型值表，返回 (型值表, 读法)。每张表先按平常的方向读（站号沿一列）；有线条围着的表读不出站号列时，再按行列互换读
-    （见 transposed），这时要求表头认得出来（不是数字列碰巧单调递增）。没有线条的表，行列互换的那一张是找表时另找的。
-    都读不出时返回第一张表按平常方向读的结果，读法是空串。"""
-    first = None
+    """从找到的表里读型值表，返回 (型值表, 读法)。每张表先按平常的方向读（站号沿一列），要读得出站号列、表头也认得出来才算；
+    认不出时、或有线条围着的表读不出站号列时，再按行列互换读（见 transposed），同样要求表头认得出来，而且比平常的方向读认出的列多
+    （不是数字列碰巧单调递增）。没有线条的表，行列互换的那一张是找表时另找的。
+    都不行时返回头一张读得出站号列的按平常方向读的结果（哪怕它的表头认不出）；一张都读不出站号列时返回第一张的结果。读法不是行列互换时是空串。"""
+    first = plain = None
     for t in tables[:4]:
         ot = parse_offset_table(t)
-        if ot.station_of_row:
+        if _sensible(ot):
             return _note_layout(ot, t), ("transposed" if t.transposed else "")
         if first is None:
             first = ot
+        if plain is None and ot.station_of_row:
+            plain = ot
         if not t.borderless:
             ot2 = parse_offset_table(transposed(t))
-            known = sum(1 for c in ot2.columns if c.role not in (STATION, UNKNOWN))
-            if ot2.station_of_row and known >= 3 and 2 * known >= len(ot2.columns):
+            if _sensible(ot2) and _known(ot2) > _known(ot):
                 return _note_layout(ot2, ot2.t), "transposed"
-    if first is not None:
-        _note_layout(first, first.t)
-    return first, ""
+    chosen = plain or first
+    if chosen is not None:
+        _note_layout(chosen, chosen.t)
+    return chosen, ""
 
 
 def _note_layout(ot, t):
@@ -574,6 +614,9 @@ def parse_offset_table(table: Table, log=None):
         ot.notes.append("这些列的含义没有定下来：" + "、".join(f"第 {c.index + 1} 列“{c.label or '（无文字）'}”" for c in ot.columns if c.role == UNKNOWN))
     if not half_spans and not height_spans and not inferred:
         ot.notes.append("表头里没有找到“半宽值 / 高度值”的跨格标题，两个“甲板边线”列谁半宽谁高度未区分。")
+    nh, nv = table.through
+    if nh or nv:
+        ot.notes.append(f"有 {nh + nv} 根线从表外横穿表格（两头都伸到表框以外，这个位置上又没有别的格线）：不是表格自己的线，没有当格线用。")
     return ot
 
 

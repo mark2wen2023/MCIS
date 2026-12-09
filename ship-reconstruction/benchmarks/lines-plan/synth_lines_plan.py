@@ -514,7 +514,8 @@ def draw(hull: Hull, style=None):
     tx0 = min(x_left, xb - b2 - 0.3 * f.B - 1.0 - cols * cw)
     t_top = y_lo - 1.5
     _table(sh, hull, st, tx0, t_top, cw, rh)
-    t_bot = t_top - (len(f.stations) + 2) * rh
+    table_rows = len(f.stations) + 2 if not st["table_transposed"] else len(_items(st, f)) + 1   # 表的上边框到下边框占几条行距：正着画的表一行一个站号，转置的表一行一个项目
+    t_bot = t_top - max(len(f.stations) + 2, table_rows) * rh                                 # 图框的底边在表以下（站少、项目多的转置表比按站数算的高）
     _notes(sh, hull, st, x=xb + b2 + 0.6 * f.B, y=zmax - 0.6)
     sh.text("型线图", (tip * 0.35, zmax + 0.6 * f.D), h=sh.h * 2.2)
     sh.polyline([(tx0 - 1.0, t_bot - 1.0), (xb + b2 + 4.5 * f.B, t_bot - 1.0), (xb + b2 + 4.5 * f.B, zmax + 1.2 * f.D), (tx0 - 1.0, zmax + 1.2 * f.D)], closed=True)
