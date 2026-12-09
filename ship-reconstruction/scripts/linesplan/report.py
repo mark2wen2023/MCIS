@@ -1,7 +1,7 @@
 """把搭好的模型整理成各项核对和报告文件。长度是米，误差是毫米。不含船名、句柄、坐标或站距常数。
 
 来源：ZCode 独立实验（研究目录 ZC-001）的 run_hull.py 里的函数，搬入时去掉了与冻结 v0 对照的实验代码。
-搬入后改了一处：每一圈最宽处的连线，等宽并列（折角线和甲板边线）时固定取右舷甲板边线，不随末位的浮点噪声变。
+搬入后改了一处：每一圈最宽处的连线，等宽并列（折角线和甲板边线）时固定取 y 为正一侧的甲板边线，不随末位的浮点噪声变。
 """
 import numpy as np
 
@@ -68,8 +68,8 @@ def half_breadth(poly, z):
 
 
 def drawing_lines(rings, wls, draft, N=48, stations=()):
-    """给出图用的线（船体坐标，米，左舷为正），全部从网格的剖面上取。
-    stations：各站号的 x（米）；每个站号从左舷甲板边线经船底到右舷甲板边线连成一条线。
+    """给出图用的线（船体坐标，米，两侧各给一条），全部从网格的剖面上取。
+    stations：各站号的 x（米）；每个站号从一侧的甲板边线经船底到另一侧的甲板边线连成一条线。
     waterlines 里最后两条是每一圈最宽处的连线（甲板边线）。"""
     xs = np.array([x for x, _ in rings])
     iso = {"stations": [], "waterlines": [], "design": []}
@@ -85,7 +85,7 @@ def drawing_lines(rings, wls, draft, N=48, stations=()):
     edge = []
     for x, p in rings:
         w = np.abs(p[:, 0])
-        i = int(np.flatnonzero(w >= w.max() - 1e-9)[-1])          # 最宽的点；一样宽的有好几个时（折角线和甲板边线）取右舷甲板边线，不随末位的浮点噪声变
+        i = int(np.flatnonzero(w >= w.max() - 1e-9)[-1])          # 最宽的点；一样宽的有好几个时（折角线和甲板边线）取 y 为正一侧的甲板边线，不随末位的浮点噪声变
         edge.append([round(float(x), 4), round(float(w[i]), 4), round(float(p[i, 1]), 4)])
     for side in (1, -1):
         iso["waterlines"].append([[a, side * b, c] for a, b, c in edge])

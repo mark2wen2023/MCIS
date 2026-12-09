@@ -25,7 +25,7 @@ from shapely import constrained_delaunay_triangles
 from shapely.geometry import Polygon
 
 from .lines import TO_M, pair_labels
-from .table import FRAMES
+from .table import frame_fn
 
 P_RADIUS = re.compile(r"^[Rr](\d+(?:\.\d+)?)$")
 P_KNUCKLE = re.compile(r"折角|[Kk]nuckle")
@@ -34,6 +34,18 @@ P_DRAFT = re.compile(r"([A-Za-z])\s*级\s*[:：]?\s*d\s*=\s*(\d+(?:\.\d+)?)\s*m"
 ROLE_NAME = {("plan", "wl"): "水线（半宽水线图）", ("plan", "bl"): "平底边线（半宽水线图）", ("plan", "deck_y"): "甲板边线半宽（半宽水线图）",
              ("prof", "bottom"): "船底线（纵剖面图）", ("prof", "buttock"): "纵剖线（纵剖面图）", ("prof", "deck_z"): "甲板边线高度（纵剖面图）"}
 NT = 200                                                 # 比较两条剖面曲线时各取多少个点
+T_KEEL = 5e-3                                            # 纵剖线读数高出船底不到这么多，当作还在船底上（样条刚离开船底时贴不住，差几毫米）
+RHO_OK, RHO_OFF = 1.15, 1.6                              # 过第一个依据点并与平底相切的圆，半径是图上注的（或从画了的剖面量的）半径的多少倍以内算对得上、多少倍以上算对不上（见 Model._verdicts）
+K_MIN, K_MAX = 0.0, 4.0                                   # 平底边线到上方第一个点之间的过渡曲线 (dy/a)^n = v·(1 + k(1 − v))，两个参数各在这范围里找（见 Model._shape_s、_verdicts、_fit_shape）
+N_MIN, N_MAX = 1.2, 6.0                                   # n = 2、k = (b/a)²（a 不比 b 小）时就是过这个点并与平底相切的圆；k = 0 时是幂律 h = b·(dy/a)^n；k > 1 时见 Model._shape_v
+SHAPE_LAM = 5e-4                                          # 找参数时，离“圆”每相对偏一个单位给偏差加这么多米（k 按圆自己的 k 算偏离；这一段短、画点少的时候参数定不下来，取靠近圆的）
+KNOT_TOL = 1e-2                                           # 过渡曲线离图上别的依据点不到这么多就照曲线画；超过两倍就改成只画到最低的依据点、之上直线经过各依据点；中间加权（见 Model._two_ways）
+COARSE_REL = 0.005         # 型值表的数取整到表里最大数的这个比例以上（例如分米整数）算取整很粗（回执里弱项 coarse_table 的判据）
+EXP_LO = 0.01                                             # 量“离画的剖面多远”、找参数时，离船底这么近的一段不算（贴着平底的点读数差一点，折成斜率差很多）
+LOW_H = 0.05                                               # 离船底不到这么高的依据点要核一下与船底线、平底边线对不对得上（见 Model._off_flat）
+LOW_TOL = 0.02                                             # 比“最多能宽出多少”再多出这么多（米）才算对不上
+LOW_SLOPE = 100.0                                           # 船底离开平底边线时最平的斜率（宽出多少 ÷ 高出多少）：实船的舭部不是圆弧，贴着平底的那一段抬得很缓（首柱头前不到 1 度）
+LOW_EDGE = 0.12                                             # 平底边线自己的误差：贴着船底的纵剖线比平底边线宽出不到这么多（米）不算对不上（实船图上船尾有这样一段）
 
 
 class Fn:
@@ -104,8 +116,19 @@ class Model:
         for h, m in lp.matches.items():
             x, v = self._ship(by[h], m["view"])
             for role, param in (m.get("names") or [(m["role"], m["param"])]):
-                R[(m["view"], role, self._m(param) if role in ("wl", "buttock") else param)].append(Fn(x, v, h, ROLE_NAME.get((m["view"], role), role)))
+                xs_, vs_ = x, v
+                if (role, param) in (m.get("clip") or {}):   # 只在某一站以前当作这个名字（见 lines._prune_names）
+                    use = xs_ <= m["clip"][(role, param)] * (abs(lp.lattice.d) / self.k) + 1e-6   # 站号 → 米（self.spacing 要到下面才定）
+                    if use.sum() < 2:
+                        continue
+                    xs_, vs_ = xs_[use], vs_[use]
+                R[(m["view"], role, self._m(param) if role in ("wl", "buttock") else param)].append(Fn(xs_, vs_, h, ROLE_NAME.get((m["view"], role), role)))
         self.R = {k: Pieces(v) for k, v in R.items()}
+        self._yb_of = defaultdict(set)                              # 每条线被认成的各条纵剖线的半宽（米）；几条线叠在一起时全靠它分
+        for h, m in lp.matches.items():
+            for role, param in (m.get("names") or [(m["role"], m["param"])]):
+                if m["view"] == "prof" and role == "buttock":
+                    self._yb_of[h].add(self._m(param))
         ot = lp.ot
         self.S = np.array(sorted(ot.stations()), float)
         self.spacing = abs(lp.lattice.d) / self.k
@@ -120,7 +143,8 @@ class Model:
             if len(sts) >= 2:
                 self._tcol[(role, param)] = Fn(sts, [self.table[(st, role, param if role not in ("wl", "buttock") else self._raw(param))] for st in sts], "", "型值表")
         self.wls = sorted({self._m(p) for (st, r, p) in self.table if r == "wl"})
-        self.pairs = {n: (v, un) for n, v, un, _ in pair_labels(lp.fd.texts)}
+        self.pair_raw = {}                                    # 各个项目在图上的写法（英文图上与回执里的中文名不同）
+        self.pairs = {n: (v, un) for n, v, un, _ in pair_labels(lp.fd.texts, raw=self.pair_raw)}
         self.camber = self._length("最大梁拱", "梁拱")
         self.breadth = self._length("船宽", "型宽")
         self.depth = self._length("型深")
@@ -131,6 +155,8 @@ class Model:
             if True:
                 self.notes.append(f"{len(g)} 个站号（{'、'.join(f'{s:g}' for s in g)}）的型值表行差不到取整精度，画了的剖面跟哪一个都对得上："
                                   f"哪根是哪个站号按差最小的组合分配，对船体形状的影响不到这个精度。")
+        self._bilge_fit, self._skip_now, self._ell_used, self._noise = {}, (), [], None   # 从画了的剖面量的各站舭部半径（没有标注和圆弧时才有）；按四分之一椭圆弧假设画了舭部的位置
+        self._dropped, self._prism = [], set()             # 与船底线、平底边线对不上、没用的依据点 [(x 米, 哪条线)]；平底边线按“与相邻的站相同”取的站（见 flat）
         self.bilge_r, self.bilge_src = self._bilge_radius(d)
         self._classify_extras(d)
         self._set_ends()
@@ -146,7 +172,18 @@ class Model:
         self.stern = self._stern()
         self.x_aft = self.stern["x_aft"] if self.stern else 0.0
         self._fuse, self._resid, self._flat_cache = {}, {}, {}
+        self._flat0_cache, self._skip_now = {}, ()         # 画的剖面上量的平底宽度（按留一法跳过的站分开存）；正在拼的剖面跳过了哪些站
+        self._verdict_cache, self._trans_used = {}, []    # 各站对底部过渡做法的裁决（按留一法跳过的站分开存）；拼剖面时没按半径画的位置
+        self._fit_cache = {}                               # 过渡曲线参数的拟合，按（站、平底边线、船底、上方第一个点）存：留一法重算裁决时输入没变的站不用重找
         self._wl_clipped = False
+
+    def coarse_table(self):
+        """型值表的数是不是取整得很粗（末一位超过表里最大数的 COARSE_REL，例如分米整数）。这种表里相邻水线、纵剖线的数分不开，
+        紧靠船底的那条水线的半宽能偏出舭部圆弧几十毫米。"""
+        if getattr(self, "_coarse", None) is None:
+            nums = [abs(v[0]) for v in self.lp.ot.cells.values() if v[0] is not None]
+            self._coarse = bool(nums) and self.lp.ot.resolution / max(nums) > COARSE_REL
+        return self._coarse
 
     def _raw(self, pm):
         """_m 的逆运算：米 → 表头里的数字。"""
@@ -234,13 +271,13 @@ class Model:
 
     def _bilge_radius(self, d):
         """舭部圆弧半径（米）。依据按可靠程度排：① 图上的半径标注（文字是“R 数字”，圆心落在横剖线图里）；
-        ② 横剖线图里画的圆弧；③ 对画出来的剖面靠近船底的一段拟合圆。都没有就返回 None（按四分之一椭圆弧假设）。"""
+        ② 横剖线图里画的圆弧；③ 从画出来的剖面靠近船底的一段量的（见 _bilge_from_body）。都没有就返回 None（按四分之一椭圆弧假设）。"""
         if not self.lp.body:
             self.bilge_evidence = []
             return None, "没有认出横剖线图"
         vals = defaultdict(list)
         ev = []                                                 # 每一处依据在哪个站、圆心在哪（平底宽度和船底高度）
-        f = FRAMES[self.lp.frame]
+        f = frame_fn(self.lp.frame)
         def in_body(x, dz):                                   # 图纸坐标换到当前坐标架后，是否落在横剖线图的基线附近
             return abs(x - b["x"]) / self.k <= 1.05 * self.bmax and -0.3 <= dz <= 1.6
         for dm in d.dims:
@@ -273,8 +310,113 @@ class Model:
                 self.bilge_evidence.append(dict(station=abs(x - b["x"]) / self.k / self.spacing, bl=abs(x - b["x"]) / self.k,
                                                 z0=b["zsign"] * (y - b["y"]) / self.k - r_, r=r_))
             return float(np.median(v)), how
-        self.notes.append("图上没有找到舭部半径的依据（没有半径标注、没有圆弧）：舭部按四分之一椭圆弧假设。")
+        per = self._bilge_from_body()
+        if per:
+            self._bilge_fit = per                                   # 先记下各站量的：下面读 bilge_r，按的就是它
+            r = self.bilge_r
+            self.notes.append(f"图上没有舭部半径的标注、横剖线图里也没有画的圆弧：半径是从画了的剖面靠近船底的一段量的，{len(per)} 个站量得 "
+                              f"{min(per.values()) * 1000:g}~{max(per.values()) * 1000:g} 毫米（全船按各站里偏大的一半的中位数算是 {r * 1000:g} 毫米）。"
+                              "拼的时候各站的半径沿位置插值，再按各站放得下的半径收；画了的剖面与它对不上的位置按画了的剖面改（见 identification.json 的“底部过渡”）。")
+            return float(r), f"从画了的剖面量的（{len(per)} 个站）"
+        self.notes.append("图上没有找到舭部半径的依据（没有半径标注、没有圆弧，也没有量得出半径的画了的剖面）：舭部按四分之一椭圆弧假设。")
         return None, None
+
+    @property
+    def bilge_r(self):
+        """全船的舭部半径（米）：图上注的、或横剖线图里画的圆弧给出的那一个；从画了的剖面量的（没有标注和圆弧时）是各站量的半径里偏大的一半的中位数
+        （图上注的半径是平行中体的，首尾的舭部变瘦），留一法跳过的站不参与。没有依据是 None。"""
+        per = self.__dict__.get("_bilge_fit")
+        if not per:
+            return self.__dict__.get("_bilge_r")
+        vals = [v for st, v in per.items() if st not in self.__dict__.get("_skip_now", ())]
+        return _upper_median(vals) if vals else None
+
+    @bilge_r.setter
+    def bilge_r(self, v):
+        self._bilge_r = v
+        if self.__dict__.get("_bilge_fit") and (v is None or abs(v - _upper_median(list(self._bilge_fit.values()))) > 1e-6):
+            self._bilge_fit = {}                # 另外给定的半径，不是从各站量的那些里来的：以后就用给定的这个
+
+    def _r_at(self, x):
+        """x 处的舭部半径（米）：图上注的、或横剖线图里画的圆弧给出的就是全船那一个；从画了的剖面量的（见 _bilge_from_body）是各站量的半径沿位置线性插值，
+        两头以外不变，留一法跳过的站不参与。没有依据返回 None。"""
+        per = self._bilge_fit
+        if not per:
+            return self._bilge_r
+        st = [(s_, v) for s_, v in sorted(per.items()) if s_ not in self._skip_now]
+        if not st:
+            return None
+        if len(st) == 1:
+            return float(st[0][1])
+        return float(np.interp(x, [s_ * self.spacing for s_, _ in st], [v for _, v in st]))
+
+    @staticmethod
+    def _flat_edge_y(P):
+        """剖面离开船底 1 毫米处的半宽（米）：圆弧在 1 毫米高度上已经伸出平底边线的那一点（见 _flat_of）。剖面不离开船底返回 None。"""
+        P = np.asarray(P, float)
+        z0 = P[0, 1]
+        zz = np.maximum.accumulate(P[:, 1])
+        tol = 1e-3
+        k = int(np.argmax(zz > z0 + tol))
+        if zz[k] <= z0 + tol:
+            return None
+        return float(P[k, 0] if zz[k] <= zz[k - 1] + 1e-12 else P[k - 1, 0] + (z0 + tol - zz[k - 1]) / (zz[k] - zz[k - 1]) * (P[k, 0] - P[k - 1, 0]))
+
+    def _bilge_from_body(self):
+        """图上没有舭部半径的标注、也没有画的圆弧时，从画了的剖面靠近船底的一段量半径，返回 {站号: 半径（米）}。
+        舭部圆弧与平底相切、切点在平底边线上。平底边线取型值表的；船底抬离了基线的站型值表里没有（画斜线），就从剖面上量：剖面离开船底 1 毫米处的半宽
+        减去圆弧在这 1 毫米高度上伸出去的那一截，与半径一起迭代着定（见 _flat_of）。
+        剖面上已离开平底、已在平底边线以外的每个点，各给出一个过它、与平底相切的圆的半径（半宽差的平方加高度的平方，除以两倍高度）；圆弧上的点给的都是这一站的半径，
+        圆弧以上（直的舷侧）给的偏大。取离船底四分之一到四分之三个半径高的点，半径的中位数当这一站的；范围先拿最低 10 厘米里的点粗估，再迭代。
+        圆弧外面的点太少、量出来不到 2 厘米的站不算；剖面有抖动时从剖面上量不了平底边线，这样的站也不算。"""
+        per = {}
+
+        def measure(P, bl):
+            h, a = P[:, 1] - P[0, 1], P[:, 0] - bl
+            ok = (h > 1e-3) & (a > 1e-3)                 # 已离开平底、到了平底边线以外的点：圆弧上的点都在其中
+            if ok.sum() < 6:
+                return None
+            h, a = h[ok], a[ok]
+            r_i = (a ** 2 + h ** 2) / (2 * h)
+            r = float(np.median(r_i[h <= 0.1])) if (h <= 0.1).sum() >= 3 else None
+            for _ in range(4):
+                if r is None:
+                    return None
+                band = (h >= 0.25 * r) & (h <= 0.75 * r)
+                if band.sum() < 4:
+                    return None
+                r2 = float(np.median(r_i[band]))
+                if abs(r2 - r) <= 1e-3:
+                    return r2
+                r = r2
+            return None
+        noisy = self.body_noise() >= 0.25e-3
+        for st, b in self.body.items():
+            P = np.asarray(b["P"], float)
+            if len(P) < 8:
+                continue
+            bl = self.bl(st * self.spacing)[0]
+            if bl is not None and bl > 1e-6:
+                r = measure(P, bl)
+            elif noisy:
+                continue
+            else:
+                y1 = self._flat_edge_y(P)                 # 型值表里没有平底边线（船底抬离了基线的站）：平底边线也从剖面上量
+                if y1 is None or y1 <= 1e-6:
+                    continue
+                bl, r = y1, None
+                for _ in range(4):
+                    r2 = measure(P, bl)
+                    if r2 is None:
+                        break
+                    bl2 = y1 - math.sqrt(max(2 * r2 * 1e-3 - 1e-6, 0.0))
+                    r, same = r2, abs(bl2 - bl) <= 1e-4
+                    bl = bl2
+                    if same:
+                        break
+            if r is not None and r > 0.02:
+                per[float(st)] = r
+        return per
 
     def _classify_extras(self, d):
         """给没对上型值表任何一列、但属于船体的线定身份：折角线、首柱一带、船尾一带、首尾端的横线。"""
@@ -508,10 +650,15 @@ class Model:
     def keel(self, x):
         """船底线在 x 处的高度（米）。认成船底线的线有几段都画到 x 时以最长的那一段为准：与船底线重合的一段纵剖线也会被认成船底线，
         它离开船底以前样条会上下摆几厘米，取最低值就把船底拉低了。首柱一带的线只在船底线没画到的地方用。"""
+        return self._keel_src(x)[0]
+
+    def _keel_src(self, x):
+        """船底线在 x 处的 (高度, 取自哪条线)；船底线没有画到这里时高度按首柱一带的线算、线是 None，哪里都没有是 (0, None)。"""
         bot = sorted(self.R.get(("prof", "bottom", None), EMPTY).fns, key=lambda f: f.hi - f.lo, reverse=True)
-        c = [f(x) for f in bot if f.has(x, 1e-3)][:1]
-        c += [f(x) for f in self._stem_chain() if f.has(x, 1e-3)]
-        return max(0.0, min(c)) if c else 0.0
+        f0 = next((f for f in bot if f.has(x, 1e-3)), None)
+        c = [float(f0(x))] if f0 is not None else []
+        c += [float(f(x)) for f in self._stem_chain() if f.has(x, 1e-3)]
+        return (max(0.0, min(c)) if c else 0.0), f0
 
     def beyond(self, x):
         """x 是否在最后一个站号以外（首柱头那一段）。"""
@@ -523,9 +670,41 @@ class Model:
         ps = self.R.get(("prof", "buttock", yb))
         if ps is None:
             return None
-        v, _ = ps.raw(x)
-        if v is not None:
-            return v if self.beyond(x) else max(v, self.keel(x))
+        cov = [f for f in ps.fns if f.has(x, 1e-3)]
+        if cov:
+            zk, kf = self._keel_src(x)
+            on = [v for f in cov if (v := float(f(x))) <= zk + T_KEEL]       # 还落在船底线上的
+            up = sorted(v for f in cov if (v := float(f(x))) > zk + T_KEEL)  # 已经离开船底线的，自下而上
+            cand = sorted({q for f in cov for q in self._yb_of.get(f.handle, ())} | {yb})
+            if len(cand) > 1:
+                # 几条线在这里叠在一起，又被认成同一组纵剖线（型值表里这几列的数相同，分不出哪条是哪条；与它们重合的船底线也带着这组身份）。
+                # 还落在船底线上的是比这里平底窄的那几条；离开船底线的，越高的越宽。
+                i = cand.index(yb)
+                f0, ss0 = self._flat0()
+                st = x / self.spacing
+                w = float(f0(st)) if f0 is not None and ss0[0] - 1e-9 <= st <= ss0[-1] + 1e-9 else None
+                if w is not None and w > 1e-6:
+                    # 横剖面图里画的剖面量得出这里平底的半宽：平底以内的纵剖线就是船底；平底以外的，离开船底线的自下而上依次是它们（画到这里的才有）。
+                    # 不数叠在一起的线有几条：折线画的图上会有一条因为折线误差并进不了同一身份，数出来的次序就错了。
+                    if yb <= w + 1e-6:
+                        v = zk
+                    else:
+                        k = [q for q in cand if q > w + 1e-6].index(yb)
+                        if k >= len(up):
+                            return None                  # 比它窄的纵剖线已经离开船底线，它却还没有：这里的剖面比它窄，没有这个点
+                        v = up[k]
+                else:
+                    # 量不出平底的半宽时按次序数：船底线也在这一叠里时，落在船底上的多出一条
+                    n_on = max(len(on) - (1 if kf is not None and any(f.handle == kf.handle for f in cov) else 0), 0)   # 同一条图线在这里是另建的 Fn，按句柄比
+                    if i < n_on:
+                        v = min(on)
+                    elif i - n_on < len(up):
+                        v = up[i - n_on]
+                    else:
+                        return None                      # 比它窄的纵剖线已经离开船底线，它却还叠在船底上：这里的剖面比它窄，没有这个点
+            else:
+                v = min(on) if on else min(up)
+            return v if self.beyond(x) else max(v, zk)
         bl = self.bl(x)[0]
         if bl is not None and bl >= yb - 1e-6:
             return self.keel(x)
@@ -571,23 +750,106 @@ class Model:
     # ---- 剖面 ----
     def _flat_of(self, b, r=None):
         """横剖面图里画了的剖面的平底宽度（米）：剖面离开船底线 1 毫米处的半宽，减去舭部圆弧在 1 毫米高度上已经伸出去的那一截。
-        圆弧半径先用这一站自己的依据（横剖线图里这一站旁画的圆弧或半径标注），没有就用给定的 r，再没有用全船的那个；量不出来返回 None。"""
+        圆弧半径先用这一站自己的依据（横剖线图里这一站旁画的圆弧或半径标注），没有就用给定的 r，再没有用全船的那个；量不出来返回 None。剖面上有抖动（0.25 毫米以上）时不逐点量，见 _flat_of_noisy。"""
         P = np.asarray(b["P"], float)
-        z0 = P[0, 1]
-        zz = np.maximum.accumulate(P[:, 1])
-        tol = 1e-3
-        k = int(np.argmax(zz > z0 + tol))
-        if zz[k] <= z0 + tol:
+        z0, tol = P[0, 1], 1e-3
+        y = self._flat_edge_y(P)
+        if y is None:
             return None
-        y = float(P[k, 0] if zz[k] <= zz[k - 1] + 1e-12 else P[k - 1, 0] + (z0 + tol - zz[k - 1]) / (zz[k] - zz[k - 1]) * (P[k, 0] - P[k - 1, 0]))
-        r = self.bilge_r if r is None else r
+        r = self._r_at(b["station"] * self.spacing) if r is None else r
         for e in self.bilge_evidence:
             if abs(e["station"] - b["station"]) < 0.3 and abs(e["z0"] - z0) < 0.02 and abs(e["bl"] - y) < 0.05:
                 r = e["r"]
                 break
         if r:
             y -= math.sqrt(max(2 * r * tol - tol * tol, 0.0))
+        noise = self.body_noise()
+        if noise < 0.25 * tol:
+            return max(y, 0.0)                   # 剖面上没有抖动：逐点量的结果就是它
+        w = self._flat_of_noisy(P, r, noise)
+        return max(y, 0.0) if w is None else w
+
+    def body_noise(self):
+        """横剖线图里画的剖面上的抖动（米）：各站剖面靠船底的那一段（前 40 个点）离“不下降的最近折线”的稳健散布，取各站的中值。
+        没有抖动的剖面从船底往外高度不下降，这个数是 0；扫描、手描的图上剖面一高一低，这个数就是抖动的大小（比均方根小一些，七成到九成）。"""
+        if self._noise is None:
+            vals = []
+            for b in self.body.values():
+                z = np.asarray(b["P"], float)[:40, 1]
+                if len(z) >= 6:
+                    e = z - _isotonic(z)
+                    vals.append(1.4826 * float(np.median(np.abs(e - np.median(e)))))
+            self._noise = float(np.median(vals)) if vals else 0.0
+        return self._noise
+
+    def _flat_of_noisy(self, P, r, noise):
+        """有抖动的剖面上量的平底宽度（米）。一个点偏高就会被当成“离开了船底”，逐点量能差出几米，所以：
+        平底的高度取靠中线那一段的中值；剖面最后一次落回平底（高出不到 2 倍抖动）以后才算离开平底——离开平底往上高度不再下降，落回来了就是平底上的抖动；
+        再往上（最多到 12 倍抖动、或半径的百分之二）的点按“圆弧：半宽随高出高度的平方根走”归成一条直线（半宽 = 平底宽度 + c·√h），
+        截距就是平底宽度，半径由这条线自己定；这一带里点不够 3 个（点稀的图）才在离开平底的两点之间插值（高出 4 倍抖动处），
+        再按给定的半径减去圆弧伸出去的那一截。做不出来返回 None。"""
+        tol = 1e-3
+        lv = self._flat_line(P, noise, tol)
+        h = max(tol, 4.0 * noise)
+        z, Y = P[:, 1], P[:, 0]
+        top = max(6.0 * h, 0.05 * r if r else 0.0)
+        q = -1
+        for _ in range(2):
+            reach = np.flatnonzero(z >= lv + top)
+            back = np.flatnonzero(z[:int(reach[0]) if reach.size else len(z)] <= lv + 0.5 * h)
+            if not back.size:
+                return None
+            q = int(back[-1])
+            same = z[:q + 1]
+            same = same[np.abs(same - lv) <= max(3.0 * noise, 1.5 * tol)]      # 平底上的点：重新定平底的高度
+            if len(same) < 3:
+                break
+            lv = float(np.median(same))
+        m = np.flatnonzero((np.arange(len(z)) > q) & (z >= lv + 0.5 * h) & (z <= lv + top))
+        if len(m) >= 3:
+            w, yy, W = np.sqrt(z[m] - lv), Y[m], z[m] - lv         # 权重取高度：刚离开平底的点，开方以后受抖动的影响大
+            hi = W >= 0.5 * top
+            c = _slope(w[hi], yy[hi], W[hi]) if hi.sum() >= 3 else (math.sqrt(2.0 * r) if r else _slope(w, yy, W))
+            if c:
+                v = yy - c * w                                      # 每个点各自说的平底宽度；取加权中值，平底上被抖高的点说小了，压不过圆弧上的点
+                a = _wmedian(v, W)
+                keep = v >= a - 2.5 * max(tol, 1.4826 * float(np.median(np.abs(v - a))))
+                if not keep.all() and keep.sum() >= 3:
+                    a = _wmedian(v[keep], W[keep])
+                return max(a, 0.0)
+        if q + 1 >= len(z) or z[q + 1] <= z[q]:
+            return None
+        y = float(Y[q] + (lv + h - z[q]) / (z[q + 1] - z[q]) * (Y[q + 1] - Y[q]))
+        if r:
+            y -= math.sqrt(max(2 * r * h - h * h, 0.0))
         return max(y, 0.0)
+
+    @staticmethod
+    def _flat_line(P, noise, tol):
+        """剖面靠中线那一段当一条平线看：高度（中值）。从船底点起，把与这条平线差不到 max(3 倍抖动, 1.5 毫米) 的连续的点都算进来，
+        算进来以后重量高度，量完再往外找，直到找不动。"""
+        z = P[:, 1]
+        n = len(z)
+        j = min(4, n)
+        band_ = max(3.0 * noise, 1.5 * tol)
+        while True:
+            lv = float(np.median(z[:j]))
+            j2 = j
+            while j2 < n and abs(z[j2] - lv) <= band_:
+                j2 += 1
+            if j2 == j:
+                return lv
+            j = j2
+
+    def _flat0(self):
+        """横剖面图里画的剖面上量的平底宽度沿站号的折线 (Fn, 依据站号)。不靠纵剖线的读数：几条纵剖线叠在一起、要分谁落在船底上谁已离开时用它
+        （见 buttock）。只按 _flat_of 量一次，不按这一站放得下的半径重量（那一步要用纵剖线的读数）。量不出两个站返回 (None, [])。"""
+        key = self._skip_now
+        if key not in self._flat0_cache:
+            pts = {float(st): w for st, b in self.body.items() if st not in key and (w := self._flat_of(b)) is not None and w > 1e-6}
+            ss = sorted(pts)
+            self._flat0_cache[key] = (Fn(ss, [pts[q] for q in ss], "", "画的剖面上量的平底宽度"), ss) if len(ss) >= 2 else (None, [])
+        return self._flat0_cache[key]
 
     def _bl_ends(self):
         """平底边线哪一头是收到中线附近断掉的：图上这条线常画到中线附近为止，它断的地方就是平底消失的地方。
@@ -608,8 +870,11 @@ class Model:
         """这里平底的半宽（米）。依据按可靠程度：平底边线（图上画的线；没有线的地方用型值表）——船底抬高的站也可能有平底，只要有这条线就用；
         平底边线收到中线断掉的地方，按末端的走向延到中线，那以后没有平底；没有平底边线的站只有横剖面图里画的剖面能量出平底宽度，就用它。
         沿站号不过冲地插值。船尾一端（最靠后的依据站以后）按最靠边的一站不变；首端（最靠前的依据站到首柱头）按到首柱头的距离线性收到零，
+        甲板边线在首柱头收到中线的（尖首）按甲板边线半宽的比例收窄（这一段各剖面的形状相近），
         画到这里的纵剖线给出范围：落在船底线上的纵剖线以内一定还是平底，已经离开船底线的纵剖线以外已经不是平底；
         再宽不能超过这里甲板边线半宽的九成。两头这些都是假设。
+        型值表里平底边线的格空着没补上的站（“留空＝同上”，图上没有线可核）：这一站的各条水线、甲板边线读数与相邻的有平底边线的站相同、船底在基线上，
+        就按剖面相同处理，平底边线取那一站的（假设，回执的 assumptions 里有）。
         一种依据都没有返回 (None, None)。"""
         key = tuple(sorted(skip))
         if key not in self._flat_cache:
@@ -619,8 +884,9 @@ class Model:
                     continue
                 xs_ = st * self.spacing
                 w = self._flat_of(b)
-                if w is not None and self.bilge_r:               # 量的那一下该减多少与这一站的舭部半径有关：先按全船的半径量，再按这一站放得下的半径重量一次
-                    r_ = self._arc_radius(w, self.bilge_r, xs_, self.keel(xs_))
+                r0 = self._r_at(xs_) if w is not None else None   # 量的那一下该减多少与这一站的舭部半径有关：先按这里的半径量，再按这一站放得下的半径重量一次
+                if r0:
+                    r_ = self._arc_radius(w, r0, xs_, self.keel(xs_))
                     if r_ is not None and r_ > 1e-6:
                         w = self._flat_of(b, r_)
                 if w is not None:
@@ -629,6 +895,30 @@ class Model:
                 v = self.bl(st * self.spacing)[0]
                 if v is not None and v > 1e-6:
                     pts[float(st)] = (float(v), "平底边线（图上的线；没有线的地方用型值表）")
+            tol = max(1e-3, 0.6 * self.lp.ot.resolution * self._u)       # 表里的数取整到这么大（米）以内，算相同
+
+            def same_section(st, st0):
+                for z in self.wls:
+                    a, b = self.wl(z, st * self.spacing), self.wl(z, st0 * self.spacing)
+                    if (a is None) != (b is None) or (a is not None and abs(a - b) > tol):
+                        return False
+                da, db = self.deck(st * self.spacing), self.deck(st0 * self.spacing)
+                return all(v is not None for v in da + db) and abs(da[0] - db[0]) <= tol and abs(da[1] - db[1]) <= tol
+            cells = self.lp.ot.cells
+            for order in (sorted(self.S), sorted(self.S, reverse=True)):
+                last = None
+                for st in order:
+                    if float(st) in pts:
+                        last = float(st)
+                        continue
+                    c = cells.get((float(st), "bl", None))
+                    if last is not None and c is not None and c[0] is None and not (c[1] or "").strip() and self.keel(st * self.spacing) <= 1e-9 and same_section(st, last):
+                        pts[float(st)] = (pts[last][0], f"平底边线与 {last:g} 号站的相同（这一站的各条水线、甲板边线读数与它相同，船底在基线上；型值表里平底边线的格空着没补上）——假设")
+                        self._prism.add(float(st))
+                        last = float(st)
+            if self._prism and not any("平底边线的格空着没补上" in n for n in self.notes):
+                self.notes.append(f"{len(self._prism)} 个站（{'、'.join(f'{v:g}' for v in sorted(self._prism))}）型值表里平底边线的格空着没补上：这些站的各条水线、甲板边线读数与相邻的"
+                                  "有平底边线的站相同、船底在基线上，按剖面相同处理，平底边线取那一站的（假设）。")
             for q, v in self._bl_ends():
                 pts.setdefault(q, (v, "平底边线的断点（按末端的走向延到中线）"))
             ss = sorted(pts)
@@ -645,10 +935,15 @@ class Model:
         w = f(ss[-1]) * max(0.0, (self.x_tip - x) / max(self.x_tip - x_e, 1e-9))       # 到首柱头的距离线性收到零
         zk = self.keel(x)
         how = f"{ss[-1]:g} 号站的平底宽度到首柱头按距离线性收到零（假设）"
-        on = [yb for yb in self.buttocks if (v := self.buttock(yb, x)) is not None and abs(v - zk) <= 1e-3]
+        yd_e, yd_t, yd_ = self.deck(x_e)[0], self.deck(self.x_tip)[0], self.deck(x)[0]
+        if yd_e is not None and yd_e > 1e-6 and yd_t is not None and yd_t <= 0.02 * yd_e and yd_ is not None and yd_ > 1e-9:
+            w2 = f(ss[-1]) * yd_ / yd_e                      # 尖首：甲板边线在首柱头收到中线，平底宽度跟着甲板边线半宽的比例收
+            if w2 > w:
+                w, how = w2, f"{ss[-1]:g} 号站的平底宽度向首柱头按甲板边线半宽的比例收窄（假设：这一段各剖面的形状相近）"
+        on = [yb for yb in self.buttocks if (v := self.buttock(yb, x)) is not None and abs(v - zk) <= T_KEEL]
         if on and max(on) > w:
             w, how = max(on), f"{ss[-1]:g} 号站的平底宽度向首柱头收窄，至少到还落在船底线上的 {max(on) * 1000:.4g} 毫米纵剖线（假设）"
-        off = [yb for yb in self.buttocks if (v := self.buttock(yb, x)) is not None and v > zk + 1e-3]
+        off = [yb for yb in self.buttocks if (v := self.buttock(yb, x)) is not None and v > zk + T_KEEL]
         if off and min(off) < w:
             w, how = min(off), f"{ss[-1]:g} 号站的平底宽度向首柱头收窄，到已经离开船底线的 {min(off) * 1000:.4g} 毫米纵剖线为止（假设）"
         yd = self.deck(x)[0]
@@ -697,8 +992,8 @@ class Model:
                 y, zz = (yd, zd) if (yd is not None and zd is not None) else (None, None)
             else:
                 y, zz = self.wl(z, x), z
-            if y is None or zz is None or zz <= z0 + 1e-6:
-                continue
+            if y is None or zz is None or zz <= z0 + 1e-6 or self._bad(y, zz, x, bl, z0):
+                continue                                   # 与船底线、平底边线对不上的点不当圆外的第一个点（见 _half_section）
             p = np.array([y, zz - z0])
             if math.hypot(*(p - C)) >= r + max(0.05 * r, 5e-3):
                 q = p
@@ -718,6 +1013,273 @@ class Model:
         return dict(r=r, q=None if q is None else (float(q[0]), float(q[1])), theta=theta,
                     pts=[(bl + r * math.cos(t), z0 + r + r * math.sin(t), f"舭部圆弧 R{r * 1000:g}（{src}）") for t in ts])
 
+    def _knots(self, x, bl, z0, top):
+        """平底边线与高出船底 top 之间（不到 top）的依据点 [(半宽, 高出船底的高度)]，自下而上：已离开船底的纵剖线点、这一段里的水线点。
+        离船底不到 hmin 的不算（见 _arc_radius）。"""
+        hmin = max(0.1 * (self._r_at(x) or 0.0), 5e-3)
+        pts = [(y, z - z0) for z in self.wls if z0 + hmin < z < z0 + top - 1e-6 and (y := self.wl(z, x)) is not None and not self._bad(y, z, x, bl, z0)]
+        pts += [(yb, v - z0) for yb in self.buttocks if yb > bl + 1e-6 and (v := self.buttock(yb, x)) is not None and z0 + hmin < v < z0 + top - 1e-6
+                and not self._bad(yb, v, x, bl, z0)]
+        return sorted(pts)
+
+    @staticmethod
+    def _mean_gap(P, Q):
+        """点集 P（米）到折线 Q 的平均距离（米）。"""
+        a, b = Q[:-1], Q[1:]
+        ab = b - a
+        L2 = np.maximum((ab ** 2).sum(axis=1), 1e-18)
+        out = np.full(len(P), np.inf)
+        for i in range(len(a)):
+            t = np.clip(((P - a[i]) * ab[i]).sum(axis=1) / L2[i], 0.0, 1.0)
+            out = np.minimum(out, np.hypot(*(P - (a[i] + t[:, None] * ab[i])).T))
+        return float(out.mean())
+
+    @staticmethod
+    def _shape_s(k, n, v):
+        """过渡曲线在高度比 v = h/b 处的半宽比 dy/a：(dy/a)^n = v·(1 + k(1 − v))。a 是平底边线到依据点的半宽，b 是依据点高出船底的高度。
+        过 (1, 1)；n > 1 时在平底边线处与平底相切；n = 2、k = (b/a)² 且 a 不比 b 小时就是过这个点并与平底相切的圆；k = 0 时是幂律 h = b·(dy/a)^n。
+        k > 1 时只用 v 不超过 b/k 的一段（见 _shape_v）。"""
+        return (v * (1.0 + k * (1.0 - v))) ** (1.0 / n)
+
+    @staticmethod
+    def _shape_v(k, n, s):
+        """过渡曲线上半宽比为 s = dy/a 的高度比 v = h/b：k·v² − (1 + k)·v + s^n = 0 取靠船底的那个根。
+        k > 1 时（包括又高又窄的一段按圆取参数）：半宽在高度 b/k 处就到了 a，之上是直线上升到依据点——“舭部圆角加直舷”的剖面就是这样的。"""
+        sn = s ** n
+        if k <= 1e-9:
+            return sn
+        return ((1.0 + k) - np.sqrt(np.maximum((1.0 + k) ** 2 - 4.0 * k * sn, 0.0))) / (2.0 * k)
+
+    @classmethod
+    def _shape_pts(cls, a, b, k, n, N=30):
+        """平底边线 (半宽差 0, 高 0) 到依据点 (a, b) 之间的过渡曲线上的中间点 [(dy, h)]，不含两端，半宽等间隔取。"""
+        s = np.arange(1, N + 1) / (N + 1.0)
+        v = cls._shape_v(k, n, s)
+        return [(float(a * s_), float(b * v_)) for s_, v_ in zip(s, v)]
+
+    @staticmethod
+    def _par_of(E, x):
+        """过渡曲线的两个参数 (k, n) 沿位置：各节点的参数线性插值，两头以外不变。一处都没有时返回 None（用圆）。"""
+        if not E:
+            return None
+        if len(E) == 1:
+            return float(E[0][1][0]), float(E[0][1][1])
+        return (float(np.interp(x, [e[0] for e in E], [e[1][0] for e in E])), float(np.interp(x, [e[0] for e in E], [e[1][1] for e in E])))
+
+    @staticmethod
+    def _blend(A, B, w, n=30):
+        """两条折线 A、B（点 (半宽, 高出船底的高度)，自下而上，两端相同）按高度取点加权得到的折线（含两端）：A 占 w、B 占 1 − w。
+        中间点的高度从船底起按平方取密：贴着平底的地方弯得最急。"""
+        A, B = np.asarray(A, float), np.asarray(B, float)
+        hs = A[-1][1] * (np.arange(1, n + 1) / (n + 1.0)) ** 2
+        ya, yb = np.interp(hs, A[:, 1], A[:, 0]), np.interp(hs, B[:, 1], B[:, 0])
+        return ([(float(A[0][0]), float(A[0][1]))] + [(float(w * a_ + (1.0 - w) * b_), float(h)) for a_, b_, h in zip(ya, yb, hs)]
+                + [(float(A[-1][0]), float(A[-1][1]))])
+
+    def _qc_arc(self, x, bl):
+        """最低一条水线上的点是不是落在舭部圆弧顶上：它高出船底不少于半径的百分之九十四，离圆心（平底边线正上方、一个半径高处）的距离
+        与半径相差不到百分之六。是的话返回 (半宽差, 高度)，否则 None（水线比圆弧顶高得多时不算：那时圆弧到顶、舷侧直线往上，见 _tangent_arc）。
+        见 _bilge、_qc_nodes。"""
+        r, z1 = self._r_at(x), (self.wls[0] if self.wls else None)
+        z0 = self.keel(x)
+        y1 = self.wl(z1, x) if z1 is not None else None
+        if r is None or r <= 0 or bl is None or bl <= 1e-6 or y1 is None or y1 <= bl + 1e-6 or z1 <= z0 + 1e-6 or self._bad(y1, z1, x, bl, z0):
+            return None
+        a, b = y1 - bl, z1 - z0
+        return (a, b) if (b >= r - 0.06 * r and abs(math.hypot(a, b - r) - r) < 0.06 * r) else None
+
+    def _qc_nodes(self, skip):
+        """注写圆角对得上的范围（最低一条水线切在圆弧顶上，见 _qc_arc；范围里按注写的圆弧画）两头以外，过渡曲线的参数节点 [(x 米, (k, n), 说明, None)]：
+        就是过这个位置上最低一条水线点、与平底相切的圆。范围外面过渡曲线的参数从这里起往有画了的剖面的站插值，两种画法在范围尽头才接得上。"""
+        if not self.wls:
+            return []
+
+        def ok(x):
+            bl, _ = self.flat(x, skip)
+            return bl is not None and bl > 1e-6 and self._qc_arc(x, bl) is not None
+        xs = [s * self.spacing for s in sorted(set(float(s) for s in self.S) | set(float(s) for s in self.body))]
+        out = []
+        for i in range(len(xs) - 1):
+            if ok(xs[i]) == ok(xs[i + 1]):
+                continue
+            lo, hi, first = xs[i], xs[i + 1], ok(xs[i])
+            for _ in range(40):                              # 二分找范围尽头：lo、hi 里一直有一个在范围内
+                mid = 0.5 * (lo + hi)
+                if ok(mid) == first:
+                    lo = mid
+                else:
+                    hi = mid
+            x_in = lo if first else hi                       # 已知在范围里的那一端（紧挨着尽头）
+            bl, _ = self.flat(x_in, skip)
+            qc = self._qc_arc(x_in, bl) if bl is not None else None
+            if qc is None or qc[1] <= 1e-6:
+                continue
+            out.append((x_in, (min((qc[1] / qc[0]) ** 2, K_MAX), 2.0), "注写圆角对得上的范围尽头（最低一条水线切在注写圆弧顶上）：过这个水线点并与平底相切的圆", None))
+        return out
+
+    def _two_ways(self, x, bl, z0, par=None):
+        """x 处平底边线 (bl, z0) 到上方第一个圆外的点 q 之间的两种做法（q 是水线或甲板边线上的点，见 _tangent_arc）。折线都是 (半宽, 高出船底的高度)，含两端、自下而上。
+        prior 按图上注的半径：与平底相切的圆弧走到切点，再经过中间的依据点（见 _knots）到 q。
+        chain 与平底相切的过渡曲线，从平底边线画到 q，参数 par (k, n) 见 _shape_s（没给时取 n = 2、k = (b/a)²：q 不比这段高时就是过 q 并与平底相切的圆）。
+        图上有别的依据点时看曲线离它们多远（miss，米）：都在 KNOT_TOL 以内就照曲线画；超过 2 倍就改成只画到最低的依据点、之上直线经过各依据点到 q；
+        中间按 chord_w 加权。head_r、head_c 是两种做法在平底边线到 q 之间的中间点（不含两端）；R1 是过第一个依据点并与平底相切的圆的半径（见 _verdicts）。
+        上方没有圆外的点、没有半径依据或这一站放不下圆弧时返回 None（只有四分之一圆一种做法）。"""
+        r = self._r_at(x)
+        if r is None or r <= 1e-6:
+            return None
+        r_ = self._arc_radius(bl, r, x, z0)
+        fit = self._tangent_arc(bl, r_, x, z0, self.bilge_src) if r_ is not None else None
+        if not fit or fit["q"] is None or fit["q"][0] <= bl + 1e-6:
+            return None
+        q = fit["q"]
+        end = (bl + r_ * math.sin(fit["theta"]), r_ * (1.0 - math.cos(fit["theta"])))
+        knots = sorted(self._knots(x, bl, z0, q[1]), key=lambda k: k[1])
+        prior = [(bl, 0.0)] + [(u[0], u[1] - z0) for u in fit["pts"]] + [end] + [k for k in knots if k[1] > end[1] + 1e-9] + [q]
+        a_, b_ = q[0] - bl, q[1]
+        k_, n_ = par or (min((b_ / a_) ** 2, K_MAX), 2.0)
+        curve = [(bl, 0.0)] + ([(bl + dy, h) for dy, h in self._shape_pts(a_, b_, k_, n_)] if a_ > 1e-6 else []) + [q]
+        chain, chord_w, miss = curve, 0.0, 0.0
+        if knots:
+            miss = max(self._mean_gap(np.array([k]), np.array(curve)) for k in knots)
+            chord_w = float(np.clip((miss - KNOT_TOL) / KNOT_TOL, 0.0, 1.0))   # 偏离不到 KNOT_TOL 全是曲线，超过 2 倍全是折线，中间加权
+            if chord_w > 0:
+                a0, b0 = knots[0][0] - bl, knots[0][1]
+                chord = [(bl, 0.0)] + ([(bl + dy, h) for dy, h in self._shape_pts(a0, b0, k_, n_)] if a0 > 1e-6 else []) + knots + [q]
+                chain = self._blend(chord, curve, chord_w) if chord_w < 1 else chord
+        return dict(fit=fit, q=q, r_=r_, knots=knots, prior=prior, chain=chain, head_r=[u for u in prior[1:-1]], head_c=[tuple(p) for p in chain[1:-1]],
+                    par=(k_, n_), miss=miss, chord_w=chord_w,
+                    R1=((knots[0][0] - bl) ** 2 + knots[0][1] ** 2) / (2.0 * knots[0][1]) if knots and knots[0][0] > bl + 1e-6 else None)
+
+    def _fit_shape(self, bl, z0, e, P):
+        """画的剖面 P 在平底边线 (bl, z0) 到依据点 e ((半宽, 高出船底的高度)) 之间最贴的过渡曲线参数 (k, n)，在 K_MIN~K_MAX、N_MIN~N_MAX 之间找。
+        离“圆”（n = 2、k = (b/a)²）每相对偏一个单位，给偏差加上 SHAPE_LAM 米（k 的偏离按圆自己的 k 折算，不到 1 的按 1 算）：这一段短、画点少的时候参数定不下来，取靠近圆的。
+        这一段太短、画点太少返回 None。"""
+        lo, hi, a_, b_ = z0 + EXP_LO, z0 + e[1] - 2e-3, e[0] - bl, e[1]
+        ev = _clip_z(np.asarray(P, float), lo, hi)
+        if ev is None or a_ <= 1e-3 or hi - lo < 0.01:
+            return None
+        ev = by_girth(ev, np.linspace(0.0, 1.0, 60))
+        beta = min((b_ / a_) ** 2, K_MAX)
+
+        def cost(k, n):
+            pts = np.array([(bl + dy, z0 + h) for dy, h in self._shape_pts(a_, b_, k, n, 120)])
+            return self._mean_gap(pts[pts[:, 1] >= lo], ev) + SHAPE_LAM * (((k - beta) / max(beta, 1.0)) ** 2 + (n - 2.0) ** 2)
+        best = min(((cost(k, n), float(k), float(n)) for k in np.arange(K_MIN, K_MAX + 1e-9, 0.25) for n in np.arange(N_MIN, N_MAX + 1e-9, 0.25)))
+        for k in np.arange(max(best[1] - 0.25, K_MIN), min(best[1] + 0.25, K_MAX) + 1e-9, 0.05):
+            for n in np.arange(max(best[2] * 0.875, N_MIN), min(best[2] * 1.125, N_MAX) + 1e-9, 0.125):
+                c = cost(k, n)
+                if c < best[0]:
+                    best = (c, float(k), float(n))
+        return best[1], best[2]
+
+    def _verdicts(self, skip):
+        """各站对“按半径的做法”（图上注的半径，或从画了的剖面量的半径，见 _bilge_radius）的裁决和过渡曲线的参数节点，都按留一法跳过的站分开存。返回 (裁决, 参数节点)。
+        裁决 [(x 米, 权重 w, 依据的说明, 站号)]：w = 1 全按它，w = 0 全按过渡曲线。
+        画了剖面的站（跳过的除外）看远近：按半径的圆弧、过渡曲线、两种按十等分加权，各离画的剖面多远，取最近的一档当权重；比按半径的圆弧近不出 2 毫米的不裁。
+        没画剖面、有依据点的站看倍数：过第一个依据点并与平底相切的圆，半径是这里放得下的半径（见 _arc_radius）的多少倍。不到 RHO_OFF 倍不裁（不到 RHO_OK 倍说明第一个依据点
+        落在注写圆角上或里面，按注写的画；RHO_OK~RHO_OFF 倍之间权重按倍数从 1 降到 0）；RHO_OFF 倍以上说明平底边线往上是缓缓抬起的船底，不是那个圆角，权重 0。
+        第一个依据点不比平底边线宽的（水线比平底还窄，数据自相矛盾）不裁决。
+        都不是的站不裁决，权重沿位置从有裁决的站插值（见 _w_prior）。
+        参数节点 [(x 米, (k, n), 依据的说明, 站号)]：画了剖面的站（跳过的除外）取平底边线到上方第一个点一段与画的剖面最贴的参数，另有注写圆角对得上的范围尽头的节点
+        （见 _qc_nodes）；沿位置线性插值给别的位置用（见 _par_of）。"""
+        key = tuple(sorted(skip))
+        if key not in self._verdict_cache:
+            outer, self._skip_now = self._skip_now, key    # 算这一组的时候处处按“跳过这些站”来：从画了的剖面量的舭部半径、叠在一起的纵剖线都不用跳过的站
+            try:
+                ways = []
+                for st in sorted(set(float(s) for s in self.S) | set(float(s) for s in self.body)):
+                    x = st * self.spacing
+                    bl, _ = self.flat(x, skip)
+                    if bl is None or bl <= 1e-6:
+                        continue
+                    z0 = self.keel(x)
+                    two = self._two_ways(x, bl, z0)
+                    if two is None:
+                        continue
+                    par, how = None, ""
+                    if st in self.body and st not in skip:
+                        key2 = (st, round(bl, 9), round(z0, 9), round(two["q"][0], 9), round(two["q"][1], 9))
+                        if key2 not in self._fit_cache:
+                            self._fit_cache[key2] = self._fit_shape(bl, z0, two["q"], self.body[st]["P"])
+                        par, how = self._fit_cache[key2], "平底边线到上方第一个点一段，与画的剖面最贴的参数"
+                    ways.append((st, x, bl, z0, two, par, how))
+                nodes = [(x, par, how, st) for st, x, bl, z0, two, par, how in ways if par is not None]
+                E = sorted(nodes + [n for n in self._qc_nodes(skip) if all(abs(n[0] - o[0]) > 1e-6 * self.spacing for o in nodes)], key=lambda t: t[0])
+                V = []
+                for st, x, bl, z0, two0, par, how_e in ways:
+                    two = self._two_ways(x, bl, z0, self._par_of(E, x))
+                    if st in self.body and st not in skip:
+                        top = z0 + two["q"][1] - 2e-3
+                        ev = _clip_z(self.body[st]["P"], z0 + EXP_LO, top)
+                        if ev is None:
+                            continue
+
+                        def inside(poly, z0=z0, top=top):
+                            Pq = by_girth(np.array([(p_[0], p_[1] + z0) for p_ in poly], float), np.linspace(0.0, 1.0, 80))
+                            return Pq[(Pq[:, 1] >= z0 + EXP_LO) & (Pq[:, 1] <= top)]
+                        dR, dC = self._mean_gap(inside(two["prior"]), ev), self._mean_gap(inside(two["chain"]), ev)
+                        grid = [i / 10.0 for i in range(11)]
+                        gaps = [dC if w_ <= 0.0 else (dR if w_ >= 1.0 else self._mean_gap(inside(self._blend(two["prior"], two["chain"], w_, 60)), ev)) for w_ in grid]
+                        i = max(k for k, g in enumerate(gaps) if g <= min(gaps) + 0.5e-3)   # 差不到半毫米的几档里取最靠近按半径的圆弧的那一档
+                        w = grid[i]
+                        if dR - gaps[i] < 2e-3:
+                            continue
+                        how = (f"离画的剖面：按半径的圆弧 {dR * 1000:.1f} 毫米，过渡曲线（k {two['par'][0]:.2f}、n {two['par'][1]:.2f}）{dC * 1000:.1f} 毫米"
+                               + (f"，按 {w:.1f}∶{1.0 - w:.1f} 加权 {gaps[i] * 1000:.1f} 毫米" if 0 < i < 10 else ""))
+                    elif two["knots"] and two["R1"]:
+                        rho = two["R1"] / two["r_"]
+                        if rho < RHO_OK:
+                            continue                        # 第一个依据点落在注写圆角上或里面：按注写的画，不裁决
+                        w = float(np.clip((RHO_OFF - rho) / (RHO_OFF - RHO_OK), 0.0, 1.0))
+                        how = f"过第一个依据点并与平底相切的圆，半径 {two['R1']:.3g} 米，是这里放得下的半径 {two['r_']:.3g} 米的 {rho:.2f} 倍"
+                    else:
+                        continue
+                    V.append((x, w, how, st))
+                self._verdict_cache[key] = (V, E)
+            finally:
+                self._skip_now = outer
+        return self._verdict_cache[key]
+
+    def _w_prior(self, x):
+        """x 处“按半径的做法”的权重 (权重, 最近一个有裁决的站的说明)：各站的裁决沿位置线性插值；离最近一个有裁决的站一个站距以内不变，
+        再往外一个站距内回到 1（裁决管不到的地方按注写的画）；一处裁决都没有时是 1（图上注的半径就是依据）。"""
+        V = self._verdicts(self._skip_now)[0]
+        if not V:
+            return 1.0, ""
+        xs, ws, d = [v[0] for v in V], [v[1] for v in V], self.spacing
+        if x < xs[0] - 2 * d or x > xs[-1] + 2 * d:      # 离最近一个有裁决的站超过两个站距：裁决管不到这里
+            return 1.0, ""
+        if x < xs[0]:                                     # 两头以外：一个站距以内不变，再往外一个站距内回到 1
+            w = ws[0] + (1.0 - ws[0]) * max(xs[0] - d - x, 0.0) / d
+        elif x > xs[-1]:
+            w = ws[-1] + (1.0 - ws[-1]) * max(x - xs[-1] - d, 0.0) / d
+        else:
+            w = float(np.interp(x, xs, ws))
+        return w, min(V, key=lambda v: abs(v[0] - x))[2]
+
+    def _shape_at(self, x):
+        """x 处过渡曲线的参数 (k, n)，见 _verdicts；None 是一处参数节点都没有（用圆）。"""
+        return self._par_of(self._verdicts(self._skip_now)[1], x)
+
+    def _transition_pts(self, x, bl, z0, w):
+        """平底边线到上方第一个点之间，“按半径的做法”占 w 时加进剖面的点（不含两端），带来源。w = 0 是过渡曲线（离别的依据点远时是经过各依据点的折线，或两者加权，
+        见 _two_ways）；0 < w < 1 时两种做法按高度取点后加权。"""
+        two = self._two_ways(x, bl, z0, self._shape_at(x))
+        q, c = two["q"], two["chord_w"]
+        k_, n_ = two["par"]
+        if c <= 0:
+            name = f"与平底相切的过渡曲线（k {k_:.2f}、n {n_:.2f}）"
+        elif c >= 1:
+            name = f"到最低的依据点为止是与平底相切的过渡曲线（k {k_:.2f}、n {n_:.2f}），之上直线经过各依据点"
+        else:
+            name = f"经过各依据点的折线与过渡曲线（k {k_:.2f}、n {n_:.2f}）按 {c:.2f}∶{1.0 - c:.2f} 加权"
+        if w <= 1e-9:
+            src, pts = f"平底边线到上方第一个点：{name}" if two["head_c"] or two["knots"] else "平底边线到上方第一个点：直线", two["head_c"]
+        else:
+            A, B = [(bl, 0.0)] + two["head_r"] + [q], [(bl, 0.0)] + two["head_c"] + [q]
+            src = f"平底边线到上方第一个点：按半径的圆弧与{name}按 {w:.2f}∶{1.0 - w:.2f} 加权"
+            pts = self._blend(A, B, w)[1:-1]
+        return [(float(p[0]), float(p[1]) + z0, src) for p in pts]
     def _on_arc(self, y, z):
         """(y, z) 是不是落在刚加的舭部圆弧上（圆弧已经经过它，不单独当水线点加）。"""
         if getattr(self, "_arc", None) is None:
@@ -730,9 +1292,11 @@ class Model:
         """平底与船侧之间的圆角（平底边线 → 最低一条水线）。只在没有别的点覆盖这一段时加。
         v0、v1（bilge_keel 关着）：最靠外的纵剖线落在平底边线以外就不加；而且只有船底正好在基线上才认得出平底。
         bilge_keel 打开：只要有平底边线就加（船底抬高了几厘米的站也加）。有半径依据时画圆弧：最低一条水线正好切在圆弧顶上的是四分之一圆；
-        否则是与平底相切、走到与舷侧相切的圆弧。没有半径依据才按四分之一椭圆弧假设。"""
+        否则是与平底相切、走到与舷侧相切的圆弧，再经过上方的依据点到第一个圆外的依据点。注写的圆角与这一站的依据点对不上时（见 _verdicts），
+        平底边线到上方第一个点之间按与平底相切的过渡曲线（图上别的依据点离它远时改成经过各依据点的折线，见 _two_ways），或与按半径的做法加权。
+        没有半径依据才按四分之一椭圆弧假设。"""
         self._arc = None
-        r = self.bilge_r
+        r = self._r_at(x)
         if not self.wls:
             return
         z1 = self.wls[0]
@@ -749,31 +1313,65 @@ class Model:
                 for t in np.linspace(0, 1, 9)[1:-1]:
                     pts.append((y1 - r + r * math.sin(t * math.pi / 2), r * (1 - math.cos(t * math.pi / 2)), f"舭部圆弧 R{r * 1000:g}（{self.bilge_src}）"))
             else:
+                self._ell_used.append(x)
                 for t in np.linspace(0, 1, 8)[1:-1]:
                     pts.append((bl + (y1 - bl) * math.sin(t * math.pi / 2), z1 * (1 - math.cos(t * math.pi / 2)), "假设：舭部是四分之一椭圆弧"))
             return
-        if r is not None and y1 is not None and y1 > bl + 1e-6 and abs((y1 - bl) - r) < 0.06 * r and z1 - z0 >= r - 0.06 * r:
+        qc = self._qc_arc(x, bl)
+        if qc:
+            a, R = qc[0], (qc[0] ** 2 + qc[1] ** 2) / (2.0 * qc[1])    # 过最低一条水线上的点、与平底相切的圆：水线点正好切在注写圆弧顶上时就是注写的那个圆
             for t in np.linspace(0, 1, 9)[1:-1]:
-                pts.append((y1 - r + r * math.sin(t * math.pi / 2), z0 + r * (1 - math.cos(t * math.pi / 2)), f"舭部圆弧 R{r * 1000:g}（{self.bilge_src}）"))
+                pts.append((bl + R * math.sin(t * math.pi / 2), z0 + R * (1 - math.cos(t * math.pi / 2)), f"舭部圆弧 R{r * 1000:g}（{self.bilge_src}）"))
             return
         if r is not None and r > 1e-6:
             r_ = self._arc_radius(bl, r, x, z0)                 # 这一站放得下的半径：通常比图上注的小（越靠近首尾舭部越瘦）
             fit = self._tangent_arc(bl, r_, x, z0, self.bilge_src) if r_ is not None else None
             if fit:
                 q = fit["q"]
-                if q is not None and q[0] > bl + 1e-6 and (q[0] - bl) ** 2 / q[1] > r_ * (1 + 1e-9):
-                    # 从平底边线到上方第一个圆外的点（半宽差 a、高度差 b）：按四分之一椭圆走，在平底边线处的等效半径是 a²/b，比圆弧的大，
-                    # 说明这一段的船底是缓慢抬起的（首尾两端常这样），不是图上注的那个舭部圆角。两种做法里取丰满的那种。
-                    for t in np.linspace(0, 1, 8)[1:-1]:
-                        pts.append((bl + (q[0] - bl) * math.sin(t * math.pi / 2), z0 + q[1] * (1 - math.cos(t * math.pi / 2)), "假设：平底边线到上方第一个依据点之间是四分之一椭圆弧"))
-                    return
+                if q is not None and q[0] > bl + 1e-6:
+                    w = self._w_prior(x)[0]                 # 按半径的做法占多少（见 _verdicts；没有别的裁决时就是它）
+                    if w < 1 - 1e-9:
+                        pts.extend(self._transition_pts(x, bl, z0, w))
+                        self._trans_used.append((x, w))
+                        return                              # self._arc 留着 None：这些点就是折线上的点，水线点照常加
                 pts.extend(fit["pts"])
                 self._arc = (bl, r_, z0, fit["theta"])
                 return
         if y1 is None or y1 <= bl + 1e-6 or z1 <= z0 + 1e-6:
             return
+        self._ell_used.append(x)
         for t in np.linspace(0, 1, 8)[1:-1]:
             pts.append((bl + (y1 - bl) * math.sin(t * math.pi / 2), z0 + (z1 - z0) * (1 - math.cos(t * math.pi / 2)), "假设：舭部是四分之一椭圆弧"))
+
+    @staticmethod
+    def _off_flat(y, h, bl, r_max):
+        """离船底 h 的一个依据点（半宽 y）与船底线、平底边线对不上吗：平底边线是平底在半宽水线图里的轮廓，离船底不到 LOW_H 的地方最多只能宽出
+        “与平底相切、半径不超过 r_max 的圆”在这个高度上伸出去的那一截，或者按最平的斜率 LOW_SLOPE 抬起来能宽出的那一截（实船舭部不是圆弧，贴着平底的一段抬得很缓），
+        或者平底边线自己的误差 LOW_EDGE，三个里取大的；再多出 LOW_TOL 以上就对不上（是哪一条线认错了身份这里不管，只是不用它，见 _drop）。"""
+        if bl is None or bl <= 1e-6 or r_max is None or h >= LOW_H:
+            return False
+        return y - bl > max(math.sqrt(max(2.0 * r_max * h - h * h, 0.0)), LOW_SLOPE * h, LOW_EDGE) + LOW_TOL
+
+    def _r_max(self, x, bl, z0):
+        """这一站舭部圆弧最多多大（米）：不超过这里最宽的读数（甲板边线、各条水线）到平底边线的距离，也不超过甲板边线的高度。定不出来返回 None（见 _off_flat）。"""
+        yd, zd = self.deck(x)
+        if bl is None or bl <= 1e-6 or yd is None or zd is None:
+            return None
+        return max(min(max([yd] + [y for z in self.wls if (y := self.wl(z, x)) is not None]) - bl, zd - z0), 0.0)
+
+    def _bad(self, y, z, x, bl, z0):
+        """x 处的一个依据点（半宽 y、高 z）与船底线、平底边线对不上（见 _off_flat）。对不上的点哪里都不用：拼剖面、找上方第一个圆外的点、找依据点、判四分之一圆。"""
+        if bl is None or bl <= 1e-6 or z - z0 >= LOW_H:
+            return False
+        return self._off_flat(y, z - z0, bl, self._r_max(x, bl, z0))
+
+    def _drop(self, x, name, y, z):
+        key = (round(float(x), 3), name)
+        if all(k != key for k, _ in self._dropped) and len(self._dropped) < 400:
+            self._dropped.append((key, (float(y), float(z))))
+            if len(self._dropped) == 1:
+                self.notes.append("有的依据点与船底线、平底边线对不上（离船底不到 5 厘米，却比平底边线宽出不可能的那一截；多半是相邻的几条线认错了身份，型值表的数取整很粗时会有）："
+                                  "这些点没有用，逐个列在 identification.json 的“对不上、没用的点”里。")
 
     @staticmethod
     def _flat_mask(low, zb, bl):
@@ -783,9 +1381,18 @@ class Model:
         return near & (low[:, 0] <= bl + 1e-6) if bl is not None else near
 
     def half_section(self, x, skip=()):
-        """x 处的右舷半剖面：从船中线的船底点到甲板边线的折线，每点带来源。只用半宽水线图、纵剖面图和型值表（补图上没有画的线）；
+        """见 _half_section。拼的期间记着跳过了哪些站：读纵剖线时要分叠在一起的几条线，不能用到跳过的站上量的平底宽度。"""
+        self._skip_now = tuple(sorted(skip))
+        try:
+            return self._half_section(x, skip)
+        finally:
+            self._skip_now = ()
+
+    def _half_section(self, x, skip=()):
+        """x 处的半剖面（y 为正的一侧；另一侧是它的镜像）：从船中线的船底点到甲板边线的折线，每点带来源。只用半宽水线图、纵剖面图和型值表（补图上没有画的线）；
         平底宽度还用横剖面图里画的剖面。skip 里的站号当作没画（留一法）。
-        平底范围以内的纵剖线点不比船底低；水线的半宽比甲板边线宽出来很少（不超过甲板边线半宽的百分之二，也不超过 2 毫米）的按甲板边线截齐。"""
+        平底范围以内的纵剖线点不比船底低；水线的半宽比甲板边线宽出来很少（不超过甲板边线半宽的百分之二，也不超过 2 毫米）的按甲板边线截齐。
+        离船底不到 LOW_H、却比平底边线宽出不可能的那一截的点不用（见 _off_flat）。"""
         self._arc = None
         zb = self.keel(x)
         yd, zd = self.deck(x)
@@ -798,8 +1405,11 @@ class Model:
             if z is None:
                 continue
             tag = ""
-            if bl is not None and bl > 1e-6 and yb <= bl + 1e-6 and z < zb - 1e-9:
+            if bl is not None and bl > 1e-6 and yb <= bl + 1e-6 and z <= zb + T_KEEL:
                 z, tag = zb, "（平底范围以内，高度取船底线）"
+            elif self._bad(yb, z, x, bl, zb):
+                self._drop(x, f"{yb * 1000:.4g} 毫米纵剖线", yb, z)
+                continue                                   # 离船底很近、却在平底边线以外不可能那么宽：与船底线、平底边线对不上，不用
             pts.append((yb, z, f"{yb * 1000:.4g} 毫米纵剖线{tag}"))
         if bl is not None and bl > 1e-6:
             pts.append((bl, zb, src))
@@ -811,6 +1421,9 @@ class Model:
             tag = ""
             if yd is not None and yd > 1e-6 and yd < y <= yd + max(0.02 * yd, 2e-3):
                 y, tag, self._wl_clipped = yd, "（比甲板边线宽，按甲板边线截齐）", True
+            if self._bad(y, z, x, bl, zb):
+                self._drop(x, f"{z * 1000:.4g} 毫米水线", y, z)
+                continue
             pts.append((y, z, f"{z * 1000:.4g} 毫米水线{tag}"))
         if yd is None or zd is None:
             return None
@@ -832,7 +1445,10 @@ class Model:
     # ---- 把横剖线图里画的剖面用进来 ----
     def _feats(self, x, ztop=None, skip=()):
         """x 处剖面的一组“特征高度”（米）：船底、舭部（船底到最低一条水线）十六等分、各条水线、上部（最高一条水线到上端点）十六等分、上端点。
-        每个特征高度在各站都有同样的含义，画了的剖面与拼出的剖面在这些高度上的半宽之差才能沿站号传递。"""
+        每个特征高度在各站都有同样的含义，画了的剖面与拼出的剖面在这些高度上的半宽之差才能沿站号传递。
+        型值表的数取整得很粗时（见 coarse_table）最低一条水线到再高一条水线之间再加 5 个等分点（只高出船底一条水线的站取到上端点，个数在各站相同）：最低一条水线紧靠船底的站（船底抬高的首部），
+        舭部圆弧顶落在这一段里，那一条水线的半宽在表里偏出圆弧二十几毫米，中间没有修正点的话圆弧顶附近会留下三十几毫米。
+        取整不粗的表不加：画了的剖面自己有画图误差，修正点太密会把它们带进模型，纵向线不顺。"""
         zb = self.keel(x)
         if ztop is None:
             sec = self.half_section(x, skip)
@@ -843,7 +1459,9 @@ class Model:
         low = wl[0] if wl else zb + 0.25 * (ztop - zb)
         high = wl[-1] if wl else ztop - 0.25 * (ztop - zb)
         f8 = np.linspace(0, 1, 17)[1:-1]
-        return zb, ztop, np.concatenate([[zb], zb + f8 * (low - zb), self.wls, high + f8 * (ztop - high), [ztop]])
+        nxt = wl[1] if len(wl) > 1 else ztop                  # 再高一条水线（没有就是上端点）：修正点的个数在各站要一样多，差才能按次序对上
+        mid = low + np.linspace(0, 1, 7)[1:-1] * (nxt - low) if self.coarse_table() else []
+        return zb, ztop, np.concatenate([[zb], zb + f8 * (low - zb), mid, self.wls, high + f8 * (ztop - high), [ztop]])
 
     def _top_kind(self, st):
         """画了的剖面截到哪儿为止：上端点落在折角线上的是 "knuckle"，落在甲板边线上的是 "deck"。"""
@@ -885,6 +1503,8 @@ class Model:
 
     def _fusion(self, skip=()):
         """各特征高度上的差沿站号的插值函数（不过冲的曲线）；画的范围以外 0.1 个站内减到零。某个特征在哪个站没有数，那个站就不参与。
+        有数的站两头以外差按最靠边那一站的值不变（以外没有依据，不外推）。某个特征在紧挨着的画了的站上没有数（这条水线在那里已在船底以下，
+        或者剖面没画到那么高）：差在两站之间的一半处减到零（靠船底的那一段由“船底到最低一条水线”那些特征管）。
         画了的两个剖面隔得远（超过 2 个站距）时，中间没有画剖面，只信拼出来的剖面：差在两头各一个站距内减到零（假设）。
         返回 (各特征的插值函数, 各特征的“站号—差”数据)。"""
         key = tuple(sorted(skip))
@@ -900,6 +1520,13 @@ class Model:
                     ok = np.isfinite(D[:, j])
                     st_j = ([ss[0] - 1] if pad_lo else []) + [s for s, o in zip(ss, ok) if o] + ([ss[-1] + 1] if pad_hi else [])
                     v = ([0.0] if pad_lo else []) + list(D[ok, j]) + ([0.0] if pad_hi else [])
+                    gone = [s for s, o in zip(ss, ok) if not o]
+                    g0 = [g for g in gone if min(st_j) - 1.0 - 1e-9 <= g <= min(st_j) + 1e-9]
+                    g1 = [g for g in gone if max(st_j) - 1e-9 <= g <= max(st_j) + 1.0 + 1e-9]
+                    if not pad_lo and min(st_j) > ss[0] + 1e-9 and g0:
+                        st_j.insert(0, 0.5 * (max(g0) + min(st_j))); v.insert(0, 0.0)      # 紧挨着的上一站没有这个特征：一半处减到零
+                    if not pad_hi and max(st_j) < ss[-1] - 1e-9 and g1:
+                        st_j.append(0.5 * (min(g1) + max(st_j))); v.append(0.0)           # 紧挨着的下一站没有这个特征：一半处减到零
                     st_k, v_k = [], []
                     for k in range(len(st_j)):
                         if k > 0 and st_j[k] - st_j[k - 1] > 2.0 + 1e-9:
@@ -909,7 +1536,12 @@ class Model:
                         v_k.append(v[k])
                     st_j, v = st_k, v_k
                     cols.append((np.array(st_j, float), np.array(v, float)))
-                    fs.append(PchipInterpolator(cols[-1][0], cols[-1][1]) if len(st_j) >= 2 else None)
+                    if len(st_j) >= 2:
+                        g = PchipInterpolator(cols[-1][0], cols[-1][1])
+                        lo_, hi_ = cols[-1][0][0], cols[-1][0][-1]
+                        fs.append(lambda t, g=g, lo_=lo_, hi_=hi_: float(g(min(max(float(t), lo_), hi_))))   # 两头以外不变
+                    else:
+                        fs.append(None)
                 self._fuse[key] = (fs, cols)
         return self._fuse[key]
 
@@ -957,10 +1589,12 @@ class Model:
         # 融合后的剖面 = “半宽随高度变化”的曲线：过平底边线、各特征高度（拼的剖面在这处的半宽 + 差）、上端点，
         # 拼的剖面自己的折点（水线点、舭部圆弧点……）也留着，高度不变、半宽加上那个高度上的差
         inner = (zs > zb + 1e-6) & (zs < ztop - 1e-6)
-        keep = np.concatenate([[True], np.diff(zs[inner]) > 1e-9]) if inner.any() else np.ones(0, bool)   # 特征高度重复的只留一个
-        zn = list(zs[inner][keep]) + [float(ztop)]
-        yn = list((_y_at(low, zs[inner]) + d[inner])[keep]) + [float(low[-1, 0]) + d[-1]]
-        dd = PchipInterpolator(zs[inner][keep], d[inner][keep]) if keep.sum() >= 2 else None
+        o = np.argsort(zs[inner], kind="stable")              # 特征高度按高低排好：船底高于几条水线的站，船底到最低一条水线的等分点比那几条水线高，差沿高度插值得按高低来
+        zi, di = zs[inner][o], d[inner][o]
+        keep = np.concatenate([[True], np.diff(zi) > 1e-9]) if inner.any() else np.ones(0, bool)   # 特征高度重复的只留一个
+        zn = list(zi[keep]) + [float(ztop)]
+        yn = list((_y_at(low, zs[inner])[o] + di)[keep]) + [float(low[-1, 0]) + d[-1]]
+        dd = PchipInterpolator(zi[keep], di[keep]) if keep.sum() >= 2 else None
         for y_, z_ in low[~flat]:
             if zn[0] + 1e-6 < z_ < ztop - 1e-6:
                 zn.append(float(z_)); yn.append(float(y_) + (float(dd(z_)) if dd is not None else 0.0))
@@ -991,6 +1625,11 @@ class Model:
     # ---- 给报告用的摘要 ----
     def report(self):
         lp = self.lp
+        if self._trans_used and not any("平底边线到上方第一个点之间，有的位置没有按舭部半径" in n for n in self.notes):
+            self.notes.append("平底边线到上方第一个点之间，有的位置没有按舭部半径（图上注的，或从画了的剖面量的）画：过第一个依据点并与平底相切的圆比这个半径大得多，"
+                              "或者这里画了剖面、加权以后离它更近。这些位置平底边线到上方第一个点之间按与平底相切的过渡曲线（两个参数取自各站画了的剖面、沿位置插值；"
+                              "图上别的依据点离它远时改成经过各依据点的折线），见 identification.json 的“底部过渡”。"
+                              "过渡曲线的形状是搭法：图上只给了依据点，没有给这一段的曲线。")
         _how = {h: m.get("how") for h, m in lp.matches.items()}
         return dict(
             版本开关=self.opts,
@@ -1000,14 +1639,71 @@ class Model:
                          for (v, r, p), ps in sorted(self.R.items(), key=str) for f in ps.fns],
             画的剖面={f"{s:g}": dict(句柄=b["handle"], 高度范围米=[b["zmin"], b["zmax"]], 最大半宽米=b["ymax"], 与型值表行的平均相对残差=b["resid"]) for s, b in sorted(self.body.items())},
             分不清站号的剖面=sorted({tuple(g) for b in (lp.body or {}).values() for g in b.get("分不开的站号", [])}),
-            舭部半径=dict(米=self.bilge_r, 依据=self.bilge_src),
+            舭部半径=dict(米=self.bilge_r, 依据=self.bilge_src, **({"各站量的米": {f"{s:g}": round(v, 4) for s, v in sorted(self._bilge_fit.items())}} if self._bilge_fit else {})),
             折角线=[dict(句柄=f.handle, 起止米=[round(f.lo, 3), round(f.hi, 3)], 中点米=[round((f.lo + f.hi) / 2, 4), round(f((f.lo + f.hi) / 2), 4)]) for f in self.knuckle],
             梁拱=dict(米=self.camber, 依据=("纵剖面图里的甲板中线" if self.deck_center else "假设（图上只有最大梁拱一个数）"),
                    分布=(self.camber_kind if self.deck_center else self.opts.get("camber", "const"))),
-            图上文字={n: dict(数值=v, 单位=un) for n, (v, un) in self.pairs.items()}, 排水量吨=self.disp, 吃水米=self.drafts,
+            图上文字={n: dict(数值=v, 单位=un, **({"图上写法": self.pair_raw[n]} if self.pair_raw.get(n) != n else {})) for n, (v, un) in self.pairs.items()},
+            排水量吨=self.disp, 吃水米=self.drafts,
+            底部过渡=dict(各站的裁决=[dict(站号=st, 位置米=round(x, 3), 按半径画的权重=round(w, 3), 依据=how) for x, w, how, st in self._verdicts(())[0]],
+                          过渡曲线参数=[dict(站号=st, 位置米=round(x, 3), k=round(k, 3), n=round(n, 3), 依据=how) for x, (k, n), how, st in self._verdicts(())[1]],
+                          没按半径画的位置米=(dict(起=round(min(u[0] for u in self._trans_used), 3), 止=round(max(u[0] for u in self._trans_used), 3),
+                                                 处数=len(self._trans_used)) if self._trans_used else None),
+                          按椭圆弧假设画的位置米=(dict(起=round(min(self._ell_used), 3), 止=round(max(self._ell_used), 3), 处数=len(self._ell_used)) if self._ell_used else None)),
+            对不上没用的点=[dict(位置米=x, 线=name, 读到的半宽米=round(y, 4), 读到的高度米=round(z, 4)) for (x, name), (y, z) in self._dropped],
+            按相邻站取的平底边线站号=sorted(self._prism),
             另外定身份的线=self.extra_log, 船尾外飘=self.stern,
             范围米=dict(船尾端=self.x_aft, 最前端=self.x_tip, 首垂线=max(self.S) * self.spacing),
             备注=self.notes + (["有的地方水线的半宽比甲板边线宽出来很少：按甲板边线截齐了。"] if self._wl_clipped else []) + lp.notes)
+
+
+def _upper_median(vals):
+    """各站量的舭部半径里偏大的一半的中位数：偶数个时是上四分位，奇数个时是连中位数在内的上半段的中位数。"""
+    v = sorted(vals)
+    return float(np.median(v[len(v) // 2:]))
+
+
+def _clip_z(P, zlo, zhi):
+    """剖面折线 P 限制在高度 [zlo, zhi] 里的一段（从下往上），两头按高度插值；这一段里不足两个点返回 None。"""
+    P = np.asarray(P, float)
+    k = np.flatnonzero((P[:, 1] >= zlo - 1e-9) & (P[:, 1] <= zhi + 1e-9))
+    if k.size < 2:
+        return None
+    ends = []
+    for zq, side, j in ((zlo, k[0], k[0] - 1), (zhi, k[-1], k[-1] + 1)):
+        v = None
+        if 0 <= j < len(P) and abs(P[j, 1] - P[side, 1]) > 1e-12 and abs(P[side, 1] - zq) > 1e-9:
+            v = [P[side, 0] + (zq - P[side, 1]) / (P[j, 1] - P[side, 1]) * (P[j, 0] - P[side, 0]), zq]
+        ends.append(v)
+    return np.vstack([[e] for e in ends[:1] if e is not None] + [[p] for p in P[k]] + [[e] for e in ends[1:] if e is not None])
+
+
+def _slope(w, y, W):
+    """加权最小二乘 y = a + c·w 的斜率 c（权重 W）；w 都一样时返回 None。"""
+    Sw, Sw2, Sw3 = W.sum(), (W * w).sum(), (W * w * w).sum()
+    Sy, Syw = (W * y).sum(), (W * y * w).sum()
+    den = Sw * Sw3 - Sw2 * Sw2
+    return float((Sw * Syw - Sw2 * Sy) / den) if abs(den) > 1e-15 else None
+
+
+def _wmedian(v, W):
+    """加权中值。"""
+    o = np.argsort(v, kind="stable")
+    cw = np.cumsum(W[o])
+    return float(v[o][int(np.argmax(cw >= 0.5 * cw[-1]))])
+
+
+def _isotonic(z):
+    """不下降的最近均方折线：相邻的违例（前一个比后一个高）合并成一段、取平均，合并以后前面又比它高就接着合并。"""
+    v, w = [], []
+    for x in z:
+        v.append(float(x))
+        w.append(1.0)
+        while len(v) > 1 and v[-2] > v[-1]:
+            m = (v[-2] * w[-2] + v[-1] * w[-1]) / (w[-2] + w[-1])
+            v[-2:] = [m]
+            w[-2:] = [w[-2] + w[-1]]
+    return np.concatenate([np.full(int(n), m) for m, n in zip(v, w)])
 
 
 # ---------------- 剖面处理 ----------------
@@ -1124,7 +1820,7 @@ def camber_of(M, y, yd, x=None):
 
 
 def ring_of(x, half, M, ND=11):
-    """一圈：左舷甲板边线 → 左舷向下 → 船中线 → 右舷向上 → 右舷甲板边线 → 甲板 → 回到左舷。half 是右舷半剖面（船中线 → 甲板边线）。"""
+    """一圈：y 为负一侧的甲板边线 → 向下 → 船中线 → y 为正一侧向上 → 甲板边线 → 甲板（横到 y 为负一侧）。half 是 y 为正一侧的半剖面（船中线 → 甲板边线）。"""
     yd, zd = half[-1]
     deck_y = np.linspace(yd, -yd, ND)[1:-1]
     deck = np.column_stack([deck_y, zd + np.array([camber_of(M, abs(y), yd, x) for y in deck_y])])

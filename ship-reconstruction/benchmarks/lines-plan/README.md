@@ -22,7 +22,7 @@ python -I $SKILL/benchmarks/lines-plan/synth_lines_plan.py --case boxy --out $OU
 python -I $SKILL/scripts/lines_plan.py $OUT/one/boxy.dxf --out $OUT/one/run
 python -I $SKILL/benchmarks/lines-plan/score.py $OUT/one/run $OUT/one/boxy.truth.json --dxf $OUT/one/boxy.dxf
 
-# 全套（35 个变体，约 1.6 小时；--out 必须是不存在的新目录）；只跑几个用 --only a,b；改了评分器可以只重新评分
+# 全套（39 个变体，单独跑约 1.2 小时；--out 必须是不存在的新目录）；只跑几个用 --only a,b；改了评分器可以只重新评分
 python -I $SKILL/benchmarks/lines-plan/run_suite.py --out $OUT/suite
 python -I $SKILL/benchmarks/lines-plan/run_suite.py --out $OUT/suite --skip-run
 
@@ -42,6 +42,8 @@ python -I -m unittest discover -s $SKILL/tests -p "test_lines_plan*.py"
 - “图自身的误差”是真值到图上最近的线的距离：读图读得再好也只能做到这一步。纵剖线在刚离开船底的地方有几十毫米，是样条贴不上竖直切线的缘故，真实图纸也有。
 - 评分器的底噪见 `selfcheck_score.py` 的结果：真值自己织的网格上，各圈剖面误差 0.3 毫米量级。
 - 变体里有两类专门考“图上写得少”的画法：`blank="above"`（型值表留空＝与上一行相同）、`slash=False`（没有的格留空，不画斜线，是一种含糊的画法）；`deck_center=True` 在纵剖面图里画甲板中线，考梁拱的分布能不能从图上取。
+- 考表的画法的四个变体：`boxy_rot37`（整张图斜着画 37 度，扫描件常见）、`boxy_transposed`（型值表转置着画：站号沿一行、项目沿一列）、`boxy_en`（表头和说明文字用英文）、`boxy_borderless`（型值表不画行线、列线）。
+- 考“图上给的依据少”的三个变体：`boxy_no_bilge`（没有舭部半径的标注和圆弧，半径只能从画了的剖面量）、`boxy_body_few`（只画 5 个站的剖面：0、4、10、16、20）、`boxy_noise` / `round_noise`（曲线上带随机画图误差）。
 
 ## 规矩
 

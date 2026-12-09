@@ -5,7 +5,7 @@
 各参数沿船长用幂函数从平行中体过渡到首尾；排水体积等真值由这些解析式直接积分，不经过被检验的流程。
 不带任何真实船舶的尺度：各船型的参数都是随意取的圆整数。
 
-坐标：x 自 0 号站（船尾垂线）向船首，y 自中线向右舷，z 自基线向上，单位米。
+坐标：x 自 0 号站（船尾垂线）向船首，y 自中线向舷侧，z 自基线向上，单位米；与船轴约定（右手系，Y 向左舷）一致。船体左右对称，半剖面的真值取在 y 为正的一侧。
 用法：
   python benchmarks/lines-plan/synth_lines_plan.py --out <目录> [--case <名字>] [--style '<JSON>']
 写出 <名字>.dxf 和 <名字>.truth.json（船型参数、画法和几项真值）。
@@ -104,7 +104,7 @@ class Hull:
         return min(cands, key=lambda q: q[1])
 
     def _pieces(self, x, n_arc=41):
-        """x 处右舷半剖面的折线（局部坐标：y 自中线，h 自船底），自中线经平底、舭部到甲板边线。
+        """x 处半剖面的折线（局部坐标：y 自中线向外，h 自船底），自中线经平底、舭部到甲板边线。
     舭部是圆心在平底边线正上方、与平底相切的圆弧，一直走到与“切点 → 下一折点”那条直线相切为止。返回 (点, 圆弧的圆心角弧度, 参数)。"""
         zk, zd, yd, yb, rc, hk = self.params(x)
         H = zd - zk
@@ -129,7 +129,7 @@ class Hull:
         return np.array(pts), theta, pr
 
     def section(self, x, n=600):
-        """x 处右舷半剖面（船体坐标 (y, z)），自中线的船底点到甲板边线，按围长等分取样。首柱头处剖面退化成一个点。"""
+        """x 处 y 为正一侧的半剖面（船体坐标 (y, z)），自中线的船底点到甲板边线，按围长等分取样。首柱头处剖面退化成一个点。"""
         P, _, (zk, zd, yd, yb, rc, hk) = self._pieces(x)
         if len(P) < 2:
             return np.array([[0.0, zk]])
@@ -242,6 +242,9 @@ DEFAULT_STYLE = dict(
     grid=False,                 # 三个视图的格子线都画出来并标注（站号、水线、纵剖线、中线、基线），甲板边线贴着标注
     deck_same=False,            # 型值表里甲板边线的半宽、高度两列都叫“主甲板边线”（真实图纸的写法），靠跨格表头区分
     stop_at_knuckle=False,      # 有折角的站，剖面画到折角线为止（真实图纸的画法），折角到甲板边线那一段不画
+    table_transposed=False,     # 转置的型值表：站号沿一行（每列一个站号），项目沿一列，跨行的表头在左边的合并格里
+    headers="zh",               # 型值表表头和说明文字的语言："zh" 中文；"en" 英文
+    table_lines=True,           # 型值表画不画行线、列线（False：无框表，只有文字和斜线）
 )
 
 
@@ -549,30 +552,42 @@ def _grid(sh, hull, st, x_left, x_right, xb, b2, zmax, yc):
     sh.text("主甲板边线", (x, hull.deck_z(x, b2) + 0.12 * tm))
 
 
+def _items(st, f):
+    """型值表的项目（含义, 参数, 表头文字）。英文表头里甲板边线的半宽、高度两列同名，靠跨格的“Half breadth / Height”区分。"""
+    en = st["headers"] == "en"
+    deck_z_name = "Main deck" if en else ("主甲板边线" if st["deck_same"] else "甲板边线")
+    deck_y_name = "Main deck" if en else "主甲板边线"
+    return [("bl", None, "BL")] + [("wl", z, f"{z * 1000:g}WL") for z in f.wls] + [("deck_y", None, deck_y_name)] \
+        + [("bottom", None, "Keel" if en else "船底")] + [("buttock", y, f"B{y * 1000:g}" if en else f"{y * 1000:g}剖") for y in f.buttocks] \
+        + [("deck_z", None, deck_z_name)]
+
+
 def _table(sh, hull, st, x0, y_top, cw, rh):
     """型值表：站号沿行（每行一个站号，0 号站在最上面），项目沿列。上面两行是表头：第一行是跨格的“半宽值”“高度值”，第二行是项目名。"""
+    if st["table_transposed"]:
+        return _table_transposed(sh, hull, st, x0, y_top, cw, rh)
     f = hull.f
     rows = hull.table()
-    deck_z_name = "主甲板边线" if st["deck_same"] else "甲板边线"
-    items = [("bl", None, "BL")] + [("wl", z, f"{z * 1000:g}WL") for z in f.wls] + [("deck_y", None, "主甲板边线")] \
-        + [("bottom", None, "船底")] + [("buttock", y, f"{y * 1000:g}剖") for y in f.buttocks] + [("deck_z", None, deck_z_name)]
+    items = _items(st, f)
+    en = st["headers"] == "en"
     ncol = len(items) + 1
     n_sep = 1 + 1 + len(f.wls) + 1                                              # “站号｜半宽值｜高度值”之间两根竖线的下标：1 和 n_sep
     xs = [x0 + i * cw for i in range(ncol + 1)]
     ys = [y_top - k * rh for k in range(len(rows) + 3)]
-    for k, yy in enumerate(ys):                                                   # 行线
-        if k not in st["drop_row_lines"]:
-            sh.line((x0, yy), (x0 + ncol * cw, yy))
-    for i in range(ncol + 1):                                                     # 列线：第一行表头里只有“站号｜半宽值｜高度值”之间的三根
-        if i in (0, 1, n_sep, ncol):
-            sh.line((xs[i], ys[-1]), (xs[i], ys[0]))
-        else:
-            sh.line((xs[i], ys[-1]), (xs[i], ys[1]))
+    if st["table_lines"]:
+        for k, yy in enumerate(ys):                                               # 行线
+            if k not in st["drop_row_lines"]:
+                sh.line((x0, yy), (x0 + ncol * cw, yy))
+        for i in range(ncol + 1):                                                 # 列线：第一行表头里只有“站号｜半宽值｜高度值”之间的三根
+            if i in (0, 1, n_sep, ncol):
+                sh.line((xs[i], ys[-1]), (xs[i], ys[0]))
+            else:
+                sh.line((xs[i], ys[-1]), (xs[i], ys[1]))
     th = sh.h * 0.8
     xm = lambda i: (xs[i] + xs[i + 1]) / 2
     ym = lambda k: (ys[k] + ys[k + 1]) / 2
-    sh.text("半宽值", (x0 + (1 + n_sep) / 2 * cw, ym(0)), h=th, align="MIDDLE_CENTER")
-    sh.text("高度值", (x0 + (ncol + n_sep) / 2 * cw, ym(0)), h=th, align="MIDDLE_CENTER")
+    sh.text("Half breadth" if en else "半宽值", (x0 + (1 + n_sep) / 2 * cw, ym(0)), h=th, align="MIDDLE_CENTER")
+    sh.text("Height" if en else "高度值", (x0 + (ncol + n_sep) / 2 * cw, ym(0)), h=th, align="MIDDLE_CENTER")
     for i, (role, p, name) in enumerate(items):
         sh.text(name, (xm(i + 1), ym(1)), h=th, align="MIDDLE_CENTER")
     fmt = (lambda v: f"{v:.3f}") if st["table_decimals"] is not None else (lambda v: f"{round(v / st['table_quantum']):d}")
@@ -592,11 +607,54 @@ def _table(sh, hull, st, x0, y_top, cw, rh):
                 sh.text(fmt(v), (xm(i + 1), yy), h=th, align="MIDDLE_CENTER")
 
 
+def _table_transposed(sh, hull, st, x0, y_top, cw, rh):
+    """转置的型值表：站号沿一行（最上面一行，0 号站在最左边），每列一个站号；项目沿一列；跨行的“半宽值”“高度值”在最左边的合并格里
+    （合并格里的行线不画）。斜线照画；无框表（table_lines=False）一行线、列线线都不画。"""
+    f = hull.f
+    rows = hull.table()
+    items = _items(st, f)
+    en = st["headers"] == "en"
+    n_half = 1 + len(f.wls) + 1                                                  # 半宽值的项目数：平底边线、各条水线、甲板边线半宽
+    xs = [x0 + i * cw for i in range(len(rows) + 3)]                             # 跨格表头｜项目名｜各站
+    ys = [y_top - k * rh for k in range(len(items) + 2)]                         # 站号行｜各项目（自上而下）
+    if st["table_lines"]:
+        for k, yy in enumerate(ys):                                               # 行线：上下边框、站号行下面、两个跨格表头之间通长；同一组项目之间的从项目名列起（跨格表头是合并格）
+            if k in (0, 1, n_half + 1, len(ys) - 1):
+                sh.line((xs[0], yy), (xs[-1], yy))
+            else:
+                sh.line((xs[1], yy), (xs[-1], yy))
+        sh.line((xs[0], ys[-1]), (xs[0], ys[0]))                                  # 列线：左边框通高；跨格表头与项目名之间只在站号行里；项目名与站号之间从站号行往下
+        sh.line((xs[1], ys[1]), (xs[1], ys[0]))
+        for i in range(2, len(xs)):
+            sh.line((xs[i], ys[-1]), (xs[i], ys[1]))
+    th = sh.h * 0.8
+    xm = lambda i: (xs[i] + xs[i + 1]) / 2
+    ym = lambda k: (ys[k] + ys[k + 1]) / 2
+    for k, r in enumerate(rows):
+        sh.text(f"{r['station']:g}", (xm(k + 2), ym(0)), h=th, align="MIDDLE_CENTER")
+    for i, (role, p, name) in enumerate(items):
+        sh.text(name, (xm(1), ym(i + 1)), h=th, align="MIDDLE_CENTER")
+    sh.text("Half breadth" if en else "半宽值", (xm(0), (ys[1] + ys[1 + n_half]) / 2), h=th, align="MIDDLE_CENTER")
+    sh.text("Height" if en else "高度值", (xm(0), (ys[1 + n_half] + ys[-1]) / 2), h=th, align="MIDDLE_CENTER")
+    fmt = (lambda v: f"{v:.3f}") if st["table_decimals"] is not None else (lambda v: f"{round(v / st['table_quantum']):d}")
+    val = lambda r, role, p: r[role] if role in ("bl", "deck_y", "bottom", "deck_z") else r[role].get(p)
+    for k, r in enumerate(rows):
+        for i, (role, p, name) in enumerate(items):
+            v = val(r, role, p)
+            if v is None:
+                if st["slash"]:
+                    sh.line((xs[k + 2] + 0.04 * cw, ym(i + 1) - 0.42 * rh), (xs[k + 3] - 0.04 * cw, ym(i + 1) + 0.42 * rh))
+            else:
+                sh.text(fmt(v), (xm(k + 2), ym(i + 1)), h=th, align="MIDDLE_CENTER")
+
+
 def _notes(sh, hull, st, x, y):
     """说明文字：站距、船宽、船长、型深、最大梁拱、各载重情况的吃水和排水量。"""
     f, dx = hull.f, hull.dx
     u = "" if not st["label_units"] else "m"
     lines = [("站距", f"{dx:g}{u}"), ("船宽", f"{f.B:g}{u}"), ("船长", f"{f.L:g}{u}"), ("型深", f"{f.D:g}{u}"), ("最大梁拱", f"{f.camber:g}{u}")]
+    if st["headers"] == "en":                                                    # 英文图：项目名换成英文（数值、单位不变）
+        lines = [(en, zh[1]) for en, zh in zip(("Frame spacing", "Breadth", "Length", "Depth", "Camber"), lines)]
     for k, (name, v) in enumerate(lines):
         at = (x, y - k * 1.2 * sh.h / sh.u)
         if st["one_text"]:

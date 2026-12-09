@@ -18,7 +18,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .dxfio import cluster
-from .table import FRAMES, STATION, UNKNOWN, is_number
+from .table import STATION, UNKNOWN, frame_fn, frames_of, is_number
 
 MATCH_TOL = 0.006          # “认出来了”的门槛：残差（相对这一列的最大值）不到 0.6%
 MATCH_MARGIN = 1.8         # 第二像的残差至少是最像的 1.8 倍，才算认得有把握
@@ -28,7 +28,7 @@ MATCH_GAP = 0.004          # 或者第二像比最像的至少远这么多（相
 @dataclass
 class Framed:
     """把整张图的线、曲线、文字换到某个坐标架里以后的样子（只含后面算法要用的几类）。"""
-    frame: int
+    frame: float          # 把图纸转了多少度（0/90/180/270，或者图斜着画时量出来的角度）
     hlines: list          # (y, x起, x止, 句柄)
     vlines: list          # (x, y起, y止, 句柄)
     dlines: list          # (a, b, 句柄)
@@ -38,11 +38,13 @@ class Framed:
 
 
 def framed(d, frame):
-    f = FRAMES[frame]
+    f = frame_fn(frame)
     if frame == 0:
         return Framed(0, list(d.hlines), list(d.vlines), list(d.dlines), d.curves,
                       [dict(x=t.x, y=t.y, h=t.h, rot=t.rot, text=t.text, handle=t.handle) for t in d.texts], d.scale)
     segs = [((xa, y), (xb, y), h) for y, xa, xb, h in d.hlines] + [((x, ya), (x, yb), h) for x, ya, yb, h in d.vlines]
+    if frame not in (0, 90, 180, 270):        # 图整体斜着画的：原来按“斜线”记下的那些才是它的横线、竖线
+        segs += [(a, b, h) for a, b, h in d.dlines]
     H, V, D = [], [], []
     for a, b, h in segs:                      # 换了坐标架以后，原来的横线可能变成竖线，按新方向重新分
         p, q = f(*a), f(*b)
@@ -54,7 +56,7 @@ def framed(d, frame):
             D.append((p, q, h))
     return Framed(frame, H, V, D,
                   [dict(pts=np.array([f(*p) for p in c["pts"]]), handle=c["handle"], type=c["type"]) for c in d.curves],
-                  [dict(x=f(t.x, t.y)[0], y=f(t.x, t.y)[1], h=t.h, rot=(t.rot - frame) % 360, text=t.text, handle=t.handle) for t in d.texts],
+                  [dict(x=f(t.x, t.y)[0], y=f(t.x, t.y)[1], h=t.h, rot=(t.rot + frame) % 360, text=t.text, handle=t.handle) for t in d.texts],
                   d.scale)
 
 
@@ -201,7 +203,7 @@ def match_curves(Vn, has, curves, cols, colmap, refmax, tol, res=1.0, prec=0.0):
         if res_:
             res_.sort(key=lambda r: r[0])
             best.append((ci, res_))
-    prim = {}                                   # 各列分别是哪些曲线最像的列：{(含义, 参数): [(曲线, 经过的站)]}
+    prim = {}                                   # 各列分别是哪些曲线最像的列（残差在门槛以内的才算，对不上任何一列的线不占列）：{(含义, 参数): [(曲线, 经过的站)]}
 
     def apart(ci, m0, key):
         """把 key 当最像的列的别的曲线，与这条线在共同经过的站上分得开（读数差到 3 个图纸单位以外）。
@@ -210,8 +212,9 @@ def match_curves(Vn, has, curves, cols, colmap, refmax, tol, res=1.0, prec=0.0):
                    for cj, mj in prim.get(key, ()))
 
     for ci, res_ in best:
-        for r2, p2 in res_[0][4]:
-            prim.setdefault((r2, p2), []).append((ci, res_[0][5]))
+        if res_[0][0] < tol:                    # 哪一列都对不上的线（残差比门槛大几百倍）最像的那一列只是碰巧：它不占这一列，不然会把别的线并进同一身份的路堵死
+            for r2, p2 in res_[0][4]:
+                prim.setdefault((r2, p2), []).append((ci, res_[0][5]))
     matches = []
     for ci, res_ in best:
         e, role, param, k, names, m0 = res_[0]
@@ -406,11 +409,21 @@ def strong(lp):
             and lp.plan["n"] >= 6 and lp.prof["n"] >= 2 and min(b["n"] for b in lp.body.values()) >= 3)
 
 
-def analyze(ot, d, frames=(0, 90, 180, 270), snap=None):
+def analyze(ot, d, frames=None, snap=None):
     """主入口：给一张已解释的型值表和一整张图，找出三个视图的坐标架并给曲线认身份。
-    四个坐标架里依次试；哪个的结果够硬就用它，否则四个都试完取认出线最多的。snap：已经知道的“每米多少图纸单位”（见 provisional_units）。"""
+    各坐标架里依次试（0/90/180/270，图斜着画时再加上量出来的角度，见 table.frames_of；也可以由 frames 指定）；
+    哪个的结果够硬就用它，否则都试完取认出线最多的。snap：已经知道的“每米多少图纸单位”（见 provisional_units）。
+    定下坐标架以后，半宽水线图里的线带着的水线名字再拿型值表的船底一行核一遍（见 _prune_names）。"""
+    lp = _best_frame(ot, d, frames, snap)
+    if lp is not None:
+        _prune_names(lp)
+    return lp
+
+
+def _best_frame(ot, d, frames, snap):
+    """依次试各个坐标架，取结果够硬的（见 strong），都不够硬取认出线最多的。"""
     best, best_n = None, -1
-    for frame in frames:
+    for frame in (frames if frames is not None else frames_of(d)):
         saved = dict(ot.cells)
         lp = _analyze_in_frame(ot, d, frame, snap)
         if strong(lp):
@@ -419,8 +432,74 @@ def analyze(ot, d, frames=(0, 90, 180, 270), snap=None):
         if strength(lp) > best_n:
             best, best_n = lp, strength(lp)
     if best is not None:
-        best.notes.append(f"四个坐标架里最好的是 {best.frame} 度，但结果不够硬（认出 {best_n} 条）。")
+        best.notes.append(f"各坐标架里最好的是 {best.frame:g} 度，但结果不够硬（认出 {best_n} 条）。")
     return best
+
+
+def _prune_names(lp):
+    """认出的半宽水线图里的线，带着的几个名字里去掉与型值表自己的船底一行对不上的水线名，返回 [(线的句柄, 去掉的名字, 站号)]。
+    这条线在某个站画着（离中线有可量的半宽），而型值表里这一站的船底比这条水线高：这条水线在船底以下，那里没有这个点，这条线在那一站不会是它。
+    表里的数取整很粗时，相邻几条水线、甲板边线的数分不开，一条线会同时领到几个名字（见 match_curves）；整条线对不上某个名字的，不领那个名字。
+    例外：这条线同时还领着别的身份（例如甲板边线）的，平行中体里它与那条水线本来就说的是同一条线——那个水线名只在另一列的数不变的范围里算数
+    （范围的最后一站记在 m["clip"]，船壳端建线的时候截到那里，见 hull.Model）。
+    没有可对的站（线的单位没定出来、表里没有数）就不核。名字都去掉了的线不算认出。"""
+    ot = lp.ot
+    if not getattr(lp, "lab_f", None) or not getattr(lp, "plan", None):
+        return []
+    nums = [v[0] for v in ot.cells.values() if v[0] is not None]
+    if not nums:
+        return []
+    tol = MATCH_TOL * float(np.max(np.abs(nums))) + 0.5 * ot.resolution
+    k = lp.lab_f / lp.s_t                                   # 表头数字 → 型值表的单位
+    lab = {(c.role, c.param): c.label for c in ot.columns}
+    out = []
+    for m in lp.plan["matches"]:
+        if not m["ok"] or not m.get("names"):
+            continue
+        c = lp.curves[m["ci"]]
+        read = {}
+        for s, x in sorted(lp.lattice.matched.items()):
+            v = _at_station(c, float(x))
+            read[float(s)] = lp.plan["sign"] * (v - lp.plan["y"]) / lp.s_t if np.isfinite(v) else np.nan
+        keep, clip = [], {}
+        others = [(r2, p2) for r2, p2 in m["names"] if r2 != "wl"]
+        for role, param in m["names"]:
+            bad = None
+            if role == "wl" and param is not None:
+                z = param * k
+                bad = next(((s, v, b[0]) for s, v in read.items() if np.isfinite(v) and abs(v) > tol
+                            and (b := ot.get(s, "bottom")) is not None and b[0] is not None and z < b[0] - tol), None)
+            if bad is None:
+                keep.append((role, param))
+                continue
+            out.append((c.handle, (role, param), bad[0]))
+            name = lab.get((role, param), f"{param:g}WL")
+            upto = None
+            if others:                                         # 这条线还是别的身份：那个名字那一列的数从第一站起不变到哪一站
+                col = [(s2, ot.get(s2, *others[0])) for s2 in sorted(lp.lattice.matched)]
+                col = [(s2, u[0]) for s2, u in col if u is not None and u[0] is not None]
+                same = [s2 for s2, a in col if abs(a - col[0][1]) <= tol] if col else []
+                if same and max(same) < bad[0] and max(same) > min(same):
+                    upto = max(same)
+            if upto is None:
+                lp.notes.append(f"线 {c.handle} 在半宽水线图里不当作“{name}”：它在 {bad[0]:g} 号站画着（半宽 {bad[1]:g}），"
+                                f"型值表里这一站的船底高 {bad[2]:g}，这条水线在船底以下。")
+            else:
+                keep.append((role, param))
+                clip[(role, param)] = float(upto)
+                lp.notes.append(f"线 {c.handle} 在半宽水线图里只在 {upto:g} 号站以前当作“{name}”（“{lab.get(others[0], others[0][0])}”的数在那里以前不变）："
+                                f"它在 {bad[0]:g} 号站画着（半宽 {bad[1]:g}），型值表里这一站的船底高 {bad[2]:g}，这条水线在船底以下。")
+        if len(keep) != len(m["names"]) or clip:
+            m["names"] = keep
+            if clip:
+                m["clip"] = clip
+            if keep:
+                m["role"], m["param"] = keep[0]
+            else:
+                m["ok"], m["how"] = False, "水线在船底以下"
+    if out:
+        _set_matches(lp, lp.rest)
+    return out
 
 
 def _assign_sections(rows, tie):
@@ -537,7 +616,8 @@ def _set_matches(lp, rest):
     lp.matches = {}
     for m in lp.plan["matches"]:
         if m["ok"]:
-            lp.matches[lp.curves[m["ci"]].handle] = dict(view="plan", role=m["role"], param=m["param"], resid=m["resid"], n=m["n"], names=m["names"], how=m.get("how"))
+            lp.matches[lp.curves[m["ci"]].handle] = dict(view="plan", role=m["role"], param=m["param"], resid=m["resid"], n=m["n"], names=m["names"], how=m.get("how"),
+                                                         **({"clip": dict(m["clip"])} if m.get("clip") else {}))   # 只在某一站以前算数的名字（见 _prune_names）
     for m in lp.prof["matches"]:
         if m["ok"]:
             lp.matches[lp.curves[rest[m["ci"]]].handle] = dict(view="prof", role=m["role"], param=m["param"], resid=m["resid"], n=m["n"], names=m["names"], how=m.get("how"))
@@ -891,8 +971,7 @@ def _analyze_in_frame(ot, d, frame, snap=None):
         lp.notes.append(f"[坐标架 {frame} 度] 没有找到等间距的站线格。")
         return lp
     # 型值表的矩形，换到当前坐标架里（表和视图可能转得不一样）
-    tf = ot.t.frame
-    rot = FRAMES[(frame - tf) % 360]
+    rot = ot.t.to(frame)
     corners = [rot(x, y) for x in (ot.t.cols[0], ot.t.cols[-1]) for y in (ot.t.rows[0], ot.t.rows[-1])]     # cols、rows 本来就在找表的坐标架里
     exclude = [(min(c[0] for c in corners), max(c[0] for c in corners), min(c[1] for c in corners), max(c[1] for c in corners))]
     deck_y, deck_z = lp.along(S, "deck_y"), lp.along(S, "deck_z")
@@ -975,6 +1054,20 @@ def _analyze_in_frame(ot, d, frame, snap=None):
 P_INSUNITS = {1: "inch", 2: "feet", 4: "mm", 5: "cm", 6: "m"}
 P_LABEL_NAMES = ("站距", "船宽", "型宽", "总长", "最大船长", "船长", "型深", "两柱间长", "垂线间长", "最大梁拱", "梁拱", "艏舷弧", "艉舷弧")
 P_VALUE = re.compile(r"^(\d+(?:\.\d+)?)\s*(mm|cm|m|米|毫米|厘米)?$", re.I)
+LABEL_EN = {                                   # 英文图上的项目名（去掉空格、不分大小写）→ 同一个量的中文名；回执里的名字不变，图上的写法另记
+    "framespacing": "站距", "stationspacing": "站距", "spacingofframes": "站距",
+    "mouldedbreadth": "型宽", "moldedbreadth": "型宽", "mouldedbeam": "型宽", "breadth": "型宽", "beam": "型宽",
+    "lengthb.p.": "两柱间长", "lengthbp": "两柱间长", "lbp": "两柱间长", "lengthp.p.": "垂线间长", "lpp": "垂线间长",
+    "lengthoverall": "总长", "overalllength": "总长", "lengtho.a.": "总长", "lengthoa": "总长", "loa": "总长", "length": "船长",
+    "mouldeddepth": "型深", "moldeddepth": "型深", "depthmoulded": "型深", "depth": "型深",
+    "maximumcamber": "最大梁拱", "deckcamber": "最大梁拱", "camber": "最大梁拱",
+    "forwardsheer": "艏舷弧", "sheerforward": "艏舷弧", "sheerfwd": "艏舷弧", "aftersheer": "艉舷弧", "sheerafter": "艉舷弧", "sheeraft": "艉舷弧",
+}
+
+
+def canon_label(name):
+    """项目名换成回执用的那个（中文图上原样；英文图上的写法换成同一个量的中文名）。"""
+    return LABEL_EN.get(name.lower(), name)
 TO_M = {"mm": 0.001, "毫米": 0.001, "cm": 0.01, "厘米": 0.01, "m": 1.0, "米": 1.0, "inch": 0.0254, "feet": 0.3048}
 
 
@@ -982,21 +1075,24 @@ def _g(t, k):
     return t[k] if isinstance(t, dict) else getattr(t, k)
 
 
-def pair_labels(texts, labels=P_LABEL_NAMES):
+def pair_labels(texts, labels=P_LABEL_NAMES, raw=None):
     """“项目:”文字与同一行里的“数值”文字配对。返回 [(项目, 数值, 单位或 None, (项目的句柄, 数值的句柄))]。
     项目和数值通常是分开的两个文字，数值紧跟在项目右边；整张图左右镜像过以后数值在项目左边，所以两种读法各配一遍，取配得多的一种。
-    写在同一个文字里的（“型深:4.68m”）也能认。"""
-    names = sorted(labels, key=len, reverse=True)
+    写在同一个文字里的（“型深:4.68m”）也能认。项目名用英文写的（Frame spacing、Breadth……见 LABEL_EN）也认，返回时换成同一个量的中文名；
+    raw 是个字典时，把每个项目在图上的写法记进去（{中文名: 图上的写法}）。"""
+    names = sorted(list(labels) + list(LABEL_EN), key=len, reverse=True)
     alt = "|".join(re.escape(n) for n in names)
     one = re.compile(r"^(" + alt + r")[:：=]*(\d+(?:\.\d+)?)\s*(mm|cm|m|米|毫米|厘米)?$", re.I)
-    lab = re.compile(r"^(?:" + alt + r")[:：]?$")
+    lab = re.compile(r"^(?:" + alt + r")[:：]?$", re.I)
     out, labs, vals = [], [], []
     for t in texts:
         s = _g(t, "text").replace(" ", "")
         m = one.match(s)
         if m:
             unit = m.group(3).lower() if m.group(3) else None
-            out.append((m.group(1), float(m.group(2)), {"米": "m", "毫米": "mm", "厘米": "cm"}.get(unit, unit), (_g(t, "handle"),) * 2))
+            if raw is not None:
+                raw[canon_label(m.group(1))] = m.group(1)
+            out.append((canon_label(m.group(1)), float(m.group(2)), {"米": "m", "毫米": "mm", "厘米": "cm"}.get(unit, unit), (_g(t, "handle"),) * 2))
         elif lab.match(s):
             labs.append(t)
         elif P_VALUE.match(s):
@@ -1023,15 +1119,17 @@ def pair_labels(texts, labels=P_LABEL_NAMES):
     for a, b in pairs[sgn]:
         mv = P_VALUE.match(_g(b, "text").replace(" ", ""))
         unit = mv.group(2).lower() if mv.group(2) else None
-        out.append((lab.match(_g(a, "text").replace(" ", "")).group(0).rstrip(":："), float(mv.group(1)),
-                    {"米": "m", "毫米": "mm", "厘米": "cm"}.get(unit, unit), (_g(a, "handle"), _g(b, "handle"))))
+        name = lab.match(_g(a, "text").replace(" ", "")).group(0).rstrip(":：")
+        if raw is not None:
+            raw[canon_label(name)] = name
+        out.append((canon_label(name), float(mv.group(1)), {"米": "m", "毫米": "mm", "厘米": "cm"}.get(unit, unit), (_g(a, "handle"), _g(b, "handle"))))
     return out
 
 
 def _label_pairs_in_frames(d):
-    """图上的“项目: 数值单位”文字配对。图可能整体转了 90 度的整数倍：在四个坐标架里各配一遍，取配得多的那个坐标架的结果。"""
+    """图上的“项目: 数值单位”文字配对。图可能整体转了 90 度的整数倍，或者斜着画了一个角度：在各坐标架里各配一遍，取配得多的那个坐标架的结果。"""
     best = []
-    for frame in (0, 90, 180, 270):
+    for frame in frames_of(d):
         out = pair_labels(framed(d, frame).texts)
         if len(out) > len(best):
             best = out
@@ -1043,8 +1141,8 @@ def provisional_units(d, ot):
     没有这种文字时才退回 DXF 头的 $INSUNITS（按“模型空间 1:1 画”理解，只是惯例，图是按比例缩着画的时候就不对）。
     拿不到返回 None——这只用来把回归出来的比例取整到十的整数次方。"""
     stations = np.array(ot.stations())
-    best = None                                               # 四个坐标架里套上站号最多的那个站线格（图整体转过时，别的坐标架里表格的列线也会像一格站线）
-    for frame in (0, 90, 180, 270):
+    best = None                                               # 各坐标架里套上站号最多的那个站线格（图整体转过时，别的坐标架里表格的列线也会像一格站线）
+    for frame in frames_of(d):
         lats = find_lattices(framed(d, frame), stations)
         if lats and (best is None or len(lats[0].matched) > len(best[1].matched)):
             best = (frame, lats[0])

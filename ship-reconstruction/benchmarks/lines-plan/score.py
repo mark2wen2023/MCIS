@@ -89,7 +89,7 @@ def cut(mesh, x):
 
 
 def half_breadth(seg, z):
-    """这一圈在高度 z 处右舷最外面的半宽（米）；到不了这个高度返回 nan。"""
+    """这一圈在高度 z 处 y 为正一侧最外面的半宽（米）；到不了这个高度返回 nan。"""
     a, b = seg[:, 0], seg[:, 1]
     hit = ((a[:, 1] - z) * (b[:, 1] - z) <= 0) & (np.abs(a[:, 1] - b[:, 1]) > 1e-12) & (np.maximum(a[:, 0], b[:, 0]) > 0)
     if not hit.any():
@@ -145,7 +145,7 @@ def poly_area(P):
 
 
 def exact_half(hull, x, n_arc=120):
-    """x 处右舷半剖面的真值折线（船体坐标 (y, z)）：折点（平底边线、圆弧终点、折角、甲板边线）都在，圆弧上每 0.75 度一个点。
+    """x 处 y 为正一侧半剖面的真值折线（船体坐标 (y, z)）：折点（平底边线、圆弧终点、折角、甲板边线）都在，圆弧上每 0.75 度一个点。
     不按围长等分取点：那样取到的点不在折点上，连起来会把折角切掉一截（尖的折角能切掉一两厘米），真值自己就不真了。"""
     P, _, (zk, zd, yd, yb, rc, hk) = hull._pieces(x, n_arc)
     if len(P) < 2:
@@ -154,12 +154,12 @@ def exact_half(hull, x, n_arc=120):
 
 
 def truth_section(hull, x, n=400):
-    """x 处整个横剖面的真值折线（船体坐标 (y, z)）：中线的船底点 → 右舷 → 甲板边线 → 带梁拱的甲板 → 左舷甲板边线 → 左舷 → 回到船底；首尾不重复。"""
+    """x 处整个横剖面的真值折线（船体坐标 (y, z)）：中线的船底点 → y 为正一侧 → 甲板边线 → 带梁拱的甲板 → y 为负一侧的甲板边线 → y 为负一侧 → 回到船底；首尾不重复。"""
     half = exact_half(hull, x)
     if len(half) < 2:
         return np.array([[0.0, half[0, 1]], [0.0, half[0, 1]]])
     yd = half[-1, 0]
-    ys = np.linspace(yd, -yd, 81)[1:]                              # 最后一个点就是左舷甲板边线
+    ys = np.linspace(yd, -yd, 81)[1:]                              # 最后一个点就是 y 为负一侧的甲板边线
     port = half[::-1].copy()
     port[:, 0] *= -1
     return np.vstack([half, np.column_stack([ys, [hull.deck_z(x, y) for y in ys]]), port[1:-1]])

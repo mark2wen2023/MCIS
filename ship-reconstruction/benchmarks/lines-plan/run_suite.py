@@ -60,6 +60,10 @@ VARIANTS = [
     ("knuckle_labelled", "knuckle", dict(grid=True, deck_same=True, stop_at_knuckle=True)),   # 同上，另有折角的站剖面画到折角线为止
     ("round_mm25", "round", dict(units_per_m=40.0, curve="fit_only")),
     ("round_noise", "round", dict(noise_mm=1.0, seed=3, table_quantum=0.01)),
+    ("boxy_rot37", "boxy", dict(rot=37)),                                         # 整张图斜着画了一个任意的角度（扫描件常见）
+    ("boxy_transposed", "boxy", dict(table_transposed=True)),                      # 型值表转置着画：站号沿一行、项目沿一列
+    ("boxy_en", "boxy", dict(headers="en")),                                       # 表头、说明文字用英文
+    ("boxy_borderless", "boxy", dict(table_lines=False)),                          # 型值表不画行线、列线
 ]
 
 

@@ -7,6 +7,7 @@
 4. 文字按锚点归格；斜线按“线段实际穿过哪些格”归格（一笔跨过格角的斜线会穿过好几格）。
 """
 import bisect
+import math
 import re
 from dataclasses import dataclass, field
 
@@ -29,9 +30,16 @@ class Table:
     slashes: dict = field(default_factory=dict)    # (行号, 列号) -> [LINE 句柄]
     hlines: list = field(default_factory=list)     # (y, 句柄)
     vlines: list = field(default_factory=list)     # (x, 句柄)
-    frame: int = 0                               # 找表时把图纸转了多少度（0/90/180/270）
+    frame: float = 0                             # 找表时把图纸转了多少度（0/90/180/270，或者图斜着画时量出来的角度）
     f: object = None                             # 图纸坐标 → 找表坐标架
     tol: float = 2.0                             # 列线归到哪一列的容差（图纸单位）；找表时按列距设成相对值
+    transposed: bool = False                     # 这张表是按行列互换读的（见 transposed）
+    borderless: bool = False                     # 这张表没有行线、列线，是按格里的文字排成的阵列找出来的（见 _find_borderless）
+
+    def to(self, frame):
+        """表坐标架里的点 → 转了 frame 度的坐标架。按行列互换读的表先把行列换回去。"""
+        rot = frame_fn((frame - self.frame) % 360)
+        return (lambda x, y: rot(y, x)) if self.transposed else rot
 
     @property
     def n_rows(self):
@@ -106,19 +114,84 @@ class Table:
 FRAMES = {0: lambda x, y: (x, y), 90: lambda x, y: (-y, x), 180: lambda x, y: (-x, -y), 270: lambda x, y: (y, -x)}
 
 
+def frame_fn(frame):
+    """图纸坐标 → 转了 frame 度的坐标架（逆时针转 frame 度）。0、90、180、270 用现成的；其他角度是整张图斜着画时量出来的（见 tilted_frames）。"""
+    if frame in FRAMES:
+        return FRAMES[frame]
+    c, s = math.cos(math.radians(frame)), math.sin(math.radians(frame))
+    return lambda x, y: (x * c - y * s, x * s + y * c)
+
+
+def tilted_frames(d):
+    """整张图斜着画时（扫描件、任意的旋转角：图上没有横线竖线，全是斜线），从斜线的方向量出图转了多少度，
+    给出把它转正的四个坐标架（角度不是 90 的整数倍）。斜线不是图上线段的主体（图本来就是正的）时返回 []。
+    横线、竖线转的是同一个角度：方向按 90 度折起来做直方图找主方向，再把离主方向 2 度以内的线平均，细化一次。"""
+    hv = sum(xb - xa for y, xa, xb, h in d.hlines) + sum(yb - ya for x, ya, yb, h in d.vlines)
+    angs, w = [], []
+    for a, b, h in d.dlines:
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        if L >= 0.5 * d.scale:
+            angs.append(math.atan2(b[1] - a[1], b[0] - a[0]))
+            w.append(L)
+    if not w or sum(w) < 0.5 * (hv + sum(w)):
+        return []
+    bins = {}                                   # 直方图找主方向（半度一格；90 度处首尾相接）：图上的斜线（表格里的斜杠等）是另一个方向，不能一起平均
+    for t, wi in zip(angs, w):
+        k = int((math.degrees(t) % 90.0) / 0.5) % 180
+        bins[k] = bins.get(k, 0.0) + wi
+    a0 = (max(bins, key=bins.get) + 0.5) * 0.5
+    dev = [(math.degrees(t) - a0 + 45.0) % 90.0 - 45.0 for t in angs]
+    near = [(e, wi) for e, wi in zip(dev, w) if abs(e) <= 2.0]
+    if sum(wi for e, wi in near) < 0.6 * sum(w):   # 主方向上的线不到六成：不是一个角度转出来的
+        return []
+    a = (a0 + sum(e * wi for e, wi in near) / sum(wi for e, wi in near)) % 90.0
+    return sorted({round((-a + 90.0 * k) % 360.0, 4) for k in range(4)})
+
+
+def frames_of(d):
+    """找表、认视图要试的坐标架：0/90/180/270，图斜着画时再加上量出来的四个。"""
+    return list(FRAMES) + tilted_frames(d)
+
+
+def _cell_of(xs, ys, x, y):
+    """(x, y) 在格线 xs、ys 围成的表里落在哪一格；不在表里返回 None。"""
+    ci, ri = bisect.bisect_right(xs, x) - 1, bisect.bisect_right(ys, y) - 1
+    return (ri, ci) if 0 <= ci < len(xs) - 1 and 0 <= ri < len(ys) - 1 else None
+
+
+def _mark_slashes(t, D):
+    """斜线按“线段实际穿过哪些格”归格（一笔跨过格角的斜线会穿过好几格）。a、b 已经在表的坐标架里，不能再转一次。"""
+    in_frame = lambda x, y: _cell_of(t.cols, t.rows, x, y)
+    for a, b, h in D:
+        if in_frame(*a) is None and in_frame(*b) is None:
+            continue
+        n = 4000; last = None
+        for t0, t1 in zip(np.linspace(0, 1, n)[:-1], np.linspace(0, 1, n)[1:]):
+            tm = (t0 + t1) / 2
+            c = in_frame(a[0] + tm * (b[0] - a[0]), a[1] + tm * (b[1] - a[1]))
+            if c is not None and c != last:
+                t.slashes.setdefault(c, []).append(h); last = c
+
+
 def _find_in_frame(d, f, frame, min_rows, min_cols):
-    """在一个转了 0/90/180/270 度的坐标架里找表。所有容差都按图纸的尺度单位 d.scale 取相对值。"""
+    """在一个转了 frame 度的坐标架里找表（0/90/180/270，或者图斜着画时量出来的角度）。所有容差都按图纸的尺度单位 d.scale 取相对值。"""
     u = d.scale
     # 把每条线段的两端点换到这个坐标架，再按“在这个坐标架里横还是竖”重新分类
     H, V, D = [], [], []
     segs = [((xa, y), (xb, y), h) for y, xa, xb, h in d.hlines] + [((x, ya), (x, yb), h) for x, ya, yb, h in d.vlines]
+    diag = list(d.dlines)
+    if frame not in FRAMES:                      # 图整体斜着画的：原来按“斜线”记下的那些才是它的横线、竖线
+        segs += diag
+        diag = []
     for a, b, h in segs:
         p, q = f(*a), f(*b)
         if abs(p[1] - q[1]) <= 1e-3 * abs(p[0] - q[0]) and p[0] != q[0]:
             H.append((p[1], min(p[0], q[0]), max(p[0], q[0]), h))
         elif abs(p[0] - q[0]) <= 1e-3 * abs(p[1] - q[1]) and p[1] != q[1]:
             V.append((p[0], min(p[1], q[1]), max(p[1], q[1]), h))
-    D = [(f(*a), f(*b), h) for a, b, h in d.dlines]
+        else:
+            D.append((p, q, h))                     # 换了坐标架还是斜的线（图斜着画时，表格里的斜线原来就记在“斜线”里）
+    D += [(f(*a), f(*b), h) for a, b, h in diag]
     groups = {}
     for y, xa, xb, h in H:
         if xb - xa < u:
@@ -146,39 +219,109 @@ def _find_in_frame(d, f, frame, min_rows, min_cols):
         t = Table(xs, ys); t.frame = frame; t.f = f
         t.tol = 0.2 * float(min(np.diff(xs)))     # 相邻列线间距的两成：远小于列距，远大于列线的归并容差
         t._v = [(x, y0, y1, h) for x, y0, y1, h in V if xs[0] - 0.01 * u <= x <= xs[-1] + 0.01 * u]
+        t._h = [(y, x0, x1, h) for y, x0, x1, h in H if ys[0] - 0.01 * u <= y <= ys[-1] + 0.01 * u]   # 行线连同起止范围：表按行列互换读时用
+        t._ct = 0.01 * u                          # 归并格线的容差
         t.hlines = [(y, h) for y, x0, x1, h in H if ya - 0.01 * u <= y <= yb + 0.01 * u and min(x1, xb) - max(x0, xa) >= 0.5 * (xb - xa)]
         t.vlines = [(x, h) for x, y0, y1, h in t._v]
         for tx in d.texts:
             c = t.cell(tx.x, tx.y)
             if c is not None and tx.h <= 1.2 * u:                     # 比表里常见字高还高的字（图名等）不算
                 t.texts.setdefault(c, []).append(tx)
-        def in_frame(x, y):                  # a、b 已经在找表的坐标架里，不能再转一次
-            ci, ri = bisect.bisect_right(xs, x) - 1, bisect.bisect_right(ys, y) - 1
-            return (ri, ci) if 0 <= ci < len(xs) - 1 and 0 <= ri < len(ys) - 1 else None
-        for a, b, h in D:                     # 斜线：线段实际穿过的每一格都记上
-            if in_frame(*a) is None and in_frame(*b) is None:
-                continue
-            n = 4000; last = None
-            for t0, t1 in zip(np.linspace(0, 1, n)[:-1], np.linspace(0, 1, n)[1:]):
-                tm = (t0 + t1) / 2
-                c = in_frame(a[0] + tm * (b[0] - a[0]), a[1] + tm * (b[1] - a[1]))
-                if c is not None and c != last:
-                    t.slashes.setdefault(c, []).append(h); last = c
+        t._d = [(a, b, h) for a, b, h in D if _cell_of(xs, ys, *a) is not None or _cell_of(xs, ys, *b) is not None]   # 穿过表的斜线：表按行列互换读时重新归格
+        _mark_slashes(t, t._d)
         tables.append(t)
     return tables
 
 
+def _find_borderless(d, f, frame, min_rows, min_cols, swap=False):
+    """没有画行线、列线的表（格子里只有文字和斜线）：把数字文字按行归拢，找出一大块“各行的数字落在同一套列位上”的，当表。
+    格线取相邻两列（两行）文字的中点，外面一圈离边上那一列（一行）半格；紧挨着数字区、只有文字的行是表头，也圈进来。
+    只在线条围不出表的时候才这么找（见 find_tables）。返回最多一张表。
+    swap：按行列互换找（站号沿一行、项目沿一列的表）；这时坐标架里的行列也互换（t.to 负责换回去）。"""
+    if swap:
+        f0 = f
+        f = lambda x, y: (lambda p: (p[1], p[0]))(f0(x, y))
+    u = d.scale
+    hs = [t.h for t in d.texts]
+    th = float(np.median(hs)) if hs else u                     # 常见字高
+    tx = []
+    for t in d.texts:
+        if t.h <= 1.2 * u and abs(((t.rot + frame) % 180)) <= 5.0:     # 这个坐标架里横着写的、表里常见字高的文字
+            x, y = f(t.x, t.y)
+            tx.append((x, y, t))
+    nums = [(x, y, t) for x, y, t in tx if is_number(t.text)]
+    if len(nums) < min_rows * (min_cols + 1):
+        return []
+    rows = cluster([y for x, y, t in nums], 0.6 * th)
+    in_row = lambda yv: [(x, t) for x, y, t in nums if abs(y - yv) <= 0.6 * th]
+    best = None
+    for r in rows:                                             # 从数字最多的那一行出发定列位（列宽 = 这一行相邻数字间距的中值）
+        mem = in_row(r["v"])
+        if len(mem) < min_cols + 1 or (best is not None and len(mem) <= len(in_row(best[2]))):
+            continue
+        xs = sorted(x for x, t in mem)
+        gaps = [b - a for a, b in zip(xs, xs[1:]) if b - a > 0.25 * th]
+        if not gaps:
+            continue
+        cw = float(np.median(gaps))
+        lat = [g["v"] for g in cluster([x for x, y, t in nums], 0.4 * cw)]
+        keep = []
+        for q in rows:
+            m = in_row(q["v"])
+            if len(m) >= min_cols + 1 and sum(1 for x, t in m if any(abs(x - c) <= 0.4 * cw for c in lat)) >= 0.6 * len(m):
+                keep.append((q["v"], m))
+        if len(keep) >= min_rows and (best is None or len(keep) > len(best[1])):
+            best = (cw, keep, r["v"])
+    if best is None:
+        return []
+    cw, keep = best[0], best[1]
+    cols = [g["v"] for g in cluster([x for yv, m in keep for x, t in m], 0.4 * cw)]
+    ys_ = sorted(yv for yv, m in keep)
+    rh = float(np.median(np.diff(ys_))) if len(ys_) > 1 else 1.5 * th
+    on_lat = lambda x: any(abs(x - c) <= 0.4 * cw for c in cols)
+    others = cluster([y for x, y, t in tx if not is_number(t.text) and cols[0] - 0.6 * cw <= x <= cols[-1] + 0.6 * cw], 0.6 * th)
+    heads = []                                                 # 表头：紧挨着数字区上、下，文字大多落在列位上的只有文字的行
+    for side in (1, -1):
+        edge = ys_[-1] if side > 0 else ys_[0]
+        for _ in range(3):
+            nxt = [g["v"] for g in others if 0.45 * rh <= side * (g["v"] - edge) <= 1.7 * rh]
+            if not nxt:
+                break
+            edge = max(nxt) if side > 0 else min(nxt)
+            m = [(x, t) for x, y, t in tx if not is_number(t.text) and abs(y - edge) <= 0.6 * th and cols[0] - 0.6 * cw <= x <= cols[-1] + 0.6 * cw]
+            if len(m) >= 2 and sum(1 for x, t in m if on_lat(x)) * 2 >= len(m):
+                heads.append(edge)
+    ry = sorted(ys_ + heads)
+    xs = [cols[0] - 0.5 * cw] + [(a + b) / 2 for a, b in zip(cols, cols[1:])] + [cols[-1] + 0.5 * cw]
+    ys = [ry[0] - 0.5 * rh] + [(a + b) / 2 for a, b in zip(ry, ry[1:])] + [ry[-1] + 0.5 * rh]
+    t = Table(xs, ys); t.frame = frame; t.f = f; t.borderless = True; t.transposed = swap
+    t.tol, t._ct = 0.2 * cw, 0.01 * u
+    t._v, t._h = [], []
+    for x, y, x_ in tx:
+        c = t.cell(x_.x, x_.y)
+        if c is not None:
+            t.texts.setdefault(c, []).append(x_)
+    D = [(f(*a), f(*b), h) for a, b, h in d.dlines]
+    t._d = [(a, b, h) for a, b, h in D if _cell_of(xs, ys, *a) is not None or _cell_of(xs, ys, *b) is not None]
+    _mark_slashes(t, t._d)
+    return [t]
+
+
 def find_tables(d, min_rows=3, min_cols=2):
     """在一整张图里找所有“行线 + 列线”围成的表，按格内数字个数从多到少排。
-    图纸可能整体转了 90 度的整数倍：四个坐标架里各找一遍，取“数字多、而且文字在这个坐标架里是横着写”的那个。"""
+    图纸可能整体转了 90 度的整数倍，或者斜着画了一个任意的角度：各坐标架里各找一遍，取“数字多、而且文字在这个坐标架里是横着写”的那个。
+    线条围不出表的坐标架里，再按格里的文字排成的阵列找没有画线的表（见 _find_borderless）。"""
     scored = []
-    for frame, f in FRAMES.items():
-        ts = _find_in_frame(d, f, frame, min_rows, min_cols)
+    for frame in frames_of(d):
+        ts = _find_in_frame(d, frame_fn(frame), frame, min_rows, min_cols)
+        if not max((t.n_numeric() for t in ts), default=0):       # 线条围不出表：按格里的文字排成的阵列找，平常的方向、行列互换的方向各找一次
+            for swap in (False, True):
+                ts += _find_borderless(d, frame_fn(frame), frame, min_rows, min_cols, swap)
         num = max((t.n_numeric() for t in ts), default=0)
         horiz = 0
         if ts:
             best = max(ts, key=lambda t: t.n_numeric())
-            horiz = sum(1 for ts_ in best.texts.values() for x in ts_ if abs(((x.rot - frame) % 180)) <= 5.0)
+            horiz = sum(1 for ts_ in best.texts.values() for x in ts_ if abs(((x.rot + frame) % 180)) <= 5.0)   # 坐标架是把图逆时针转 frame 度：文字的方向也加上这个角度
         scored.append((num, horiz, frame, ts))
     scored.sort(key=lambda r: (r[0], r[1]), reverse=True)
     tables = scored[0][3]
@@ -193,8 +336,14 @@ P_BL = re.compile(r"^(?:BL|B\.?L\.?|基线|底线|船底线|龙骨线)$")
 P_DECK = re.compile(r"甲板|DECK|deck|Deck|舷顶")
 P_BOTTOM = re.compile(r"^(?:船\s*底|底|底\s*线|KEEL|Keel|keel|中\s*线\s*高|基线高)$")
 P_BUT = [re.compile(p) for p in (r"^(\d+(?:\.\d+)?)\s*剖$", r"^纵剖.*?(\d+(?:\.\d+)?)$", r"^(?:B|b|Buttock|buttock)\s*(\d+(?:\.\d+)?)$", r"^(\d+(?:\.\d+)?)\s*(?:纵剖|剖线|BUT|But|but)$")]
-P_HALF = re.compile(r"半\s*宽|宽\s*值|HALF|BREADTH|Breadth")
-P_HEIGHT = re.compile(r"高\s*度|高\s*值|HEIGHT|Height|高度值")
+P_HALF = re.compile(r"半\s*宽|宽\s*值|(?i:half|breadth)")
+P_HEIGHT = re.compile(r"高\s*度|高\s*值|(?i:height)")
+P_GROUP = re.compile(r"(?i)^(?:半宽值?|宽值|半宽值?/?高度值?|half(?:\s*breadth)?/?height|half(?:\s*breadth)?|breadth|高度值?|高值|height)$")
+
+
+def _is_group_title(s):
+    """这一格表头是不是只有“半宽值 / 高度值”这样的分块标题。没有列线说明它跨哪几列时，它不算哪一位列的表头。"""
+    return bool(P_GROUP.fullmatch(s.replace(" ", "")))
 
 # 列的含义
 STATION, BL, DECK_Y, BOTTOM, DECK_Z, UNKNOWN = "station", "bl", "deck_y", "bottom", "deck_z", "unknown"
@@ -257,6 +406,62 @@ def _role_of(label, block):
     return UNKNOWN, None
 
 
+def transposed(t):
+    """同一张表按行列互换再读一遍：转置着画的型值表（站号沿一行、项目沿一列，每列一个站号）。
+    格线按几何重新定：转置以后的行线是原来的列线、列线是原来的行线。只跨一两格的短线（合并格之间那一小段，例如把“半宽值”“高度值”
+    与项目名隔开的那一小截）只要两端接在格线上，也算格线；图上别处伸进来不到半格的不算。文字、斜线按位置重新归格。
+    坐标架里点的行列也互换（t.to 负责换回去）。"""
+    f0 = t.f
+    swap = lambda p: (p[1], p[0])
+    rh, cw = float(min(np.diff(t.rows))), float(min(np.diff(t.cols)))
+    ya, yb, xa, xb = t.rows[0], t.rows[-1], t.cols[0], t.cols[-1]
+    rows_ = [g["v"] for g in cluster([x for x, y0, y1, h in t._v if min(y1, yb) - max(y0, ya) >= 0.5 * rh], t._ct)]
+    cols_ = [g["v"] for g in cluster([y for y, x0, x1, h in t._h if min(x1, xb) - max(x0, xa) >= 0.5 * cw], t._ct)]
+    tt = Table(cols_, rows_)
+    tt.frame, tt.transposed = t.frame, True
+    tt.f = lambda x, y: swap(f0(x, y))
+    tt.tol, tt._ct = 0.2 * rh, t._ct
+    tt._v = [(y, x0, x1, h) for y, x0, x1, h in t._h]
+    tt.hlines, tt.vlines = list(t.vlines), list(t.hlines)
+    for ts in t.texts.values():
+        for tx in ts:
+            c = tt.cell(tx.x, tx.y)
+            if c is not None:
+                tt.texts.setdefault(c, []).append(tx)
+    _mark_slashes(tt, [(swap(a), swap(b), h) for a, b, h in t._d])
+    return tt
+
+
+def read_offset_table(tables):
+    """从找到的表里读型值表，返回 (型值表, 读法)。每张表先按平常的方向读（站号沿一列）；有线条围着的表读不出站号列时，再按行列互换读
+    （见 transposed），这时要求表头认得出来（不是数字列碰巧单调递增）。没有线条的表，行列互换的那一张是找表时另找的。
+    都读不出时返回第一张表按平常方向读的结果，读法是空串。"""
+    first = None
+    for t in tables[:4]:
+        ot = parse_offset_table(t)
+        if ot.station_of_row:
+            return _note_layout(ot, t), ("transposed" if t.transposed else "")
+        if first is None:
+            first = ot
+        if not t.borderless:
+            ot2 = parse_offset_table(transposed(t))
+            known = sum(1 for c in ot2.columns if c.role not in (STATION, UNKNOWN))
+            if ot2.station_of_row and known >= 3 and 2 * known >= len(ot2.columns):
+                return _note_layout(ot2, ot2.t), "transposed"
+    if first is not None:
+        _note_layout(first, first.t)
+    return first, ""
+
+
+def _note_layout(ot, t):
+    """回执里写明这张表是怎么找到、怎么读的：没有画行线、列线的（按格里的文字排成的阵列找出来的），转置着画的。"""
+    if t.borderless:
+        ot.notes.append("这张表没有画行线、列线：是按格里的文字排成的阵列找出来的，格线取相邻文字的中点。")
+    if t.transposed:
+        ot.notes.append("这张表是转置着画的（站号沿一行、项目沿一列）：按行列互换读。")
+    return ot
+
+
 def parse_offset_table(table: Table, log=None):
     """把一张 Table 解释成型值表：找站号列、表头行，给每一列定含义。解释不了的地方如实记在 notes 里。"""
     ot = OffsetTable(table)
@@ -272,7 +477,9 @@ def parse_offset_table(table: Table, log=None):
         for sign in (1, -1):
             seq = [float(t.text) for t in nums[::sign]]
             if all(b > a for a, b in zip(seq, seq[1:])):
-                if best is None or len(nums) > len(best[1]):
+                # 数字一样多时取两头有 0 的那一列（站号从 0 号站排起；按行列互换读的表里站号排在最上面一行，不是第一列）
+                if best is None or len(nums) > len(best[1]) or (len(nums) == len(best[1]) and (seq[0] == 0 or seq[-1] == 0)
+                                                                and float(best[1][0].text) != 0 and float(best[1][-1].text) != 0):
                     best = (ci, nums)
     if best is None:
         ot.notes.append("没有找到“沿行单调递增的数字列”，无法确定站号列。")
@@ -294,19 +501,20 @@ def parse_offset_table(table: Table, log=None):
     ot.station_of_row = {table.cell(t.x, t.y)[0]: float(t.text) for t in best[1]}
     # 2) 表头行：站号行以外、含文字的行
     ot.header_rows = [ri for ri in range(nr) if ri not in ot.station_of_row and any(k[0] == ri for k in table.texts)]
-    # 3) 跨格的表头（“半宽值 / 高度值”）：定每个跨格的范围
+    # 3) 跨格的表头（“半宽值 / 高度值”）：定每个跨格的范围。没有画列线的表看不出它跨了几列，不从这里定（见 _infer_blocks）
+    lined = bool(getattr(table, "_v", None))
     half_spans, height_spans = [], []
     for ri in ot.header_rows:
-        for a, b in table.spans(ri):
+        for a, b in (table.spans(ri) if lined else []):
             labels = " ".join(table.value(ri, ci) for ci in range(a, b + 1)).replace(" ", "")
             if P_HALF.search(labels):
                 half_spans.append((a, b))
             if P_HEIGHT.search(labels):
                 height_spans.append((a, b))
-    # 跨了好几列的标题（“半宽值”“高度值”）不算某一位列的表头
-    spanning = {(ri, ci) for ri in ot.header_rows for a, b in table.spans(ri) if b > a for ci in range(a, b + 1)}
+    # 跨了好几列的标题（“半宽值”“高度值”）不算某一位列的表头；没有列线可看时，整格只是这种标题的也不算
+    spanning = {(ri, ci) for ri in ot.header_rows for a, b in (table.spans(ri) if lined else []) if b > a for ci in range(a, b + 1)}
     for ci in range(nc):
-        label = " ".join(table.value(ri, ci) for ri in ot.header_rows if (ri, ci) not in spanning).strip()
+        label = " ".join(table.value(ri, ci) for ri in ot.header_rows if (ri, ci) not in spanning and not _is_group_title(table.value(ri, ci))).strip()
         col = Column(ci, label)
         if ci == ot.station_col:
             col.role, col.how = STATION, "单调递增的数字列"
@@ -319,6 +527,15 @@ def parse_offset_table(table: Table, log=None):
         if col.role != UNKNOWN:
             col.how = "表头文字" + ("＋跨格表头" if (col.role in ("deck_y", "deck_z")) else "")
         ot.columns.append(col)
+    # 没有跨格的“半宽值 / 高度值”可认时（例如表没有画列线），按相邻关系定两个“甲板边线”列谁半宽谁高度
+    inferred = bool(not half_spans and not height_spans and _infer_blocks(ot.columns))
+    if inferred:
+        for c in ot.columns:
+            if c.role in ("deck_y", "deck_z"):
+                c.role = "deck_z" if c.block == "height" else "deck_y"
+                c.how = "表头文字＋分块按相邻关系定（表头里没有跨格的标题）"
+        ot.notes.append("表头里没有跨格的“半宽值 / 高度值”可认：两个“甲板边线”列谁半宽谁高度按相邻关系定——"
+                        "平底边线、各条水线连成的一组，紧挨着它的那一列甲板边线是半宽。")
     # 4) 表头没写的水线列：在已认出的水线列之间按等差递推
     wls = [c for c in ot.columns if c.role == "wl"]
     if len(wls) >= 2:
@@ -355,6 +572,22 @@ def parse_offset_table(table: Table, log=None):
                 ot.resolution = min(ot.resolution, 10.0 ** -len(raw.replace(" ", "").split(".", 1)[1]))
     if any(c.role == UNKNOWN for c in ot.columns):
         ot.notes.append("这些列的含义没有定下来：" + "、".join(f"第 {c.index + 1} 列“{c.label or '（无文字）'}”" for c in ot.columns if c.role == UNKNOWN))
-    if not half_spans and not height_spans:
+    if not half_spans and not height_spans and not inferred:
         ot.notes.append("表头里没有找到“半宽值 / 高度值”的跨格标题，两个“甲板边线”列谁半宽谁高度未区分。")
     return ot
+
+
+def _infer_blocks(columns):
+    """表头里没有跨格的“半宽值 / 高度值”时，按相邻关系定两个“甲板边线”列谁是半宽、谁是高度：
+    平底边线、各条水线连成的一组，紧挨着这一组（不隔着别的列）的那一列甲板边线是半宽，另一列是高度。定不出来不改，返回 False。"""
+    half = [i for i, c in enumerate(columns) if c.role in ("bl", "wl")]
+    deck = [i for i, c in enumerate(columns) if c.role in ("deck_y", "deck_z")]
+    if not half or len(deck) != 2:
+        return False
+    lo, hi = min(half), max(half)
+    near = [i for i in deck if i in (lo - 1, hi + 1)]
+    if len(near) != 1:
+        return False
+    columns[near[0]].block = "half"
+    columns[[i for i in deck if i != near[0]][0]].block = "height"
+    return True

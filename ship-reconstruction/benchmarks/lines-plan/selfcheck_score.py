@@ -31,7 +31,7 @@ VARIANTS = (("exact", {}), ("y+1%", dict(yscale=1.01)), ("x+0.1%", dict(xscale=1
 
 
 def exact_section(hull, x, n_half):
-    """x 处整个横剖面的真值折线 (y, z)：右舷半剖面按围长等分取 n_half 个点（折点都在的真值折线先加密到 1 毫米再取，取到的点都落在真值上），
+    """x 处整个横剖面的真值折线 (y, z)：y 为正一侧的半剖面按围长等分取 n_half 个点（折点都在的真值折线先加密到 1 毫米再取，取到的点都落在真值上），
     平底边线、折角这两个折点用离它最近的那个取样点放上去（不这样的话连起来会把折角切掉一截）。各圈点数相同，才能逐点连成侧面。
     首端退化成一点时返回 None。"""
     P, _, (zk, zd, yd, yb, rc, hk) = hull._pieces(x, 240)
@@ -50,7 +50,7 @@ def exact_section(hull, x, n_half):
             assert np.hypot(*(P[k] - v)) < 1e-9, "折点不在真值折线上"
             half[int(np.argmin(np.abs(t - uP[k] / uP[-1])))] = v
     n = len(half)
-    ys = np.linspace(yd, -yd, 81)[1:]                              # 最后一个点就是左舷甲板边线
+    ys = np.linspace(yd, -yd, 81)[1:]                              # 最后一个点就是 y 为负一侧的甲板边线
     port = half[::-1].copy()
     port[:, 0] *= -1
     ring = np.vstack([half, np.column_stack([ys, [hull.deck_z(x, y) for y in ys]]), port[1:-1]])
@@ -72,7 +72,7 @@ def build_mesh(hull, dx, n_half, yscale=1.0, xscale=1.0):
     for k in range(len(rings) - 1):
         a, b = k * n, (k + 1) * n
         i = np.arange(n)
-        F += np.column_stack([a + i, b + (i + 1) % n, b + i]).tolist()        # 法线朝外（右舷 +y）
+        F += np.column_stack([a + i, b + (i + 1) % n, b + i]).tolist()        # 法线朝外（+y 一侧）
         F += np.column_stack([a + i, a + (i + 1) % n, b + (i + 1) % n]).tolist()
     if apex:                                                       # 从最后一圈收到顶点
         zk, zd = hull.params(hull.x_tip)[0], hull.params(hull.x_tip)[1]

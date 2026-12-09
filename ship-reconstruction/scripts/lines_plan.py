@@ -47,11 +47,11 @@ from coordinate_contract import contract, export_mesh           # noqa: E402
 from core.drawing_parser import fingerprint                     # noqa: E402
 from geometry import hydro, quality                             # noqa: E402
 from linesplan.dxfio import Drawing                             # noqa: E402
-from linesplan.hull import Model, build                         # noqa: E402
+from linesplan.hull import COARSE_REL, Model, build                         # noqa: E402
 from linesplan.lines import analyze, provisional_units, strength, strong, unit_evidence   # noqa: E402
 from linesplan.metrics import MeshAccess, table_check           # noqa: E402
 from linesplan.report import ModelAccess, drawing_lines, dump, measure   # noqa: E402
-from linesplan.table import find_tables, parse_offset_table     # noqa: E402
+from linesplan.table import find_tables, read_offset_table     # noqa: E402
 
 DEFAULT_OPTS = {"bilge_keel": True, "dense": True, "ring_n": 128, "use_body": True, "stern": True, "camber": "law"}
 EXIT = {"complete": 0, "partial": 10, "blocked": 4, "failed": 1}
@@ -82,7 +82,9 @@ def run(src, out, opts, dx, oda, bigfont=None):
     if not tabs:
         blocked.append("no_offset_table: 图上没有找到“行线＋列线”围成的表")
         return stop()
-    ot = parse_offset_table(tabs[0])
+    ot, layout = read_offset_table(tabs)
+    if layout:
+        rec["table_layout"] = layout
     if not ot.station_of_row:
         blocked.append("no_station_column: 找到的表里没有“沿行单调递增的数字列”，定不了站号列")
         return stop(table_summary=ot.summary(), table_notes=ot.notes)
@@ -133,6 +135,7 @@ def run(src, out, opts, dx, oda, bigfont=None):
     q["排水体积_切网格"] = hydro(mesh, drafts)              # 用水平面切闭合网格算浸没体积，与按圈积分的排水体积互相独立
     rep = M.report()
     rep["型值表摘要"] = ot.summary()
+    rep["型值表摘要"]["读表的说明"] = list(ot.notes)           # 表是怎么找到、怎么读的（没有画线的表、转置着画的表、按相邻关系定的分块……）
     draft0 = min(M.drafts.values()) if M.drafts else (max(M.wls) if M.wls else None)
     dump(rep, out / "identification.json")
     dump(q, out / "quality.json")
@@ -149,7 +152,7 @@ def run(src, out, opts, dx, oda, bigfont=None):
     if not strong(lp):
         weak.append(f"weak_registration: 三个视图认出的线不够多（共 {strength(lp)} 条），或横剖线图没对上")
     nums = [abs(v[0]) for v in ot.cells.values() if v[0] is not None]
-    if nums and ot.resolution / max(nums) > 0.005:      # 取整到最大数的 0.5% 以上（例如分米整数）：相邻水线、纵剖线的数分不开
+    if nums and ot.resolution / max(nums) > COARSE_REL:   # 取整到最大数的 0.5% 以上（例如分米整数）：相邻水线、纵剖线的数分不开
         weak.append(f"coarse_table: 型值表的数取整到 {ot.resolution:g}（表里最大的数的 {100 * ot.resolution / max(nums):.1f}%），相邻水线、纵剖线的数分不开，"
                     "有几条线只凭一一对应才认出来（identification.json 里“怎么认的”写着“一一对应”）；残差和误差都比毫米表大")
     if (ue.get("basis") or "").startswith("只凭"):
@@ -161,8 +164,9 @@ def run(src, out, opts, dx, oda, bigfont=None):
         weak.append("body_sections_not_used: 开关里没有打开 use_body")
     if qa.get("closed_verified") is not True:
         weak.append("not_closed_verified: 网格没有通过“封闭、顶点流形、无自交”的核验（" + str(qa.get("verification_error") or qa.get("topology")) + "）")
-    if M.bilge_r is None:
-        weak.append("bilge_assumed: 图上没有舭部半径的依据，舭部按四分之一椭圆弧假设")
+    if M._ell_used:
+        weak.append(f"bilge_assumed: 图上没有可用的舭部半径依据，{len(M._ell_used)} 处位置（x = {min(M._ell_used):.2f}~{max(M._ell_used):.2f} 米）也没有画了的剖面可依据，"
+                    "舭部按四分之一椭圆弧假设")
     if opts.get("stern") and M.stern is None:
         weak.append("stern_flat: 没有找到船尾外飘的依据，船尾按 0 号站封平")
     if M.camber is None:
