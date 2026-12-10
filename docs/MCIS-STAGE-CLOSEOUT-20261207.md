@@ -42,6 +42,13 @@ Grok r3 在正常沙箱 Chrome 跑完 **37/39，退出码 1**。已证保存一�
 - [Grokbot 独立复验交接](https://github.com/mark2wen2023/MCIS/issues/106#issuecomment-7483727430)：指定上述 SHA、真实 Linux／启用沙箱的 Chrome／本地实际服务和 C# 核心，使用未改的 r3 工装从首页跑原 39 项。截至本次复查 #106 尚无该候选的独立回执。历史 r3 的 37/39 与本轮隔离检查分开记录。
 - 即便大厅专项 39/39，正式原件关联与归档仍须另验，整包不能勾选，项目仍 **10/22**。保留各版原件，不降低门槛；未合并、未部署。W11 完成后再评审 W12。
 
+## W11 接续：大厅与原件、归档分开验
+
+- **大厅**：Grokbot 继续在 [#106 固定派工](https://github.com/mark2wen2023/MCIS/issues/106#issuecomment-7579164783) 验 `9cf3f899` 的 39 项。保留原脚本；另外核对首页到选案前所有已发出的案件详情请求（含无响应），不能用 404 或仅看响应放行。
+- **原件关联**：[撤销对照回执](https://github.com/mark2wen2023/MCIS/blob/76290fafbe214174c906bf19b416621d81b3b59a/REPORT.md) 已在隔离 HTTP、真 .NET 和合成材料下证明：明确读取返回已登记片段，撤销后不可再读且不新增成功读取审计。复用这份回执，不重跑旧试点。隔离路由只由工装挂载；`9cf3f899` 的 `service/mcis_service/ecfc_drafts/router.py` 仅有 context、draft、save、audit、preview，context 声明 `registered-metadata-only`、`archiveSupported: false`。这不是正式原件或归档链通过。
+- **归档及正式关闭条件**：下一候选应先查重现有归档实现，再以同一固定版本、同一合成案从正式入口核对指定图版本、具体边、已登记片段、改版及撤销后的失效、权限与审计；检查归档后重开仍能核对版本和来源且不会让失效关联重新可读。T+109 只显示原文记载时间，不写回放跳转或因果结论。不用私有工装路由或直接改库代替业务验收。
+- **接续顺序**：原件与归档的接口盘点不必等大厅回执。大厅回执与原件/归档回执分别登记，全部齐备才勾 W11；随后复用 W12 已有 [正式接入交接稿](https://github.com/mark2wen2023/MCIS/blob/51370ffb67bd9e28188068f2014aa234a2428ef0/tests_acceptance/w12-formal-handoff/HANDOFF.md)，不要再做一个隔离演示。当前仍为 **10/22**；本补记不改产品、主分支、门槛或部署状态。
+
 ## 四、版本与回执索引
 
 - [MCIS 远端 main](https://github.com/mark2wen2023/MCIS/commit/94d5e38c926fda232bb987b60fa9145e4bcf01a7)：本收口文档的父基线。  
