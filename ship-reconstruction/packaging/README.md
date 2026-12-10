@@ -20,7 +20,7 @@ SOURCE_DATE_EPOCH=315532800 /tmp/ship-build/bin/python -m pip wheel --no-index -
 python3 packaging/build_package.py --wheel "$DIST_DIR/<轮包>" --wheelhouse macos-arm64-cp313="$WHEELHOUSE_MAC" --wheelhouse linux-amd64-cp313="$WHEELHOUSE_LINUX" --out "$NEW_PACKAGE" --source-commit <提交号>
 ```
 
-使用者拿到包以后的做法见 [离线安装与自检](offline-install-guide.md)（包里是 `使用说明.md`）：`python3.13 install.py --venv <新环境>` 一条命令安装并自检。
+打包还会在输出目录旁边写一个 `<包名>.fingerprint`：包指纹（`SHA256SUMS` 文件自己的 SHA-256）。包里的清单没有签名，连清单一起换掉就发现不了；所以要随交付记录从别的渠道交给拿到包的人，让他用 `verify_package.py --expect-fingerprint` 或 `install.py --expect-fingerprint` 核。使用者拿到包以后的做法见 [离线安装与自检](offline-install-guide.md)（包里是 `使用说明.md`）：先 `python3.13 verify_package.py <包目录> --expect-fingerprint <包指纹>`，再 `python3.13 install.py --venv <新环境> --expect-fingerprint <包指纹>` 一条命令安装并自检（要登记加 `--agent-project`）。
 
 ## 自检
 
@@ -28,18 +28,22 @@ python3 packaging/build_package.py --wheel "$DIST_DIR/<轮包>" --wheelhouse mac
 ship-reconstruction selftest --out <新目录>          # 源码目录里：python scripts/selftest.py --out <新目录>
 ```
 
-只用合成图：预检；用包里自带的合成样例走 plan → workflow（没有审核记录）→ seal → run → verify；再用现场生成的合成图把判图种、整船船壳、读布置图、按位置找图元、装配、按用途定级、写交付说明各走一遍；最后试一个不认识的子命令。每一步都经启动命令走，每一步的退出码和关键结果都和已知的答案比，全过退出码 0；结果在输出目录的 `selftest.md`、`selftest.json`。`packaging/verify_install.py` 仍然只回放原证据链那一段。
+只用合成图：预检；用包里自带的合成样例走 plan → workflow（没有审核记录）→ seal → run → verify；再用现场生成的合成图把判图种、整船船壳、读布置图、按位置找图元、装配、按用途定级、写交付说明各走一遍；只给船壳定级（结构功能如实记成没评）、1:25 缩着画又不写单位的图（阻塞 `scale_conflict`；把核对过的比例用 `--units-per-m` 给了以后模型和 1:1 的一样大）、没有交出模型时交付说明照实写；最后试一个不认识的子命令。每一步都经启动命令走，每一步的退出码和关键结果都和已知的答案比，全过退出码 0；结果在输出目录的 `selftest.md`、`selftest.json`。`packaging/verify_install.py` 仍然只回放原证据链那一段。
 
 ## 登记给智能体
 
 在项目里写一份入口 `SKILL.md`，只指向本机的启动命令和安装里的手册：说明（name、description、when_to_use）从安装里的 `SKILL.md` 原样抄过来，不另写一套；正文列出全部子命令，并提醒先按手册选路径。已有的不同内容不会被覆盖。
 
 ```sh
-python3.13 packaging/register_agent.py --project "$PROJECT" --launcher "$NEW_VENV/bin/ship-reconstruction" --client codex      # 或 --client claude
+python3.13 packaging/register_agent.py --project "$PROJECT" --launcher "$NEW_VENV/bin/ship-reconstruction" --client codex      # 或 --client claude、zcode、hermes、qoder
 python3.13 packaging/register_agent.py --project "$PROJECT" --launcher "$NEW_VENV/bin/ship-reconstruction" --skills-dir .zcode/skills   # 别的宿主：自己指定目录
+python3.13 packaging/register_agent.py --project "$PROJECT" --launcher "$NEW_VENV/bin/ship-reconstruction" --client hermes --scope user   # 只认用户目录的宿主
+python3.13 packaging/register_agent.py --project "$PROJECT" --launcher "$NEW_VENV/bin/ship-reconstruction" --check                        # 只查：每个宿主里同名的技能谁生效
 ```
 
-`codex` 登记到 `.agents/skills/`，`claude` 登记到 `.claude/skills/`；`--skills-dir` 给相对项目根的目录。离线安装包的 `install.py --agent-project` 会一次登记前两种（`--agent-skills-dir` 再加别的）。
+`codex` 登记到项目的 `.agents/skills/`，`claude` 到 `.claude/skills/`，`zcode` 到 `.zcode/skills/`（它也读 `.agents/skills`）；`hermes`、`qoder` 只认用户目录里的技能目录（`--scope user`）。
+`--skills-dir` 给相对项目根的目录。同名技能先找到的生效（用户级优先）：登记和 `--check` 都会逐个宿主说清楚谁生效、这一份是不是本次安装的，被遮住时退出码 3，不覆盖别人的。
+离线安装包的 `install.py --agent-project [--agents …] [--agent-skills-dir …] [--user-scope]` 一次做完（自检通过以后才登记）。
 
 ## 内网安装与验收
 

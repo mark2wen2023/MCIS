@@ -8,12 +8,13 @@
 轮包要在干净的源码快照上按 packaging/README.md 的命令构建。
 
 输出目录的结构：
-  SHA256SUMS、使用说明.md、install.py、PACKAGE.json
+  SHA256SUMS、使用说明.md、install.py、verify_package.py、PACKAGE.json
   dist/<轮包>
   wheelhouse/<平台>/*.whl
   SKILL.md、references/、schemas/、templates/README.md、benchmarks/fixed-domain/*.md     手册和它引用的说明（给人和智能体读；和轮包里的相同）
   ship-reconstruction/packaging/、ship-reconstruction/references/*.lock    安装程序要用的脚本和锁
-"""
+另外在输出目录旁边写一个 <包名>.fingerprint：包指纹（SHA256SUMS 文件自己的 SHA-256）。包里的清单没有签名，连清单一起换掉就发现不了；
+拿到包的人要用从别的渠道拿到的这个指纹核（verify_package.py、install.py 的 --expect-fingerprint）。"""
 import argparse
 import hashlib
 import json
@@ -102,6 +103,7 @@ def main(argv=None):
         for d, path in found.items():
             shutil.copyfile(path, out / "wheelhouse" / platform / path.name)
     shutil.copyfile(SOURCE / "packaging" / "offline_install.py", out / "install.py")
+    shutil.copyfile(SOURCE / "packaging" / "verify_package.py", out / "verify_package.py")
     shutil.copyfile(SOURCE / "packaging" / "offline-install-guide.md", out / "使用说明.md")
     shutil.copyfile(SOURCE / "SKILL.md", out / "SKILL.md")
     for name in ("references", "schemas"):
@@ -127,7 +129,9 @@ def main(argv=None):
     (out / "PACKAGE.json").write_text(json.dumps(info, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     files = sorted(f for f in out.rglob("*") if f.is_file())
     (out / "SHA256SUMS").write_text("".join(f"{sha(f)}  {f.relative_to(out).as_posix()}\n" for f in files), encoding="utf-8")
-    print(json.dumps(dict(output=out.name, **info), ensure_ascii=False))
+    fingerprint = sha(out / "SHA256SUMS")                              # 包指纹：清单自己的摘要。要交给包外面的人，不放在包里
+    (out.with_name(out.name + ".fingerprint")).write_text(f"{fingerprint}  {out.name}\n", encoding="utf-8")
+    print(json.dumps(dict(output=out.name, fingerprint=fingerprint, fingerprint_file=out.with_name(out.name + ".fingerprint").name, **info), ensure_ascii=False))
     return 0
 
 

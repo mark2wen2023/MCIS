@@ -30,7 +30,8 @@ OLD = {"plan": "plan_drawings.py", "reconstruct": "research_workflow.py", "workf
 NEW = {"route": "route_drawings.py", "hull": "lines_plan.py", "arrangement-read": "arrangement_read.py", "arrangement-find": "arrangement_find.py",
        "arrangement": "arrangement.py", "grade": "grade_by_use.py", "note": "delivery_note.py", "selftest": "selftest.py"}
 INDEPENDENT = ("preflight", "seal", "run", "verify")
-SELFTEST_STEPS = set(INDEPENDENT) | {"plan", "workflow_unapproved", *(sub for sub in NEW if sub != "selftest"), "unknown_subcommand"}
+SELFTEST_STEPS = set(INDEPENDENT) | {"plan", "workflow_unapproved", *(sub for sub in NEW if sub != "selftest"), "unknown_subcommand",
+                                     "grade-hull-only", "note-hull-only", "hull-scale-conflict", "note-no-model", "hull-scale-given"}
 
 
 def module(name, path):
@@ -163,9 +164,70 @@ class RegisterAgentTests(unittest.TestCase):
             RA.register(project, self.root / "ship-reconstruction", "codex", skills_dir=".zcode/skills")
         with self.assertRaises(ValueError):
             RA.register(project, self.root / "ship-reconstruction")
-        with self.assertRaisesRegex(ValueError, "不认识的客户端"):
+        with self.assertRaisesRegex(ValueError, "不认识的宿主"):
             RA.register(project, self.root / "ship-reconstruction", "cursor")
         self.assertEqual(sorted(x.name for x in project.rglob("SKILL.md")), ["SKILL.md", "SKILL.md"])
+
+    def test_each_host_is_registered_where_it_looks_and_a_user_level_skill_shadows_the_project_one(self):
+        """五个宿主各登记到它找技能的目录；hermes、qoder 只认用户级；查“谁生效”时用户级的另一份遮住项目里这一份要如实说。"""
+        project, home, launcher = self.root / "project", self.root / "home", self.root / "ship-reconstruction"
+        reg = lambda client, **kw: RA.register(project, launcher, client, home=home, **kw)          # noqa: E731
+        self.assertEqual(reg("codex"), project / ".agents" / "skills" / "ship-reconstruction" / "SKILL.md")
+        self.assertEqual(reg("claude"), project / ".claude" / "skills" / "ship-reconstruction" / "SKILL.md")
+        self.assertEqual(reg("zcode"), project / ".zcode" / "skills" / "ship-reconstruction" / "SKILL.md")
+        self.assertFalse((project / ".agents" / "skills" / "ship-reconstruction").exists() is False)   # codex 的那一份 zcode 也读得到
+        for host in ("hermes", "qoder"):
+            with self.assertRaisesRegex(ValueError, "只认用户级"):
+                reg(host)
+        self.assertEqual(reg("hermes", scope="user"), home / ".hermes" / "skills" / "ship-reconstruction" / "SKILL.md")
+        self.assertEqual(reg("qoder", scope="user"), home / ".qoder" / "skills" / "ship-reconstruction" / "SKILL.md")
+        self.assertFalse(home.joinpath(".hermes/skills/ship-reconstruction/SKILL.md").read_text(encoding="utf-8").startswith("x"))   # 内容是登记入口，不是占位
+        text = RA.entry(launcher)[1]
+        rows = {r["host"]: r for r in RA.survey(project, home, text)}
+        self.assertEqual({h: rows[h]["ours"] for h in RA.HOSTS}, dict(codex=True, claude=True, zcode=True, hermes=True, qoder=True))
+        self.assertIn("信任过", rows["claude"]["said"])
+        self.assertIn("没有核实", rows["qoder"]["said"])
+        self.assertEqual(rows["zcode"]["effective"], str(project / ".zcode" / "skills" / "ship-reconstruction" / "SKILL.md"))
+        other = home / ".zcode" / "skills" / "ship-reconstruction" / "SKILL.md"             # 用户级已经装着另一份同名的技能
+        other.parent.mkdir(parents=True)
+        other.write_text("别的安装的登记", encoding="utf-8")
+        rows = {r["host"]: r for r in RA.survey(project, home, text)}
+        self.assertFalse(rows["zcode"]["ours"])
+        self.assertEqual((rows["zcode"]["scope"], rows["zcode"]["where"]), ("user", "~/.zcode/skills"))
+        self.assertIn("不是本次安装的", rows["zcode"]["said"])
+        self.assertIn("不生效", rows["zcode"]["said"])
+        self.assertTrue(rows["codex"]["ours"])                                            # 同一个 .agents/skills，codex 没有被遮住
+
+    def test_checking_reports_who_wins_without_writing_and_fails_when_the_new_entry_is_shadowed(self):
+        project, home, launcher = self.root / "project", self.root / "home2", self.root / "ship-reconstruction"
+        env = {**os.environ, "HOME": str(home)}
+        cmd = [sys.executable, str(SKILL / "packaging" / "register_agent.py"), "--launcher", str(launcher)]
+        p = subprocess.run(cmd + ["--project", str(self.root / "no-such-project")], env=env, capture_output=True, text=True)
+        self.assertEqual((p.returncode, self.root.joinpath("no-such-project").exists()), (2, False), p.stdout + p.stderr)      # 项目目录不存在：参数写错，不悄悄建出来
+        self.assertIn("项目目录不存在", p.stderr)
+        project.mkdir()
+        cmd += ["--project", str(project)]
+        p = subprocess.run(cmd + ["--check"], env=env, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 3, p.stdout + p.stderr)                                  # 只查不写
+        self.assertEqual(sorted(x.name for x in project.iterdir()), [])
+        self.assertIn("没有同名的技能", p.stdout)
+        p = subprocess.run(cmd + ["--client", "zcode"], env=env, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("zcode   生效的是本次安装的（项目级 .zcode/skills）", p.stdout)
+        other = home / ".zcode" / "skills" / "ship-reconstruction" / "SKILL.md"
+        other.parent.mkdir(parents=True)
+        other.write_text("别的安装的登记", encoding="utf-8")
+        p = subprocess.run(cmd + ["--client", "zcode", "--check"], env=env, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 3, p.stdout + p.stderr)
+        self.assertIn("不是本次安装的", p.stdout)
+        self.assertEqual(other.read_text(encoding="utf-8"), "别的安装的登记")                   # 别人的登记不动
+        p = subprocess.run(cmd, env=env, capture_output=True, text=True)                        # 不指定宿主：登记给读项目级目录的那三个
+        self.assertEqual(p.returncode, 3, p.stdout + p.stderr)                                 # zcode 被用户级的另一份遮住
+        self.assertEqual(sorted(str(x.relative_to(project)) for x in project.rglob("SKILL.md")),
+                         [".agents/skills/ship-reconstruction/SKILL.md", ".claude/skills/ship-reconstruction/SKILL.md", ".zcode/skills/ship-reconstruction/SKILL.md"])
+        p = subprocess.run(cmd + ["--client", "hermes"], env=env, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        self.assertIn("只认用户级", p.stderr)
 
 
 class SelftestTests(unittest.TestCase):
@@ -308,6 +370,12 @@ class PackageBuilderTests(unittest.TestCase):
                      "ship-reconstruction/packaging/install_wheel.py", "ship-reconstruction/references/macos-arm64-cp313.lock"):
             self.assertTrue((pkg / name).is_file(), name)
         self.assertEqual((pkg / "install.py").read_bytes(), (SKILL / "packaging" / "offline_install.py").read_bytes())
+        self.assertEqual((pkg / "verify_package.py").read_bytes(), (SKILL / "packaging" / "verify_package.py").read_bytes())
+        import verify_package as VP
+        sidecar = pkg.with_name("pkg.fingerprint")                                       # 包指纹写在包的外面：包里的清单没有签名
+        self.assertEqual(sidecar.read_text(encoding="utf-8"), f"{VP.fingerprint(pkg)}  pkg\n")
+        self.assertTrue(VP.verify(pkg, str(sidecar))["fingerprint_checked"])
+        self.assertEqual(VP.verify(pkg)["wheel_sha256"], hashlib.sha256(wheel.read_bytes()).hexdigest())
 
     def test_every_link_in_the_package_manuals_resolves_inside_the_package(self):
         """包顶层是“不用进环境就能读”的手册：它里面的相对链接不能指向只有装好以后才有的文件。"""

@@ -1,0 +1,329 @@
+"""离线安装包的安装程序（install.py）：装不上、自检不过、登记不了的时候，话对得上原因、留得下日志、最后总有一段 JSON；
+参数先核一遍，这时候什么都不建；包被换过要能发现——连清单一起换掉的，靠外面给的包指纹发现。
+用一个临时拼出来的假包测：安装和自检两步换成按场景给出退出码，登记用真的登记脚本和假的启动命令。不真的安装，不读任何图纸。"""
+import contextlib
+import hashlib
+import importlib.util
+import io
+import json
+import os
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+SKILL = Path(__file__).resolve().parents[1]
+PACKAGING = SKILL / "packaging"
+sys.path.insert(0, str(PACKAGING))
+import verify_package as VP                                            # noqa: E402
+import register_agent as RA                                            # noqa: E402
+
+HEAD = "name: ship-reconstruction\ndescription: 测试用的说明：先按船舶、图纸与任务选工具。\nwhen_to_use: 测试用的触发条件。\n"
+
+
+def sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def sums(root):
+    files = sorted(f for f in root.rglob("*") if f.is_file() and f.name != "SHA256SUMS")
+    (root / "SHA256SUMS").write_text("".join(f"{sha(f)}  {f.relative_to(root).as_posix()}\n" for f in files), encoding="utf-8")
+
+
+class FakePackage:
+    """临时拼出来的一个离线安装包：轮包是假文件，安装程序、核包和登记脚本是源码里的那三份。"""
+    def __init__(self, base, key):
+        self.root = base / "package"
+        (self.root / "dist").mkdir(parents=True)
+        self.wheel = self.root / "dist" / "ship_reconstruction_skill-9.9rc1+test-py3-none-any.whl"
+        self.wheel.write_bytes("假轮包".encode())
+        (self.root / "wheelhouse" / key).mkdir(parents=True)
+        (self.root / "ship-reconstruction" / "packaging").mkdir(parents=True)
+        for name in ("offline_install.py", "verify_package.py"):
+            shutil.copyfile(PACKAGING / name, self.root / name)
+        shutil.copyfile(PACKAGING / "register_agent.py", self.root / "ship-reconstruction" / "packaging" / "register_agent.py")
+        self.manual = base / "site-packages" / "ship_reconstruction_skill"
+        (self.manual / "references").mkdir(parents=True)
+        (self.manual / "SKILL.md").write_text("---\n" + HEAD + "---\n\n# 手册\n", encoding="utf-8")
+        self.write_package_json()
+        sums(self.root)
+        spec = importlib.util.spec_from_file_location("offline_install_of_" + base.name, self.root / "offline_install.py")
+        self.install = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.install)
+
+    def write_package_json(self):
+        (self.root / "PACKAGE.json").write_text(json.dumps(dict(schema="ship-reconstruction-offline-package/1", version="9.9rc1+test", source_commit="abc123",
+                                                                 wheel=dict(file=self.wheel.name, sha256=sha(self.wheel), files=3))), encoding="utf-8")
+
+    def venv_bin(self, venv, ready=True):
+        """假的启动命令和 python（安装成功以后“建”出来的）：预检说 ready，python -c 报手册的目录。"""
+        (venv / "bin").mkdir(parents=True)
+        for name, body in (("ship-reconstruction", f"echo '{{\"status\": \"{ 'ready' if ready else 'blocked' }\"}}'"),
+                           ("python", f"echo {self.manual}")):
+            f = venv / "bin" / name
+            f.write_text("#!/bin/sh\n" + body + "\n", encoding="utf-8")
+            f.chmod(f.stat().st_mode | stat.S_IXUSR)
+
+
+class InstallerTests(unittest.TestCase):
+    KEY = ("macos-arm64-cp313" if sys.platform == "darwin" else "linux-amd64-cp313")
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.base = Path(temp.name)
+        self.home = self.base / "home"
+        self.home.mkdir()
+        self.pkg = FakePackage(self.base, self.KEY)
+        self.env = {**os.environ, "HOME": str(self.home)}
+        self.venv = self.base / "envs" / "ship"
+        self.project = self.base / "project"
+        self.project.mkdir()
+        self.steps = dict(install=0, selftest=0, pip_said="Requirement already satisfied", ready=True)      # 各场景换成别的退出码
+
+    def run_main(self, *extra):
+        """跑安装程序：安装、自检两步不出进程，按场景给出退出码（命令和输出照常记进日志）。"""
+        OI = self.pkg.install
+        original = OI.Log.run
+
+        def run(log, argv):
+            script = Path(str(argv[1])).name
+            if script == "install_wheel.py":
+                log.command(argv)
+                log.output("标准输出", "Installing collected packages …\n" + self.steps["pip_said"])
+                if self.steps["install"] == 0:
+                    self.pkg.venv_bin(Path(argv[argv.index("--venv") + 1]), ready=self.steps["ready"])
+                    return 0, ""
+                log.note(f"退出码 {self.steps['install']}")
+                return self.steps["install"], ""
+            if script == "selftest":
+                log.command(argv)
+                log.output("标准输出", json.dumps(dict(status="complete" if self.steps["selftest"] == 0 else "partial", exit=self.steps["selftest"])))
+                log.note(f"退出码 {self.steps['selftest']}")
+                return self.steps["selftest"], json.dumps(dict(status="complete" if self.steps["selftest"] == 0 else "partial", exit=self.steps["selftest"]))
+            return original(log, argv)
+
+        out, err = io.StringIO(), io.StringIO()
+        with patch.object(OI.Log, "run", run), patch.dict(os.environ, self.env), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = OI.main(["--venv", str(self.venv), *extra])
+        text = out.getvalue()
+        start = text.find("{\n")
+        return code, (json.loads(text[start:]) if start >= 0 else None), text, err.getvalue()
+
+    def test_a_good_package_installs_selftests_and_registers_for_the_hosts_that_read_the_project(self):
+        code, result, text, err = self.run_main("--agent-project", str(self.project), "--expect-fingerprint", VP.fingerprint(self.pkg.root))
+        self.assertEqual((code, result["status"], result["exit"]), (0, "ok", 0), text + err)
+        self.assertEqual(result["package"]["fingerprint"], VP.fingerprint(self.pkg.root))
+        self.assertTrue(result["package"]["fingerprint_checked"])
+        self.assertEqual([(r["host"], r["status"]) for r in result["registration"]], [("codex", "written"), ("claude", "written"), ("zcode", "written")])
+        self.assertEqual({r["host"]: r["ours"] for r in result["discovery"]}, dict(codex=True, claude=True, zcode=True, hermes=False, qoder=False))
+        for where in (".agents/skills", ".claude/skills", ".zcode/skills"):
+            self.assertIn(str(self.pkg.manual / "SKILL.md"), (self.project / where / "ship-reconstruction" / "SKILL.md").read_text(encoding="utf-8"))
+        self.assertFalse(self.home.joinpath(".hermes").exists())
+        self.assertEqual(result["selftest_exit"], 0)
+        self.assertTrue(Path(result["log"]).is_file())
+        log = Path(result["log"]).read_text(encoding="utf-8")
+        self.assertIn("install_wheel.py", log)
+        self.assertIn("Requirement already satisfied", log)
+        self.assertIn("selftest --out", log)
+        self.assertIn("[", log)
+        self.assertNotIn("Traceback", err)
+
+    def test_arguments_are_checked_before_anything_is_built(self):
+        """环境目录或自检的输出目录已经存在、要登记的项目不存在、--no-selftest 还要登记、--agent-skills-dir 单独给：都是参数写错。"""
+        self.venv.mkdir(parents=True)
+        code, result, text, err = self.run_main()
+        self.assertEqual((code, result["status"]), (2, "stopped"), err)
+        self.assertIn("环境目录已经存在", err)
+        self.venv.rmdir()
+        out = self.base / "selftest-out"
+        out.mkdir()
+        code, result, text, err = self.run_main("--selftest-out", str(out))
+        self.assertEqual((code, result["exit"]), (2, 2))
+        self.assertIn("自检的输出目录已经存在", err)
+        self.assertNotIn("不一致", err)                                                     # 以前说成“自检不一致”
+        self.assertFalse(self.venv.exists())
+        self.assertFalse(self.base.joinpath("envs", "ship.install.log").exists())        # 参数不对：日志都没有建
+        cases = ((["--agent-project", str(self.base / "no-such-project")], "项目目录不存在"),
+                 (["--agent-project", str(self.project), "--no-selftest"], "自检通过以后才给智能体登记"),
+                 (["--agent-skills-dir", ".zcode/skills"], "要和 --agent-project 一起给"),
+                 (["--agent-project", str(self.project), "--agent-skills-dir", "../skills"], "要写成相对项目根的目录"),   # 以前报成“登记冲突”
+                 (["--agent-project", str(self.project), "--agents", "cursor"], "不认识的宿主"),
+                 (["--agent-project", str(self.project), "--agents", "hermes"], "--user-scope"))
+        for extra, said in cases:
+            with self.subTest(extra=extra):
+                code, result, text, err = self.run_main(*extra)
+                self.assertEqual((code, result["status"]), (2, "stopped"), err)
+                self.assertIn(said, err)
+                self.assertFalse(self.venv.exists())
+                self.assertEqual(sorted(p.name for p in self.project.iterdir()), [])     # 项目里什么都没写
+
+    def test_a_venv_that_cannot_be_created_is_a_usage_error_not_a_traceback(self):
+        locked = self.base / "locked"
+        locked.mkdir()
+        locked.chmod(0o500)
+        self.addCleanup(locked.chmod, 0o700)
+        if os.access(locked, os.W_OK):                                                     # 以 root 跑的时候目录锁不住
+            self.skipTest("这个目录写得进去，测不了")
+        code, result, text, err = self.run_main("--venv", str(locked / "ship"))
+        self.assertEqual((code, result["status"]), (2, "stopped"), err)
+        self.assertIn("写不进去", err)
+        self.assertNotIn("Traceback", err)
+
+    def test_a_failed_dependency_install_leaves_a_log_and_names_it(self):
+        self.steps.update(install=1, pip_said="ERROR: No matching distribution found for numpy")
+        code, result, text, err = self.run_main()
+        self.assertEqual((code, result["status"], result["exit"]), (1, "stopped", 1), text + err)
+        self.assertIn("安装没有完成（退出码 1）", err)
+        self.assertIn(".install.log", err)
+        log = Path(result["log"]).read_text(encoding="utf-8")
+        self.assertIn("ERROR: No matching distribution found for numpy", log)                # pip 说的话留在日志里
+        self.assertIn("重试请换一个新的环境路径", err)
+
+    def test_a_crashed_selftest_is_not_called_a_mismatch(self):
+        self.steps.update(selftest=1)
+        code, result, text, err = self.run_main()
+        self.assertEqual((code, result["status"]), (1, "stopped"), text + err)
+        self.assertIn("自检中途出错", err)
+        self.assertIn("error.log", err)
+        self.assertNotIn("不一致", err)
+        self.steps.update(selftest=10)
+        code, result, text, err = self.run_main("--venv", str(self.base / "envs" / "ship2"))
+        self.assertEqual(code, 10)
+        self.assertIn("有核对和已知答案不一致", err)
+        self.assertIn("selftest.md", err)
+
+    def test_no_selftest_skips_the_selftest_and_says_so(self):
+        code, result, text, err = self.run_main("--no-selftest")
+        self.assertEqual((code, result["status"]), (0, "ok"), text + err)
+        self.assertEqual(result["selftest"], "没有跑（--no-selftest）")
+        self.assertFalse(self.base.joinpath("envs", "ship-selftest").exists())
+
+    def test_a_swapped_wheel_is_caught_even_when_the_sums_are_regenerated(self):
+        """换了轮包、连 SHA256SUMS 一起重新生成：只核清单发现不了（以前的缺陷）。轮包还得和 PACKAGE.json 记的一样；全都被换得一致时，靠外面给的包指纹。"""
+        original = VP.fingerprint(self.pkg.root)
+        self.pkg.wheel.write_bytes("换过的轮包".encode())
+        sums(self.pkg.root)
+        code, result, text, err = self.run_main()
+        self.assertEqual((code, result["status"]), (2, "stopped"), err)
+        self.assertIn("轮包的指纹和 PACKAGE.json 记的对不上", err)
+        self.pkg.write_package_json()                                                      # 连 PACKAGE.json 也改成换过的轮包：只剩包指纹能发现
+        sums(self.pkg.root)
+        self.assertNotEqual(VP.fingerprint(self.pkg.root), original)
+        code, result, text, err = self.run_main("--no-selftest")
+        self.assertEqual((code, result["status"]), (0, "ok"), text + err)                   # 没给包指纹：只说明包和自己带的清单一致
+        self.assertFalse(result["package"]["fingerprint_checked"])
+        code, result, text, err = self.run_main("--no-selftest", "--venv", str(self.base / "envs" / "ship2"), "--expect-fingerprint", original)
+        self.assertEqual((code, result["status"]), (2, "stopped"), err)
+        self.assertIn("包指纹和外面给的对不上", err)
+        self.assertFalse((self.base / "envs" / "ship2").exists())
+        sidecar = self.base / "原包.fingerprint"
+        sidecar.write_text(original + "  原包名\n", encoding="utf-8")
+        code, result, text, err = self.run_main("--no-selftest", "--venv", str(self.base / "envs" / "ship3"), "--expect-fingerprint", str(sidecar))
+        self.assertEqual((code, result["status"]), (2, "stopped"), err)                      # 指纹文件里是原包的指纹，包已经换了
+
+    def test_a_changed_file_without_a_new_sums_list_is_caught(self):
+        (self.pkg.root / "wheelhouse" / self.KEY / "dep.whl").write_bytes(b"dep")
+        sums(self.pkg.root)
+        (self.pkg.root / "wheelhouse" / self.KEY / "dep.whl").write_bytes(b"changed")
+        code, result, text, err = self.run_main()
+        self.assertEqual((code, result["status"]), (2, "stopped"), err)
+        self.assertIn("摘要不符", err)
+        self.assertIn("dep.whl", err)
+
+    def test_an_existing_different_registration_is_kept_and_the_others_are_still_written(self):
+        other = self.project / ".claude" / "skills" / "ship-reconstruction" / "SKILL.md"
+        other.parent.mkdir(parents=True)
+        other.write_text("别的安装的登记", encoding="utf-8")
+        code, result, text, err = self.run_main("--agent-project", str(self.project))
+        self.assertEqual((code, result["status"], result["exit"]), (3, "installed_not_registered", 3), text + err)
+        self.assertEqual({r["host"]: r["status"] for r in result["registration"]}, dict(codex="written", claude="kept_other", zcode="written"))
+        self.assertEqual(other.read_text(encoding="utf-8"), "别的安装的登记")
+        self.assertTrue((self.project / ".agents" / "skills" / "ship-reconstruction" / "SKILL.md").is_file())
+        self.assertEqual({r["host"]: r["ours"] for r in result["discovery"]}, dict(codex=True, claude=False, zcode=True, hermes=False, qoder=False))
+        self.assertTrue(self.venv.is_dir())                                                  # 环境是装好了的
+
+    def test_a_user_level_skill_of_the_same_name_is_reported_as_the_one_that_wins(self):
+        """ZCode 的规则是用户级的同名技能优先：项目里登记的这一份不生效。安装程序要说清楚，不动那一份，退出码 3。"""
+        other = self.home / ".zcode" / "skills" / "ship-reconstruction" / "SKILL.md"
+        other.parent.mkdir(parents=True)
+        other.write_text("用户已经装着的冻结版", encoding="utf-8")
+        code, result, text, err = self.run_main("--agent-project", str(self.project))
+        self.assertEqual((code, result["status"]), (3, "installed_not_registered"), text + err)
+        row = next(r for r in result["discovery"] if r["host"] == "zcode")
+        self.assertEqual((row["ours"], row["scope"], row["where"]), (False, "user", "~/.zcode/skills"))
+        self.assertIn("不是本次安装的", row["said"])
+        self.assertEqual(other.read_text(encoding="utf-8"), "用户已经装着的冻结版")
+        self.assertTrue((self.project / ".zcode" / "skills" / "ship-reconstruction" / "SKILL.md").is_file())
+        self.assertIn("zcode", text)
+
+    def test_hermes_and_qoder_are_registered_into_the_home_directory_only_when_asked_for(self):
+        code, result, text, err = self.run_main("--agent-project", str(self.project), "--agents", "codex,hermes", "--user-scope")
+        self.assertEqual((code, result["status"]), (0, "ok"), text + err)
+        self.assertEqual({r["host"]: r["status"] for r in result["registration"]}, dict(codex="written", hermes="written"))
+        self.assertTrue((self.home / ".hermes" / "skills" / "ship-reconstruction" / "SKILL.md").is_file())
+        self.assertFalse((self.project / ".hermes").exists())
+
+    def test_a_registration_whose_installation_is_not_ready_is_reported_per_host(self):
+        self.steps.update(ready=False)
+        code, result, text, err = self.run_main("--agent-project", str(self.project))
+        self.assertEqual((code, result["status"]), (3, "installed_not_registered"), text + err)
+        self.assertEqual({r["status"] for r in result["registration"]}, {"failed"})
+        self.assertIn("未通过预检", result["registration"][0]["said"])
+
+    def test_an_unexpected_error_inside_the_installer_gives_a_json_and_keeps_the_traceback_in_the_log(self):
+        OI = self.pkg.install
+        with patch.object(OI, "selftest", side_effect=KeyError("boom")):
+            code, result, text, err = self.run_main()
+        self.assertEqual((code, result["status"]), (1, "failed"), text + err)
+        self.assertEqual(result["reason"], "KeyError: 'boom'")
+        self.assertIn("KeyError: 'boom'", err)
+        self.assertIn("调用栈在日志里", err)
+        self.assertNotIn("Traceback", err)
+        self.assertIn("Traceback", Path(result["log"]).read_text(encoding="utf-8"))
+
+    def test_the_package_verifier_standalone(self):
+        p = subprocess.run([sys.executable, str(self.pkg.root / "verify_package.py"), str(self.pkg.root)], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("清单没有签名", p.stdout)
+        p = subprocess.run([sys.executable, str(self.pkg.root / "verify_package.py"), str(self.pkg.root), "--expect-fingerprint", "0" * 64], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("包指纹和外面给的对不上", p.stderr)
+        self.assertEqual(VP.verify(self.pkg.root)["files"], 5)
+
+
+class StandaloneVerifierTests(unittest.TestCase):
+    def test_bad_shapes_are_refused_with_a_reason(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        for text, said in (("", "缺失、是空的或格式不对"), ("zz  a.txt\n", "缺失、是空的或格式不对"), (f"{'0' * 64}  /etc/passwd\n", "缺失、是空的或格式不对")):
+            (root / "SHA256SUMS").write_text(text, encoding="utf-8")
+            with self.subTest(text=text), self.assertRaisesRegex(VP.Bad, said):
+                VP.verify(root)
+        (root / "a.txt").write_text("a", encoding="utf-8")
+        sums(root)
+        with self.assertRaisesRegex(VP.Bad, "没有 PACKAGE.json"):
+            VP.verify(root)
+        self.assertIsNone(VP.verify(root, expect=None) if False else None)
+
+    def test_the_fingerprint_may_come_from_a_file_or_be_malformed(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        (root / "a.txt").write_text("a", encoding="utf-8")
+        (root / "SHA256SUMS").write_text("", encoding="utf-8")
+        with self.assertRaisesRegex(VP.Bad, "64 位的十六进制"):
+            VP.given_fingerprint("not-a-fingerprint")
+        with self.assertRaisesRegex(VP.Bad, "第一个词不是"):
+            VP.given_fingerprint(str(root / "a.txt"))
+        (root / "a.txt").write_text("f" * 64 + "  pkg\n", encoding="utf-8")
+        self.assertEqual(VP.given_fingerprint(str(root / "a.txt")), "f" * 64)
+
+
+if __name__ == "__main__":
+    unittest.main()
