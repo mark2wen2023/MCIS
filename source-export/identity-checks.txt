@@ -1,0 +1,5 @@
+product 94d5e38c926fda232bb987b60fa9145e4bcf01a7
+harness 27a518be9d8e54a3fd5aa0751b8be7c27c5f2cd5 (parent 05b70a07341fef2835ab838d51321eb93c589ce7 = interrupted attempt 1)
+non-harness tree identical to 94d5e38: yes
+input package = git show 60d1c5f6bbcaba5cc49fa454e8d15d9b99a6299e:accept-out/source-case.mcase, sha256 dca3539b43d4613983a08356e2132f13ce800cf6292e4110ab581c1fa769f2b8
+DB1 = byte copy of c04d2ce formal-run target data dir (not committed; SQLite never committed)

@@ -1,0 +1,2 @@
+A	tests_acceptance/w102-rehandoff-browser/run.py
+A	tests_acceptance/w102-rehandoff-browser/server.py

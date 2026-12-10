@@ -1,0 +1,4493 @@
+[
+ {
+  "t": "2026-12-10T14:39:11.232Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.243Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/@vite/client",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.243Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/main.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.243Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/@react-refresh",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.262Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react.js?v=8bb52593",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.262Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom_client.js?v=8bb52593",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.262Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-router-dom.js?v=8bb52593",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.262Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/styles.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.263Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/styles/w16.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.263Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/pages/CaseInfoPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.263Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/pages/AgentOverviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.268Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/pages/KnowledgePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.268Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/pages/TrackPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.268Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/pages/ShipsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.268Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/pages/EnvironmentPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.269Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/pages/WhatIfPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.269Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/pages/SystemicPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.269Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/pages/HumanFactorsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.269Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/pages/AccessPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.269Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/pages/LobbyPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.269Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/Layout.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.269Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/components/Toast.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.270Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/pages/EvidencePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.270Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/pages/Placeholder.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.270Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/pages/ColregPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.270Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/pages/InterviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.270Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/pages/RecommendationsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.270Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/pages/ReportPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.270Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/routes.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.270Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/pages/AnalysisPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.271Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=8bb52593",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.271Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-KmrX6ZMc.js?v=8bb52593",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.310Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.311Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/agents/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.311Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/agents/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.311Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/agentOverview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.311Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/agentOverview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.311Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/styles/w203.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.313Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/caseMetadata/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.313Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/caseMetadata/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.314Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/caseMetadata/events.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.314Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/styles/w8-case-info.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.328Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/knowledge/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.329Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/knowledge/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.329Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/styles/w19.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.329Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.329Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/knowledge/SuggestionPreview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.330Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/cases/identity.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.330Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/tracks/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.330Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/tracks/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.331Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/tracks/TrackView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.331Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/trackInput/TrackInputPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.331Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/styles/w10.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.332Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/tracks/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.332Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/vessels/CreateVesselPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.332Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/vessels/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.332Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/styles/w9.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.336Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/packages/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.336Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/bowtiePreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.336Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/bowtiePreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.336Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/bowtiePreview/BowtieForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.336Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/styles/w15-bowtie.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.337Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/environment/CreateObservationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.337Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/environment/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.337Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/styles/w9-environment.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.337Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/nomotoPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.337Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/nomotoPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.338Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/nomotoPreview/NomotoForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.338Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/styles/w14-nomoto.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.340Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/accessWorkbench/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.341Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/accessWorkbench/AccessContent.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.341Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/styles/w17-access.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.341Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/cases/CreateCasePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.342Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/cases/create.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.343Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/cases/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.343Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/styles/w8.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.344Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/packages/PackagePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.344Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/packageIntake/PackageIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.344Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/packages/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.344Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.344Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.345Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.345Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/RestForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.345Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/styles/w18-rest.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.349Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/config.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.349Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/caseContext.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.353Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/rolldown-runtime-SbdDWaPq.js?v=8bb52593",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.353Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom-DmpRhOy3.js?v=8bb52593",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.355Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/evidenceIntake/EvidenceIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.355Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/evidenceIntake/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.355Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/align/AlignPreviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.355Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/components/EChart.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.355Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/components/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.355Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/format.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.355Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/cases/evidenceTime.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.355Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/hooks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.356Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/interview/contentAccess.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.356Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/interview/InterviewView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.356Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/interview/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.356Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/interview/interview.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.356Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/interviewIntake/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.357Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/archiveProvenance/Provenance.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.357Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/agents/AgentReviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.357Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/colreg/ColregView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.357Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/colreg/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.357Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/styles/w6.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.357Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/analysis/AnalysisView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.357Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/analysis/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.357Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/analysis/analysis.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.358Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/recommendationReview/RecommendationReview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.358Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/consultation/ConsultationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.358Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/reports/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.358Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/reports/ReportView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.363Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/reportOutput/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.363Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/reports/types.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.365Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-w11-lobby-edit-cand/web/node_modules/vite/dist/client/env.mjs",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.366Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.366Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.367Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/styles/w19-archive.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.369Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/knowledge/suggestionModel.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.374Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/trackInput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.374Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/trackInput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.374Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/trackInput/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.374Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/styles/w10-input.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.375Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/bowtiePreview/Diagram.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.379Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/accessWorkbench/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.379Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/nomotoPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.383Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/packages/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.384Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/styles/w8-package.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.386Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/packageIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.386Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/packageIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.386Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/styles/w8-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.389Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.389Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.389Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/styles/w18-hfacs.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.389Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.393Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/evidenceIntake/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.393Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/evidenceIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.393Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/evidenceIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.393Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/styles/w4-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.395Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/echarts.js?v=8bb52593",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.397Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/align/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.397Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/styles/w4.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.398Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/interviewIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.399Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/interviewIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.399Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/interviewIntake/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.399Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/styles/w5-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.399Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/styles/w20-agent.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.400Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/colreg/ColregMatrix.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.400Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/colreg/ColregRuns.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.401Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/colreg/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.402Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/recommendationReview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.402Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/recommendationReview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.402Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/styles/w74.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.403Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/consultation/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.403Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/consultation/RoundLifecycle.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.403Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/styles/w7.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.409Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/reportOutput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.409Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/reportOutput/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.409Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/styles/w16-output.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.554Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/reportOutput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.554Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/reportOutput/strictJson.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.554Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/src/reportOutput/zip.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.560Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-w102rh-94d5e38/contracts/schemas/report.schema.json?import",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.847Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 404
+ },
+ {
+  "t": "2026-12-10T14:39:11.847Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 404
+ },
+ {
+  "t": "2026-12-10T14:39:11.966Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:11.966Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.015Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.015Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.557Z",
+  "phase": "S1 DB1: home -> lobby -> export .mcase again via UI",
+  "db": "db1",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/export",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.969Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.986Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/@vite/client",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.986Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/main.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.986Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/@react-refresh",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.996Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react.js?v=8bb52593",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.996Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom_client.js?v=8bb52593",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.996Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-router-dom.js?v=8bb52593",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.997Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.997Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w16.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.997Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/CaseInfoPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.997Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/AgentOverviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.997Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/KnowledgePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.997Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/TrackPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.997Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/ShipsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.997Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/EnvironmentPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.997Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/WhatIfPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.998Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/SystemicPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.998Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/HumanFactorsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.998Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/AccessPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.998Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/LobbyPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.998Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/Layout.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.998Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/components/Toast.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.998Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/EvidencePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.998Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/Placeholder.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.999Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/ColregPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.999Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/InterviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.999Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/RecommendationsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.999Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/ReportPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.999Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/routes.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.999Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/AnalysisPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:12.999Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=8bb52593",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.002Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-KmrX6ZMc.js?v=8bb52593",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.004Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.004Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/caseMetadata/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.004Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/caseMetadata/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.004Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/caseMetadata/events.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.004Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w8-case-info.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.049Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/knowledge/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.049Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/knowledge/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.049Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w19.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.049Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.049Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/knowledge/SuggestionPreview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.050Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/agents/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.050Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/agents/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.050Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/agentOverview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.050Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/agentOverview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.050Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w203.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.062Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/cases/identity.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.062Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/tracks/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.062Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/tracks/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.063Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/tracks/TrackView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.063Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/trackInput/TrackInputPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.063Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w10.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.063Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/tracks/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.073Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/vessels/CreateVesselPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.074Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/vessels/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.074Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w9.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.082Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/packages/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.082Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/bowtiePreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.082Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/bowtiePreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.082Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/bowtiePreview/BowtieForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.083Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w15-bowtie.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.083Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.083Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.083Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.083Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/RestForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.083Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w18-rest.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.083Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/nomotoPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.084Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/nomotoPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.084Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/nomotoPreview/NomotoForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.084Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w14-nomoto.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.084Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/environment/CreateObservationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.085Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/environment/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.085Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w9-environment.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.090Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/rolldown-runtime-SbdDWaPq.js?v=8bb52593",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.090Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom-DmpRhOy3.js?v=8bb52593",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.090Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/cases/CreateCasePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.090Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/cases/create.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.090Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/cases/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.090Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w8.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.091Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/packages/PackagePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.091Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/packageIntake/PackageIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.091Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/packages/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.091Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/accessWorkbench/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.091Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/accessWorkbench/AccessContent.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.091Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w17-access.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.092Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/config.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.092Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/caseContext.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.092Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/evidenceIntake/EvidenceIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.092Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/evidenceIntake/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.093Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/align/AlignPreviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.093Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/components/EChart.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.093Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/components/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.093Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/format.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.093Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/cases/evidenceTime.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.094Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/hooks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.094Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/interview/contentAccess.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.094Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/interview/InterviewView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.094Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/interview/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.094Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/interview/interview.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.094Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/interviewIntake/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.094Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/archiveProvenance/Provenance.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.094Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/agents/AgentReviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.098Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/colreg/ColregView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.099Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/colreg/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.099Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w6.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.099Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/recommendationReview/RecommendationReview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.099Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/consultation/ConsultationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.103Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/analysis/AnalysisView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.103Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/analysis/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.103Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/analysis/analysis.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.103Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/reports/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.103Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/reports/ReportView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.103Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/reportOutput/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.104Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/reports/types.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.109Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/knowledge/suggestionModel.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.109Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.110Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.110Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w19-archive.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.110Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-w11-lobby-edit-cand/web/node_modules/vite/dist/client/env.mjs",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.112Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/trackInput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.112Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/trackInput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.113Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/trackInput/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.113Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w10-input.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.122Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/bowtiePreview/Diagram.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.123Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.123Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.123Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w18-hfacs.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.124Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.124Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/nomotoPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.130Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/packages/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.131Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w8-package.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.132Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/accessWorkbench/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.132Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/packageIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.132Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/packageIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.132Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w8-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.135Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/align/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.136Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w4.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.136Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/echarts.js?v=8bb52593",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.136Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/evidenceIntake/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.136Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/evidenceIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.137Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/evidenceIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.137Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w4-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.140Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w20-agent.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.140Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/interviewIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.140Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/interviewIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.140Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/interviewIntake/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.140Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w5-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.142Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/colreg/ColregMatrix.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.142Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/colreg/ColregRuns.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.142Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/colreg/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.142Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/consultation/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.142Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/consultation/RoundLifecycle.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.142Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w7.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.143Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/recommendationReview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.143Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/recommendationReview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.143Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w74.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.147Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/reportOutput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.147Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/reportOutput/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.147Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w16-output.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.268Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/reportOutput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.268Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/reportOutput/strictJson.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.269Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/reportOutput/zip.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.271Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-w102rh-94d5e38/contracts/schemas/report.schema.json?import",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.563Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 404
+ },
+ {
+  "t": "2026-12-10T14:39:13.564Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 404
+ },
+ {
+  "t": "2026-12-10T14:39:13.603Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.603Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.637Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:13.638Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.250Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "POST",
+  "path": "/api/v1/packages/intakes:preview",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.677Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "POST",
+  "path": "/api/v1/packages/intakes:commit",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.734Z",
+  "phase": "S2 DB2: import re-exported .mcase into EMPTY DB via existing preview/confirm UI",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.868Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.893Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/@vite/client",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.893Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/main.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.893Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/@react-refresh",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.897Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react.js?v=8bb52593",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.897Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom_client.js?v=8bb52593",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.901Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-router-dom.js?v=8bb52593",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.901Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.901Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w16.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.902Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/CaseInfoPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.902Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/AgentOverviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.902Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/KnowledgePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.902Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/TrackPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.902Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/ShipsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.902Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/EnvironmentPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.902Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/WhatIfPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.902Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/SystemicPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.903Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/HumanFactorsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.903Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/AccessPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.903Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/LobbyPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.903Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/Layout.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.903Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/components/Toast.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.903Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/EvidencePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.903Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/Placeholder.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.903Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/ColregPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.904Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/InterviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.904Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/RecommendationsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.904Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/ReportPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.904Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/routes.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.904Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/pages/AnalysisPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.904Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=8bb52593",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.905Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-KmrX6ZMc.js?v=8bb52593",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.905Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/rolldown-runtime-SbdDWaPq.js?v=8bb52593",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.905Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom-DmpRhOy3.js?v=8bb52593",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.906Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-w11-lobby-edit-cand/web/node_modules/vite/dist/client/env.mjs",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.907Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.907Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/caseMetadata/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.907Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/caseMetadata/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.907Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/caseMetadata/events.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.907Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w8-case-info.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.908Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/agents/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.908Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/agents/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.908Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/agentOverview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.908Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/agentOverview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.908Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w203.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.909Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/knowledge/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.909Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/knowledge/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.909Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w19.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.909Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.909Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/knowledge/SuggestionPreview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.909Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/cases/identity.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.910Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/tracks/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.910Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/tracks/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.910Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/tracks/TrackView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.910Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/trackInput/TrackInputPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.910Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w10.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.910Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/tracks/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.911Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/vessels/CreateVesselPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.911Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/vessels/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.911Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w9.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.911Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/environment/CreateObservationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.911Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/environment/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.911Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w9-environment.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.911Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/packages/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.911Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/nomotoPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.912Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/nomotoPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.912Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/nomotoPreview/NomotoForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.912Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w14-nomoto.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.913Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/bowtiePreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.913Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/bowtiePreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.913Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/bowtiePreview/BowtieForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.914Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w15-bowtie.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.914Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.915Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.915Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.915Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/RestForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.915Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w18-rest.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.915Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/accessWorkbench/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.915Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/accessWorkbench/AccessContent.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.915Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w17-access.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.916Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/cases/CreateCasePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.916Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/cases/create.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.916Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/cases/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.916Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w8.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.916Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/packages/PackagePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.916Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/packageIntake/PackageIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.916Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/packages/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.917Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/config.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.917Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/caseContext.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.920Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/colreg/ColregView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.920Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/colreg/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.920Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/hooks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.920Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w6.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.922Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/interview/contentAccess.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.922Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/interview/InterviewView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.922Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/interview/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.922Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/interview/interview.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.922Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/interviewIntake/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.923Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/archiveProvenance/Provenance.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.923Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/agents/AgentReviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.923Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/reports/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.923Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/reports/ReportView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.923Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/reportOutput/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.923Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/reports/types.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.923Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/evidenceIntake/EvidenceIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.924Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/evidenceIntake/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.924Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/align/AlignPreviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.924Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/components/EChart.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.924Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/components/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.924Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/format.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.924Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/cases/evidenceTime.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.924Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/recommendationReview/RecommendationReview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.925Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/consultation/ConsultationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.926Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/analysis/AnalysisView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.926Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/analysis/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.926Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/analysis/analysis.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.935Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.935Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.935Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w19-archive.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.935Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/knowledge/suggestionModel.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.938Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/trackInput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.938Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/trackInput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.939Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/trackInput/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.939Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w10-input.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.944Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/nomotoPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.947Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/bowtiePreview/Diagram.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.947Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.947Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.947Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w18-hfacs.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.948Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.949Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/accessWorkbench/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.953Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/packages/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.953Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w8-package.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.953Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/packageIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.954Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/packageIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.954Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w8-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.956Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/colreg/ColregMatrix.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.957Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/colreg/ColregRuns.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.957Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/colreg/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.958Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/interviewIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.959Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/interviewIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.959Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/interviewIntake/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.959Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w5-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.959Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w20-agent.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.962Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/reportOutput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.962Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/reportOutput/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.962Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w16-output.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.964Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/evidenceIntake/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.964Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/evidenceIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.964Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/evidenceIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.964Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w4-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.965Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/align/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.965Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w4.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.965Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/echarts.js?v=8bb52593",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.966Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/recommendationReview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.966Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/recommendationReview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.966Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w74.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.967Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/consultation/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.967Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/consultation/RoundLifecycle.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:14.967Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/styles/w7.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:15.109Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/reportOutput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:15.109Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/reportOutput/strictJson.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:15.110Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/src/reportOutput/zip.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:15.116Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-w102rh-94d5e38/contracts/schemas/report.schema.json?import",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:15.322Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 404
+ },
+ {
+  "t": "2026-12-10T14:39:15.322Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 404
+ },
+ {
+  "t": "2026-12-10T14:39:15.356Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:15.356Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:15.524Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/access-policy",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:15.524Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:15.524Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/evidence",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:15.525Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/custody:verify-chain",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:15.525Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/timeline",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:15.525Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/conflicts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:15.525Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:15.525Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:15.526Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/access-policy",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:15.526Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:15.526Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/evidence",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:15.526Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/custody:verify-chain",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:15.526Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/timeline",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:15.526Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/conflicts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:15.526Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:15.613Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/evidence/EV-001/custody",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:16.961Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T14:39:16.962Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/vessels",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T14:39:16.962Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T14:39:16.962Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:16.962Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/vessels",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:16.962Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:17.771Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/track-imports?vesselId=SYN-V1",
+  "status": 409
+ },
+ {
+  "t": "2026-12-10T14:39:19.941Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/archive-history/track-imports?vesselId=SYN-V1",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:20.005Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/archive-history/track-imports/7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f/source",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:20.070Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/archive-history/track-imports/7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f/report",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:20.243Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T14:39:20.244Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-W102-UI-001",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T14:39:20.244Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T14:39:20.244Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:20.244Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:20.244Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:20.264Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/gisis",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:20.275Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports/RPT-fed4483300944b529989",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:20.314Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports/RPT-fed4483300944b529989/audit",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:20.362Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/archive-history/provenance/report/RPT-fed4483300944b529989",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T14:39:20.362Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/archive-history/provenance/report/RPT-fed4483300944b529989",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:21.050Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T14:39:21.050Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-W102-UI-001",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T14:39:21.050Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T14:39:21.050Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:21.050Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:21.051Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:21.067Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/gisis",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:21.075Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports/RPT-fed4483300944b529989",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:21.100Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports/RPT-fed4483300944b529989/audit",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T14:39:21.127Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/archive-history/provenance/report/RPT-fed4483300944b529989",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T14:39:21.128Z",
+  "phase": "S3 DB2: reopen from home; points/source, old receipt inactive, history bytes, report version",
+  "db": "db2",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/archive-history/provenance/report/RPT-fed4483300944b529989",
+  "status": 200
+ }
+]
