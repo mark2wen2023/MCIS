@@ -1,0 +1,4 @@
+A	tests_acceptance/clean-env-colleague-94d5e38/input/db1-reexport.mcase
+A	tests_acceptance/clean-env-colleague-94d5e38/run.py
+A	tests_acceptance/clean-env-colleague-94d5e38/server.py
+A	tests_acceptance/clean-env-colleague-94d5e38/验收说明.md
