@@ -64,6 +64,11 @@ VARIANTS = [
     ("boxy_transposed", "boxy", dict(table_transposed=True)),                      # 型值表转置着画：站号沿一行、项目沿一列
     ("boxy_en", "boxy", dict(headers="en")),                                       # 表头、说明文字用英文
     ("boxy_borderless", "boxy", dict(table_lines=False)),                          # 型值表不画行线、列线
+    ("boxy_text_small", "boxy", dict(text_m=0.2)),                                 # 字高只有平常的一半多：字和站距、线长的比例都变了
+    ("boxy_text_big", "boxy", dict(text_m=0.6)),                                   # 字高比平常大七成
+    ("boxy_text_narrow", "boxy", dict(text_style="narrow")),                       # 窄体（宽度因子 0.6）加 20 度倾斜的字样
+    ("boxy_mtext", "boxy", dict(text_entity="mtext")),                             # 说明文字和表格里都用多行文字写
+    ("boxy_cell_left", "boxy", dict(cell_align="LEFT")),                           # 表格子里的文字左下对齐（平常是居中）
 ]
 
 

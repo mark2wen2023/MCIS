@@ -45,14 +45,18 @@ def clean_text(s, bigfont=None):
 
 
 def scale_unit(doc):
-    """图纸的尺度单位：模型空间里数字文字字高的中位数；没有数字文字时退回全部文字，再没有就取 1。
-    后面所有的容差都按它取相对值，图纸单位是毫米还是米都一样适用。"""
+    """图纸的尺度单位：模型空间里数字文字字高的中位数；没有数字的单行文字时，用数字的多行文字（MTEXT）的字高；
+    再没有退回全部单行文字，再没有就取 1。后面所有的容差都按它取相对值，图纸单位是毫米还是米都一样适用。
+    只在图上没有数字的单行文字时才看多行文字：有单行文字的图，尺度单位和以前一样。"""
     hs = []
     others = []
+    multi = []
     for e in doc.modelspace():
         if e.dxftype() == "TEXT" and e.dxf.text.strip():
             (hs if any(ch.isdigit() for ch in e.dxf.text) else others).append(abs(e.dxf.height))
-    return float(np.median(hs or others or [1.0]))
+        elif e.dxftype() == "MTEXT" and e.text.strip() and any(ch.isdigit() for ch in e.text):
+            multi.append(abs(e.dxf.char_height))
+    return float(np.median(hs or multi or others or [1.0]))
 
 
 def cluster(vals, tol):

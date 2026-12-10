@@ -115,5 +115,5 @@ python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> [--opts '<JS
 | `python scripts/run_assertion_tests.py <文件>` | 跑一个“零参数断言”的测试文件，不加运行时依赖 |
 | `python -m unittest discover -s tests` | 全部单测（只用现场生成的合成图和合成船壳） |
 | `python benchmarks/check.py --out <安装目录以外的新目录>` | 先核冻结基准的指纹（`benchmarks/frozen.sha256.json`），再对两张冻结的合成图纸重跑一遍、按八项几何测量评分，结果写在输出目录的 `operational-metrics.json`。**它的退出码 4 在冻结基线上就有**（B 图的型宽相对误差 0.00925 超过门槛 0.0075，其余 15 项测量和两张图的型值表对照都过）：回归时看的是这 16 项测量和型值表对照的数字与基线逐数相同，不是退出码 0；门槛和评分程序不动 |
-| `python benchmarks/lines-plan/run_suite.py` | 型线图合成套件（39 个变体），与 `benchmarks/lines-plan/baseline/` 逐项比；改过读图或拼船壳的代码必须重跑 |
+| `python benchmarks/lines-plan/run_suite.py` | 型线图合成套件（44 个变体），与 `benchmarks/lines-plan/baseline/` 逐项比；改过读图或拼船壳的代码必须重跑 |
 | `python -m unittest discover -s tests -p 'test_arrangement*.py'`、`-p 'test_route_drawings.py'` | 改过布置表路径、分流工具后必须重跑 |

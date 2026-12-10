@@ -260,9 +260,9 @@ RC2 使用行主序 4×4 矩阵。单位换算由单位声明单独描述。单�
 
 | 改了什么 | 必须重跑 |
 |---|---|
-| 型线图路径的读图或拼船壳代码 | 合成套件 `python benchmarks/lines-plan/run_suite.py --out <新目录>`（39 个变体，与 `benchmarks/lines-plan/baseline/` 逐项比）；再对真实型线图重跑一遍逐项对照。两个都不过就不提交 |
+| 型线图路径的读图或拼船壳代码 | 合成套件 `python benchmarks/lines-plan/run_suite.py --out <新目录>`（44 个变体，与 `benchmarks/lines-plan/baseline/` 逐项比）；再对真实型线图重跑一遍逐项对照。两个都不过就不提交 |
 | 布置表路径（读图、找图元、搭构件、核来源） | `python -m unittest discover -s tests -p 'test_arrangement*.py'` |
 | 判图种、分流 | `python -m unittest discover -s tests -p 'test_route_drawings.py'` |
 | 任何脚本 | 全部单测 `python -m unittest discover -s tests`；冻结基准 `python benchmarks/check.py --out <安装目录以外的新目录>`（它退出码 4 在冻结基线上就有，回归时看 `operational-metrics.json` 的数字与基线是否逐数相同） |
-| 按用途定级（`scripts/grade_by_use.py`） | `python -m unittest discover -s tests -p 'test_grade_by_use.py'`；改了门槛的，再把合成套件 39 个变体的运行目录重新定级一遍，记下哪些变体换了级别 |
+| 按用途定级（`scripts/grade_by_use.py`） | `python -m unittest discover -s tests -p 'test_grade_by_use.py'`；改了门槛的，再把合成套件 44 个变体的运行目录重新定级一遍，记下哪些变体换了级别 |
 | 这份说明和 `references/` | 先跑 `python -m unittest discover -s tests -p 'test_docs.py'`（紧挨着的重复行、没有表头的表格行、断掉的相对链接）；再让一个没参与写的智能体只看说明选一遍路径，如实记结果（做法见[反馈修正策略](references/feedback-loop.md)末尾） |

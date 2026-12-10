@@ -234,6 +234,9 @@ DEFAULT_STYLE = dict(
     one_text=False,            # “站距:3.5m” 写成一个文字；False 时项目和数值是两个文字
     label_units=True,          # 说明文字里写单位
     bigfont_escape=False,      # 汉字写成大字体转义（ODA 那一种转换件）
+    text_style=None,           # 文字的字样（DXF 的文字样式）：None 用缺省样式；"narrow" 窄体（宽度因子 0.6）加 20 度倾斜
+    text_entity="text",        # 文字用什么实体写："text" 单行文字（TEXT）；"mtext" 多行文字（MTEXT），说明文字和表格里都是
+    cell_align="MIDDLE_CENTER",  # 表格里文字的对齐方式（真实图纸常见居中，也有左下对齐的）；说明文字照旧左下对齐
     body_stations="default",   # 横剖线图里画哪些站号的剖面："default" / "all" / 站号列表
     bilge_evidence="arc",      # 舭部半径的依据：arc（横剖面图里另画的圆弧）/ rdim（半径标注）/ none（没有依据）
     noise_mm=0.0,              # 曲线取样点上的随机偏差（毫米，1:1），模拟画图误差
@@ -270,6 +273,9 @@ class Sheet:
         self.msp = self.doc.modelspace()
         self.u = style["units_per_m"]
         self.h = style["text_m"] * self.u
+        if style.get("text_style") == "narrow":
+            narrow = self.doc.styles.add("NARROW", font="arial.ttf")
+            narrow.dxf.width, narrow.dxf.oblique = 0.6, 20.0
 
     def P(self, x, y):
         s = self.st
@@ -306,7 +312,23 @@ class Sheet:
         self.msp.add_arc(center=self.P(*center_m), radius=r_m * self.u, start_angle=a0, end_angle=a1)
 
     def text(self, s, at, h=None, align="LEFT"):
-        self.msp.add_text(_esc(s) if self.st["bigfont_escape"] else s, dxfattribs={"height": h or self.h, "rotation": self.st["rot"]}).set_placement(self.P(*at), align=TextEntityAlignment[align])
+        """写一个文字。表格子里的文字按画法的 cell_align 对齐：位置给的是格子的中心，换成锚点在左下（或左上）时往左下（左上）挪到格子里面。"""
+        h = h or self.h
+        if align == "MIDDLE_CENTER":                           # 表格子里的文字（给的位置是格子中心）
+            align = self.st.get("cell_align") or "MIDDLE_CENTER"
+            if align == "LEFT":
+                at = (at[0] - 0.6, at[1] - 0.3)                # 格子宽 1.5、高 0.9 米：左下角留 0.15 米
+        s = _esc(s) if self.st["bigfont_escape"] else s
+        attribs = {"rotation": self.st["rot"]}
+        if self.st.get("text_style") == "narrow":
+            attribs["style"] = "NARROW"
+        if self.st.get("text_entity") == "mtext":
+            if align == "LEFT" and at is not None and self.st.get("cell_align") == "LEFT":
+                at = (at[0], at[1] + 0.3 + 0.3 * h / max(self.h, 1e-9))   # 多行文字的锚点在左上：左下对齐的格子再挪回上面一点
+            m = self.msp.add_mtext(s, dxfattribs=dict(attribs, char_height=h))
+            m.set_location(self.P(*at), rotation=self.st["rot"])
+            return
+        self.msp.add_text(s, dxfattribs=dict(attribs, height=h)).set_placement(self.P(*at), align=TextEntityAlignment[align])
 
     def radius_dim(self, center_m, r_m, text):
         d = self.msp.add_radius_dim(center=self.P(*center_m), radius=r_m * self.u, angle=45 + self.st["rot"],
