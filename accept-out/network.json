@@ -1,0 +1,4945 @@
+[
+ {
+  "t": "2026-12-10T09:08:28.674Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.688Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/@vite/client",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.688Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/main.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.689Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/@react-refresh",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.706Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react.js?v=bf7cf31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.706Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom_client.js?v=bf7cf31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.707Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-router-dom.js?v=bf7cf31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.708Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/styles.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.709Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/styles/w16.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.709Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/pages/CaseInfoPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.710Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/pages/AgentOverviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.710Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/pages/KnowledgePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.710Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/pages/TrackPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.711Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/pages/ShipsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.711Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/pages/EnvironmentPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.712Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/pages/WhatIfPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.712Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/pages/SystemicPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.713Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/pages/HumanFactorsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.713Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/pages/AccessPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.714Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/pages/LobbyPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.714Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/Layout.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.714Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/components/Toast.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.715Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/pages/EvidencePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.715Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/pages/Placeholder.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.716Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/pages/ColregPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.716Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/pages/InterviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.716Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/pages/RecommendationsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.717Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/pages/ReportPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.717Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/routes.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.718Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/pages/AnalysisPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.721Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=bf7cf31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.723Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-KmrX6ZMc.js?v=bf7cf31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.767Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.768Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/agents/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.773Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/agents/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.775Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/agentOverview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.776Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/agentOverview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.776Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/styles/w203.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.777Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/cases/identity.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.778Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/tracks/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.778Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/tracks/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.779Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/tracks/TrackView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.781Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/trackInput/TrackInputPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.781Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/styles/w10.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.782Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/tracks/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.782Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/caseMetadata/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.782Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/caseMetadata/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.783Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/caseMetadata/events.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.783Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/styles/w8-case-info.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.783Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/knowledge/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.784Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/knowledge/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.785Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/styles/w19.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.785Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.786Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/knowledge/SuggestionPreview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.788Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/vessels/CreateVesselPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.788Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/vessels/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.789Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/styles/w9.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.789Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/environment/CreateObservationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.790Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/environment/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.790Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/styles/w9-environment.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.791Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/packages/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.791Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/nomotoPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.792Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/nomotoPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.792Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/nomotoPreview/NomotoForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.792Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/styles/w14-nomoto.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.793Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/bowtiePreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.793Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/bowtiePreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.794Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/bowtiePreview/BowtieForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.794Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/styles/w15-bowtie.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.795Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/rolldown-runtime-SbdDWaPq.js?v=bf7cf31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.795Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom-DmpRhOy3.js?v=bf7cf31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.796Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.796Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.797Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.797Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/RestForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.797Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/styles/w18-rest.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.798Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/cases/CreateCasePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.798Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/cases/create.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.798Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/cases/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.799Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/styles/w8.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.799Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/packages/PackagePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.799Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/packageIntake/PackageIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.800Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/packages/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.801Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/accessWorkbench/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.801Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/accessWorkbench/AccessContent.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.802Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/styles/w17-access.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.802Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/config.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.803Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/caseContext.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.804Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-w11-lobby-edit-cand/web/node_modules/vite/dist/client/env.mjs",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.807Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/evidenceIntake/EvidenceIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.808Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/evidenceIntake/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.809Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/align/AlignPreviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.809Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/components/EChart.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.810Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/components/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.810Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/format.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.810Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/cases/evidenceTime.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.811Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/hooks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.811Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/colreg/ColregView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.811Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/colreg/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.812Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/styles/w6.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.812Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/recommendationReview/RecommendationReview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.813Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/consultation/ConsultationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.813Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/analysis/AnalysisView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.814Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/analysis/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.814Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/analysis/analysis.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.814Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/interview/contentAccess.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.815Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/interview/InterviewView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.815Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/interview/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.815Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/interview/interview.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.816Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/interviewIntake/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.816Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/archiveProvenance/Provenance.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.817Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/agents/AgentReviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.817Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/reports/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.817Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/reports/ReportView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.818Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/reportOutput/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.818Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/reports/types.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.823Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/trackInput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.823Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/trackInput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.823Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/trackInput/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.824Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/styles/w10-input.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.825Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.826Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.827Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/styles/w19-archive.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.827Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/knowledge/suggestionModel.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.831Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/nomotoPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.832Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/bowtiePreview/Diagram.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.833Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.833Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.834Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/styles/w18-hfacs.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.836Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.837Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/packages/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.837Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/styles/w8-package.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.838Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/accessWorkbench/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.838Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/packageIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.839Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/packageIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.839Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/styles/w8-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.842Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/evidenceIntake/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.842Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/evidenceIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.842Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/evidenceIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.843Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/styles/w4-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.843Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/echarts.js?v=bf7cf31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.843Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/align/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.844Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/styles/w4.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.845Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/recommendationReview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.846Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/recommendationReview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.846Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/styles/w74.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.847Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/colreg/ColregMatrix.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.848Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/colreg/ColregRuns.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.848Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/colreg/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.849Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/consultation/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.849Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/consultation/RoundLifecycle.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.849Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/styles/w7.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.851Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/interviewIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.852Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/interviewIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.852Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/interviewIntake/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.852Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/styles/w5-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.853Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/styles/w20-agent.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.854Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/reportOutput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.855Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/reportOutput/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.855Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/styles/w16-output.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.959Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/reportOutput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.959Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/reportOutput/strictJson.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.960Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/src/reportOutput/zip.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:28.963Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-archive-browser-94d5e38/contracts/schemas/report.schema.json?import",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:29.222Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 404
+ },
+ {
+  "t": "2026-12-10T09:08:29.225Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 404
+ },
+ {
+  "t": "2026-12-10T09:08:29.241Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:29.242Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:29.282Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:29.283Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:29.931Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "POST",
+  "path": "/api/v1/cases",
+  "status": 201
+ },
+ {
+  "t": "2026-12-10T09:08:29.954Z",
+  "phase": "S1 home -> lobby -> create case via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.198Z",
+  "phase": "S2 register synthetic evidence via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/access-policy",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.199Z",
+  "phase": "S2 register synthetic evidence via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.200Z",
+  "phase": "S2 register synthetic evidence via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/evidence",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.200Z",
+  "phase": "S2 register synthetic evidence via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/custody:verify-chain",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.201Z",
+  "phase": "S2 register synthetic evidence via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/timeline",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.201Z",
+  "phase": "S2 register synthetic evidence via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/conflicts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.202Z",
+  "phase": "S2 register synthetic evidence via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.203Z",
+  "phase": "S2 register synthetic evidence via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.203Z",
+  "phase": "S2 register synthetic evidence via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/access-policy",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.204Z",
+  "phase": "S2 register synthetic evidence via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.205Z",
+  "phase": "S2 register synthetic evidence via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/evidence",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.206Z",
+  "phase": "S2 register synthetic evidence via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/custody:verify-chain",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.206Z",
+  "phase": "S2 register synthetic evidence via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/timeline",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.207Z",
+  "phase": "S2 register synthetic evidence via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/conflicts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.207Z",
+  "phase": "S2 register synthetic evidence via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.348Z",
+  "phase": "S2 register synthetic evidence via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "POST",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/evidence-intakes:preview",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.548Z",
+  "phase": "S2 register synthetic evidence via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "POST",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/evidence-intakes:commit",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.581Z",
+  "phase": "S2 register synthetic evidence via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/evidence",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.582Z",
+  "phase": "S2 register synthetic evidence via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/custody:verify-chain",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.599Z",
+  "phase": "S2 register synthetic evidence via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/evidence/EV-001/custody",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.730Z",
+  "phase": "S3 generate report draft via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T09:08:30.730Z",
+  "phase": "S3 generate report draft via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-ARCH-UI-001",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T09:08:30.731Z",
+  "phase": "S3 generate report draft via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/reports",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T09:08:30.731Z",
+  "phase": "S3 generate report draft via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.732Z",
+  "phase": "S3 generate report draft via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-ARCH-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.732Z",
+  "phase": "S3 generate report draft via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/reports",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.749Z",
+  "phase": "S3 generate report draft via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/gisis",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.840Z",
+  "phase": "S3 generate report draft via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "POST",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/reports",
+  "status": 201
+ },
+ {
+  "t": "2026-12-10T09:08:30.904Z",
+  "phase": "S3 generate report draft via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T09:08:30.905Z",
+  "phase": "S3 generate report draft via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-ARCH-UI-001",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T09:08:30.905Z",
+  "phase": "S3 generate report draft via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/reports",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T09:08:30.906Z",
+  "phase": "S3 generate report draft via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.906Z",
+  "phase": "S3 generate report draft via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-ARCH-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.907Z",
+  "phase": "S3 generate report draft via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/reports",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.922Z",
+  "phase": "S3 generate report draft via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/gisis",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.932Z",
+  "phase": "S3 generate report draft via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/reports/RPT-08b1d7aaec4f4da28e36",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.952Z",
+  "phase": "S3 generate report draft via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/reports/RPT-08b1d7aaec4f4da28e36/audit",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:30.987Z",
+  "phase": "S3 generate report draft via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/archive-history/provenance/report/RPT-08b1d7aaec4f4da28e36",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T09:08:30.988Z",
+  "phase": "S3 generate report draft via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/archive-history/provenance/report/RPT-08b1d7aaec4f4da28e36",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:31.947Z",
+  "phase": "S4 download Chinese PDF via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/reports/RPT-08b1d7aaec4f4da28e36/export?format=pdf&lang=zh",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:32.110Z",
+  "phase": "S4 download Chinese PDF via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T09:08:32.111Z",
+  "phase": "S4 download Chinese PDF via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-ARCH-UI-001",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T09:08:32.111Z",
+  "phase": "S4 download Chinese PDF via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/reports",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T09:08:32.112Z",
+  "phase": "S4 download Chinese PDF via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:32.113Z",
+  "phase": "S4 download Chinese PDF via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-ARCH-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:32.113Z",
+  "phase": "S4 download Chinese PDF via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/reports",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:32.126Z",
+  "phase": "S4 download Chinese PDF via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/gisis",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:32.134Z",
+  "phase": "S4 download Chinese PDF via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/reports/RPT-08b1d7aaec4f4da28e36",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:32.154Z",
+  "phase": "S4 download Chinese PDF via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/reports/RPT-08b1d7aaec4f4da28e36/audit",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:32.174Z",
+  "phase": "S4 download Chinese PDF via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/archive-history/provenance/report/RPT-08b1d7aaec4f4da28e36",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T09:08:32.175Z",
+  "phase": "S4 download Chinese PDF via UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/archive-history/provenance/report/RPT-08b1d7aaec4f4da28e36",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.167Z",
+  "phase": "S5 export case package (.mcase) via lobby UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.168Z",
+  "phase": "S5 export case package (.mcase) via lobby UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.209Z",
+  "phase": "S5 export case package (.mcase) via lobby UI",
+  "origin": "http://127.0.0.1:50573",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/export",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.926Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.942Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/@vite/client",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.942Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/main.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.943Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/@react-refresh",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.951Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react.js?v=bf7cf31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.951Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom_client.js?v=bf7cf31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.952Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-router-dom.js?v=bf7cf31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.952Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.953Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w16.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.953Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/CaseInfoPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.954Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/AgentOverviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.955Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/KnowledgePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.955Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/TrackPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.956Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/ShipsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.960Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/EnvironmentPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.961Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/WhatIfPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.961Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/SystemicPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.962Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/HumanFactorsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.962Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/AccessPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.962Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/LobbyPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.963Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/Layout.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.963Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/components/Toast.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.963Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/EvidencePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.963Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/Placeholder.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.964Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/ColregPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.964Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/InterviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.965Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/RecommendationsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.965Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/ReportPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.965Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/routes.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.966Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/AnalysisPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.966Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=bf7cf31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.967Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-KmrX6ZMc.js?v=bf7cf31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.996Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.997Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/caseMetadata/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.997Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/caseMetadata/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:33.999Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/caseMetadata/events.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.000Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w8-case-info.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.009Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/agents/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.009Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/agents/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.010Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/agentOverview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.010Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/agentOverview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.010Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w203.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.011Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/knowledge/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.011Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/knowledge/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.012Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w19.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.013Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.013Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/knowledge/SuggestionPreview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.020Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-w11-lobby-edit-cand/web/node_modules/vite/dist/client/env.mjs",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.024Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/cases/identity.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.024Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/vessels/CreateVesselPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.026Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/vessels/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.027Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w9.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.027Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/tracks/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.028Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/tracks/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.028Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/tracks/TrackView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.028Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/trackInput/TrackInputPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.029Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w10.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.029Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/tracks/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.030Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/environment/CreateObservationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.031Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/environment/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.031Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w9-environment.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.031Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/packages/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.033Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/nomotoPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.034Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/nomotoPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.035Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/nomotoPreview/NomotoForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.035Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w14-nomoto.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.036Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/accessWorkbench/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.037Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/accessWorkbench/AccessContent.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.038Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w17-access.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.038Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.040Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.041Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.041Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/RestForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.041Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w18-rest.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.042Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/rolldown-runtime-SbdDWaPq.js?v=bf7cf31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.042Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom-DmpRhOy3.js?v=bf7cf31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.043Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/bowtiePreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.043Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/bowtiePreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.044Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/bowtiePreview/BowtieForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.044Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w15-bowtie.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.045Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/cases/CreateCasePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.045Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/cases/create.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.046Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/cases/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.046Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w8.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.047Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/packages/PackagePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.047Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/packageIntake/PackageIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.047Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/packages/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.048Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/config.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.048Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/caseContext.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.048Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/evidenceIntake/EvidenceIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.049Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/evidenceIntake/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.049Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/align/AlignPreviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.049Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/components/EChart.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.050Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/components/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.050Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/format.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.050Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/cases/evidenceTime.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.051Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/hooks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.051Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/colreg/ColregView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.052Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/colreg/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.052Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w6.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.053Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/interview/contentAccess.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.053Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/interview/InterviewView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.054Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/interview/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.054Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/interview/interview.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.054Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/interviewIntake/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.055Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/archiveProvenance/Provenance.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.055Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/agents/AgentReviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.055Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/reports/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.056Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/reports/ReportView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.056Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/reportOutput/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.057Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/reports/types.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.057Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/recommendationReview/RecommendationReview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.057Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/consultation/ConsultationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.058Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/analysis/AnalysisView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.058Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/analysis/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.059Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/analysis/analysis.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.062Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.062Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.063Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w19-archive.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.065Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/knowledge/suggestionModel.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.066Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/trackInput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.066Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/trackInput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.067Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/trackInput/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.067Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w10-input.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.070Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/nomotoPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.071Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/accessWorkbench/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.072Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.072Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.073Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w18-hfacs.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.073Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.074Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/bowtiePreview/Diagram.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.076Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/packages/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.076Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w8-package.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.077Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/packageIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.077Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/packageIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.077Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w8-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.080Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/evidenceIntake/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.080Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/evidenceIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.080Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/evidenceIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.081Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w4-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.081Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/align/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.081Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w4.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.082Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/echarts.js?v=bf7cf31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.084Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/colreg/ColregMatrix.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.084Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/colreg/ColregRuns.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.085Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/colreg/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.086Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/interviewIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.087Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/interviewIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.087Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/interviewIntake/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.087Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w5-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.088Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w20-agent.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.089Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/reportOutput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.089Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/reportOutput/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.090Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w16-output.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.091Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/recommendationReview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.091Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/recommendationReview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.092Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w74.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.092Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/consultation/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.093Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/consultation/RoundLifecycle.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.093Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w7.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.186Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/reportOutput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.187Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/reportOutput/strictJson.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.188Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/reportOutput/zip.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.191Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-archive-browser-94d5e38/contracts/schemas/report.schema.json?import",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.396Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 404
+ },
+ {
+  "t": "2026-12-10T09:08:34.397Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 404
+ },
+ {
+  "t": "2026-12-10T09:08:34.419Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.420Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.447Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:34.447Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:35.041Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "POST",
+  "path": "/api/v1/packages/intakes:preview",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:35.363Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "POST",
+  "path": "/api/v1/packages/intakes:commit",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:35.403Z",
+  "phase": "S6 import .mcase into empty target via existing lobby UI",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:35.547Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:35.958Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/access-policy",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:35.959Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:35.960Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/evidence",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:35.960Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/custody:verify-chain",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:35.960Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/timeline",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:35.961Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/conflicts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:35.961Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:35.961Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:35.962Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/access-policy",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:35.962Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:35.963Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/evidence",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:35.963Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/custody:verify-chain",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:35.964Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/timeline",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:35.964Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/conflicts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:35.964Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:36.024Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/evidence/EV-001/custody",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:37.586Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T09:08:37.587Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-ARCH-UI-001",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T09:08:37.587Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/reports",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T09:08:37.588Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:37.588Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-ARCH-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:37.589Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/reports",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:37.601Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/gisis",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:37.612Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/reports/RPT-08b1d7aaec4f4da28e36",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:37.640Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/reports/RPT-08b1d7aaec4f4da28e36/audit",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:37.666Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/archive-history/provenance/report/RPT-08b1d7aaec4f4da28e36",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T09:08:37.668Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/archive-history/provenance/report/RPT-08b1d7aaec4f4da28e36",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:38.385Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T09:08:38.385Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-ARCH-UI-001",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T09:08:38.386Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/reports",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T09:08:38.386Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:38.387Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-ARCH-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:38.390Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/reports",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:38.400Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/gisis",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:38.409Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/reports/RPT-08b1d7aaec4f4da28e36",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:38.430Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/reports/RPT-08b1d7aaec4f4da28e36/audit",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:38.458Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/archive-history/provenance/report/RPT-08b1d7aaec4f4da28e36",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T09:08:38.458Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/archive-history/provenance/report/RPT-08b1d7aaec4f4da28e36",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.008Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.024Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/@vite/client",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.026Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/main.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.027Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/@react-refresh",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.035Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react.js?v=bf7cf31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.036Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom_client.js?v=bf7cf31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.037Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-router-dom.js?v=bf7cf31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.037Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.038Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w16.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.038Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/CaseInfoPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.038Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/AgentOverviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.039Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/KnowledgePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.039Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/TrackPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.039Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/ShipsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.040Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/EnvironmentPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.040Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/WhatIfPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.041Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/SystemicPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.041Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/HumanFactorsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.042Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/AccessPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.042Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/LobbyPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.042Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/Layout.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.043Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/components/Toast.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.043Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/EvidencePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.043Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/Placeholder.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.044Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/ColregPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.044Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/InterviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.045Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/RecommendationsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.045Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/ReportPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.045Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/routes.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.046Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/pages/AnalysisPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.046Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=bf7cf31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.047Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-w11-lobby-edit-cand/web/node_modules/vite/dist/client/env.mjs",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.048Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-KmrX6ZMc.js?v=bf7cf31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.092Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.093Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/cases/identity.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.093Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/vessels/CreateVesselPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.094Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/vessels/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.094Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w9.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.095Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/agents/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.096Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/agents/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.096Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/agentOverview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.097Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/agentOverview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.098Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w203.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.098Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/tracks/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.099Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/tracks/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.099Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/tracks/TrackView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.100Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/trackInput/TrackInputPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.100Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w10.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.100Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/tracks/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.101Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/caseMetadata/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.101Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/caseMetadata/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.102Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/caseMetadata/events.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.103Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w8-case-info.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.103Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/knowledge/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.104Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/knowledge/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.104Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w19.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.105Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.105Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/knowledge/SuggestionPreview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.106Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/environment/CreateObservationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.106Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/environment/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.107Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w9-environment.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.107Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/rolldown-runtime-SbdDWaPq.js?v=bf7cf31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.108Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom-DmpRhOy3.js?v=bf7cf31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.108Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/packages/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.108Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/nomotoPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.109Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/nomotoPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.109Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/nomotoPreview/NomotoForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.110Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w14-nomoto.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.110Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/bowtiePreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.111Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/bowtiePreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.111Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/bowtiePreview/BowtieForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.112Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w15-bowtie.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.112Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.112Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.113Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.113Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/RestForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.114Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w18-rest.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.114Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/accessWorkbench/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.115Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/accessWorkbench/AccessContent.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.115Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w17-access.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.115Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/cases/CreateCasePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.116Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/cases/create.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.116Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/cases/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.117Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w8.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.117Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/packages/PackagePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.117Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/packageIntake/PackageIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.118Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/packages/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.118Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/config.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.118Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/caseContext.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.119Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/evidenceIntake/EvidenceIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.120Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/evidenceIntake/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.120Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/align/AlignPreviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.120Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/components/EChart.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.121Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/components/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.121Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/format.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.121Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/cases/evidenceTime.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.122Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/hooks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.122Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/colreg/ColregView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.123Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/colreg/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.123Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w6.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.124Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/interview/contentAccess.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.124Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/interview/InterviewView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.125Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/interview/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.125Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/interview/interview.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.125Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/interviewIntake/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.126Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/archiveProvenance/Provenance.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.126Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/agents/AgentReviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.127Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/reports/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.127Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/reports/ReportView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.128Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/reportOutput/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.128Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/reports/types.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.128Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/recommendationReview/RecommendationReview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.129Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/consultation/ConsultationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.130Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/analysis/AnalysisView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.134Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/analysis/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.134Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/analysis/analysis.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.137Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/trackInput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.138Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/trackInput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.138Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/trackInput/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.138Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w10-input.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.143Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.143Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.144Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w19-archive.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.144Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/knowledge/suggestionModel.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.146Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/nomotoPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.147Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/bowtiePreview/Diagram.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.148Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.148Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.149Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w18-hfacs.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.149Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.151Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/accessWorkbench/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.152Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/packages/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.153Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w8-package.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.153Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/packageIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.154Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/packageIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.154Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w8-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.155Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/align/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.156Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w4.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.156Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/evidenceIntake/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.157Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/evidenceIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.157Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/evidenceIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.157Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w4-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.158Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/echarts.js?v=bf7cf31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.160Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/colreg/ColregMatrix.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.160Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/colreg/ColregRuns.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.161Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/colreg/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.163Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w20-agent.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.163Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/interviewIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.164Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/interviewIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.164Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/interviewIntake/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.164Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w5-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.165Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/reportOutput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.165Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/reportOutput/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.166Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w16-output.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.166Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/recommendationReview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.167Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/recommendationReview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.167Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w74.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.168Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/consultation/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.169Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/consultation/RoundLifecycle.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.169Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/styles/w7.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.264Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/reportOutput/strictJson.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.265Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/reportOutput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.265Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/src/reportOutput/zip.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.269Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-archive-browser-94d5e38/contracts/schemas/report.schema.json?import",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.390Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T09:08:40.390Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-ARCH-UI-001",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T09:08:40.391Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/reports",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T09:08:40.391Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.392Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.392Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-ARCH-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.393Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/reports",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.393Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.413Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/gisis",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.421Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/reports/RPT-08b1d7aaec4f4da28e36",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.446Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/reports/RPT-08b1d7aaec4f4da28e36/audit",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T09:08:40.467Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/archive-history/provenance/report/RPT-08b1d7aaec4f4da28e36",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T09:08:40.468Z",
+  "phase": "S7 reopen case in target via UI and compare",
+  "origin": "http://127.0.0.1:50063",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-ARCH-UI-001/archive-history/provenance/report/RPT-08b1d7aaec4f4da28e36",
+  "status": 200
+ }
+]

@@ -1,0 +1,270 @@
+{
+ "chrome": "/opt/google/chrome/google-chrome",
+ "sandbox": "chromium_sandbox=True, no --no-sandbox",
+ "apiDoubles": false,
+ "interception": false,
+ "steps": [
+  {
+   "step": "S1 home -> lobby -> create case via UI",
+   "start": "2026-12-10T09:08:28.664Z",
+   "detail": {
+    "receipt": "案件已创建\n\nSynthetic archive UI recheck · SYN-ARCH-UI-001\n\n当前为空案件，尚未添加船舶、证据或航迹。\n\n进入新案件 →继续新建"
+   },
+   "checks": {
+    "S1: home redirects to lobby": true,
+    "S1: source DB starts empty (lobby shows no case)": true,
+    "S1: UI create receipt shows case id and title": true
+   },
+   "result": "browser-passed",
+   "end": "2026-12-10T09:08:30.097Z"
+  },
+  {
+   "step": "S2 register synthetic evidence via UI",
+   "start": "2026-12-10T09:08:30.097Z",
+   "detail": {
+    "evidenceId": "EV-001",
+    "sha256": "8a2be98f7eb47767c77d30f93b2a773e8748c8f0611382c5be191be63781555c",
+    "receipt": "已核对登记回执 · EV-001\n标题\nSynthetic VTS log extract (not real)\n来源 / 取得方式\nSynthetic hand-over for UI acceptance (fictional)\n提取人\nSynthetic Extractor\n提取 UTC（人工声明）\n2026-01-01T09:00:00Z\n类别 / 标记\nOther / Restricted\n原登记备注\n未填写\n\n系统登记 UTC：2026-12-10T09:08:30Z · 登记人：首席调查官（LeadInvestigator）\n\n文件：synthetic-vts-extract.txt · 95 bytes。证据状态：Unverified。登记本身不生成 Verify 事件；Verified 也仅指最近一次字节哈希一致。\n\n原件 SHA-256：8a2be98f7eb47767c77d30f93b2a773e8748c8f0611382c5be191be63781555c\n请求摘要：198e5ae97bbc61194ba2d2a2ef7857f559647f9d97ce79b28b7d324dcb56d3f1\n\n本次下载目的（将记入访问记录）\n\n下载会追加 Access 与审计，不是零写入查看；不会在页面执行文件。每次人工下载均可能产生新的访问记录。\n\n记录访问并下载原件\n登记另一文件 / 清空当前表单"
+   },
+   "checks": {
+    "S2: server preview SHA-256 equals local synthetic bytes": true,
+    "S2: UI registration receipt shows title and SHA-256": true,
+    "S2: evidence list shows the registered item": true
+   },
+   "result": "browser-passed",
+   "end": "2026-12-10T09:08:30.670Z"
+  },
+  {
+   "step": "S3 generate report draft via UI",
+   "start": "2026-12-10T09:08:30.670Z",
+   "detail": {
+    "reportId": "RPT-08b1d7aaec4f4da28e36",
+    "versionLabel": "IMO 格式 · 中英双语 · v1 · Draft · RPT-08b1d7aaec4f4da28e36"
+   },
+   "checks": {
+    "S3: report version selector shows the new report id and version": true,
+    "S3: draft body cites the registered evidence id": true
+   },
+   "result": "browser-passed",
+   "end": "2026-12-10T09:08:31.895Z"
+  },
+  {
+   "step": "S4 download Chinese PDF via UI",
+   "start": "2026-12-10T09:08:31.895Z",
+   "detail": {
+    "file": "RPT-08b1d7aaec4f4da28e36-zh.pdf",
+    "bytes": 37717,
+    "sha256": "98cfa4a8acb8d34022f773a56cf5fad22555452293a92ced8f4ef91362806761",
+    "notice": null,
+    "audit": "#3 · 2026-12-10T09:08:30Z 首席调查官 · report.generate · 报告\n#4 · 2026-12-10T09:08:32Z 首席调查官 · report.export · 报告\n\nreport.export · RPT-08b1d7aaec4f4da28e36\n\n原值\n{\n  \"status\": \"Draft\"\n}\n新值\n{\n  \"format\": \"pdf\",\n  \"lang\": \"zh\",\n  \"sha256\": \"98cfa4a8acb8d34022f773a56cf5fad22555452293a92ced8f4ef91362806761\"\n}"
+   },
+   "checks": {
+    "S4: downloaded file is a PDF": true,
+    "S4: PDF text cites the same evidence id as the draft": true,
+    "S4: report audit list in UI shows an export event": true,
+    "S4: UI audit report.export entry shows SHA-256 equal to downloaded PDF bytes": true
+   },
+   "result": "browser-passed",
+   "end": "2026-12-10T09:08:33.108Z"
+  },
+  {
+   "step": "S5 export case package (.mcase) via lobby UI",
+   "start": "2026-12-10T09:08:33.108Z",
+   "detail": {
+    "file": "SYN-ARCH-UI-001.mcase",
+    "bytes": 10723,
+    "sha256": "d4e8fc2462e126298ca705b20a0dc43c1c9cd86f2ed3eb6a2abf76714615bb45",
+    "members": [
+     "access-policy.json",
+     "agents/drafts.json",
+     "analysis/time-alignment.json",
+     "analysis/timeline.json",
+     "audit/.keep",
+     "audit/agent.jsonl",
+     "audit/audit.jsonl",
+     "audit/custody.jsonl",
+     "case.ext.json",
+     "case.json",
+     "consultation/rounds.json",
+     "derived/.keep",
+     "derived/cpa/.keep",
+     "derived/damage_bake/.keep",
+     "derived/tracks/.keep",
+     "evidence/.keep",
+     "evidence/index.json",
+     "exports/.keep",
+     "manifest.json",
+     "raw/.keep",
+     "raw/ais/.keep",
+     "raw/charts/.keep",
+     "raw/evidence-intakes/198e5ae97bbc61194ba2d2a2ef7857f559647f9d97ce79b28b7d324dcb56d3f1/source.bin",
+     "recommendations.json",
+     "thumbnails/.keep",
+     "vessels.json",
+     "working-records/backup.v1.json"
+    ]
+   },
+   "checks": {
+    "S5: .mcase downloaded and is a ZIP": true
+   },
+   "result": "browser-passed",
+   "end": "2026-12-10T09:08:33.847Z"
+  },
+  {
+   "step": "S6 import .mcase into empty target via existing lobby UI",
+   "start": "2026-12-10T09:08:33.922Z",
+   "detail": {
+    "preview": "服务端受限恢复范围预览\n案号\nSYN-ARCH-UI-001\n案件名称\nSynthetic archive UI recheck\n包 SHA-256\nd4e8fc2462e126298ca705b20a0dc43c1c9cd86f2ed3eb6a2abf76714615bb45\n字节数\n10723\n支持范围\nMCIS-BASIC-INTAKE-1\n案件包版本\n1.2.0\nvessels: 0\ntracks: 0\nenvironment: 0\nevidence: 1\ncustodyEvents: 1\nauditEvents: 5\n\n此包不含HFACS草稿、修订或请求回执扩展。\n\n1.2.0 受限工作记录归档\n笔录数\n0\n已存报告版本数\n1\n报告操作快照数\n2\n人工笔录历史回执数\n0\n\n仅同案号新案恢复，不覆盖。历史回执只读归档，不激活或重放；当前请求只能由本次服务回执核验。\n\n原有签署、确认和审核仅为历史工作流字段，不是本次签署或审核，更不是事实或身份认证。未知模块、缺失依赖、非默认策略及超预算均整包拒绝，不截断历史。\n\n多代来源包原字节保留：历史单件上限16 MiB；外包与历史检查累计展开64 MiB、2048成员，外包32 MiB、最多32历史件与8层声明关系。旧来源包可能因此不能再次归档；不会丢弃祖先来凑上限。不是跨案知识库或整个系统备份。\n\n仅基础资料及明确支持的HFACS完整扩展；其他业务模块不在范围。\n\n历史回执仅归档，不恢复活跃重放；原请求摘要无法由现存文档重算。\n\n本地角色头不是生产身份认证；旧读器不保证保留扩展。\n\n哈希一致不代表来源真实。导入资料仍需调查人员核验。\n1.2.0 受限工作记录归档\n笔录数\n0\n已存报告版本数\n1\n报告操作快照数\n2\n人工笔录历史回执数\n0\n\n仅同案号新案恢复，不覆盖。历史回执只读归档，不激活或重放；当前请求只能由本次服务回执核验。\n\n原有签署、确认和审核仅为历史工作流字段，不是本次签署或审核，更不是事实或身份认证。未知模块、缺失依赖、非默认策略及超预算均整包拒绝，不截断历史。\n\n多代来源包原字节保留：历史单件上限16 MiB；外包与历史检查累计展开64 MiB、2048成员，外包32 MiB、最多32历史件与8层声明关系。旧来源包可能因此不能再次归档；不会丢弃祖先来凑上限。不是跨案知识库或整个系统备份。"
+   },
+   "checks": {
+    "S6: target DB starts empty (lobby shows no case)": true,
+    "S6: import preview shows same case id and package SHA-256": true
+   },
+   "result": "browser-passed",
+   "end": "2026-12-10T09:08:35.507Z"
+  },
+  {
+   "step": "S7 reopen case in target via UI and compare",
+   "start": "2026-12-10T09:08:35.507Z",
+   "detail": {
+    "targetOption": "IMO 格式 · 中英双语 · v1 · Draft · RPT-08b1d7aaec4f4da28e36",
+    "auditHasPdfSha": true
+   },
+   "checks": {
+    "S7: target lobby lists the same case id and title once": true,
+    "S7: target evidence page shows same evidence id, title and SHA-256": true,
+    "S7: target report selector lists the same report id": true,
+    "S7: target report version label equals source (same version)": true,
+    "S7: target report still cites the same evidence id": true,
+    "S7: target UI audit keeps the report.export entry with the same PDF SHA-256": true,
+    "S7: after reload the same report version is shown": true
+   },
+   "result": "browser-passed",
+   "end": "2026-12-10T09:08:41.406Z"
+  }
+ ],
+ "checks": {
+  "S1: home redirects to lobby": true,
+  "S1: source DB starts empty (lobby shows no case)": true,
+  "S1: UI create receipt shows case id and title": true,
+  "S2: server preview SHA-256 equals local synthetic bytes": true,
+  "S2: UI registration receipt shows title and SHA-256": true,
+  "S2: evidence list shows the registered item": true,
+  "S3: report version selector shows the new report id and version": true,
+  "S3: draft body cites the registered evidence id": true,
+  "S4: downloaded file is a PDF": true,
+  "S4: PDF text cites the same evidence id as the draft": true,
+  "S4: report audit list in UI shows an export event": true,
+  "S4: UI audit report.export entry shows SHA-256 equal to downloaded PDF bytes": true,
+  "S5: .mcase downloaded and is a ZIP": true,
+  "S6: target DB starts empty (lobby shows no case)": true,
+  "S6: import preview shows same case id and package SHA-256": true,
+  "S7: target lobby lists the same case id and title once": true,
+  "S7: target evidence page shows same evidence id, title and SHA-256": true,
+  "S7: target report selector lists the same report id": true,
+  "S7: target report version label equals source (same version)": true,
+  "S7: target report still cites the same evidence id": true,
+  "S7: target UI audit keeps the report.export entry with the same PDF SHA-256": true,
+  "S7: after reload the same report version is shown": true
+ },
+ "failed": [],
+ "observed": {
+  "source": {
+   "apiPort": 58065,
+   "webPort": 50573,
+   "dataDir": "/tmp/arch-ui-642olb3p/source"
+  },
+  "target": {
+   "apiPort": 57761,
+   "webPort": 50063,
+   "dataDir": "/tmp/arch-ui-642olb3p/target"
+  },
+  "pdfNoticeAfterDownload": null,
+  "pdfNoticeShaMatches": false,
+  "pdfContainsReportId": true,
+  "sourceAudit": "#3 · 2026-12-10T09:08:30Z 首席调查官 · report.generate · 报告\n#4 · 2026-12-10T09:08:32Z 首席调查官 · report.export · 报告\n\nreport.export · RPT-08b1d7aaec4f4da28e36\n\n原值\n{\n  \"status\": \"Draft\"\n}\n新值\n{\n  \"format\": \"pdf\",\n  \"lang\": \"zh\",\n  \"sha256\": \"98cfa4a8acb8d34022f773a56cf5fad22555452293a92ced8f4ef91362806761\"\n}",
+  "pdfShaInSourceAuditText": true,
+  "mcaseMembers": [
+   "access-policy.json",
+   "agents/drafts.json",
+   "analysis/time-alignment.json",
+   "analysis/timeline.json",
+   "audit/.keep",
+   "audit/agent.jsonl",
+   "audit/audit.jsonl",
+   "audit/custody.jsonl",
+   "case.ext.json",
+   "case.json",
+   "consultation/rounds.json",
+   "derived/.keep",
+   "derived/cpa/.keep",
+   "derived/damage_bake/.keep",
+   "derived/tracks/.keep",
+   "evidence/.keep",
+   "evidence/index.json",
+   "exports/.keep",
+   "manifest.json",
+   "raw/.keep",
+   "raw/ais/.keep",
+   "raw/charts/.keep",
+   "raw/evidence-intakes/198e5ae97bbc61194ba2d2a2ef7857f559647f9d97ce79b28b7d324dcb56d3f1/source.bin",
+   "recommendations.json",
+   "thumbnails/.keep",
+   "vessels.json",
+   "working-records/backup.v1.json"
+  ],
+  "targetLobbyItemCount": 1,
+  "targetLobbyItems": [
+   "虚构演示\nSynthetic archive UI recheck\n\nSYN-ARCH-UI-001\n\nSynthetic fairway (fictional)\n\n2026-01-01T08:30:00Z\n\n进入案件 →基本档案 / 文字编辑 →\n\n完整性校验成功不等于可恢复。本功能不是完整案件备份；匹配版本的受限归档仅恢复列明的工作记录与历史（无W10时1.2.0工作记录扩展；含W10时须1.3.0），限同案号新案件、默认策略。未知模块、缺失依赖、预算超限整包拒绝；历史回执不可重放，过往确认不是本次审核。原始资料须独立保管。\n\n导出 .mcase"
+  ],
+  "targetReportOptions": [
+   "IMO 格式 · 中英双语 · v1 · Draft · RPT-08b1d7aaec4f4da28e36"
+  ],
+  "pdfShaInTargetAuditText": true,
+  "targetAudit": "#3 · 2026-12-10T09:08:30Z 首席调查官 · report.generate · 报告\n#4 · 2026-12-10T09:08:32Z 首席调查官 · report.export · 报告\n\nreport.export · RPT-08b1d7aaec4f4da28e36\n\n原值\n{\n  \"status\": \"Draft\"\n}\n新值\n{\n  \"format\": \"pdf\",\n  \"lang\": \"zh\",\n  \"sha256\": \"98cfa4a8acb8d34022f773a56cf5fad22555452293a92ced8f4ef91362806761\"\n}"
+ },
+ "pageerrors": [],
+ "blockedExternal": [],
+ "stoppedAt": null,
+ "tempRoot": "/tmp/arch-ui-642olb3p",
+ "preflight": {
+  "servicePython": {
+   "path": "/workspace/mcis-archive-browser-94d5e38/service/.venv/bin/python",
+   "exists": true
+  },
+  "viteEntry": {
+   "path": "/workspace/mcis-archive-browser-94d5e38/web/node_modules/vite/bin/vite.js",
+   "exists": true
+  },
+  "dotnet": {
+   "path": "/home/box/.dotnet/dotnet",
+   "exists": true
+  },
+  "chrome": {
+   "path": "/opt/google/chrome/google-chrome",
+   "exists": true
+  }
+ },
+ "browserVersion": "156.0.8078.47",
+ "summary": {
+  "evidenceId": "EV-001",
+  "reportId": "RPT-08b1d7aaec4f4da28e36",
+  "versionLabel": "IMO 格式 · 中英双语 · v1 · Draft · RPT-08b1d7aaec4f4da28e36",
+  "pdfSha": "98cfa4a8acb8d34022f773a56cf5fad22555452293a92ced8f4ef91362806761",
+  "mcaseSha": "d4e8fc2462e126298ca705b20a0dc43c1c9cd86f2ed3eb6a2abf76714615bb45"
+ },
+ "exitCode": 0,
+ "screenshots": {
+  "01-case-created.png": "c43681996ae9f542547c8ab86983d1ffd43e58c2d5cd32d0fc1aee481e088d99",
+  "02-evidence-preview.png": "606cf184deaef2a54f167312f508bdb68bdb5db006340e8ece4b7f323cbdf35a",
+  "03-evidence-registered.png": "6f68bbcdee6625c116e37c413ba4bb2b5dacdda28ad3180093d3f5b0ca9c06ff",
+  "04-report-draft.png": "65045795a858eaa8702fb117497c8b052bef8949a0f8f187584112d19f55231c",
+  "05-pdf-exported.png": "1d0680bf8d378fcf9291551a4663f75ef9c9158b9558a7e1b7340540d26707df",
+  "06-mcase-exported.png": "f58411f675be408f9639643ec5e566fef94c39d26e60a1a64898869c6b2dc379",
+  "07-import-preview.png": "1cfe72a41131e9303f1e44b2da0d86935827316bf66a9f05f53e72f22ac0fb3e",
+  "08-import-receipt.png": "a4480dd9b144457e5f3995a06a214d2fa2c5eb9f013d89c6936952a4a4925d47",
+  "09-target-evidence.png": "416552a28c8bd829c348ca10a408b6bc18953043a707ada74f01172a3aaa78f3",
+  "10-target-report.png": "a3c764855b61b7a8ca6265d536a445beb6915b439a94a2e160b45ad9f641e267",
+  "11-target-report-reloaded.png": "621d81fa20d8802f84f73e2796d0ea03141f36e7980e56a566ac41dc86986c24"
+ }
+}

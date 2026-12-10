@@ -1,0 +1,8 @@
+product_sha=94d5e38c926fda232bb987b60fa9145e4bcf01a7
+harness_sha=faf5520fa93f05854ea16b78c37dbb1b36ca062e (candidate/archive-browser-recheck-94d5e38; adds only tests_acceptance/archive-browser-recheck/run.py, server.py)
+command=ARCH_OUT=<new empty dir> ARCH_SERVICE_PYTHON=<worktree>/service/.venv/bin/python MCIS_DOTNET=$HOME/.dotnet/dotnet timeout --signal=TERM --kill-after=10s 150s /workspace/w17-pyplaywright-venv/bin/python tests_acceptance/archive-browser-recheck/run.py
+exit=0
+meaning=0 all steps done and all checks true; 1 all steps done but a check failed; 2 stopped at a step (exception / no UI)
+steps=7/7 browser-passed; checks=22/22
+started=2026-12-10 17:08:25 CST
+finished=2026-12-10 17:08:41 CST

@@ -1,0 +1,2 @@
+A	tests_acceptance/archive-browser-recheck/run.py
+A	tests_acceptance/archive-browser-recheck/server.py

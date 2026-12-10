@@ -1,0 +1,92 @@
+DRAFT 草稿
+
+虚构示例 / Fictional
+
+IMO 事故调查规则格式 / IMO Casualty Investigation Code
+DRAFT 草稿
+虚构示例 / Fictional
+SYN-ARCH-UI-001 · RPT-08b1d7aaec4f4da28e36 · v1
+
+不作责任认定 / This report does not apportion blame or liability
+
+1. 概要 [Draft / 草稿]
+案件字段：SYN-ARCH-UI-001；事件类型=Collision；事故时间 UTC=2026-01-01T08:30:00Z。
+证据台账已登记 1 项证据。 [EV-001]
+
+2. 船舶资料与事实经过 [Draft / 草稿]
+案件位置字段：纬度=31.2；经度=121.5。
+
+稿
+草
+T
+
+证据台账 EV-001 登记标题“Synthetic VTS log extract (not real)”，保管链状态=Unverified。 [EV-001]
+
+3. 原因分析 [Draft / 草稿]
+含缺数据项 / Contains missing data
+
+F
+A
+R
+
+缺数据：COLREG 核查项未提供。
+
+缺数据：W14 推演对比表未提供 [W14]（缺数据 / missing）
+缺数据：W15 系统分析未提供 [W15]（缺数据 / missing）
+
+D
+
+4. 调查发现与结论 [Draft / 草稿]
+含缺数据项 / Contains missing data
+
+缺数据：尚无已人工确认或修改的规则核查、或已确认的询问比对结论。
+
+5. 已采取的安全措施 [Draft / 草稿]
+含缺数据项 / Contains missing data
+
+缺数据：已采取措施记录未提供。
+
+6. 安全建议 [Draft / 草稿]
+含缺数据项 / Contains missing data
+
+缺数据：安全建议未提供。
+
+7. 附录与来源 [Draft / 草稿]
+引用登记 EV-001：来源=Synthetic hand-over for UI acceptance (fictional)；提取时间 UTC=2026-01-01T09:00:00Z；状态
+=Unverified。 [EV-001]
+
+引用表 / References
+[EV-001] evidence — #/evidence?id=EV-001&case=SYN-ARCH-UI-001 | evidence/EV-001
+
+不作责任认定 / This report does not apportion blame or liability
+1
+
+DRAFT 草稿
+
+虚构示例 / Fictional
+
+[W14]（缺数据 / missing） whatif — #/analysis?case=SYN-ARCH-UI-001 | W14
+[W15]（缺数据 / missing） systemic — #/systemic?case=SYN-ARCH-UI-001 | W15
+
+术语表 / SMCP glossary（中文为项目译文）
+正舵 / Midships
+左舷／左舵 / Port
+右舷／右舵 / Starboard
+把定 / Steady
+备车 / Stand by engine
+富余水深 / Underkeel clearance
+
+稿
+草
+T
+
+F
+A
+R
+
+D
+
+不作责任认定 / This report does not apportion blame or liability
+2
+
+
