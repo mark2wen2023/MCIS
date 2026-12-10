@@ -1052,6 +1052,7 @@ def _analyze_in_frame(ot, d, frame, snap=None):
 # ---------------- 比例与单位的证据 ----------------
 
 P_INSUNITS = {1: "inch", 2: "feet", 4: "mm", 5: "cm", 6: "m"}
+P_SCALE = re.compile(r"^(?:比例|scale)[:：=]?1[:：/](\d+(?:\.\d+)?)$", re.I)      # 标题栏的“比例 1:50”“SCALE 1:50”
 P_LABEL_NAMES = ("站距", "船宽", "型宽", "总长", "最大船长", "船长", "型深", "两柱间长", "垂线间长", "最大梁拱", "梁拱", "艏舷弧", "艉舷弧")
 P_VALUE = re.compile(r"^(\d+(?:\.\d+)?)\s*(mm|cm|m|米|毫米|厘米)?$", re.I)
 LABEL_EN = {                                   # 英文图上的项目名（去掉空格、不分大小写）→ 同一个量的中文名；回执里的名字不变，图上的写法另记
@@ -1157,16 +1158,34 @@ def provisional_units(d, ot):
     return (1 / TO_M[P_INSUNITS[ins]]) if P_INSUNITS.get(ins) else None
 
 
-def unit_evidence(d, lp):
+def table_power(units_per_m, table_per_drawing, tol=0.02):
+    """图上采用的比例和“型值表的数对图上曲线的比例”对不对得上。半宽在图上的长度 = 型值表的数 × table_per_drawing；
+    型值表的数是十进的米制长度（米、分米、厘米、毫米……）时，units_per_m / table_per_drawing 应当是十的整数次方。
+    对得上返回那个次方（型值表的数是 10^-j 米一个），对不上返回 None——多半是图按比例缩着画，文件头的比例不能单独采用。"""
+    if not units_per_m or not table_per_drawing:
+        return None
+    r = float(units_per_m) / float(table_per_drawing)
+    j = round(math.log10(r))
+    return j if abs(r / 10.0 ** j - 1) < tol else None
+
+
+def unit_evidence(d, lp, given=None):
     """收集“图纸单位是多少米”的证据，每条给出由它算出的“每米有多少图纸单位”；并说明这些证据是否一致。
     定单位用图上带单位的文字（站距、船宽、船长各对站线格、型值表）；DXF 头的 $INSUNITS 只说明图纸单位叫什么，
     按“模型空间 1:1 画”理解才给出比例——图是按比例缩着画的（例如 1:50）时它与文字不符，所以只在没有文字时才单独用它，并标明。
+    标题栏的“比例 1:N”和文件头的单位合起来也是一条带单位的证据；可是模型空间常常是 1:1 画的、标题栏写的是打印比例，
+    所以这条证据先拿型值表的数对图上曲线的比例核一下（table_power），核不上就不采用。
+    只有文件头可用时同样先核：核不上就是图按比例缩着画，文件头的比例不能单独采用——不猜是几比几，units_per_m 给 None，
+    problem 给 scale_conflict，两头各是多少记在 conflict 里。
     没写单位的数不单独定单位（米、分米、厘米差十倍，光看数值分不出）；图上已经有带单位的证据时，它按十进单位里对得上的那一个
-    换算出来必须与那个证据一致，算一条旁证。"""
+    换算出来必须与那个证据一致，算一条旁证。
+    given：调用方核对过图纸以后用 --units-per-m 给的“每米多少图纸单位”。照样拿图核，图上有带单位的文字时还要和它一致；
+    图上没有带单位的文字时它就是唯一的依据，basis 里写明是调用方给的。"""
     ev = []
     ins = d.doc.header.get("$INSUNITS")
-    if P_INSUNITS.get(ins):
-        ev.append(dict(source="DXF 头 $INSUNITS", raw=f"{ins}（{P_INSUNITS[ins]}）；按模型空间 1:1 画理解才是比例，图按比例缩着画时就不符", units_per_m=1 / TO_M[P_INSUNITS[ins]], handle=None))
+    head = 1 / TO_M[P_INSUNITS[ins]] if P_INSUNITS.get(ins) else None
+    if head:
+        ev.append(dict(source="DXF 头 $INSUNITS", raw=f"{ins}（{P_INSUNITS[ins]}）；按模型空间 1:1 画理解才是比例，图按比例缩着画时就不符", units_per_m=head, handle=None))
     S = lp.ot.stations()
     deck = lp.col("deck_y")
     geo = {"站距": abs(lp.lattice.d), "船宽": 2 * lp.s_t * max(deck.values()), "型宽": 2 * lp.s_t * max(deck.values()),
@@ -1183,6 +1202,17 @@ def unit_evidence(d, lp):
             ev.append(dict(source=f"图上文字“{name}” 对 型值表最大甲板半宽 × 2", raw=f"{name} {val}{unit}；型值表最大半宽 {max(deck.values()):g}", units_per_m=2 * lp.s_t * max(deck.values()) / m, handle=h))
         elif name in ("船长", "两柱间长", "垂线间长"):
             ev.append(dict(source=f"图上文字“{name}” 对 站线格总长", raw=f"{name} {val}{unit}；站线格 0–{max(S):g} 号站", units_per_m=abs(lp.lattice.d) * max(S) / m, handle=h))
+    for t in lp.fd.texts:
+        m = P_SCALE.match(_g(t, "text").replace(" ", ""))
+        if not (m and head):
+            continue
+        k, n = head / float(m.group(1)), float(m.group(1))
+        agree = table_power(k, lp.s_t) is not None
+        ev.append(dict(source=f"图上文字“比例 1:{n:g}” × DXF 头单位", handle=_g(t, "handle"),
+                       raw=(f"比例 1:{n:g}，文件头是 {P_INSUNITS[ins]}：每米 {k:.4g} 个图纸单位；和型值表的数对图上曲线的比例（每个数 {lp.s_t:.4g} 个图纸单位）相符" if agree else
+                            f"比例 1:{n:g}，文件头是 {P_INSUNITS[ins]}：每米 {k:.4g} 个图纸单位；可是型值表的数对图上曲线是每个数 {lp.s_t:.4g} 个图纸单位，"
+                            "和它不是十进的米制关系——这行字多半是打印比例，模型空间是按 1:1 画的：不采用"),
+                       units_per_m=k if agree else None))
     by_text = [e["units_per_m"] for e in ev if e.get("units_per_m") and e["source"].startswith("图上文字")]
     for name, val, h in unlabeled:
         known = by_text or [e["units_per_m"] for e in ev if e.get("units_per_m")]
@@ -1203,10 +1233,66 @@ def unit_evidence(d, lp):
         r = np.array([a / b for a, b in pairs if b])
         ev.append(dict(source="尺寸标注：标注写的数 ÷ 图上量的数", raw=f"{len(r)} 个，中位数 {np.median(r):.4f}，{int(np.sum(np.abs(r / np.median(r) - 1) < 0.01))} 个与中位数相差不到 1%（只说明标注写的就是图纸单位，不说明是多少米）", units_per_m=None, handle=None))
     by_head = [e["units_per_m"] for e in ev if e.get("units_per_m") and e["source"].startswith("DXF 头")]
-    core = by_text or by_head                                     # 文字优先；没有带单位的文字时才单独凭文件头
-    k = float(np.median(core)) if core else None
+    by_text = [e["units_per_m"] for e in ev if e.get("units_per_m") and e["source"].startswith("图上文字") and "旁证" not in e["source"]]   # 没写单位的旁证不算带单位的文字
+    notes = [e["source"] for e in ev if e.get("units_per_m") and e["source"].startswith("图上文字“比例")]
+    text_k = float(np.median(by_text)) if by_text else None
+    head_k = float(np.median(by_head)) if by_head else None
+    given = float(given) if given else None
+    k, problem = text_k, None
+    if given is not None:                                             # 调用方给的：和图核；图上有带单位的文字时还要和它一致
+        if table_power(given, lp.s_t) is None or (text_k is not None and abs(text_k / given - 1) >= 0.02):
+            problem = "scale_conflict"
+        else:
+            k = given
+    elif head_k is not None and text_k is None:                        # 只有文件头：先拿型值表的数对图上曲线的比例核，核不上不采用
+        if table_power(head_k, lp.s_t) is None:
+            problem = "scale_conflict"
+        else:
+            k = head_k
+    elif k is None:
+        problem = "no_unit_evidence"
+    if problem:
+        k = None
+    if k is None:
+        basis = None
+    elif given is not None:
+        basis = (f"图上带单位的文字（调用方用 --units-per-m 给的每米 {given:g} 个图纸单位和它一致）" if text_k is not None else
+                 "调用方给定（图上没有带单位的文字；已核过它和型值表的数对图上曲线的比例相符）")
+    elif text_k is not None:
+        basis = notes[0] if len(notes) == len(by_text) else "图上带单位的文字"
+    else:
+        basis = "只凭 DXF 头的单位（按模型空间 1:1 画理解）"
     vals = [e["units_per_m"] for e in ev if e.get("units_per_m")]
     agree = sum(1 for v in vals if abs(v / k - 1) < 0.01) if (vals and k) else 0
-    basis = "图上带单位的文字" if by_text else ("只凭 DXF 头的单位（按模型空间 1:1 画理解）" if by_head else None)
-    return dict(units_per_m=k, agree=f"{agree}/{len(vals)} 条带单位的证据一致", basis=basis,
+    mismatch = dict(units_per_m=k, table_per_drawing=lp.s_t) if k and table_power(k, lp.s_t) is None else None     # 带单位的文字和型值表对不上：文字为准，列为弱项
+    return dict(units_per_m=k, agree=f"{agree}/{len(vals)} 条带单位的证据一致" if k else None, basis=basis, problem=problem, mismatch=mismatch,
+                conflict=None if problem != "scale_conflict" else dict(header=head_k, text=text_k, given=given, table_per_drawing=lp.s_t),
                 table_per_drawing=lp.s_t, label_per_drawing=getattr(lp, "lab_f", None), label_evidence=getattr(lp, "label_evidence", None), evidence=ev)
+
+
+def scale_conflict_text(conflict):
+    """拿不出比例的原因说清楚：两头各是多少、不猜、怎么办。conflict 是 unit_evidence 返回的 conflict。"""
+    if conflict is None:
+        return "拿不出“图纸单位是多少米”的证据"
+    table = conflict.get("table_per_drawing")
+    head = conflict.get("header")
+    if conflict.get("given") is not None:                              # 调用方给的比例和图对不上
+        return (f"调用方用 --units-per-m 给的是每米 {conflict['given']:g} 个图纸单位" +
+                (f"，图上带单位的文字说的是每米 {conflict['text']:g} 个：以图上的文字为准，去掉这个参数重跑" if conflict.get("text") else
+                 f"，可是型值表的数对图上曲线是每个数 {table:.4g} 个图纸单位，和它对不上（对得上应当是十的整数倍）。请重新核对图纸上的比例"))
+    said = ["图上没有带单位的文字" + ("。" if head else "，DXF 头也没有写单位。")]
+    if head:
+        said.append(f"DXF 头按模型空间 1:1 画理解是每米 {head:.4g} 个图纸单位；")
+    said.append(f"可是型值表的数对图上曲线是每个数 {table:.4g} 个图纸单位")
+    if head:
+        said.append("，和它对不上（对得上应当是十的整数倍）——图多半是按比例缩着画的")
+        cands = []                                                    # 型值表的数是米、是毫米时各合多少；只列“图不比实物大”的那种
+        for unit_name, mult in (("米", 1.0), ("毫米", 1000.0)):
+            k = table * mult
+            r = head / k
+            if r >= 1:
+                cands.append(f"型值表的数要是{unit_name}，每米就是 {k:.4g} 个图纸单位" + (f"（1:{r:.4g} 的图）" if abs(r / round(r) - 1) < 1e-3 else ""))
+        if cands:
+            said.append("。" + "；".join(cands))
+    said.append("。不猜：请核对图纸标题栏的比例或主尺度，确认以后用 --units-per-m <每米图纸单位> 重跑。")
+    return "".join(said)

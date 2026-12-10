@@ -169,7 +169,7 @@ class MeshAccess:
 
     def deck(self, x):
         h = self._half(x)
-        return float(h[-1, 0]), float(h[-1, 1])                         # 半剖面的最后一个点就是甲板边线
+        return (None, None) if h is None else (float(h[-1, 0]), float(h[-1, 1]))     # 半剖面的最后一个点就是甲板边线；这个位置没有圈就都没有
 
 
 def _outer(poly, z):

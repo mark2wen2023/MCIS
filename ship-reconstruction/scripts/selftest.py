@@ -14,6 +14,9 @@
   装配              两个纯假设的构件装到船壳上：来源记成假设，读回一致
   按用途定级        船壳＋装配：只到视觉展示；结构功能卡在独立验收记录和工程批准
   交付说明          把上面的回执和定级结果读回来写成给评审人的一页：结论和定级一致
+  只给船壳定级      船壳单独定级：结构功能如实记成没评；这一页照样写得出来，写的也是没评（不是没过，更不是都过了）
+  图纸的比例        1:25 缩着画、说明文字不写单位的图：不猜比例，如实阻塞（没有模型、退出码 4，交付说明照实写）；把核对过的比例用 --units-per-m 给了
+                    以后，模型和 1:1 的图交出来的一样大
   不认识的子命令    启动命令如实报错，退出码 2
 
 输出（--out 目录里）：selftest.json（每一步的子命令、退出码、耗时，每一项核对的期望值和实际值）、selftest.md（同样的表），以及各步自己的输出目录。
@@ -186,6 +189,7 @@ def synthetic_drawings(t):
 
 def new_paths(t):
     d, src, handles = synthetic_drawings(t)
+    lines = module("synth_lines_plan", ROOT / "benchmarks" / "lines-plan" / "synth_lines_plan.py")
     p = t.run("route", "route", [d, "--out", t.out / "route", "--task", "arrangement"], {10})
     routing = load(t.out / "route" / "routing.json")
     got = {r["file"]: r["kind"] for r in routing["drawings"]}
@@ -243,6 +247,43 @@ def new_paths(t):
     t.check("note", "四问都在", len(sections) == 5, 5, len(sections))
     basis = load(t.out / "note" / "说明依据.json")["files"]
     t.check("note", "读了哪些文件都记了指纹", len(basis) == 7 and all(len(b["sha256"]) == 64 for b in basis), "7 个文件（分流、船壳、读图、装配、定级两份、原证据链），每个 64 位的指纹", len(basis))
+
+    grade_h = t.out / "grade-hull-only"
+    t.run("grade-hull-only", "grade", ["--hull", hull, "--out", grade_h], {10})
+    gh = load(grade_h / "grading.json")
+    t.check("grade-hull-only", "没有装配时结构功能不评", gh["classes"]["structure"] is None and gh["passed"]["structure"] is None, [None, None],
+            [gh["classes"]["structure"], gh["passed"]["structure"]])
+    t.run("note-hull-only", "note", ["--hull", hull, "--grade", grade_h, "--out", t.out / "note-hull-only"], {0})
+    page = (t.out / "note-hull-only" / "交付说明.md").read_text(encoding="utf-8")
+    t.check("note-hull-only", "结论和定级一致", f"**这套成果定到：{gh['level_name']}。**" in page, f"这套成果定到：{gh['level_name']}", "写了" if f"**这套成果定到：{gh['level_name']}。**" in page else "没写")
+    said = [s for s in ("结构功能没评（没有给装配的运行目录）。", "- **结构功能**：没评（没有给装配的运行目录）。") if s in page]
+    t.check("note-hull-only", "结构功能两处都写的是没评", len(said) == 2, "结论里一处、哪里弱里一处", len(said))
+    wrong = [s for s in ("结构功能的门禁项都过了", "结构功能没过。", "**结构功能**：门禁项全过", "**结构功能**：0 项没过") if s in page]
+    t.check("note-hull-only", "没把没评说成过或没过", not wrong, "都没有", wrong or "都没有")
+    t.check("note-hull-only", "没有装配也写了装配", "| 装配 |" not in page and "整条是假设" not in page, "都没有", "都没有" if "| 装配 |" not in page and "整条是假设" not in page else "写了")
+
+    # ---- 图纸的比例：图按 1:25 缩着画、说明文字里不写单位（以前会崩）----
+    reduced, _ = lines.build(lines.CASES["boxy"], dict(units_per_m=40.0, insunits=4, label_units=False), out=d, name="lines_plan_reduced")
+    opts = '{"ring_n": 16, "use_body": false}'
+    conflict = t.out / "hull-scale-conflict"
+    t.run("hull-scale-conflict", "hull", [reduced, "--out", conflict, "--opts", opts], {4})
+    rec = load(conflict / "receipt.json")
+    t.check("hull-scale-conflict", "不猜比例，如实阻塞", bool(rec.get("blocked")) and rec["blocked"][0].startswith("scale_conflict") and not (conflict / "hull.glb").exists()
+            and "error" not in rec, "阻塞 scale_conflict，没有模型，程序没有出错", (rec.get("blocked") or ["没有写原因"])[0][:120])
+    t.check("hull-scale-conflict", "两头的数各是多少、怎么办都写了", bool(rec.get("blocked")) and all(s in rec["blocked"][0] for s in ("每米 1000 个图纸单位", "每米就是 40 个图纸单位（1:25 的图）", "--units-per-m")),
+            "文件头的比例、型值表算出来的比例、--units-per-m 都在话里", "都在" if rec.get("blocked") and "--units-per-m" in rec["blocked"][0] else "不全")
+    p = t.run("note-no-model", "note", ["--hull", conflict, "--out", t.out / "note-no-model"], {0})
+    page = (t.out / "note-no-model" / "交付说明.md").read_text(encoding="utf-8")
+    t.check("note-no-model", "没有交出模型照实写", "| 船壳 | 没有交出模型 | blocked | — | — |" in page and "scale_conflict" in page, "写了“没有交出模型”和原因", "写了" if "没有交出模型" in page else "没写")
+    given = t.out / "hull-scale-given"
+    t.run("hull-scale-given", "hull", [reduced, "--out", given, "--units-per-m", "40", "--opts", opts], {10})
+    rec = load(given / "receipt.json")
+    t.check("hull-scale-given", "用的是调用方给的比例，记成调用方给的", abs(rec["units"]["units_per_m"] - 40) < 1e-6 and "调用方给定" in rec["units"]["basis"]
+            and kinds(rec["weak"]) == ["body_sections_not_used", "scale_given_by_caller", "stern_flat"], "每米 40 个图纸单位；弱项 scale_given_by_caller、body_sections_not_used、stern_flat",
+            [rec["units"]["units_per_m"], rec["units"]["basis"], kinds(rec["weak"])])
+    size = rec["summary"]["size_m"]
+    t.check("hull-scale-given", "模型和 1:1 的图交出来的一样大", [round(size[k], 3) for k in ("length", "breadth", "height")] == [58.8, 11.0, 4.4] and rec["summary"]["mesh"]["closed"] is True
+            and rec["summary"]["mesh"]["self_intersection_pairs"] == 0 and (given / "hull.glb").is_file(), "长 58.8、宽 11、高 4.4 米，封闭、自交 0 对", [size, rec["summary"]["mesh"]])
 
     p = t.run("unknown_subcommand", "no-such-subcommand", [], {2})
     err = p.stderr.decode("utf-8", "replace").strip()

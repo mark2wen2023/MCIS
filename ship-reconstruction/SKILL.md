@@ -157,7 +157,7 @@ python -m unittest discover -s tests
 
 ### 型线图整船（研究级，独立路径）
 
-一张图里同时有完整型值表和三个视图（型线图）时，运行 `python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录>`，直接得到研究级整船船壳和逐项证据文件。先读 receipt.json 的 status、weak、assumptions；partial（10）时只把回执里列明的假设当作假设，blocked（4）时读原因，failed（1）时读 error.log。这条路径独立于 S2–S6，没有并入 s6.py，也不改变它们的任何行为。读图的依据、质量数字的口径、已核实的范围和已知限制见[型线图整船路径](references/lines-plan.md)；已知限制里列的情形不要凭结果推断，改动读图或拼船壳的代码后必须重跑 `benchmarks/lines-plan/run_suite.py` 并与基线逐项比。
+一张图里同时有完整型值表和三个视图（型线图）时，运行 `python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> [--units-per-m 每米图纸单位]`，直接得到研究级整船船壳和逐项证据文件。先读 receipt.json 的 status、weak、assumptions；partial（10）时只把回执里列明的假设当作假设，blocked（4）时读原因——图按比例缩着画、说明文字里又不写单位时是 `scale_conflict`（不猜比例：话里写两头的数各是多少，人核对图纸以后用 `--units-per-m` 给），搭出来的网格没有通过封闭核验时是 `mesh_not_verified`（不出模型，哪一项没过、多少写在话里）——failed（1）时读 error.log。这条路径独立于 S2–S6，没有并入 s6.py，也不改变它们的任何行为。读图的依据、质量数字的口径、已核实的范围和已知限制见[型线图整船路径](references/lines-plan.md)；已知限制里列的情形不要凭结果推断，改动读图或拼船壳的代码后必须重跑 `benchmarks/lines-plan/run_suite.py` 并与基线逐项比。
 
 ### 读布置图（研究级，候选）
 

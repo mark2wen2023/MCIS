@@ -3,22 +3,26 @@
 并把每一步的证据写成文件。不带船名、图元句柄、坐标或站距常数。
 
 用法：
-  python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> [--opts '<JSON>'] [--dx 0.1] [--oda <转换器>] [--bigfont <编码>]
+  python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> [--opts '<JSON>'] [--dx 0.1] [--oda <转换器>] [--bigfont <编码>] [--units-per-m 每米图纸单位]
 
 输出（都在 --out 目录里；目录必须是输入目录以外的新目录）：
-  receipt.json          状态、输入与转换的指纹、模型文件摘要、各项门槛的结论
+  receipt.json          状态、输入与转换的指纹、模型文件摘要、各项门槛的结论；units（图纸比例取自哪里、每条证据算出多少）、weak（弱项）、blocked（阻塞的原因）
   identification.json   型值表摘要、三个视图的坐标架、每条线的身份、另外定身份的线、图上文字、船尾外飘的依据、备注
   quality.json          型值表对模型、空格与斜线的含义、画了的剖面对模型、排水体积、网格与拓扑、图线落在模型上、留一法
-  hull.glb              船壳网格（glTF，Y 向上；asset.extras 里有坐标契约，formal_calculation_authorized=false）
+  hull.glb              船壳网格（glTF，Y 向上；asset.extras 里有坐标契约，formal_calculation_authorized=false）；网格没有通过封闭核验时不导出
   plot-lines.json       给出图用的站线、水线、甲板边线、设计水线
   section-sources.json  每个站号的剖面点和每个点的来源
   table-vs-model.csv    型值表每个数与模型上的数逐格对照
 
+图纸的比例：优先用图上带单位的文字（站距、船宽、船长），其次标题栏的“比例 1:N”（要和型值表的数对图上曲线的比例核得上）；
+都没有时才只凭 DXF 头的单位（按模型空间 1:1 画理解，列为弱项 scale_from_header_only），而且先要和型值表的数对图上曲线的比例核得上——
+核不上就是图按比例缩着画的，不猜：阻塞 scale_conflict（退出码 4），说清两头的数各是多少。这时由人核对图纸，用 --units-per-m 把比例告诉工具。
+
 --bigfont：有的 DWG→DXF 转换器把大字体（SHX 中文大字体）的字原样写成转义 \\M+nXXXX（XXXX 是这个字在大字体里的编码），
   不解开的话带中文的行表头、组表头认不出来。不给这个参数时按 gb18030、big5、cp932、cp949 依次试，取第一个能全部解开的，结果记在 receipt.json。
 
-退出码：0 完成；10 部分（模型已出，但有写明的假设或证据偏弱）；4 阻塞（没有模型，原因在 receipt.json；图读不了——不是 DXF、截断了、DWG 转不出——也是阻塞）；
-        1 失败（程序自己出错）。
+退出码：0 完成；10 部分（模型已出，但有写明的假设或证据偏弱）；4 阻塞（没有模型，原因在 receipt.json 的 blocked：图读不了、拿不出比例、
+        搭出来的网格没有通过“封闭、顶点流形、无自交”的核验……）；1 失败（程序自己出错）。
 研究用途：所有输出的 engineering_approved、formal_calculation_authorized 都是 false。
 
 --opts 是搭法的开关（JSON）：
@@ -50,7 +54,7 @@ from core.drawing_parser import fingerprint                     # noqa: E402
 from geometry import hydro, quality                             # noqa: E402
 from linesplan.dxfio import Drawing                             # noqa: E402
 from linesplan.hull import COARSE_REL, Model, SectionGap, build          # noqa: E402
-from linesplan.lines import analyze, provisional_units, strength, strong, unit_evidence   # noqa: E402
+from linesplan.lines import analyze, provisional_units, scale_conflict_text, strength, strong, unit_evidence   # noqa: E402
 from linesplan.metrics import MeshAccess, table_check           # noqa: E402
 from linesplan.report import ModelAccess, drawing_lines, dump, measure   # noqa: E402
 from linesplan.table import find_tables, read_offset_table     # noqa: E402
@@ -64,8 +68,20 @@ def version():
     return (root / "VERSION").read_text().strip() if (root / "VERSION").is_file() else None
 
 
-def run(src, out, opts, dx, oda, bigfont=None):
-    """主流程。返回 (状态, 回执字典)。阻塞时回执里写原因。bigfont：图上大字体转义文字用的编码；不给就自己挑。"""
+def positive(text):
+    """命令行里的正数。"""
+    try:
+        value = float(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"要写成一个正数，给的是 {text!r}") from None
+    if not value > 0 or value != value or value == float("inf"):
+        raise argparse.ArgumentTypeError(f"要写成一个正数，给的是 {text!r}")
+    return value
+
+
+def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None):
+    """主流程。返回 (状态, 回执字典)。阻塞时回执里写原因。bigfont：图上大字体转义文字用的编码；不给就自己挑。
+    units_per_m：调用方核对过图纸以后给的“每米多少图纸单位”（图上没有带单位的文字时用）；照样拿图核，记成调用方给的。"""
     rec = dict(schema="lines-plan/1", skill_version=version(), engineering_approved=False, formal_calculation_authorized=False,
                source=dict(file=src.name, sha256=fingerprint(src)), opts=opts, dx_m=dx)
     blocked = []
@@ -101,9 +117,10 @@ def run(src, out, opts, dx, oda, bigfont=None):
     if lp.plan is None or lp.prof is None:
         blocked.append("no_view_registration: 没有一对基准线能让半宽水线图、纵剖面图的曲线同时对上型值表")
         return stop(table_summary=ot.summary(), notes=lp.notes)
-    ue = unit_evidence(d, lp)
+    ue = unit_evidence(d, lp, given=units_per_m)
     if ue["units_per_m"] is None:
-        blocked.append("no_unit_evidence: 拿不出“图纸单位是多少米”的证据")
+        blocked.append(("scale_conflict: " + scale_conflict_text(ue["conflict"])) if ue.get("problem") == "scale_conflict"
+                       else "no_unit_evidence: 拿不出“图纸单位是多少米”的证据")
         return stop(table_summary=ot.summary(), units=ue, notes=lp.notes)
     M = Model(lp, d, ue["units_per_m"], opts)
     if any(k not in M.R for k in (("plan", "deck_y", None), ("prof", "deck_z", None))):
@@ -139,7 +156,8 @@ def run(src, out, opts, dx, oda, bigfont=None):
     q["型值表空格"] = dict(判定=getattr(lp, "blank_evidence", None), 补上的格数=len(getattr(M, "filled", {})),
                        斜线=getattr(lp, "slash_evidence", None))
     qa = quality(mesh)                                   # 网格拓扑、自交（独立于上面按圈积分的量法）
-    q["网格与拓扑"] = qa
+    problem = mesh_problem(qa)                           # 没过核验时是哪一项、多少：不印整张检查表
+    q["网格与拓扑"] = dict(qa, 没过的原因=problem)
     drafts = sorted(M.drafts.values()) if M.drafts else []
     q["排水体积_切网格"] = hydro(mesh, drafts)              # 用水平面切闭合网格算浸没体积，与按圈积分的排水体积互相独立
     rep = M.report()
@@ -167,12 +185,24 @@ def run(src, out, opts, dx, oda, bigfont=None):
     if (ue.get("basis") or "").startswith("只凭"):
         weak.append("scale_from_header_only: 图纸的绝对比例只凭 DXF 头的单位（按模型空间 1:1 画理解）：图上没有写单位的站距、船宽、船长文字。"
                     "如果图是按比例缩着画的，整船会按同样的倍数缩放；请用 --dx 以外的办法核对主尺度，或补一份带比例的说明")
+    if (ue.get("basis") or "").startswith("调用方给定"):
+        weak.append(f"scale_given_by_caller: 每米 {ue['units_per_m']:g} 个图纸单位是调用方核对图纸以后用 --units-per-m 给的，不是从图上读出来的"
+                    "（图上没有带单位的文字）。已核过它和型值表的数对图上曲线的比例相符；这个数对不对，要人看图纸确认")
+    if ue.get("mismatch"):
+        weak.append(f"scale_table_mismatch: 图上带单位的文字给出每米 {ue['mismatch']['units_per_m']:g} 个图纸单位，可型值表的数对图上曲线是每个数 "
+                    f"{ue['mismatch']['table_per_drawing']:g} 个图纸单位，不是十进的米制关系（型值表的数是毫米、厘米、米时应当是）："
+                    "型值表的数要是别的单位，半宽就差那个倍数；请核对型值表的单位")
+    narrow = tumblehome(M)
+    if narrow:
+        weak.append(f"tumblehome_sections: 型值表里有 {len(narrow)} 个站号（{'、'.join(f'{s:g}' for s in narrow)}）的甲板边线比它下面的水线窄——剖面越往上越往里收（内倾）。"
+                    "现在的搭法只搭得出越往上越宽或等宽的剖面（标注了折角线的除外），这些站号的剖面和型值表对不上，差多少见 table-vs-model.csv")
     if not M.body:
         weak.append("no_body_sections: 横剖线图里没有对上型值表的剖面，船壳只由半宽水线图和纵剖面图拼出，没有做留一法")
     elif not opts.get("use_body"):
         weak.append("body_sections_not_used: 开关里没有打开 use_body")
-    if qa.get("closed_verified") is not True:
-        weak.append("not_closed_verified: 网格没有通过“封闭、顶点流形、无自交”的核验（" + str(qa.get("verification_error") or qa.get("topology")) + "）")
+    if not_closed := mesh_problem(qa):
+        # 没有通过“封闭、顶点流形、无自交”的核验：不出模型。这是阻塞（退出码 4），不是“模型已出、有弱项”
+        weak.append("not_closed_verified: 网格没有通过“封闭、顶点流形、无自交”的核验（" + not_closed + "）")
     if M._ell_used:
         weak.append(f"bilge_assumed: 图上没有可用的舭部半径依据，{len(M._ell_used)} 处位置（x = {min(M._ell_used):.2f}~{max(M._ell_used):.2f} 米）也没有画了的剖面可依据，"
                     "舭部按四分之一椭圆弧假设")
@@ -204,13 +234,57 @@ def run(src, out, opts, dx, oda, bigfont=None):
         rec["asset"] = dict(file="hull.glb", sha256=info["sha256"], coordinates=info["coordinates"], vertex_max_error_m=info["vertex_max_error_m"])
     else:
         rec["asset"] = None
-        rec["assumptions"].append("网格没有通过封闭性核验，没有导出 GLB。")
+        rec["assumptions"].append("网格没有通过封闭核验（" + not_closed + "），没有导出 GLB。")
     if res.get("dropped"):
         weak.append("degenerate_bow_truncated: 最前端有几圈退化成一条竖线（首柱处左右两舷重合），截到最后一个还是多边形的圈，最前端少了 "
                     f"{max(res['dropped']) - min(res['dropped']):.3f} 米")
     if res.get("apex"):
         rec["assumptions"].append("首端缩成一个点（尖首），用顶点收口。")
+    rec["units"] = dict(units_per_m=ue["units_per_m"], basis=ue["basis"], agree=ue["agree"],
+                        evidence=[dict(source=e["source"], raw=e["raw"], units_per_m=e["units_per_m"]) for e in ue["evidence"]])
+    if rec["asset"] is None:
+        t = q["型值表_对网格"]
+        blocked.append("mesh_not_verified: 搭出来的网格没有通过封闭核验（" + not_closed + "），没有导出 GLB。"
+                       f"型值表对模型：平均 {t['平均毫米']} 毫米，最大 {t['最大毫米']} 毫米"
+                       + (f"（{t['超过20毫米的格数']} 格超过 20 毫米，最差的一格：{t['最差'][0]}）" if t["超过20毫米的格数"] else "")
+                       + "。哪里和图对不上见 table-vs-model.csv 和 quality.json；原因逐条列在 weak 里")
+        rec["blocked"] = blocked
+        return "blocked", rec, dict(q=q, rep=rep)
     return ("partial" if weak else "complete"), rec, dict(q=q, rep=rep)
+
+
+def mesh_problem(qa):
+    """网格为什么没通过“封闭、顶点流形、无自交”的核验：一句话，只说没过的那一项和数量（quality() 的结果）；通过了返回 None。"""
+    if qa.get("closed_verified") is True:
+        return None
+    said = []
+    if qa.get("verification_status") == "environment_blocked" or qa.get("verification_error"):
+        said.append(f"封闭核验没有做成（{qa.get('verification_error')}）")
+    top = qa.get("topology") or {}
+    count = lambda v: len(v) if isinstance(v, (list, tuple)) else int(v)          # quality() 里记的是个数；核对的原始结果里是清单
+    bad = [(name, count(top[key])) for key, name in (("boundary_edges", "开口的边"), ("nonmanifold_edges", "非流形边"), ("inconsistent_winding_edges", "绕向不一致的边"),
+                                                     ("invalid_faces", "坏面"), ("degenerate_faces", "退化面"), ("duplicate_faces", "重复面")) if top.get(key)]
+    if bad:
+        said.append("不封闭（" + "、".join(f"{name} {n} {'条' if '边' in name else '个'}" for name, n in bad) + "）")
+    if qa.get("components") not in (None, 1):
+        said.append(f"分成 {qa['components']} 块")
+    if qa.get("vertex_manifold") is False:
+        said.append("顶点不是流形")
+    if qa.get("self_intersection_pairs"):
+        said.append(f"自交 {qa['self_intersection_pairs']} 对")
+    return "；".join(said) or "没有通过封闭核验"
+
+
+def tumblehome(M, tol=5e-3):
+    """型值表里哪些站号的甲板边线比它下面的水线窄（剖面越往上越往里收，内倾）。现在的搭法只搭得出越往上越宽或等宽的剖面，
+    这种站号的剖面和型值表对不上；先从表里认出来，报成弱项，不等到网格自交才发现。"""
+    out = []
+    for st in M.S:
+        deck = M.table.get((st, "deck_y", None))
+        below = [v for (s, role, _), v in M.table.items() if s == st and role == "wl"]
+        if deck is not None and below and max(below) > deck + tol:
+            out.append(float(st))
+    return out
 
 
 def main():
@@ -221,6 +295,8 @@ def main():
     p.add_argument("--dx", type=float, default=0.1, help="沿船长方向的圈间距（米）")
     p.add_argument("--oda", help="DWG 转换器（ODA File Converter 可执行文件）；不给就用本机 dwg2dxf")
     p.add_argument("--bigfont", help="图上大字体转义文字（\\M+nXXXX）用的编码，例如 gb18030、big5；不给就按 gb18030、big5、cp932、cp949 依次试")
+    p.add_argument("--units-per-m", type=positive, default=None,
+                   help="每米多少图纸单位（你核对过图纸标题栏的比例或主尺度以后给，例如 1:25 的毫米图是 40）。图上没有带单位的文字时用它；照样拿图核，和图对不上就阻塞")
     a = p.parse_args()
     if a.oda and not Path(a.oda).expanduser().is_file():
         p.error(f"--oda 给的转换器不存在：{a.oda}")
@@ -243,7 +319,7 @@ def main():
     opts = dict(DEFAULT_OPTS, **given)
     rec = dict(schema="lines-plan/1", engineering_approved=False, formal_calculation_authorized=False, opts=opts)
     try:
-        status, rec, extra = run(src, out, opts, a.dx, a.oda, a.bigfont)
+        status, rec, extra = run(src, out, opts, a.dx, a.oda, a.bigfont, units_per_m=a.units_per_m)
     except Exception as exc:                      # 失败也留下回执
         status = "failed"
         rec.update(status=status, error=dict(type=type(exc).__name__, message=str(exc), traceback=traceback.format_exc()))

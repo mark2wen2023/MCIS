@@ -91,7 +91,8 @@ def drawing_lines(rings, wls, draft, N=48, stations=()):
         iso["waterlines"].append([[a, side * b, c] for a, b, c in edge])
     if draft is not None:
         dw = [[round(float(x), 4), round(y, 4), round(float(draft), 4)] for x, p in rings if (y := half_breadth(p, draft)) is not None]
-        iso["design"] = [dw + [[a, -b, c] for a, b, c in dw[::-1]] + [list(dw[0])]]
+        if len(dw) > 1:                                              # 没有一圈够得到设计吃水（或只有一圈）时不画这条线
+            iso["design"] = [dw + [[a, -b, c] for a, b, c in dw[::-1]] + [list(dw[0])]]
     return iso
 
 
@@ -114,6 +115,9 @@ def loo_check(M):
         acc = MeshAccess([(float(q[0, 0]), np.asarray(q)[:, 1:]) for q in r["rings"]], N=r["N"])
         sec = acc.section(st * M.spacing)
         b = M.body[st]
+        if sec is None:                                                 # 重新搭的网格在这一站没有剖面：如实记下，不量
+            rows.append(dict(站=st, 句柄=b["handle"], 备注="这个站号上模型没有剖面"))
+            continue
         model = sec
         P = b["P"]
         pts = P[(P[:, 0] > 0.02) & (P[:, 1] <= model[-1, 1] + 1e-3)]
