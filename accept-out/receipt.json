@@ -1,0 +1,878 @@
+{
+ "chrome": "/opt/google/chrome/google-chrome",
+ "sandbox": "chromium_sandbox=True, no --no-sandbox",
+ "routing": "none (no page.route/context.route)",
+ "apiDoubles": false,
+ "steps": [
+  {
+   "step": "S0 read-only: byte copy of restored DB2 (no rebuild)",
+   "start": "2026-12-10T15:22:42.296Z",
+   "detail": {
+    "intakeSha": "fc410abffb3b48733dc1218e53c10d4be5268c3bec3867dc364cfb1466eaa9b6",
+    "auditMaxSeq": 15,
+    "reportAudit": 2
+   },
+   "checks": {
+    "S0: working DB is a byte-identical copy of the DB2 dir restored in run 27a518b": true,
+    "S0: read-only: DB2 copy retains intake package fc410abf (= b634a0d accept-out/db1-reexport.mcase)": true,
+    "S0: read-only: 1 report RPT-fed4483300944b529989 v1, report audit rows = 2": true
+   },
+   "result": "browser-passed",
+   "end": "2026-12-10T15:22:42.303Z"
+  },
+  {
+   "step": "S1: home -> lobby -> case -> report page, open original report v1",
+   "start": "2026-12-10T15:22:44.334Z",
+   "detail": {
+    "option": "IMO 格式 · 中英双语 · v1 · Draft · RPT-fed4483300944b529989",
+    "options": [
+     "IMO 格式 · 中英双语 · v1 · Draft · RPT-fed4483300944b529989"
+    ]
+   },
+   "checks": {
+    "S1: lobby (from home) lists the restored case once": true,
+    "S1: report page opens the single original version IMO 格式 · 中英双语 · v1 · Draft · RPT-fed4483300944b529989": true,
+    "S1: existing panel 「当次可追溯下载包」 is present": true,
+    "S1: opening the report wrote no audit (audit and report audit unchanged)": true
+   },
+   "result": "browser-passed",
+   "end": "2026-12-10T15:22:49.122Z"
+  },
+  {
+   "step": "S2: choose DOCX + 中文, read saved snapshot (preview, no generation)",
+   "start": "2026-12-10T15:22:49.122Z",
+   "detail": {
+    "previewLine": "报告 RPT-fed4483300944b529989 · v1 · Draft · 原存语言 bilingual",
+    "digest": "00f9f73e670ae7d6eff2eff873db0b8cb0313e410b2f7d8581dc495baaaacf1f"
+   },
+   "checks": {
+    "S2: preview shows RPT-fed4483300944b529989 v1 Draft": true,
+    "S2: preview shows a 64-hex stored report document digest": true,
+    "S2: exactly one GET output-bundle:preview, HTTP 200": true,
+    "S2: preview wrote no audit (audit and report audit unchanged)": true
+   },
+   "result": "browser-passed",
+   "end": "2026-12-10T15:22:49.324Z"
+  },
+  {
+   "step": "S3: confirm and generate ONE Chinese DOCX ZIP; save download; inspect bytes",
+   "start": "2026-12-10T15:22:49.324Z",
+   "detail": {
+    "zip": [
+     59995,
+     "a438e6789569b32c9ab0ad48125c589d2a9c5e437018671356bcac4fca7f02f3"
+    ],
+    "docx": [
+     39270,
+     "50c72c9f70adb3de1a2b4896533a54ea3c56c2a9441e42931987e2d9b0956111"
+    ],
+    "auditSeq": 16
+   },
+   "checks": {
+    "S3: exactly one POST output-bundle, HTTP 200": true,
+    "S3: saved download report-output.zip; SHA-256 equals X-Sha256 header and UI-reported SHA": true,
+    "S3: ZIP has exactly 4 members report.docx/report.json/audit.json/manifest.json, CRC ok": true,
+    "S3: manifest = docx/zh for SYN-W102-UI-001/RPT-fed4483300944b529989; member names, lengths and SHA-256 recomputed and match": true,
+    "S3: report.json is RPT-fed4483300944b529989 v1 and its SHA-256 equals the preview digest": true,
+    "S3: audit.json = one report.export for RPT-fed4483300944b529989; line hash ok; reason/snapshot bind DOCX SHA and report digest": true,
+    "S3: DOCX is a valid OOXML zip, word/document.xml parses, has Chinese body text and the case id; python-docx opens it": true,
+    "S3: one generation added exactly one report.export (seq = audit.json seq); report audit 2 -> 3": true,
+    "S3: report not regenerated: still 1 report v1, stored report doc unchanged": true
+   },
+   "result": "browser-passed",
+   "end": "2026-12-10T15:22:49.714Z"
+  }
+ ],
+ "checks": {
+  "S0: working DB is a byte-identical copy of the DB2 dir restored in run 27a518b": true,
+  "S0: read-only: DB2 copy retains intake package fc410abf (= b634a0d accept-out/db1-reexport.mcase)": true,
+  "S0: read-only: 1 report RPT-fed4483300944b529989 v1, report audit rows = 2": true,
+  "S1: lobby (from home) lists the restored case once": true,
+  "S1: report page opens the single original version IMO 格式 · 中英双语 · v1 · Draft · RPT-fed4483300944b529989": true,
+  "S1: existing panel 「当次可追溯下载包」 is present": true,
+  "S1: opening the report wrote no audit (audit and report audit unchanged)": true,
+  "S2: preview shows RPT-fed4483300944b529989 v1 Draft": true,
+  "S2: preview shows a 64-hex stored report document digest": true,
+  "S2: exactly one GET output-bundle:preview, HTTP 200": true,
+  "S2: preview wrote no audit (audit and report audit unchanged)": true,
+  "S3: exactly one POST output-bundle, HTTP 200": true,
+  "S3: saved download report-output.zip; SHA-256 equals X-Sha256 header and UI-reported SHA": true,
+  "S3: ZIP has exactly 4 members report.docx/report.json/audit.json/manifest.json, CRC ok": true,
+  "S3: manifest = docx/zh for SYN-W102-UI-001/RPT-fed4483300944b529989; member names, lengths and SHA-256 recomputed and match": true,
+  "S3: report.json is RPT-fed4483300944b529989 v1 and its SHA-256 equals the preview digest": true,
+  "S3: audit.json = one report.export for RPT-fed4483300944b529989; line hash ok; reason/snapshot bind DOCX SHA and report digest": true,
+  "S3: DOCX is a valid OOXML zip, word/document.xml parses, has Chinese body text and the case id; python-docx opens it": true,
+  "S3: one generation added exactly one report.export (seq = audit.json seq); report audit 2 -> 3": true,
+  "S3: report not regenerated: still 1 report v1, stored report doc unchanged": true
+ },
+ "failed": [],
+ "observed": {
+  "seedTreeBefore": {
+   "blobs/SYN-W102-UI-001/_package_intake/source.mcase": "fc410abffb3b48733dc1218e53c10d4be5268c3bec3867dc364cfb1466eaa9b6",
+   "blobs/SYN-W102-UI-001/history/artifacts/dca3539b43d4613983a08356e2132f13ce800cf6292e4110ab581c1fa769f2b8.bin": "dca3539b43d4613983a08356e2132f13ce800cf6292e4110ab581c1fa769f2b8",
+   "blobs/SYN-W102-UI-001/raw/track-imports/7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f/report.json": "611174c943af5f0b58fea7fdf3009bc024921f9ea1b8a9cc19f74e36433a15a7",
+   "blobs/SYN-W102-UI-001/raw/track-imports/7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f/source.csv": "ff2bee0a8a89893968d1aa74595d7403c88d5bfd768ef8184e231afd6919acfc",
+   "mcis.db": "352a9bb23c329c5a9bf235baf56917358b5b64b03f1a11d261fadae9c3cdb721",
+   "mcis.db-shm": "77111e2838ba04595e62d1fb0d483fedfc28e317d1528cede49b7c14b59988a4",
+   "mcis.db-wal": "493f82dec87a0a090cdc2df90b289200fe12709e1562e5cfdb264eb48bd26655"
+  },
+  "ports": {
+   "api": 34913,
+   "web": 34535,
+   "dataDir": "/tmp/rdocx-ay4zczeu/db"
+  },
+  "reportOptions": [
+   "IMO 格式 · 中英双语 · v1 · Draft · RPT-fed4483300944b529989"
+  ],
+  "matchesDotZipSha": false,
+  "matchesDotDocxSha": false
+ },
+ "pageerrors": [],
+ "externalRequests": [],
+ "stoppedAt": null,
+ "tempRoot": "/tmp/rdocx-ay4zczeu",
+ "preflight": {
+  "servicePython": {
+   "path": "/workspace/mcis-rdocx-94d5e38/service/.venv/bin/python",
+   "exists": true
+  },
+  "viteEntry": {
+   "path": "/workspace/mcis-rdocx-94d5e38/web/node_modules/vite/bin/vite.js",
+   "exists": true
+  },
+  "chrome": {
+   "path": "/opt/google/chrome/google-chrome",
+   "exists": true
+  },
+  "sourceDb2": {
+   "path": "/tmp/w102ho-55dhq8j_/db2/mcis.db",
+   "exists": true
+  }
+ },
+ "browserVersion": "157.0.8103.78",
+ "dbReadOnlyAfter": {
+  "reports": 1,
+  "reportDocSha": {
+   "RPT-fed4483300944b529989": "2ee3bad95a270e93566d4d289d9702f69b95132952e3d3dad9634ca2a29c5d35"
+  },
+  "reportVersion": {
+   "RPT-fed4483300944b529989": 1
+  },
+  "reportAudit": 3,
+  "audit": [
+   [
+    1,
+    "2026-12-10T11:23:20Z",
+    "case.create",
+    "case",
+    "SYN-W102-UI-001"
+   ],
+   [
+    2,
+    "2026-12-10T11:23:21Z",
+    "vessel.create",
+    "vessel",
+    "SYN-V1"
+   ],
+   [
+    3,
+    "2026-12-10T11:23:25Z",
+    "custody.register",
+    "evidence",
+    "EV-001"
+   ],
+   [
+    4,
+    "2026-12-10T11:23:25Z",
+    "custody.register",
+    "evidence",
+    "EV-002"
+   ],
+   [
+    5,
+    "2026-12-10T11:23:25Z",
+    "track.import",
+    "track-import",
+    "7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f"
+   ],
+   [
+    6,
+    "2026-12-10T13:57:09Z",
+    "report.generate",
+    "report",
+    "RPT-fed4483300944b529989"
+   ],
+   [
+    7,
+    "2026-12-10T13:57:11Z",
+    "report.export",
+    "report",
+    "RPT-fed4483300944b529989"
+   ],
+   [
+    8,
+    "2026-12-10T13:57:11Z",
+    "package.export",
+    "case",
+    "SYN-W102-UI-001"
+   ],
+   [
+    9,
+    "2026-12-10T13:57:13Z",
+    "package.import",
+    "case",
+    "SYN-W102-UI-001"
+   ],
+   [
+    10,
+    "2026-12-10T13:57:19Z",
+    "custody.access",
+    "evidence",
+    "EV-001"
+   ],
+   [
+    11,
+    "2026-12-10T13:57:19Z",
+    "custody.access",
+    "evidence",
+    "EV-002"
+   ],
+   [
+    12,
+    "2026-12-10T14:39:12Z",
+    "package.export",
+    "case",
+    "SYN-W102-UI-001"
+   ],
+   [
+    13,
+    "2026-12-10T14:39:14Z",
+    "package.import",
+    "case",
+    "SYN-W102-UI-001"
+   ],
+   [
+    14,
+    "2026-12-10T14:39:20Z",
+    "custody.access",
+    "evidence",
+    "EV-001"
+   ],
+   [
+    15,
+    "2026-12-10T14:39:20Z",
+    "custody.access",
+    "evidence",
+    "EV-002"
+   ],
+   [
+    16,
+    "2026-12-10T15:22:49Z",
+    "report.export",
+    "report",
+    "RPT-fed4483300944b529989"
+   ]
+  ]
+ },
+ "postRunReadOnlyChecks": {
+  "POST-RO: original 27a518b DB2 dir unchanged after run": true,
+  "POST-RO: after services stop, audit = pre-run audit + exactly one report.export": true,
+  "POST-RO: report audit rows = 3, 1 report v1, report doc unchanged": true
+ },
+ "summary": {
+  "intakeSha": "fc410abffb3b48733dc1218e53c10d4be5268c3bec3867dc364cfb1466eaa9b6",
+  "db0": {
+   "reports": 1,
+   "reportDocSha": {
+    "RPT-fed4483300944b529989": "2ee3bad95a270e93566d4d289d9702f69b95132952e3d3dad9634ca2a29c5d35"
+   },
+   "reportVersion": {
+    "RPT-fed4483300944b529989": 1
+   },
+   "reportAudit": 2,
+   "audit": [
+    [
+     1,
+     "2026-12-10T11:23:20Z",
+     "case.create",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     2,
+     "2026-12-10T11:23:21Z",
+     "vessel.create",
+     "vessel",
+     "SYN-V1"
+    ],
+    [
+     3,
+     "2026-12-10T11:23:25Z",
+     "custody.register",
+     "evidence",
+     "EV-001"
+    ],
+    [
+     4,
+     "2026-12-10T11:23:25Z",
+     "custody.register",
+     "evidence",
+     "EV-002"
+    ],
+    [
+     5,
+     "2026-12-10T11:23:25Z",
+     "track.import",
+     "track-import",
+     "7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f"
+    ],
+    [
+     6,
+     "2026-12-10T13:57:09Z",
+     "report.generate",
+     "report",
+     "RPT-fed4483300944b529989"
+    ],
+    [
+     7,
+     "2026-12-10T13:57:11Z",
+     "report.export",
+     "report",
+     "RPT-fed4483300944b529989"
+    ],
+    [
+     8,
+     "2026-12-10T13:57:11Z",
+     "package.export",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     9,
+     "2026-12-10T13:57:13Z",
+     "package.import",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     10,
+     "2026-12-10T13:57:19Z",
+     "custody.access",
+     "evidence",
+     "EV-001"
+    ],
+    [
+     11,
+     "2026-12-10T13:57:19Z",
+     "custody.access",
+     "evidence",
+     "EV-002"
+    ],
+    [
+     12,
+     "2026-12-10T14:39:12Z",
+     "package.export",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     13,
+     "2026-12-10T14:39:14Z",
+     "package.import",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     14,
+     "2026-12-10T14:39:20Z",
+     "custody.access",
+     "evidence",
+     "EV-001"
+    ],
+    [
+     15,
+     "2026-12-10T14:39:20Z",
+     "custody.access",
+     "evidence",
+     "EV-002"
+    ]
+   ]
+  },
+  "reportOption": "IMO 格式 · 中英双语 · v1 · Draft · RPT-fed4483300944b529989",
+  "db1": {
+   "reports": 1,
+   "reportDocSha": {
+    "RPT-fed4483300944b529989": "2ee3bad95a270e93566d4d289d9702f69b95132952e3d3dad9634ca2a29c5d35"
+   },
+   "reportVersion": {
+    "RPT-fed4483300944b529989": 1
+   },
+   "reportAudit": 2,
+   "audit": [
+    [
+     1,
+     "2026-12-10T11:23:20Z",
+     "case.create",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     2,
+     "2026-12-10T11:23:21Z",
+     "vessel.create",
+     "vessel",
+     "SYN-V1"
+    ],
+    [
+     3,
+     "2026-12-10T11:23:25Z",
+     "custody.register",
+     "evidence",
+     "EV-001"
+    ],
+    [
+     4,
+     "2026-12-10T11:23:25Z",
+     "custody.register",
+     "evidence",
+     "EV-002"
+    ],
+    [
+     5,
+     "2026-12-10T11:23:25Z",
+     "track.import",
+     "track-import",
+     "7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f"
+    ],
+    [
+     6,
+     "2026-12-10T13:57:09Z",
+     "report.generate",
+     "report",
+     "RPT-fed4483300944b529989"
+    ],
+    [
+     7,
+     "2026-12-10T13:57:11Z",
+     "report.export",
+     "report",
+     "RPT-fed4483300944b529989"
+    ],
+    [
+     8,
+     "2026-12-10T13:57:11Z",
+     "package.export",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     9,
+     "2026-12-10T13:57:13Z",
+     "package.import",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     10,
+     "2026-12-10T13:57:19Z",
+     "custody.access",
+     "evidence",
+     "EV-001"
+    ],
+    [
+     11,
+     "2026-12-10T13:57:19Z",
+     "custody.access",
+     "evidence",
+     "EV-002"
+    ],
+    [
+     12,
+     "2026-12-10T14:39:12Z",
+     "package.export",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     13,
+     "2026-12-10T14:39:14Z",
+     "package.import",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     14,
+     "2026-12-10T14:39:20Z",
+     "custody.access",
+     "evidence",
+     "EV-001"
+    ],
+    [
+     15,
+     "2026-12-10T14:39:20Z",
+     "custody.access",
+     "evidence",
+     "EV-002"
+    ]
+   ]
+  },
+  "previewText": "当次可追溯下载包\n\n仅生成一次 PDF 或 DOCX，连同 report.json、audit.json、manifest.json 下载为固定 ZIP。不是 .mcase、服务端原件保留、全证据备份或签名认证。丢失后不能按审计哈希取回原文件。\n\n使用当前已保存报告，不包含尚未保存的编辑。历史确认不是本次事实认证；模板编排不是 LLM。\n\n明确选择本次输出\n单一文件格式\n请选择\nPDF\nDOCX\n本次渲染语言\n请选择\n中文\nEnglish\n中英双语\n读取当前已保存快照（不生成）\n\n报告 RPT-fed4483300944b529989 · v1 · Draft · 原存语言 bilingual\n\n00f9f73e670ae7d6eff2eff873db0b8cb0313e410b2f7d8581dc495baaaacf1f\n\n摘要对应服务端 MCIS-PY-JSON-1 原字节；不把浏览器重序列化称为同一摘要。\n\n我已核对已保存快照与格式/语言，理解仅本地下载、服务器不保留原件\n生成可追溯下载包（仅一次）",
+  "previewLine": "报告 RPT-fed4483300944b529989 · v1 · Draft · 原存语言 bilingual",
+  "previewDigest": "00f9f73e670ae7d6eff2eff873db0b8cb0313e410b2f7d8581dc495baaaacf1f",
+  "previewNet": [
+   {
+    "t": "2026-12-10T15:22:49.170Z",
+    "phase": "S2: choose DOCX + 中文, read saved snapshot (preview, no generation)",
+    "method": "GET",
+    "path": "/api/v1/cases/SYN-W102-UI-001/reports/RPT-fed4483300944b529989/output-bundle:preview",
+    "status": 200,
+    "headers": {
+     "content-type": "application/json",
+     "content-disposition": null,
+     "cache-control": "no-store",
+     "x-sha256": null,
+     "content-length": "262"
+    }
+   }
+  ],
+  "db2": {
+   "reports": 1,
+   "reportDocSha": {
+    "RPT-fed4483300944b529989": "2ee3bad95a270e93566d4d289d9702f69b95132952e3d3dad9634ca2a29c5d35"
+   },
+   "reportVersion": {
+    "RPT-fed4483300944b529989": 1
+   },
+   "reportAudit": 2,
+   "audit": [
+    [
+     1,
+     "2026-12-10T11:23:20Z",
+     "case.create",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     2,
+     "2026-12-10T11:23:21Z",
+     "vessel.create",
+     "vessel",
+     "SYN-V1"
+    ],
+    [
+     3,
+     "2026-12-10T11:23:25Z",
+     "custody.register",
+     "evidence",
+     "EV-001"
+    ],
+    [
+     4,
+     "2026-12-10T11:23:25Z",
+     "custody.register",
+     "evidence",
+     "EV-002"
+    ],
+    [
+     5,
+     "2026-12-10T11:23:25Z",
+     "track.import",
+     "track-import",
+     "7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f"
+    ],
+    [
+     6,
+     "2026-12-10T13:57:09Z",
+     "report.generate",
+     "report",
+     "RPT-fed4483300944b529989"
+    ],
+    [
+     7,
+     "2026-12-10T13:57:11Z",
+     "report.export",
+     "report",
+     "RPT-fed4483300944b529989"
+    ],
+    [
+     8,
+     "2026-12-10T13:57:11Z",
+     "package.export",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     9,
+     "2026-12-10T13:57:13Z",
+     "package.import",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     10,
+     "2026-12-10T13:57:19Z",
+     "custody.access",
+     "evidence",
+     "EV-001"
+    ],
+    [
+     11,
+     "2026-12-10T13:57:19Z",
+     "custody.access",
+     "evidence",
+     "EV-002"
+    ],
+    [
+     12,
+     "2026-12-10T14:39:12Z",
+     "package.export",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     13,
+     "2026-12-10T14:39:14Z",
+     "package.import",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     14,
+     "2026-12-10T14:39:20Z",
+     "custody.access",
+     "evidence",
+     "EV-001"
+    ],
+    [
+     15,
+     "2026-12-10T14:39:20Z",
+     "custody.access",
+     "evidence",
+     "EV-002"
+    ]
+   ]
+  },
+  "suggested": "report-output.zip",
+  "zipBytes": 59995,
+  "zipSha": "a438e6789569b32c9ab0ad48125c589d2a9c5e437018671356bcac4fca7f02f3",
+  "uiMessage": "ZIP结构、成员摘要和本次请求绑定已校验；已请求浏览器下载，请自行确认完整文件落盘并保管。整体 SHA-256：a438e6789569b32c9ab0ad48125c589d2a9c5e437018671356bcac4fca7f02f3。不是真实性或完整审计链证明。",
+  "postNet": [
+   {
+    "t": "2026-12-10T15:22:49.392Z",
+    "phase": "S3: confirm and generate ONE Chinese DOCX ZIP; save download; inspect bytes",
+    "method": "POST",
+    "path": "/api/v1/cases/SYN-W102-UI-001/reports/RPT-fed4483300944b529989/output-bundle",
+    "status": 200,
+    "headers": {
+     "content-type": "application/zip",
+     "content-disposition": "attachment; filename=\"report-output.zip\"",
+     "cache-control": "no-store",
+     "x-sha256": "a438e6789569b32c9ab0ad48125c589d2a9c5e437018671356bcac4fca7f02f3",
+     "content-length": "59995"
+    }
+   }
+  ],
+  "zipMembers": [
+   "report.docx",
+   "report.json",
+   "audit.json",
+   "manifest.json"
+  ],
+  "manifest": {
+   "canonicalization": "MCIS-PY-JSON-1",
+   "caseId": "SYN-W102-UI-001",
+   "format": "MCIS-REPORT-OUTPUT-BUNDLE",
+   "identityMode": "local-role-header-unverified",
+   "language": "zh",
+   "members": [
+    {
+     "byteLength": 39270,
+     "mediaType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+     "name": "report.docx",
+     "sha256": "50c72c9f70adb3de1a2b4896533a54ea3c56c2a9441e42931987e2d9b0956111"
+    },
+    {
+     "byteLength": 17696,
+     "mediaType": "application/json",
+     "name": "report.json",
+     "sha256": "00f9f73e670ae7d6eff2eff873db0b8cb0313e410b2f7d8581dc495baaaacf1f"
+    },
+    {
+     "byteLength": 1771,
+     "mediaType": "application/json",
+     "name": "audit.json",
+     "sha256": "f0dee9d3331f2089441e26ea4f8a810118fb7279cdd1a5fac7821b1bf0264268"
+    }
+   ],
+   "outputFormat": "docx",
+   "reportId": "RPT-fed4483300944b529989",
+   "retention": "client-download-only",
+   "sourceScope": "stored-report-document-not-source-originals",
+   "version": 1
+  },
+  "docxBytes": 39270,
+  "docxSha": "50c72c9f70adb3de1a2b4896533a54ea3c56c2a9441e42931987e2d9b0956111",
+  "reportJsonSha": "00f9f73e670ae7d6eff2eff873db0b8cb0313e410b2f7d8581dc495baaaacf1f",
+  "auditJson": {
+   "seq": 16,
+   "action": "report.export",
+   "reason": {
+    "bundleFormat": "MCIS-REPORT-OUTPUT-BUNDLE",
+    "bundleVersion": 1,
+    "documentSha256": "50c72c9f70adb3de1a2b4896533a54ea3c56c2a9441e42931987e2d9b0956111",
+    "format": "docx",
+    "lang": "zh",
+    "reportDocumentSha256": "00f9f73e670ae7d6eff2eff873db0b8cb0313e410b2f7d8581dc495baaaacf1f"
+   },
+   "after": "{'format': 'docx', 'lang': 'zh', 'sha256': '50c72c9f70adb3de1a2b4896533a54ea3c56c2a9441e42931987e2d9b0956111'}",
+   "snapshotKey": "RA-e16e091861c94112b3835f2fddd22c24"
+  },
+  "docxTextChars": 1664,
+  "docxTextHead": "IMO 事故调查规则格式 / IMO Casualty Investigation CodeDRAFT 草稿虚构示例 / FictionalSYN-W102-UI-001 | RPT-fed4483300944b529989 | v1不作责任认定 / This report does not apportion blame or liability1. 概要 [Draft / 草稿]案件字段：SYN-W102-UI-001；事件类型=Collision；事故时间 UTC=2026-01-01T08:30:00Z。证据台账已登记 2 项证据。 [EV-001] [EV-002]2. 船舶资料与事实经过 [Draft / 草稿]含缺数据项 / Contains missing data案件位置字段：纬度=31.2；经度=121.5。船舶字段：Synthetic Vessel A (fictio",
+  "docxCjkChars": 334,
+  "pythonDocx": {
+   "rc": 0,
+   "out": "37 1",
+   "err": ""
+  },
+  "db3": {
+   "reports": 1,
+   "reportDocSha": {
+    "RPT-fed4483300944b529989": "2ee3bad95a270e93566d4d289d9702f69b95132952e3d3dad9634ca2a29c5d35"
+   },
+   "reportVersion": {
+    "RPT-fed4483300944b529989": 1
+   },
+   "reportAudit": 3,
+   "audit": [
+    [
+     1,
+     "2026-12-10T11:23:20Z",
+     "case.create",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     2,
+     "2026-12-10T11:23:21Z",
+     "vessel.create",
+     "vessel",
+     "SYN-V1"
+    ],
+    [
+     3,
+     "2026-12-10T11:23:25Z",
+     "custody.register",
+     "evidence",
+     "EV-001"
+    ],
+    [
+     4,
+     "2026-12-10T11:23:25Z",
+     "custody.register",
+     "evidence",
+     "EV-002"
+    ],
+    [
+     5,
+     "2026-12-10T11:23:25Z",
+     "track.import",
+     "track-import",
+     "7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f"
+    ],
+    [
+     6,
+     "2026-12-10T13:57:09Z",
+     "report.generate",
+     "report",
+     "RPT-fed4483300944b529989"
+    ],
+    [
+     7,
+     "2026-12-10T13:57:11Z",
+     "report.export",
+     "report",
+     "RPT-fed4483300944b529989"
+    ],
+    [
+     8,
+     "2026-12-10T13:57:11Z",
+     "package.export",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     9,
+     "2026-12-10T13:57:13Z",
+     "package.import",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     10,
+     "2026-12-10T13:57:19Z",
+     "custody.access",
+     "evidence",
+     "EV-001"
+    ],
+    [
+     11,
+     "2026-12-10T13:57:19Z",
+     "custody.access",
+     "evidence",
+     "EV-002"
+    ],
+    [
+     12,
+     "2026-12-10T14:39:12Z",
+     "package.export",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     13,
+     "2026-12-10T14:39:14Z",
+     "package.import",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     14,
+     "2026-12-10T14:39:20Z",
+     "custody.access",
+     "evidence",
+     "EV-001"
+    ],
+    [
+     15,
+     "2026-12-10T14:39:20Z",
+     "custody.access",
+     "evidence",
+     "EV-002"
+    ],
+    [
+     16,
+     "2026-12-10T15:22:49Z",
+     "report.export",
+     "report",
+     "RPT-fed4483300944b529989"
+    ]
+   ]
+  },
+  "newAudit": [
+   [
+    16,
+    "2026-12-10T15:22:49Z",
+    "report.export",
+    "report",
+    "RPT-fed4483300944b529989"
+   ]
+  ]
+ },
+ "exitCode": 0,
+ "screenshots": {
+  "01-report-v1-panel.png": "3e4c4ce29a396ba41a3379a2ade11d6a430621e2e0d932469a6072335de66608",
+  "02-docx-zh-preview.png": "7dd55bb40a62c1dd614a52f38f4599fb9adab634c64044ecbf591bf2418e7431",
+  "03-docx-zh-generated.png": "57a259f8efde16027c25ae715fb6923d1b53f4cef436838b8412983fc6ef0179"
+ }
+}

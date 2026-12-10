@@ -1,0 +1,14 @@
+total 1300
+drwxr-xr-x    2 box box   4096 Dec 10 23:22 .
+drwxr-xr-x. 330 box box  24576 Dec 10 23:23 ..
+-rw-r--r--    1 box box 478656 Dec 10 23:22 01-report-v1-panel.png
+-rw-r--r--    1 box box 316886 Dec 10 23:22 02-docx-zh-preview.png
+-rw-r--r--    1 box box 315247 Dec 10 23:22 03-docx-zh-generated.png
+-rw-r--r--    1 box box      2 Dec 10 23:22 exit.txt
+-rw-r--r--    1 box box  43217 Dec 10 23:22 network.json
+-rw-r--r--    1 box box  23379 Dec 10 23:22 receipt.json
+-rw-r--r--    1 box box  59995 Dec 10 23:22 report-output.zip
+-rw-r--r--    1 box box  39270 Dec 10 23:22 report.docx
+-rw-r--r--    1 box box    160 Dec 10 23:22 services.log
+-rw-r--r--    1 box box      0 Dec 10 23:22 stderr.txt
+-rw-r--r--    1 box box    858 Dec 10 23:22 stdout.txt

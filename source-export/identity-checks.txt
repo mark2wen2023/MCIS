@@ -1,0 +1,4 @@
+product 94d5e38c926fda232bb987b60fa9145e4bcf01a7
+harness 88b4b84ddcf4e86f1d73980562cf0578554de308 (parent 94d5e38)
+non-harness diff lines: 0
+source DB2 dir: /tmp/w102ho-55dhq8j_/db2 (run 27a518b tempRoot), tree unchanged before/after (receipt POST-RO)

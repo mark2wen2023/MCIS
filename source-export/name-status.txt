@@ -1,0 +1,2 @@
+A	tests_acceptance/restored-docx-delivery-browser/run.py
+A	tests_acceptance/restored-docx-delivery-browser/server.py
