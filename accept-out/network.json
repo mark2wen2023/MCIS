@@ -1,0 +1,6359 @@
+[
+ {
+  "t": "2026-12-10T13:57:06.385Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.393Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/@vite/client",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.393Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/main.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.394Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/@react-refresh",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.409Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.410Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom_client.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.410Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-router-dom.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.410Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/styles.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.411Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/styles/w16.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.411Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/pages/CaseInfoPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.411Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/pages/AgentOverviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.411Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/pages/KnowledgePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.411Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/pages/TrackPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.411Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/pages/ShipsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.412Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/pages/EnvironmentPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.412Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/pages/WhatIfPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.412Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/pages/SystemicPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.412Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/pages/HumanFactorsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.412Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/pages/AccessPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.412Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/pages/LobbyPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.412Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/Layout.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.412Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/components/Toast.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.412Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/pages/EvidencePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.413Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/pages/Placeholder.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.413Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/pages/ColregPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.413Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/pages/InterviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.413Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/pages/RecommendationsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.413Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/pages/ReportPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.413Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/routes.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.413Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/pages/AnalysisPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.413Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.417Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-KmrX6ZMc.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.448Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.448Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/agents/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.449Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/agents/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.449Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/agentOverview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.449Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/agentOverview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.449Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/styles/w203.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.449Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/caseMetadata/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.450Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/caseMetadata/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.450Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/caseMetadata/events.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.450Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/styles/w8-case-info.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.458Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/knowledge/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.458Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/knowledge/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.459Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/styles/w19.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.459Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.459Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/knowledge/SuggestionPreview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.462Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/cases/identity.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.462Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/tracks/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.462Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/tracks/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.462Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/tracks/TrackView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.462Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/trackInput/TrackInputPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.462Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/styles/w10.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.462Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/tracks/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.468Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/vessels/CreateVesselPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.468Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/vessels/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.468Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/styles/w9.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.473Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/environment/CreateObservationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.473Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/environment/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.473Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/styles/w9-environment.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.473Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/packages/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.474Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/nomotoPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.474Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/nomotoPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.474Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/nomotoPreview/NomotoForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.474Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/styles/w14-nomoto.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.475Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/accessWorkbench/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.475Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/accessWorkbench/AccessContent.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.475Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/styles/w17-access.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.475Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/bowtiePreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.475Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/bowtiePreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.476Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/bowtiePreview/BowtieForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.476Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/styles/w15-bowtie.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.476Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/cases/CreateCasePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.476Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/cases/create.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.476Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/cases/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.476Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/styles/w8.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.476Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/packages/PackagePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.476Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/packageIntake/PackageIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.479Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/packages/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.479Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/config.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.481Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/caseContext.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.481Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.481Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.481Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.481Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/RestForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.481Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/styles/w18-rest.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.482Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/rolldown-runtime-SbdDWaPq.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.482Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom-DmpRhOy3.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.482Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/colreg/ColregView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.482Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/colreg/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.482Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/hooks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.483Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/styles/w6.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.483Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/interview/contentAccess.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.483Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/interview/InterviewView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.483Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/interview/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.483Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/interview/interview.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.483Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/interviewIntake/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.483Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/archiveProvenance/Provenance.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.483Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/agents/AgentReviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.485Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/evidenceIntake/EvidenceIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.485Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/evidenceIntake/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.486Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/align/AlignPreviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.486Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/components/EChart.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.486Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/components/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.486Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/format.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.486Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/cases/evidenceTime.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.490Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/recommendationReview/RecommendationReview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.490Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/consultation/ConsultationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.493Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-w11-lobby-edit-cand/web/node_modules/vite/dist/client/env.mjs",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.498Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/reports/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.498Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/reports/ReportView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.498Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/reportOutput/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.498Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/reports/types.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.499Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/analysis/AnalysisView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.499Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/analysis/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.499Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/analysis/analysis.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.502Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.502Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.502Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/styles/w19-archive.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.503Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/knowledge/suggestionModel.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.504Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/trackInput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.504Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/trackInput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.504Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/trackInput/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.504Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/styles/w10-input.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.507Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/accessWorkbench/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.508Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/nomotoPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.510Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/bowtiePreview/Diagram.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.510Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/packageIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.510Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/packageIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.511Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/styles/w8-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.512Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/packages/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.512Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/styles/w8-package.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.515Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.515Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.515Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/styles/w18-hfacs.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.516Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.519Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/colreg/ColregMatrix.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.520Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/colreg/ColregRuns.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.520Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/colreg/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.523Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/interviewIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.524Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/interviewIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.524Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/interviewIntake/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.524Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/styles/w5-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.525Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/styles/w20-agent.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.527Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/evidenceIntake/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.527Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/evidenceIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.527Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/evidenceIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.527Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/styles/w4-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.527Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/echarts.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.527Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/align/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.527Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/styles/w4.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.538Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/consultation/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.538Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/consultation/RoundLifecycle.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.539Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/styles/w7.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.539Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/recommendationReview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.539Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/recommendationReview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.539Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/styles/w74.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.539Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/reportOutput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.540Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/reportOutput/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.540Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/styles/w16-output.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.681Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/reportOutput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.681Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/reportOutput/strictJson.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.681Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/src/reportOutput/zip.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:06.683Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-w102ho-94d5e38/contracts/schemas/report.schema.json?import",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:07.041Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 404
+ },
+ {
+  "t": "2026-12-10T13:57:07.041Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 404
+ },
+ {
+  "t": "2026-12-10T13:57:07.070Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:07.070Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:07.131Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:07.131Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:07.834Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/access-policy",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:07.834Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:07.834Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/evidence",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:07.835Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/custody:verify-chain",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:07.835Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/timeline",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:07.835Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/conflicts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:07.835Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:07.835Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:07.835Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/access-policy",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:07.836Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:07.836Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/evidence",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:07.836Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/custody:verify-chain",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:07.836Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/timeline",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:07.836Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/conflicts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:07.836Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:07.866Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:07.867Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/vessels",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:07.867Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:07.867Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:07.867Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/vessels",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:07.867Z",
+  "phase": "S1 source: home -> lobby -> existing W10.2 case -> track page",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:08.686Z",
+  "phase": "S2 source: generate report draft via UI",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:08.687Z",
+  "phase": "S2 source: generate report draft via UI",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-W102-UI-001",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:08.688Z",
+  "phase": "S2 source: generate report draft via UI",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:08.689Z",
+  "phase": "S2 source: generate report draft via UI",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:08.690Z",
+  "phase": "S2 source: generate report draft via UI",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:08.690Z",
+  "phase": "S2 source: generate report draft via UI",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:08.730Z",
+  "phase": "S2 source: generate report draft via UI",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/gisis",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:09.638Z",
+  "phase": "S2 source: generate report draft via UI",
+  "db": "source",
+  "method": "POST",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports",
+  "status": 201
+ },
+ {
+  "t": "2026-12-10T13:57:09.726Z",
+  "phase": "S2 source: generate report draft via UI",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:09.726Z",
+  "phase": "S2 source: generate report draft via UI",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-W102-UI-001",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:09.727Z",
+  "phase": "S2 source: generate report draft via UI",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:09.727Z",
+  "phase": "S2 source: generate report draft via UI",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:09.727Z",
+  "phase": "S2 source: generate report draft via UI",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:09.727Z",
+  "phase": "S2 source: generate report draft via UI",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:09.745Z",
+  "phase": "S2 source: generate report draft via UI",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/gisis",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:09.755Z",
+  "phase": "S2 source: generate report draft via UI",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports/RPT-fed4483300944b529989",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:09.793Z",
+  "phase": "S2 source: generate report draft via UI",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports/RPT-fed4483300944b529989/audit",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:09.853Z",
+  "phase": "S2 source: generate report draft via UI",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/archive-history/provenance/report/RPT-fed4483300944b529989",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:09.853Z",
+  "phase": "S2 source: generate report draft via UI",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/archive-history/provenance/report/RPT-fed4483300944b529989",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:10.859Z",
+  "phase": "S3 source: download Chinese PDF via UI (kept separately)",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports/RPT-fed4483300944b529989/export?format=pdf&lang=zh",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:11.047Z",
+  "phase": "S3 source: download Chinese PDF via UI (kept separately)",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:11.047Z",
+  "phase": "S3 source: download Chinese PDF via UI (kept separately)",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-W102-UI-001",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:11.048Z",
+  "phase": "S3 source: download Chinese PDF via UI (kept separately)",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:11.048Z",
+  "phase": "S3 source: download Chinese PDF via UI (kept separately)",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:11.048Z",
+  "phase": "S3 source: download Chinese PDF via UI (kept separately)",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:11.048Z",
+  "phase": "S3 source: download Chinese PDF via UI (kept separately)",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:11.062Z",
+  "phase": "S3 source: download Chinese PDF via UI (kept separately)",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/gisis",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:11.068Z",
+  "phase": "S3 source: download Chinese PDF via UI (kept separately)",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports/RPT-fed4483300944b529989",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:11.094Z",
+  "phase": "S3 source: download Chinese PDF via UI (kept separately)",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports/RPT-fed4483300944b529989/audit",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:11.119Z",
+  "phase": "S3 source: download Chinese PDF via UI (kept separately)",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/archive-history/provenance/report/RPT-fed4483300944b529989",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:11.120Z",
+  "phase": "S3 source: download Chinese PDF via UI (kept separately)",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/archive-history/provenance/report/RPT-fed4483300944b529989",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:11.689Z",
+  "phase": "S4 source: export .mcase via lobby UI",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:11.689Z",
+  "phase": "S4 source: export .mcase via lobby UI",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:11.753Z",
+  "phase": "S4 source: export .mcase via lobby UI",
+  "db": "source",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/export",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.063Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.081Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/@vite/client",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.081Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/main.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.081Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/@react-refresh",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.087Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.087Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom_client.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.087Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-router-dom.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.087Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.087Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w16.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.088Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/CaseInfoPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.088Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/AgentOverviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.088Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/KnowledgePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.088Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/TrackPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.088Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/ShipsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.088Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/EnvironmentPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.089Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/WhatIfPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.089Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/SystemicPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.089Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/HumanFactorsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.089Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/AccessPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.089Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/LobbyPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.089Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/Layout.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.089Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/components/Toast.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.089Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/EvidencePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.089Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/Placeholder.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.090Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/ColregPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.090Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/InterviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.090Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/RecommendationsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.091Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/ReportPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.091Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/routes.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.091Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/AnalysisPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.091Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.091Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-KmrX6ZMc.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.134Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.134Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/caseMetadata/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.135Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/caseMetadata/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.135Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/caseMetadata/events.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.135Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w8-case-info.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.141Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/agents/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.141Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/agents/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.142Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/agentOverview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.146Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/agentOverview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.146Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w203.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.147Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/cases/identity.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.147Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/tracks/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.147Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/tracks/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.147Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/tracks/TrackView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.148Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/trackInput/TrackInputPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.148Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w10.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.148Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/tracks/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.148Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/vessels/CreateVesselPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.148Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/vessels/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.148Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w9.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.149Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/knowledge/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.149Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/knowledge/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.149Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w19.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.150Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.150Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/knowledge/SuggestionPreview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.155Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/environment/CreateObservationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.155Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/environment/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.155Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w9-environment.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.155Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/packages/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.155Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/nomotoPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.155Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/nomotoPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.155Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/nomotoPreview/NomotoForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.156Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w14-nomoto.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.161Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/accessWorkbench/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.161Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/accessWorkbench/AccessContent.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.161Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w17-access.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.162Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.162Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.162Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.162Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/RestForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.162Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w18-rest.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.163Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/bowtiePreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.163Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/bowtiePreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.163Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/bowtiePreview/BowtieForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.163Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w15-bowtie.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.169Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/rolldown-runtime-SbdDWaPq.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.170Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom-DmpRhOy3.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.173Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-w11-lobby-edit-cand/web/node_modules/vite/dist/client/env.mjs",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.173Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/cases/CreateCasePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.174Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/cases/create.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.174Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/cases/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.174Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w8.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.174Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/packages/PackagePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.174Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/packageIntake/PackageIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.174Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/packages/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.175Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/config.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.175Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/caseContext.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.175Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/interview/contentAccess.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.176Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/interview/InterviewView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.176Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/interview/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.176Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/interview/interview.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.176Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/interviewIntake/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.176Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/archiveProvenance/Provenance.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.176Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/agents/AgentReviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.176Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/colreg/ColregView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.177Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/colreg/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.177Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/hooks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.177Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w6.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.177Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/evidenceIntake/EvidenceIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.177Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/evidenceIntake/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.178Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/align/AlignPreviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.178Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/components/EChart.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.178Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/components/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.178Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/format.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.178Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/cases/evidenceTime.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.178Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/recommendationReview/RecommendationReview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.179Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/consultation/ConsultationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.179Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/reports/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.179Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/reports/ReportView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.179Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/reportOutput/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.179Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/reports/types.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.184Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/analysis/AnalysisView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.184Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/analysis/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.184Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/analysis/analysis.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.185Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/trackInput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.185Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/trackInput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.186Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/trackInput/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.186Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w10-input.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.186Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/knowledge/suggestionModel.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.186Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.186Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.186Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w19-archive.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.189Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/accessWorkbench/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.189Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/nomotoPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.191Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.191Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.191Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w18-hfacs.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.191Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.193Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/bowtiePreview/Diagram.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.198Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/packageIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.198Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/packageIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.198Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w8-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.198Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/packages/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.199Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w8-package.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.199Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/interviewIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.199Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/interviewIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.202Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/interviewIntake/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.203Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w5-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.203Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w20-agent.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.203Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/colreg/ColregMatrix.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.203Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/colreg/ColregRuns.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.203Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/colreg/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.204Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/align/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.204Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w4.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.204Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/evidenceIntake/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.204Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/evidenceIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.205Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/evidenceIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.205Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w4-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.206Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/echarts.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.207Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/reportOutput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.207Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/reportOutput/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.207Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w16-output.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.207Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/recommendationReview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.208Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/recommendationReview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.208Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w74.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.208Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/consultation/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.208Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/consultation/RoundLifecycle.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.209Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w7.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.346Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/reportOutput/strictJson.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.346Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/reportOutput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.346Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/reportOutput/zip.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.353Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-w102ho-94d5e38/contracts/schemas/report.schema.json?import",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.684Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 404
+ },
+ {
+  "t": "2026-12-10T13:57:12.684Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 404
+ },
+ {
+  "t": "2026-12-10T13:57:12.715Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.715Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.757Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:12.757Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.353Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "POST",
+  "path": "/api/v1/packages/intakes:preview",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.710Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "POST",
+  "path": "/api/v1/packages/intakes:commit",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.760Z",
+  "phase": "S5 target: import .mcase into EMPTY DB via existing restricted preview/confirm UI",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.887Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.901Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/@vite/client",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.901Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/main.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.902Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/@react-refresh",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.904Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.905Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom_client.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.906Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-router-dom.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.906Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.906Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w16.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.906Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/CaseInfoPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.906Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/AgentOverviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.907Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/KnowledgePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.907Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/TrackPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.907Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/ShipsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.907Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/EnvironmentPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.907Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/WhatIfPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.907Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/SystemicPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.908Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/HumanFactorsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.908Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/AccessPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.908Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/LobbyPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.908Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/Layout.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.908Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/components/Toast.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.908Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/EvidencePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.909Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/Placeholder.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.909Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/ColregPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.909Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/InterviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.909Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/RecommendationsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.909Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/ReportPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.910Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/routes.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.910Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/AnalysisPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.910Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.910Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-KmrX6ZMc.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.911Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/rolldown-runtime-SbdDWaPq.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.911Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom-DmpRhOy3.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.911Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-w11-lobby-edit-cand/web/node_modules/vite/dist/client/env.mjs",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.912Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.912Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/caseMetadata/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.912Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/caseMetadata/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.913Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/caseMetadata/events.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.913Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w8-case-info.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.913Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/agents/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.913Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/agents/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.913Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/agentOverview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.913Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/agentOverview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.913Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w203.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.915Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/knowledge/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.915Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/knowledge/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.915Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w19.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.916Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.916Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/knowledge/SuggestionPreview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.917Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/cases/identity.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.917Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/tracks/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.917Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/tracks/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.917Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/tracks/TrackView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.917Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/trackInput/TrackInputPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.917Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w10.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.918Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/tracks/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.918Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/vessels/CreateVesselPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.918Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/vessels/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.918Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w9.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.918Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/environment/CreateObservationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.918Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/environment/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.919Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w9-environment.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.919Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/packages/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.920Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/bowtiePreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.920Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/bowtiePreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.920Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/bowtiePreview/BowtieForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.920Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w15-bowtie.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.920Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.920Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.920Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.920Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/RestForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.921Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w18-rest.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.921Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/nomotoPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.921Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/nomotoPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.921Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/nomotoPreview/NomotoForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.921Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w14-nomoto.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.922Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/accessWorkbench/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.922Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/accessWorkbench/AccessContent.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.922Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w17-access.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.922Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/cases/CreateCasePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.922Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/cases/create.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.922Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/cases/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.922Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w8.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.922Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/packages/PackagePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.923Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/packageIntake/PackageIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.923Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/packages/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.923Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/config.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.923Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/caseContext.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.924Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/interview/contentAccess.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.924Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/interview/InterviewView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.924Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/interview/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.924Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/interview/interview.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.924Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/interviewIntake/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.925Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/archiveProvenance/Provenance.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.925Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/agents/AgentReviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.925Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/colreg/ColregView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.925Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/colreg/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.926Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/hooks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.926Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w6.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.926Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/evidenceIntake/EvidenceIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.926Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/evidenceIntake/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.926Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/align/AlignPreviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.926Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/components/EChart.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.927Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/components/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.927Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/format.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.927Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/cases/evidenceTime.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.927Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/reports/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.927Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/reports/ReportView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.927Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/reportOutput/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.927Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/reports/types.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.928Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/analysis/AnalysisView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.928Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/analysis/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.928Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/analysis/analysis.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.928Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/recommendationReview/RecommendationReview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.928Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/consultation/ConsultationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.932Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/knowledge/suggestionModel.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.933Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.933Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.933Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w19-archive.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.935Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/trackInput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.935Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/trackInput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.935Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/trackInput/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.935Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w10-input.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.938Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/bowtiePreview/Diagram.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.941Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.941Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.941Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w18-hfacs.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.941Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.942Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/nomotoPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.942Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/accessWorkbench/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.944Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/packages/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.944Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w8-package.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.944Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/packageIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.944Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/packageIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.944Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w8-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.947Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/interviewIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.947Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/interviewIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.947Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/interviewIntake/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.947Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w5-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.948Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w20-agent.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.948Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/colreg/ColregMatrix.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.948Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/colreg/ColregRuns.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.948Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/colreg/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.950Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/echarts.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.951Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/align/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.951Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w4.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.951Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/evidenceIntake/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.951Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/evidenceIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.951Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/evidenceIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.951Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w4-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.954Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/reportOutput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.954Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/reportOutput/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.955Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w16-output.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.957Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/recommendationReview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.957Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/recommendationReview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.957Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w74.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.958Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/consultation/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.958Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/consultation/RoundLifecycle.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:13.958Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w7.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:14.083Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/reportOutput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:14.083Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/reportOutput/strictJson.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:14.083Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/reportOutput/zip.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:14.089Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-w102ho-94d5e38/contracts/schemas/report.schema.json?import",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:14.298Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 404
+ },
+ {
+  "t": "2026-12-10T13:57:14.298Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 404
+ },
+ {
+  "t": "2026-12-10T13:57:14.320Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:14.320Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:14.434Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/access-policy",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:14.434Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:14.434Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/evidence",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:14.434Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/custody:verify-chain",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:14.435Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/timeline",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:14.435Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/conflicts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:14.435Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:14.435Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:14.435Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/access-policy",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:14.435Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:14.435Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/evidence",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:14.435Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/custody:verify-chain",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:14.435Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/timeline",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:14.436Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/conflicts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:14.436Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:14.514Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/evidence/EV-001/custody",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:16.066Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:16.067Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/vessels",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:16.067Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:16.067Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:16.067Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/vessels",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:16.067Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:17.470Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/track-imports?vesselId=SYN-V1",
+  "status": 409
+ },
+ {
+  "t": "2026-12-10T13:57:19.624Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/archive-history/track-imports?vesselId=SYN-V1",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:19.690Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/archive-history/track-imports/7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f/source",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:19.737Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/archive-history/track-imports/7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f/report",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:19.927Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:19.928Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-W102-UI-001",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:19.928Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:19.928Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:19.928Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:19.928Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:19.954Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/gisis",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:19.968Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports/RPT-fed4483300944b529989",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:20.015Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports/RPT-fed4483300944b529989/audit",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:20.060Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/archive-history/provenance/report/RPT-fed4483300944b529989",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:20.061Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/archive-history/provenance/report/RPT-fed4483300944b529989",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:20.717Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:20.717Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-W102-UI-001",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:20.718Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:20.718Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:20.718Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:20.718Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:20.740Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/gisis",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:20.752Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports/RPT-fed4483300944b529989",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:20.777Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports/RPT-fed4483300944b529989/audit",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:20.799Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/archive-history/provenance/report/RPT-fed4483300944b529989",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:20.800Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/archive-history/provenance/report/RPT-fed4483300944b529989",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.352Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.378Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/@vite/client",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.378Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/main.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.379Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/@react-refresh",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.382Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.383Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom_client.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.383Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-router-dom.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.384Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.384Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w16.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.384Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/CaseInfoPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.384Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/AgentOverviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.384Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/KnowledgePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.384Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/TrackPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.384Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/ShipsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.384Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/EnvironmentPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.384Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/WhatIfPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.385Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/SystemicPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.385Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/HumanFactorsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.385Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/AccessPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.385Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/LobbyPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.385Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/Layout.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.385Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/components/Toast.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.386Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/EvidencePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.386Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/Placeholder.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.386Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/ColregPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.386Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/InterviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.386Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/RecommendationsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.387Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/ReportPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.388Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/routes.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.391Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/pages/AnalysisPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.391Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.391Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-KmrX6ZMc.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.392Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/rolldown-runtime-SbdDWaPq.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.392Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom-DmpRhOy3.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.393Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-w11-lobby-edit-cand/web/node_modules/vite/dist/client/env.mjs",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.394Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.394Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/caseMetadata/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.394Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/caseMetadata/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.395Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/caseMetadata/events.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.395Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w8-case-info.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.395Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/knowledge/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.395Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/knowledge/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.395Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w19.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.395Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.396Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/knowledge/SuggestionPreview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.396Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/cases/identity.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.396Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/tracks/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.396Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/tracks/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.396Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/tracks/TrackView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.396Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/trackInput/TrackInputPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.397Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w10.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.397Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/tracks/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.397Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/agents/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.397Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/agents/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.397Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/agentOverview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.398Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/agentOverview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.398Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w203.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.398Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/vessels/CreateVesselPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.398Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/vessels/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.402Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w9.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.402Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/environment/CreateObservationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.402Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/environment/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.402Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w9-environment.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.403Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/packages/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.403Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.404Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.404Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.404Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/RestForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.404Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w18-rest.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.404Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/accessWorkbench/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.404Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/accessWorkbench/AccessContent.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.405Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w17-access.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.406Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/nomotoPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.406Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/nomotoPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.406Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/nomotoPreview/NomotoForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.406Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w14-nomoto.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.406Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/bowtiePreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.406Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/bowtiePreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.406Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/bowtiePreview/BowtieForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.407Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w15-bowtie.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.407Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/cases/CreateCasePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.407Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/cases/create.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.407Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/cases/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.407Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w8.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.407Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/packages/PackagePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.407Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/packageIntake/PackageIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.407Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/packages/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.408Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/config.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.408Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/caseContext.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.409Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/colreg/ColregView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.409Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/colreg/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.409Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/hooks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.409Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w6.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.409Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/interview/contentAccess.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.409Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/interview/InterviewView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.410Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/interview/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.410Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/interview/interview.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.410Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/interviewIntake/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.410Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/archiveProvenance/Provenance.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.410Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/agents/AgentReviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.411Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/evidenceIntake/EvidenceIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.411Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/evidenceIntake/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.411Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/align/AlignPreviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.411Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/components/EChart.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.411Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/components/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.411Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/format.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.411Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/cases/evidenceTime.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.412Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/reports/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.412Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/reports/ReportView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.412Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/reportOutput/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.412Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/reports/types.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.413Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/analysis/AnalysisView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.413Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/analysis/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.413Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/analysis/analysis.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.414Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/recommendationReview/RecommendationReview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.414Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/consultation/ConsultationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.416Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.416Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.416Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w19-archive.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.417Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/knowledge/suggestionModel.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.419Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/trackInput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.419Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/trackInput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.419Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/trackInput/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.419Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w10-input.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.423Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.423Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/accessWorkbench/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.424Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.425Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.425Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w18-hfacs.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.425Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/nomotoPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.426Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/bowtiePreview/Diagram.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.428Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/packageIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.428Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/packageIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.428Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w8-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.428Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/packages/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.428Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w8-package.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.432Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/colreg/ColregMatrix.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.432Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/colreg/ColregRuns.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.432Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/colreg/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.435Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/interviewIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.435Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/interviewIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.436Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/interviewIntake/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.436Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w5-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.437Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w20-agent.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.439Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/echarts.js?v=80d4b31c",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.439Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/align/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.439Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w4.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.439Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/evidenceIntake/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.440Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/evidenceIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.440Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/evidenceIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.440Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w4-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.442Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/reportOutput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.443Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/reportOutput/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.443Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w16-output.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.444Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/recommendationReview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.445Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/recommendationReview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.445Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w74.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.445Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/consultation/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.445Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/consultation/RoundLifecycle.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.446Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/styles/w7.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.563Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/reportOutput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.563Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/reportOutput/strictJson.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.563Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/src/reportOutput/zip.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.564Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-w102ho-94d5e38/contracts/schemas/report.schema.json?import",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.750Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:22.750Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-W102-UI-001",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:22.750Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:22.750Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.751Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.751Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.751Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.752Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.866Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/gisis",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.889Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports/RPT-fed4483300944b529989",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.915Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports/RPT-fed4483300944b529989/audit",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T13:57:22.946Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/archive-history/provenance/report/RPT-fed4483300944b529989",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T13:57:22.946Z",
+  "phase": "S6 target: reopen from home; evidence, track, history-only, history bytes, report",
+  "db": "target",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/archive-history/provenance/report/RPT-fed4483300944b529989",
+  "status": 200
+ }
+]

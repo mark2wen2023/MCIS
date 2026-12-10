@@ -1,0 +1,2 @@
+A	tests_acceptance/w102-package-handoff-browser/run.py
+A	tests_acceptance/w102-package-handoff-browser/server.py

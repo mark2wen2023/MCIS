@@ -1,0 +1,4 @@
+product 94d5e38c926fda232bb987b60fa9145e4bcf01a7
+harness c04d2ce08add8c392fe1712007f2676be89b71df
+non-harness tree identical to 94d5e38: yes
+source seed: W10.2 formal run (harness 2990d2900b8170792a0dd1c0b62a6a4df225109d, evidence 9bb0557daf5fb1a8a0417ead467b7c33662efc62) data dir, byte-copied; copy==seed and seed unchanged after run (receipt.json observed.seedTreeBefore / postRunReadOnlyChecks)
