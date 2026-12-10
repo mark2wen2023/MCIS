@@ -6,6 +6,7 @@
                                   [--assembly <布置表路径的运行目录>] [--grade <定级目录>] [--run <原证据链分步运行的输出目录>]
 
 先定级（grade_by_use.py），再写这份说明：给了定级目录时，这一页的结论和定级一致。
+只给船壳定级（没有装配）时结构功能不评：这一页写“没评”，不写成没过，更不写成都过了。
 输出：交付说明.md、说明依据.json、SHA256SUMS。
 退出码：0 写出来了；2 参数写错（一份成果都没给、输出目录已存在）；4 要读的文件缺了或读不了（原因打在标准输出和标准错误里）。"""
 import argparse
@@ -52,6 +53,14 @@ def limit_of(x):
     return cell(x["limit"]) if x.get("limit") not in (None, "", [], {}) else cell(x.get("note"))
 
 
+NOT_EVALUATED = "没评（没有给装配的运行目录）"        # 定级结果里这一类是空值：没有装配就不评，不等于过，也不等于没过
+
+
+def failed_items(classes):
+    """每一类的用途没过的门禁项：评了的给清单（空清单是全过），没评的给 None，定级结果里没有的这一类不给。"""
+    return {k: (None if its is None else [x for x in its if not x["passed"]]) for k, its in classes.items()}
+
+
 def short(d):
     return f"{str(d)[:12]}…" if d else "没记"
 
@@ -92,6 +101,16 @@ class Note:
         return value
 
 
+def verdict(cls, failed):
+    """结论那一句里说一类用途过没过。只有评了、而且一项没过的都没有，才说门禁项都过了。"""
+    if cls not in failed:
+        return f"{G.CLASS_NAME[cls]}这一类在定级结果里没有。"
+    its = failed[cls]
+    if its is None:
+        return f"{G.CLASS_NAME[cls]}{NOT_EVALUATED}。"
+    return f"{G.CLASS_NAME[cls]}没过。" if its else f"{G.CLASS_NAME[cls]}的门禁项都过了（独立验收记录和工程批准仍以人的为准）。"
+
+
 def build(a):
     n = Note()
     g = inv = None
@@ -106,7 +125,7 @@ def build(a):
     run = n.json(a.run, "result.json", "原证据链") if a.run else None
     graded = (g or {}).get("assets") or {}
     classes = (g or {}).get("classes") or {}
-    failed = {k: [x for x in classes.get(k, []) if not x["passed"]] for k in classes}
+    failed = failed_items(classes)
 
     L = ["# 交付说明（研究模型）", "",
          "这一页只把各条路径的回执和定级结果读回来重述一遍，不重新量几何。数字都来自文件（读了哪些文件、各自的指纹见 `说明依据.json`）。",
@@ -115,8 +134,8 @@ def build(a):
     L += ["## 结论：定到哪一级", ""]
     if g:
         said = [f"**这套成果定到：{g['level_name']}。**"]
-        said += [f"{label}：{graded[key]['level_name']}。" for key, label in (("hull", "船壳"), ("assembly", "船壳＋装配")) if key in graded]
-        said.append("结构功能没过。" if failed.get("structure") else "结构功能的门禁项都过了（独立验收记录和工程批准仍以人的为准）。")
+        said += [f"{label}：{graded[key]['level_name']}。" for key, label in (("hull", "船壳"), ("assembly", "船壳＋装配")) if graded.get(key)]   # 只给船壳定级时装配是空值
+        said.append(verdict("structure", failed))
         L += [" ".join(said), "", f"定级的退出码是 {cell(g.get('exit'))}（缺省要求科学几何；10 是没达到，不是程序失败）。", ""]
     else:
         L += ["**这一页不说能交付到哪一级：没有给定级目录。**交付以前先跑 `python scripts/grade_by_use.py`（安装后 `ship-reconstruction grade`），"
@@ -126,25 +145,31 @@ def build(a):
     if hull:
         asset, size = hull.get("asset") or {}, (hull.get("summary") or {}).get("size_m") or {}
         extent = " × ".join(f"{name} {meters(size[k])}" for name, k in (("长", "length"), ("宽", "breadth"), ("高", "height")) if k in size) or "—"
-        L.append(f"| 船壳 | {cell(asset.get('file'))} | {cell(hull.get('status'))} | {extent} | {short(asset.get('sha256'))} |")
-    elif "hull" in graded:
+        if hull.get("asset") is None:                                   # 阻塞的运行：回执在、模型没有——不能写成出了模型
+            L.append(f"| 船壳 | 没有交出模型 | {cell(hull.get('status'))} | — | — |")
+        else:
+            L.append(f"| 船壳 | {cell(asset.get('file'))} | {cell(hull.get('status'))} | {extent} | {short(asset.get('sha256'))} |")
+    elif graded.get("hull"):
         L.append(f"| 船壳 | {graded['hull']['file']} | {graded['hull']['level_name']} | {cell(graded['hull'].get('size_m'))} | {short(graded['hull'].get('sha256'))} |")
     if asm:
         asset, totals = asm.get("asset") or {}, (asm.get("summary") or {}).get("totals") or {}
         L.append(f"| 装配 | {cell(asset.get('file'))} | {cell(asm.get('status'))} | 构件 {totals.get('total', '—')} 个，装上 {len(asset.get('installed') or [])} 个 | {short(asset.get('sha256'))} |")
-    elif "assembly" in graded:
+    elif graded.get("assembly"):
         L.append(f"| 装配 | {graded['assembly']['file']} | {graded['assembly']['level_name']} | {cell(graded['assembly'].get('nodes'))} 个节点 | {short(graded['assembly'].get('sha256'))} |")
     for row in (run or {}).get("assets") or []:
         L.append(f"| 原证据链 | {row.get('path')} | {cell(run.get('status'))} | {cell(row.get('role'))} / {cell(row.get('stage'))} | {short(row.get('sha256'))} |")
     if run:
         L.append(f"| 原证据链整体 | result.json | {cell(run.get('status'))} | 退出码 {cell(run.get('exit_code'))}；模式 {cell(run.get('mode'))} | — |")
     L.append("")
+    if hull and hull.get("asset") is None:
+        L += listed("船壳没有交出模型，原因", hull.get("blocked") or ["回执里没有写原因"], "船壳回执 `receipt.json` 的 `blocked`")
+        L.append("")
 
     L += ["## 依据是什么", ""]
     drawing = (g or {}).get("hull_drawing") or (hull or {}).get("source")
     if drawing:
         L.append(f"- 船壳所依据的图纸：`{cell(drawing.get('file'))}`，指纹 `{short(drawing.get('sha256'))}`。")
-    contract = (hull or {}).get("asset", {}).get("coordinates") or graded.get("hull", {}).get("coordinates")
+    contract = ((hull or {}).get("asset") or {}).get("coordinates") or (graded.get("hull") or {}).get("coordinates")     # 船壳没交出模型时回执里没有 asset
     if contract:
         L.append(f"- 坐标：契约 `{cell(contract.get('version'))}`，{cell(contract.get('reference_frame'))}，单位 {cell(contract.get('unit'))}（GLB 按 {cell(contract.get('storage'))} 存）。")
     if asm and hull:
@@ -166,7 +191,10 @@ def build(a):
     L += ["## 哪里弱", ""]
     if g:
         for cls in ("display", "scientific", "structure"):
-            if cls not in classes:
+            if cls not in failed:
+                continue
+            if failed[cls] is None:
+                L.append(f"- **{G.CLASS_NAME[cls]}**：{NOT_EVALUATED}。")
                 continue
             if not failed[cls]:
                 L.append(f"- **{G.CLASS_NAME[cls]}**：门禁项全过。")

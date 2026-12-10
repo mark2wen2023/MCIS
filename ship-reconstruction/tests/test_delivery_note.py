@@ -99,6 +99,42 @@ class DeliveryNoteTests(unittest.TestCase):
         self.assertIn("没有定级结果，哪一级都不能说", page)
         self.assertIn("weak_registration", page)                          # 回执里的弱项照列
 
+    def test_grading_the_hull_alone_says_the_structure_class_was_not_evaluated(self):
+        """只给船壳定级（没有装配）：结构功能在定级结果里是“没评”。这一页要写得出来，写的也是没评——不是没过，更不是都过了。"""
+        grade = self.root / "grade-hull-only"
+        p = subprocess.run([sys.executable, str(SKILL / "entrypoint.py"), "grade", "--hull", str(self.work / "hull"), "--out", str(grade)], capture_output=True, text=True)
+        assert p.returncode == 10, p.stdout[-500:] + p.stderr[-500:]
+        grading = json.loads((grade / "grading.json").read_text(encoding="utf-8"))
+        self.assertIsNone(grading["classes"]["structure"])
+        p, out = self.note("hull-only", "--hull", self.work / "hull", "--grade", grade)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        page = self.page("hull-only")
+        self.assertIn(f"**这套成果定到：{grading['level_name']}。**", page)
+        self.assertIn("结构功能没评（没有给装配的运行目录）", page)
+        for said in ("结构功能的门禁项都过了", "结构功能没过。", "**结构功能**：门禁项全过", "**结构功能**：0 项没过"):
+            self.assertNotIn(said, page)
+        self.assertIn(f"**{G.CLASS_NAME['scientific']}**", page)            # 评了的那两类照常列没过的项
+        self.assertIn(f"**{G.CLASS_NAME['display']}**：门禁项全过", page)
+        self.assertNotIn("| 装配 |", page)
+        self.assertNotIn("整条是假设", page)
+        basis = json.loads((out / "说明依据.json").read_text(encoding="utf-8"))
+        self.assertEqual({r["role"] for r in basis["files"]}, {"船壳", "定级"})
+
+    def test_a_hull_run_that_produced_no_model_is_said_so(self):
+        """阻塞的整船路径：回执在、模型没有。这一页写“没有交出模型”和原因，不写成出了模型。"""
+        hull = self.root / "hull-no-model"
+        hull.mkdir()
+        rec = json.loads((self.work / "hull" / "receipt.json").read_text(encoding="utf-8"))
+        rec.update(status="blocked", asset=None, blocked=["scale_conflict: 图上没有带单位的文字。"], weak=[])
+        (hull / "receipt.json").write_text(json.dumps(rec, ensure_ascii=False), encoding="utf-8")
+        p, _ = self.note("no-model", "--hull", hull)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        page = self.page("no-model")
+        self.assertIn("| 船壳 | 没有交出模型 | blocked | — | — |", page)
+        self.assertIn("scale_conflict: 图上没有带单位的文字。", page)
+        self.assertNotIn("hull.glb", page)
+        self.assertNotIn("坐标：契约", page)
+
     def test_only_the_original_chain(self):
         p, _ = self.note("chain", "--run", self.work / "result")
         self.assertEqual(p.returncode, 0, p.stderr)
