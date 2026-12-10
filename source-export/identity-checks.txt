@@ -1,0 +1,4 @@
+product 94d5e38c926fda232bb987b60fa9145e4bcf01a7
+harness aa1a6b9ec3abfa2e38a1feccd79d8709c952b548 (parent 94d5e38c926fda232bb987b60fa9145e4bcf01a7)
+non-harness diff lines: 0
+source formal DB dir: /tmp/rdocx-ay4zczeu/db (working DB left by formal restored-DOCX export run 88b4b84), tree (incl. -wal/-shm) unchanged before/after (receipt POST-RO)

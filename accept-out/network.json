@@ -1,0 +1,1385 @@
+[
+ {
+  "t": "2026-12-10T18:43:51.421Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.433Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/@vite/client",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.433Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/main.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.434Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/@react-refresh",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.447Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react.js?v=82610686",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.447Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom_client.js?v=82610686",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.448Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-router-dom.js?v=82610686",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.448Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/styles.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.448Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/styles/w16.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.448Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/pages/CaseInfoPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.448Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/pages/AgentOverviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.448Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/pages/KnowledgePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.448Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/pages/TrackPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.449Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/pages/ShipsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.449Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/pages/EnvironmentPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.449Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/pages/WhatIfPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.449Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/pages/SystemicPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.449Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/pages/HumanFactorsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.449Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/pages/AccessPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.449Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/pages/LobbyPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.449Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/Layout.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.450Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/components/Toast.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.450Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/pages/EvidencePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.450Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/pages/Placeholder.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.450Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/pages/ColregPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.450Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/pages/InterviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.450Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/pages/RecommendationsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.450Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/pages/ReportPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.450Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/routes.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.451Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/pages/AnalysisPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.451Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=82610686",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.452Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-KmrX6ZMc.js?v=82610686",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.519Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.520Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/caseMetadata/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.520Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/caseMetadata/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.520Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/caseMetadata/events.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.520Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/styles/w8-case-info.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.523Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/agents/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.523Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/agents/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.523Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/agentOverview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.523Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/agentOverview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.524Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/styles/w203.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.530Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/cases/identity.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.531Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/vessels/CreateVesselPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.531Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/vessels/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.531Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/styles/w9.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.531Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/tracks/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.531Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/tracks/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.531Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/tracks/TrackView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.531Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/trackInput/TrackInputPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.532Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/styles/w10.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.532Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/tracks/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.532Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/knowledge/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.532Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/knowledge/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.532Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/styles/w19.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.532Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.532Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/knowledge/SuggestionPreview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.540Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/rolldown-runtime-SbdDWaPq.js?v=82610686",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.541Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom-DmpRhOy3.js?v=82610686",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.541Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-w11-lobby-edit-cand/web/node_modules/vite/dist/client/env.mjs",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.542Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/packages/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.542Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/nomotoPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.542Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/nomotoPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.542Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/nomotoPreview/NomotoForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.542Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/styles/w14-nomoto.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.545Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/environment/CreateObservationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.545Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/environment/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.546Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/styles/w9-environment.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.546Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/bowtiePreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.546Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/bowtiePreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.546Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/bowtiePreview/BowtieForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.546Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/styles/w15-bowtie.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.546Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/accessWorkbench/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.546Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/accessWorkbench/AccessContent.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.547Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/styles/w17-access.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.547Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/cases/CreateCasePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.547Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/cases/create.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.547Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/cases/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.547Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/styles/w8.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.547Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/packages/PackagePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.547Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/packageIntake/PackageIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.548Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/packages/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.548Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.548Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.548Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.548Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/RestForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.548Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/styles/w18-rest.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.548Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/config.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.549Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/caseContext.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.550Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/colreg/ColregView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.550Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/colreg/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.551Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/hooks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.551Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/styles/w6.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.551Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/evidenceIntake/EvidenceIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.551Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/evidenceIntake/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.551Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/align/AlignPreviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.551Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/components/EChart.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.551Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/components/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.552Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/format.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.552Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/cases/evidenceTime.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.552Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/interview/contentAccess.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.552Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/interview/InterviewView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.552Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/interview/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.552Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/interview/interview.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.552Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/interviewIntake/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.552Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/archiveProvenance/Provenance.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.552Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/agents/AgentReviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.555Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/reports/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.555Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/reports/ReportView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.555Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/reportOutput/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.555Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/reports/types.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.562Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/recommendationReview/RecommendationReview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.562Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/consultation/ConsultationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.562Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/analysis/AnalysisView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.562Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/analysis/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.563Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/analysis/analysis.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.570Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/trackInput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.570Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/trackInput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.570Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/trackInput/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.570Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/styles/w10-input.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.572Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.572Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.572Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/styles/w19-archive.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.573Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/knowledge/suggestionModel.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.577Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/nomotoPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.578Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/bowtiePreview/Diagram.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.581Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/accessWorkbench/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.582Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/packages/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.582Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/styles/w8-package.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.585Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/packageIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.585Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/packageIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.585Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/styles/w8-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.585Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.586Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.586Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/styles/w18-hfacs.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.586Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.587Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/colreg/ColregMatrix.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.587Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/colreg/ColregRuns.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.587Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/colreg/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.590Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/evidenceIntake/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.590Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/evidenceIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.590Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/evidenceIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.590Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/styles/w4-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.591Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/align/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.591Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/styles/w4.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.591Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/echarts.js?v=82610686",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.593Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/interviewIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.593Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/interviewIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.593Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/interviewIntake/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.593Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/styles/w5-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.598Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/styles/w20-agent.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.604Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/reportOutput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.604Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/reportOutput/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.604Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/styles/w16-output.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.605Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/recommendationReview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.605Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/recommendationReview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.605Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/styles/w74.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.606Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/consultation/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.607Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/consultation/RoundLifecycle.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.607Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/styles/w7.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.736Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/reportOutput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.736Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/reportOutput/strictJson.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.736Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/src/reportOutput/zip.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:51.750Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-auditreadback-94d5e38/contracts/schemas/report.schema.json?import",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:52.175Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 404
+ },
+ {
+  "t": "2026-12-10T18:43:52.175Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 404
+ },
+ {
+  "t": "2026-12-10T18:43:52.221Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:52.221Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:52.264Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:52.265Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:53.100Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/access-policy",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:53.100Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:53.100Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/evidence",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:53.100Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/custody:verify-chain",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:53.101Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/timeline",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:53.101Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/conflicts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:53.101Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:53.101Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:53.101Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/access-policy",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:53.101Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:53.101Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/evidence",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:53.102Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/custody:verify-chain",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:53.102Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/timeline",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:53.102Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/conflicts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:53.102Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:53.257Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/evidence/EV-001/custody",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:54.209Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T18:43:54.209Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-W102-UI-001",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T18:43:54.209Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T18:43:54.210Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:54.210Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:54.211Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:54.252Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/gisis",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:54.266Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports/RPT-fed4483300944b529989",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:54.298Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/reports/RPT-fed4483300944b529989/audit",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T18:43:54.337Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/archive-history/provenance/report/RPT-fed4483300944b529989",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T18:43:54.341Z",
+  "phase": "S1: home -> lobby -> case -> report page, reopen original report v1",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/archive-history/provenance/report/RPT-fed4483300944b529989",
+  "status": 200
+ }
+]

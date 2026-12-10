@@ -1,0 +1,13 @@
+total 1288
+drwxr-xr-x 2 box box   4096 Dec 11 02:43 .
+drwxr-xr-x 6 box box   4096 Dec 11 02:43 ..
+-rw-r--r-- 1 box box 345349 Dec 11 02:43 01-home-lobby.png
+-rw-r--r-- 1 box box 478818 Dec 11 02:43 02-report-v1-opened.png
+-rw-r--r-- 1 box box 301148 Dec 11 02:43 03-report-audit-list-expanded.png
+-rw-r--r-- 1 box box      2 Dec 11 02:43 exit.txt
+-rw-r--r-- 1 box box  40104 Dec 11 02:43 network.json
+-rw-r--r-- 1 box box 122521 Dec 11 02:43 receipt.json
+-rw-r--r-- 1 box box    159 Dec 11 02:43 services.log
+-rw-r--r-- 1 box box     26 Dec 11 02:43 start.txt
+-rw-r--r-- 1 box box      0 Dec 11 02:43 stderr.txt
+-rw-r--r-- 1 box box    963 Dec 11 02:43 stdout.txt
