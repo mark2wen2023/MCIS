@@ -1,0 +1,4 @@
+utc,latDeg,lonDeg,sogKn,sogStatus,cogDeg,cogStatus,hdgDeg,hdgStatus
+2026-01-01T08:29:00Z,31.2,121.5,0,reported,0,reported,90,reported
+2026-01-01T08:30:00Z,31.2005,121.5005,5.5,reported,45.2,reported,511,unavailable
+2026-01-01T08:31:00.250Z,31.201,121.501,6.1,reported,47.8,reported,48.5,reported

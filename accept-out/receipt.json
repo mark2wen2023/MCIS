@@ -1,0 +1,683 @@
+{
+ "chrome": "/opt/google/chrome/google-chrome",
+ "sandbox": "chromium_sandbox=True, no --no-sandbox",
+ "routing": "none (no page.route/context.route)",
+ "apiDoubles": false,
+ "steps": [
+  {
+   "step": "S1 home -> lobby -> create synthetic case via UI",
+   "start": "2026-12-10T11:23:19.566Z",
+   "detail": {
+    "receipt": "案件已创建\n\nSynthetic W10.2 first track UI recheck · SYN-W102-UI-001\n\n当前为空案件，尚未添加船舶、证据或航迹。\n\n进入新案件 →继续新建"
+   },
+   "checks": {
+    "S1: home redirects to lobby": true,
+    "S1: DB starts empty (lobby shows no case)": true,
+    "S1: UI create receipt shows case id and title": true
+   },
+   "result": "browser-passed",
+   "end": "2026-12-10T11:23:21.128Z"
+  },
+  {
+   "step": "S2 register synthetic vessel via ships UI",
+   "start": "2026-12-10T11:23:21.128Z",
+   "detail": {
+    "receipt": "新增船舶参数\n关闭\n船舶已保存\n\nSynthetic Vessel A (fictional) · SYN-V1。刷新或重开本案件后仍可查看。\n\n继续新增"
+   },
+   "checks": {
+    "S2: ships page shows no vessel before registration": true,
+    "S2: UI vessel receipt shows vessel id and name": true
+   },
+   "result": "browser-passed",
+   "end": "2026-12-10T11:23:21.690Z"
+  },
+  {
+   "step": "S3 track page -> upload 3-point UTC CSV -> server preview (no persist)",
+   "start": "2026-12-10T11:23:21.690Z",
+   "detail": {
+    "previewDigest": "7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f",
+    "rows": [
+     [
+      "2026-01-01T08:29:00Z",
+      "-60",
+      "31.2 / 121.5",
+      "0",
+      "0",
+      "90"
+     ],
+     [
+      "2026-01-01T08:30:00Z",
+      "0",
+      "31.2005 / 121.5005",
+      "5.5",
+      "45.2",
+      "不可用 / 未提供"
+     ],
+     [
+      "2026-01-01T08:31:00.250Z",
+      "60.25",
+      "31.201 / 121.501",
+      "6.1",
+      "47.8",
+      "48.5"
+     ]
+    ],
+    "lobbyItems": 1
+   },
+   "checks": {
+    "S3: track page shows vessel has no stored points before import": true,
+    "S3: preview shows 3 rows, 0 existing points, 0 issues": true,
+    "S3: preview file SHA-256 equals local CSV bytes": true,
+    "S3: preview echoes source and UTC basis declarations": true,
+    "S3: preview table lists 3 points": true,
+    "S3: preview rows: UTC as typed, SOG 0 kept as 0, row 2 HDG not available (not filled from COG 45.2)": true,
+    "S3: save disabled until explicit confirmation checkbox": true,
+    "S3: no commit request sent during preview": true,
+    "S3: during preview, evidence center (second tab, from home) shows no evidence": true,
+    "S3: during preview, track page (second tab) still shows no stored points": true,
+    "S3: first tab preview still present after read-only second-tab check": true
+   },
+   "result": "browser-passed",
+   "end": "2026-12-10T11:23:25.605Z"
+  },
+  {
+   "step": "S4 explicit confirm once",
+   "start": "2026-12-10T11:23:25.605Z",
+   "detail": {
+    "receipt": "已核对保存回执\n\n船舶 SYN-V1 · 3 点 · 2026-12-10T11:23:25Z\n\n原件：EV-001；说明：EV-002。点击上方“读取已保存航迹”可刷新点位，或重开页面继续查看。\n\n摘要：7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f\n原件 SHA-256：ff2bee0a8a89893968d1aa74595d7403c88d5bfd768ef8184e231afd6919acfc\n\n下载已保存 CSV 原件\n下载导入说明 JSON\n选择其他船舶 / 重新核查",
+    "commits": [
+     {
+      "t": "2026-12-10T11:23:25.688Z",
+      "phase": "S4 explicit confirm once",
+      "method": "POST",
+      "path": "/api/v1/cases/SYN-W102-UI-001/track-imports:commit",
+      "status": 200
+     }
+    ]
+   },
+   "checks": {
+    "S4: receipt shows target vessel and 3 points": true,
+    "S4: receipt source SHA-256 equals local CSV bytes": true,
+    "S4: receipt digest equals preview digest": true,
+    "S4: receipt is a first save (not replayed)": true,
+    "S4: exactly one commit request, HTTP 200": true
+   },
+   "result": "browser-passed",
+   "end": "2026-12-10T11:23:26.820Z"
+  },
+  {
+   "step": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+   "start": "2026-12-10T11:23:26.820Z",
+   "detail": {
+    "rows": [
+     [
+      "1",
+      "-60",
+      "2026-01-01T08:29:00Z",
+      "121.5 / 31.2",
+      "0 / 0",
+      "未提供来源类型\nCSV:EV-001:row:1"
+     ],
+     [
+      "2",
+      "0",
+      "2026-01-01T08:30:00Z",
+      "121.5005 / 31.2005",
+      "5.5 / 45.2",
+      "未提供来源类型\nCSV:EV-001:row:2"
+     ],
+     [
+      "3",
+      "60.25",
+      "2026-01-01T08:31:00.250Z",
+      "121.501 / 31.201",
+      "6.1 / 47.8",
+      "未提供来源类型\nCSV:EV-001:row:3"
+     ]
+    ],
+    "details": {
+     "1": "选中第 1 点\nUTC\n2026-01-01T08:29:00Z\n相对时间\n-60 s\n经纬度\n121.5° / 31.2°\nSOG / COG\n0 kn / 0°\n船首向 HDG\n90°\n转向率 ROT\n未提供\n来源类型记录\n未提供来源类型\n来源标签\nCSV:EV-001:row:1",
+     "2": "选中第 2 点\nUTC\n2026-01-01T08:30:00Z\n相对时间\n0 s\n经纬度\n121.5005° / 31.2005°\nSOG / COG\n5.5 kn / 45.2°\n船首向 HDG\n未提供\n转向率 ROT\n未提供\n来源类型记录\n未提供来源类型\n来源标签\nCSV:EV-001:row:2",
+     "3": "选中第 3 点\nUTC\n2026-01-01T08:31:00.250Z\n相对时间\n60.25 s\n经纬度\n121.501° / 31.201°\nSOG / COG\n6.1 kn / 47.8°\n船首向 HDG\n48.5°\n转向率 ROT\n未提供\n来源类型记录\n未提供来源类型\n来源标签\nCSV:EV-001:row:3"
+    },
+    "receipt": "已核对保存回执\n\n船舶 SYN-V1 · 3 点 · 2026-12-10T11:23:25Z · 已存在的相同提交，未重复保存\n\n原件：EV-001；说明：EV-002。点击上方“读取已保存航迹”可刷新点位，或重开页面继续查看。\n\n摘要：7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f\n原件 SHA-256：ff2bee0a8a89893968d1aa74595d7403c88d5bfd768ef8184e231afd6919acfc\n\n下载已保存 CSV 原件\n下载导入说明 JSON\n选择其他船舶 / 重新核查",
+    "download": {
+     "name": "mcis-track-7c887b22f8e1.csv",
+     "bytes": 300,
+     "sha256": "ff2bee0a8a89893968d1aa74595d7403c88d5bfd768ef8184e231afd6919acfc"
+    }
+   },
+   "checks": {
+    "S5: lobby (from home) lists the case once": true,
+    "S5: reopened track page lists 3 stored points": true,
+    "S5: stored points: same UTC, SOG/COG, and per-row source CSV:<source evidence>:row:n": true,
+    "S5: point 1 SOG stays 0 kn": true,
+    "S5: point 1 detail SOG 0 kn, HDG 90": true,
+    "S5: point 2 HDG stays unknown (未提供), not filled from COG 45.2": true,
+    "S5: point 3 HDG 48.5": true,
+    "S5: after browser reload the same 3 stored points are read back": true,
+    "S5: reopened read-only receipt has same digest, source SHA and evidence id": true,
+    "S5: downloaded saved CSV is byte-identical to the uploaded CSV": true
+   },
+   "result": "browser-passed",
+   "end": "2026-12-10T11:23:30.510Z"
+  },
+  {
+   "step": "S6 evidence center shows original CSV registration digest",
+   "start": "2026-12-10T11:23:30.510Z",
+   "detail": {
+    "row": "EV-001\tsynthetic-w102-3pt.csv\tSynthetic three-point track prepared for UI acceptance (fictional, not AIS) / 首席调查官\t12-10 11:23\tff2bee…acfc\t0 次\t保密\t未校验",
+    "shaFullInPage": true
+   },
+   "checks": {
+    "S6: evidence center lists the source CSV registration once": true,
+    "S6: evidence row shows abbreviated SHA-256 matching local CSV bytes": true,
+    "S6: full source SHA-256 equal to local CSV bytes appears in evidence center UI": true
+   },
+   "result": "browser-passed",
+   "end": "2026-12-10T11:23:32.173Z"
+  }
+ ],
+ "checks": {
+  "S1: home redirects to lobby": true,
+  "S1: DB starts empty (lobby shows no case)": true,
+  "S1: UI create receipt shows case id and title": true,
+  "S2: ships page shows no vessel before registration": true,
+  "S2: UI vessel receipt shows vessel id and name": true,
+  "S3: track page shows vessel has no stored points before import": true,
+  "S3: preview shows 3 rows, 0 existing points, 0 issues": true,
+  "S3: preview file SHA-256 equals local CSV bytes": true,
+  "S3: preview echoes source and UTC basis declarations": true,
+  "S3: preview table lists 3 points": true,
+  "S3: preview rows: UTC as typed, SOG 0 kept as 0, row 2 HDG not available (not filled from COG 45.2)": true,
+  "S3: save disabled until explicit confirmation checkbox": true,
+  "S3: no commit request sent during preview": true,
+  "S3: during preview, evidence center (second tab, from home) shows no evidence": true,
+  "S3: during preview, track page (second tab) still shows no stored points": true,
+  "S3: first tab preview still present after read-only second-tab check": true,
+  "S4: receipt shows target vessel and 3 points": true,
+  "S4: receipt source SHA-256 equals local CSV bytes": true,
+  "S4: receipt digest equals preview digest": true,
+  "S4: receipt is a first save (not replayed)": true,
+  "S4: exactly one commit request, HTTP 200": true,
+  "S5: lobby (from home) lists the case once": true,
+  "S5: reopened track page lists 3 stored points": true,
+  "S5: stored points: same UTC, SOG/COG, and per-row source CSV:<source evidence>:row:n": true,
+  "S5: point 1 SOG stays 0 kn": true,
+  "S5: point 1 detail SOG 0 kn, HDG 90": true,
+  "S5: point 2 HDG stays unknown (未提供), not filled from COG 45.2": true,
+  "S5: point 3 HDG 48.5": true,
+  "S5: after browser reload the same 3 stored points are read back": true,
+  "S5: reopened read-only receipt has same digest, source SHA and evidence id": true,
+  "S5: downloaded saved CSV is byte-identical to the uploaded CSV": true,
+  "S6: evidence center lists the source CSV registration once": true,
+  "S6: evidence row shows abbreviated SHA-256 matching local CSV bytes": true,
+  "S6: full source SHA-256 equal to local CSV bytes appears in evidence center UI": true
+ },
+ "failed": [],
+ "observed": {
+  "service": {
+   "apiPort": 42327,
+   "webPort": 59457,
+   "dataDir": "/tmp/w102-ui-ui05_g37/svc"
+  }
+ },
+ "pageerrors": [],
+ "externalRequests": [],
+ "stoppedAt": null,
+ "tempRoot": "/tmp/w102-ui-ui05_g37",
+ "preflight": {
+  "servicePython": {
+   "path": "/workspace/mcis-w102-94d5e38/service/.venv/bin/python",
+   "exists": true
+  },
+  "viteEntry": {
+   "path": "/workspace/mcis-w102-94d5e38/web/node_modules/vite/bin/vite.js",
+   "exists": true
+  },
+  "chrome": {
+   "path": "/opt/google/chrome/google-chrome",
+   "exists": true
+  }
+ },
+ "browserVersion": "157.0.8103.78",
+ "dbReadOnly": {
+  "tables": {
+   "access_policies": 0,
+   "cases": 1,
+   "vessels": 1,
+   "track_points": 3,
+   "audit_events": 5,
+   "colreg_analyses": 0,
+   "evidence_items": 2,
+   "custody_events": 2,
+   "investigation_reports": 0,
+   "report_operation_snapshots": 0,
+   "interviews": 0,
+   "interview_request_receipts": 0,
+   "archived_manual_interview_receipts": 0,
+   "archive_import_history": 0,
+   "archive_historical_artifacts": 0,
+   "track_local_receipts": 1,
+   "knowledge_archives": 0,
+   "knowledge_audit_snapshot_epoch": 0,
+   "knowledge_audit_snapshots": 0,
+   "knowledge_cards": 0,
+   "knowledge_audit": 0,
+   "timeline_events": 0,
+   "timeline_conflicts": 0,
+   "agent_drafts": 0,
+   "hfacs_worksheets": 0,
+   "hfacs_worksheet_audit": 0,
+   "hfacs_worksheet_requests": 0,
+   "hfacs_archived_requests": 0,
+   "recommendations": 0,
+   "consultation_rounds": 0,
+   "environment_observations": 0,
+   "package_intake_receipts": 0,
+   "sim_commands": 0
+  },
+  "dump": {
+   "track_points": {
+    "cols": [
+     "id",
+     "case_id",
+     "vessel_id",
+     "time_sec",
+     "doc"
+    ],
+    "rows": [
+     [
+      1,
+      "SYN-W102-UI-001",
+      "SYN-V1",
+      -60.0,
+      "{\"vesselId\": \"SYN-V1\", \"timeSec\": -60.0, \"utc\": \"2026-01-01T08:29:00Z\", \"latDeg\": 31.2, \"lonDeg\": 121.5, \"sogKn\": 0.0, \"cogDeg\": 0.0, \"hdgDeg\": 90.0, \"source\": \"CSV:EV-001:row:1\"}"
+     ],
+     [
+      2,
+      "SYN-W102-UI-001",
+      "SYN-V1",
+      0.0,
+      "{\"vesselId\": \"SYN-V1\", \"timeSec\": 0.0, \"utc\": \"2026-01-01T08:30:00Z\", \"latDeg\": 31.2005, \"lonDeg\": 121.5005, \"sogKn\": 5.5, \"cogDeg\": 45.2, \"hdgDeg\": null, \"source\": \"CSV:EV-001:row:2\"}"
+     ],
+     [
+      3,
+      "SYN-W102-UI-001",
+      "SYN-V1",
+      60.25,
+      "{\"vesselId\": \"SYN-V1\", \"timeSec\": 60.25, \"utc\": \"2026-01-01T08:31:00.250Z\", \"latDeg\": 31.201, \"lonDeg\": 121.501, \"sogKn\": 6.1, \"cogDeg\": 47.8, \"hdgDeg\": 48.5, \"source\": \"CSV:EV-001:row:3\"}"
+     ]
+    ]
+   },
+   "audit_events": {
+    "cols": [
+     "id",
+     "case_id",
+     "seq",
+     "utc",
+     "operator",
+     "role",
+     "action",
+     "category",
+     "command",
+     "before",
+     "after",
+     "entity_type",
+     "entity_id",
+     "prev_hash",
+     "line"
+    ],
+    "rows": [
+     [
+      1,
+      "SYN-W102-UI-001",
+      1,
+      "2026-12-10T11:23:20Z",
+      "首席调查官",
+      "LeadInvestigator",
+      "case.create",
+      "Case",
+      "创建案件 SYN-W102-UI-001",
+      "",
+      "Synthetic W10.2 first track UI recheck",
+      "case",
+      "SYN-W102-UI-001",
+      "0000000000000000000000000000000000000000000000000000000000000000",
+      "{\"utc\":\"2026-12-10T11:23:20Z\",\"operator\":\"首席调查官\",\"action\":\"case.create\",\"category\":\"Case\",\"command\":\"创建案件 SYN-W102-UI-001\",\"before\":\"\",\"after\":\"Synthetic W10.2 first track UI recheck\",\"seq\":1,\"role\":\"LeadInvestigator\",\"entity_type\":\"case\",\"entity_id\":\"SYN-W102-UI-001\",\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\"}"
+     ],
+     [
+      2,
+      "SYN-W102-UI-001",
+      2,
+      "2026-12-10T11:23:21Z",
+      "首席调查官",
+      "LeadInvestigator",
+      "vessel.create",
+      "Case",
+      "新增船舶静态参数",
+      "",
+      "{'caseId': 'SYN-W102-UI-001', 'vesselId': 'SYN-V1', 'name': 'Synthetic Vessel A (fictional)'}",
+      "vessel",
+      "SYN-V1",
+      "1bb4afa7e3b00fb3554aaf6d5bec67ae5506dd51b1135e47e5ccbda8d7c06fba",
+      "{\"utc\":\"2026-12-10T11:23:21Z\",\"operator\":\"首席调查官\",\"action\":\"vessel.create\",\"category\":\"Case\",\"command\":\"新增船舶静态参数\",\"before\":\"\",\"after\":\"{'caseId': 'SYN-W102-UI-001', 'vesselId': 'SYN-V1', 'name': 'Synthetic Vessel A (fictional)'}\",\"seq\":2,\"role\":\"LeadInvestigator\",\"entity_type\":\"vessel\",\"entity_id\":\"SYN-V1\",\"prev\":\"1bb4afa7e3b00fb3554aaf6d5bec67ae5506dd51b1135e47e5ccbda8d7c06fba\"}"
+     ],
+     [
+      3,
+      "SYN-W102-UI-001",
+      3,
+      "2026-12-10T11:23:25Z",
+      "首席调查官",
+      "LeadInvestigator",
+      "custody.register",
+      "Custody",
+      "登记证据 EV-001",
+      "",
+      "ff2bee0a8a89893968d1aa74595d7403c88d5bfd768ef8184e231afd6919acfc",
+      "evidence",
+      "EV-001",
+      "e3e09c33f88e095bffe43533a0f09aed168ba72bd3df722dafc55e0be6fb9488",
+      "{\"utc\":\"2026-12-10T11:23:25Z\",\"operator\":\"首席调查官\",\"action\":\"custody.register\",\"category\":\"Custody\",\"command\":\"登记证据 EV-001\",\"before\":\"\",\"after\":\"ff2bee0a8a89893968d1aa74595d7403c88d5bfd768ef8184e231afd6919acfc\",\"seq\":3,\"role\":\"LeadInvestigator\",\"entity_type\":\"evidence\",\"entity_id\":\"EV-001\",\"prev\":\"e3e09c33f88e095bffe43533a0f09aed168ba72bd3df722dafc55e0be6fb9488\"}"
+     ],
+     [
+      4,
+      "SYN-W102-UI-001",
+      4,
+      "2026-12-10T11:23:25Z",
+      "首席调查官",
+      "LeadInvestigator",
+      "custody.register",
+      "Custody",
+      "登记证据 EV-002",
+      "",
+      "611174c943af5f0b58fea7fdf3009bc024921f9ea1b8a9cc19f74e36433a15a7",
+      "evidence",
+      "EV-002",
+      "b44b6ee4941582b2247348490d47b5f81fe366c542c24ebac76ddd8161624cf9",
+      "{\"utc\":\"2026-12-10T11:23:25Z\",\"operator\":\"首席调查官\",\"action\":\"custody.register\",\"category\":\"Custody\",\"command\":\"登记证据 EV-002\",\"before\":\"\",\"after\":\"611174c943af5f0b58fea7fdf3009bc024921f9ea1b8a9cc19f74e36433a15a7\",\"seq\":4,\"role\":\"LeadInvestigator\",\"entity_type\":\"evidence\",\"entity_id\":\"EV-002\",\"prev\":\"b44b6ee4941582b2247348490d47b5f81fe366c542c24ebac76ddd8161624cf9\"}"
+     ],
+     [
+      5,
+      "SYN-W102-UI-001",
+      5,
+      "2026-12-10T11:23:25Z",
+      "首席调查官",
+      "LeadInvestigator",
+      "track.import",
+      "Case",
+      "人工确认单船首次航迹输入",
+      "",
+      "{'caseId': 'SYN-W102-UI-001', 'vesselId': 'SYN-V1', 'previewDigest': '7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f', 'sourceSha256': 'ff2bee0a8a89893968d1aa74595d7403c88d5bfd768ef8184e231afd6919acfc', 'pointCount': 3, 'sourceEvidenceId': 'EV-001', 'reportEvidenceId': 'EV-002', 'committedUtc': '2026-12-10T11:23:25Z'}",
+      "track-import",
+      "7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f",
+      "74ad9ac99268f7c9559d9c62f0be7e0fa5a8e05401ba99b3c513cc83198a6d1c",
+      "{\"utc\":\"2026-12-10T11:23:25Z\",\"operator\":\"首席调查官\",\"action\":\"track.import\",\"category\":\"Case\",\"command\":\"人工确认单船首次航迹输入\",\"before\":\"\",\"after\":\"{'caseId': 'SYN-W102-UI-001', 'vesselId': 'SYN-V1', 'previewDigest': '7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f', 'sourceSha256': 'ff2bee0a8a89893968d1aa74595d7403c88d5bfd768ef8184e231afd6919acfc', 'pointCount': 3, 'sourceEvidenceId': 'EV-001', 'reportEvidenceId': 'EV-002', 'committedUtc': '2026-12-10T11:23:25Z'}\",\"seq\":5,\"role\":\"LeadInvestigator\",\"entity_type\":\"track-import\",\"entity_id\":\"7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f\",\"prev\":\"74ad9ac99268f7c9559d9c62f0be7e0fa5a8e05401ba99b3c513cc83198a6d1c\"}"
+     ]
+    ]
+   },
+   "evidence_items": {
+    "cols": [
+     "id",
+     "case_id",
+     "key",
+     "doc",
+     "created_utc",
+     "updated_utc"
+    ],
+    "rows": [
+     [
+      1,
+      "SYN-W102-UI-001",
+      "EV-001",
+      "{\"caseId\": \"SYN-W102-UI-001\", \"source\": \"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\", \"extractedBy\": \"\\u9996\\u5e2d\\u8c03\\u67e5\\u5b98\", \"extractedUtc\": \"2026-12-10T11:23:25Z\", \"confidentiality\": \"Restricted\", \"category\": \"Other\", \"note\": \"\\u63a5\\u6536\\u767b\\u8bb0\\u65f6\\u95f4\\uff0c\\u4e0d\\u662f\\u6e90\\u91c7\\u96c6\\u65f6\\u95f4\\uff1b\\u6765\\u6e90\\u53ca\\u65f6\\u95f4\\u4f9d\\u636e\\u4e3a\\u63d0\\u4f9b\\u8005\\u58f0\\u660e\\u3002\", \"evidenceId\": \"EV-001\", \"title\": \"synthetic-w102-3pt.csv\", \"sha256\": \"ff2bee0a8a89893968d1aa74595d7403c88d5bfd768ef8184e231afd6919acfc\", \"relativePath\": \"raw/track-imports/7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f/source.csv\"}",
+      "2026-12-10T11:23:25Z",
+      "2026-12-10T11:23:25Z"
+     ],
+     [
+      2,
+      "SYN-W102-UI-001",
+      "EV-002",
+      "{\"caseId\": \"SYN-W102-UI-001\", \"source\": \"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\", \"extractedBy\": \"\\u9996\\u5e2d\\u8c03\\u67e5\\u5b98\", \"extractedUtc\": \"2026-12-10T11:23:25Z\", \"confidentiality\": \"Restricted\", \"category\": \"Other\", \"note\": \"\\u63a5\\u6536\\u767b\\u8bb0\\u65f6\\u95f4\\uff0c\\u4e0d\\u662f\\u6e90\\u91c7\\u96c6\\u65f6\\u95f4\\uff1b\\u6765\\u6e90\\u53ca\\u65f6\\u95f4\\u4f9d\\u636e\\u4e3a\\u63d0\\u4f9b\\u8005\\u58f0\\u660e\\u3002\", \"evidenceId\": \"EV-002\", \"title\": \"\\u822a\\u8ff9\\u8f93\\u5165\\u8bb0\\u5f55 synthetic-w102-3pt.csv\", \"sha256\": \"611174c943af5f0b58fea7fdf3009bc024921f9ea1b8a9cc19f74e36433a15a7\", \"relativePath\": \"raw/track-imports/7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f/report.json\"}",
+      "2026-12-10T11:23:25Z",
+      "2026-12-10T11:23:25Z"
+     ]
+    ]
+   },
+   "custody_events": {
+    "cols": [
+     "id",
+     "case_id",
+     "seq",
+     "evidence_id",
+     "kind",
+     "utc",
+     "operator",
+     "sha256",
+     "previous_sha256",
+     "detail",
+     "verify_matched",
+     "prev_line_hash",
+     "line"
+    ],
+    "rows": [
+     [
+      1,
+      "SYN-W102-UI-001",
+      1,
+      "EV-001",
+      "Register",
+      "2026-12-10T11:23:25Z",
+      "首席调查官",
+      "ff2bee0a8a89893968d1aa74595d7403c88d5bfd768ef8184e231afd6919acfc",
+      "",
+      "W10.2 CSV输入原件/派生记录登记",
+      null,
+      "0000000000000000000000000000000000000000000000000000000000000000",
+      "{\"utc\":\"2026-12-10T11:23:25Z\",\"operator\":\"首席调查官\",\"action\":\"custody.register\",\"category\":\"Custody\",\"command\":\"登记证据 EV-001\",\"before\":\"\",\"after\":\"ff2bee0a8a89893968d1aa74595d7403c88d5bfd768ef8184e231afd6919acfc\",\"seq\":1,\"evidence_id\":\"EV-001\",\"sha256\":\"ff2bee0a8a89893968d1aa74595d7403c88d5bfd768ef8184e231afd6919acfc\",\"detail\":\"W10.2 CSV输入原件/派生记录登记\",\"title\":\"synthetic-w102-3pt.csv\",\"source\":\"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\",\"extracted_by\":\"首席调查官\",\"extracted_utc\":\"2026-12-10T11:23:25Z\",\"path\":\"raw/track-imports/7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f/source.csv\",\"case_id\":\"SYN-W102-UI-001\",\"confidentiality\":\"Restricted\",\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\"}"
+     ],
+     [
+      2,
+      "SYN-W102-UI-001",
+      2,
+      "EV-002",
+      "Register",
+      "2026-12-10T11:23:25Z",
+      "首席调查官",
+      "611174c943af5f0b58fea7fdf3009bc024921f9ea1b8a9cc19f74e36433a15a7",
+      "",
+      "W10.2 CSV输入原件/派生记录登记",
+      null,
+      "cc9189e5b8312779d17f3e0a3b6199ae36cefb5b340455562e06cfe2e0c3e68d",
+      "{\"utc\":\"2026-12-10T11:23:25Z\",\"operator\":\"首席调查官\",\"action\":\"custody.register\",\"category\":\"Custody\",\"command\":\"登记证据 EV-002\",\"before\":\"\",\"after\":\"611174c943af5f0b58fea7fdf3009bc024921f9ea1b8a9cc19f74e36433a15a7\",\"seq\":2,\"evidence_id\":\"EV-002\",\"sha256\":\"611174c943af5f0b58fea7fdf3009bc024921f9ea1b8a9cc19f74e36433a15a7\",\"detail\":\"W10.2 CSV输入原件/派生记录登记\",\"title\":\"航迹输入记录 synthetic-w102-3pt.csv\",\"source\":\"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\",\"extracted_by\":\"首席调查官\",\"extracted_utc\":\"2026-12-10T11:23:25Z\",\"path\":\"raw/track-imports/7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f/report.json\",\"case_id\":\"SYN-W102-UI-001\",\"confidentiality\":\"Restricted\",\"prev\":\"cc9189e5b8312779d17f3e0a3b6199ae36cefb5b340455562e06cfe2e0c3e68d\"}"
+     ]
+    ]
+   },
+   "interview_request_receipts": {
+    "cols": [
+     "case_id",
+     "request_id",
+     "operation",
+     "record_id",
+     "request_digest",
+     "operator",
+     "role",
+     "receipt"
+    ],
+    "rows": []
+   },
+   "archived_manual_interview_receipts": {
+    "cols": [
+     "case_id",
+     "request_id",
+     "record_id",
+     "doc"
+    ],
+    "rows": []
+   },
+   "track_local_receipts": {
+    "cols": [
+     "case_id",
+     "preview_digest",
+     "source_evidence_id",
+     "report_evidence_id",
+     "report_sha256"
+    ],
+    "rows": [
+     [
+      "SYN-W102-UI-001",
+      "7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f",
+      "EV-001",
+      "EV-002",
+      "611174c943af5f0b58fea7fdf3009bc024921f9ea1b8a9cc19f74e36433a15a7"
+     ]
+    ]
+   },
+   "knowledge_audit_snapshot_epoch": {
+    "cols": [
+     "key",
+     "first_seq",
+     "prior_head_sha256"
+    ],
+    "rows": []
+   },
+   "knowledge_audit_snapshots": {
+    "cols": [
+     "seq",
+     "audit_line_sha256",
+     "card_id",
+     "before_doc",
+     "after_doc"
+    ],
+    "rows": []
+   },
+   "knowledge_audit": {
+    "cols": [
+     "seq",
+     "line"
+    ],
+    "rows": []
+   },
+   "hfacs_worksheet_audit": {
+    "cols": [
+     "id",
+     "case_id",
+     "revision",
+     "doc"
+    ],
+    "rows": []
+   },
+   "package_intake_receipts": {
+    "cols": [
+     "id",
+     "case_id",
+     "key",
+     "doc",
+     "created_utc",
+     "updated_utc"
+    ],
+    "rows": []
+   }
+  }
+ },
+ "postRunReadOnlyChecks": {
+  "DB-RO: exactly 2 evidence items (source CSV + import record), both created at commit": true,
+  "DB-RO: source evidence sha256 equals uploaded CSV bytes": true,
+  "DB-RO: exactly one track.import audit; no audit event between case/vessel creation and commit second": true,
+  "DB-RO: 3 stored points; point1 sogKn 0.0; point2 hdgDeg null with cogDeg 45.2; source CSV:EV:row:n": true
+ },
+ "summary": {
+  "csvSha": "ff2bee0a8a89893968d1aa74595d7403c88d5bfd768ef8184e231afd6919acfc",
+  "csvBytes": 300,
+  "epochLine": [
+   "SYN-W102-UI-001 · 时间纪元（UTC）：2026-01-01T08:30:00Z"
+  ],
+  "previewDigest": "7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f",
+  "previewRows": [
+   [
+    "2026-01-01T08:29:00Z",
+    "-60",
+    "31.2 / 121.5",
+    "0",
+    "0",
+    "90"
+   ],
+   [
+    "2026-01-01T08:30:00Z",
+    "0",
+    "31.2005 / 121.5005",
+    "5.5",
+    "45.2",
+    "不可用 / 未提供"
+   ],
+   [
+    "2026-01-01T08:31:00.250Z",
+    "60.25",
+    "31.201 / 121.501",
+    "6.1",
+    "47.8",
+    "48.5"
+   ]
+  ],
+  "previewEndUtc": "2026-12-10T11:23:25.605Z",
+  "commitClickUtc": "2026-12-10T11:23:25.632Z",
+  "receiptText": "已核对保存回执\n\n船舶 SYN-V1 · 3 点 · 2026-12-10T11:23:25Z\n\n原件：EV-001；说明：EV-002。点击上方“读取已保存航迹”可刷新点位，或重开页面继续查看。\n\n摘要：7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f\n原件 SHA-256：ff2bee0a8a89893968d1aa74595d7403c88d5bfd768ef8184e231afd6919acfc\n\n下载已保存 CSV 原件\n下载导入说明 JSON\n选择其他船舶 / 重新核查",
+  "sourceEvidenceId": "EV-001",
+  "reportEvidenceId": "EV-002",
+  "commitRequests": [
+   {
+    "t": "2026-12-10T11:23:25.688Z",
+    "phase": "S4 explicit confirm once",
+    "method": "POST",
+    "path": "/api/v1/cases/SYN-W102-UI-001/track-imports:commit",
+    "status": 200
+   }
+  ],
+  "storedRows": [
+   [
+    "1",
+    "-60",
+    "2026-01-01T08:29:00Z",
+    "121.5 / 31.2",
+    "0 / 0",
+    "未提供来源类型\nCSV:EV-001:row:1"
+   ],
+   [
+    "2",
+    "0",
+    "2026-01-01T08:30:00Z",
+    "121.5005 / 31.2005",
+    "5.5 / 45.2",
+    "未提供来源类型\nCSV:EV-001:row:2"
+   ],
+   [
+    "3",
+    "60.25",
+    "2026-01-01T08:31:00.250Z",
+    "121.501 / 31.201",
+    "6.1 / 47.8",
+    "未提供来源类型\nCSV:EV-001:row:3"
+   ]
+  ],
+  "pointDetails": {
+   "1": "选中第 1 点\nUTC\n2026-01-01T08:29:00Z\n相对时间\n-60 s\n经纬度\n121.5° / 31.2°\nSOG / COG\n0 kn / 0°\n船首向 HDG\n90°\n转向率 ROT\n未提供\n来源类型记录\n未提供来源类型\n来源标签\nCSV:EV-001:row:1",
+   "2": "选中第 2 点\nUTC\n2026-01-01T08:30:00Z\n相对时间\n0 s\n经纬度\n121.5005° / 31.2005°\nSOG / COG\n5.5 kn / 45.2°\n船首向 HDG\n未提供\n转向率 ROT\n未提供\n来源类型记录\n未提供来源类型\n来源标签\nCSV:EV-001:row:2",
+   "3": "选中第 3 点\nUTC\n2026-01-01T08:31:00.250Z\n相对时间\n60.25 s\n经纬度\n121.501° / 31.201°\nSOG / COG\n6.1 kn / 47.8°\n船首向 HDG\n48.5°\n转向率 ROT\n未提供\n来源类型记录\n未提供来源类型\n来源标签\nCSV:EV-001:row:3"
+  },
+  "reopenReceipt": "已核对保存回执\n\n船舶 SYN-V1 · 3 点 · 2026-12-10T11:23:25Z · 已存在的相同提交，未重复保存\n\n原件：EV-001；说明：EV-002。点击上方“读取已保存航迹”可刷新点位，或重开页面继续查看。\n\n摘要：7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f\n原件 SHA-256：ff2bee0a8a89893968d1aa74595d7403c88d5bfd768ef8184e231afd6919acfc\n\n下载已保存 CSV 原件\n下载导入说明 JSON\n选择其他船舶 / 重新核查",
+  "downloadSha": "ff2bee0a8a89893968d1aa74595d7403c88d5bfd768ef8184e231afd6919acfc",
+  "evidenceRow": "EV-001\tsynthetic-w102-3pt.csv\tSynthetic three-point track prepared for UI acceptance (fictional, not AIS) / 首席调查官\t12-10 11:23\tff2bee…acfc\t0 次\t保密\t未校验"
+ },
+ "exitCode": 0,
+ "screenshots": {
+  "01-case-created.png": "5ef7ee3cd93d53547f196b98ad08a6ab27d8a5872612f21fa980f062515a8a8f",
+  "02-vessel-registered.png": "1a23fccc0a9c4a2e20e17b6111a68e693a7c3d575e1a6e8af98c20c16d07240f",
+  "03-preview.png": "0bfcc2f88531ad3627702ed3a80bcb3706560fe7463e1704f1d9008b43439405",
+  "04-preview-second-tab-evidence.png": "bcbe8394e571dd6f93c0acf596c7fe9bd464cf66356de81cc7042c5a7cbb103d",
+  "05-preview-second-tab-track.png": "589764e48354a9d60286231a49f12062679623d316f6d8d086ef7b73876d5a4a",
+  "06-commit-receipt.png": "3b60742e630369e2182a9e41098e890b6f08d3f1f8fd67446e2a802ece6a0d2c",
+  "07-reopened-track.png": "8bd3592c66470f411dcd07af187d9ef117c8d188f7c085792646ccadc822f678",
+  "08-reopened-receipt.png": "bb5d742ca4bfe6b856505e2787819ec1abc45adb7c0ec6b627ce011f08d10416",
+  "09-evidence-center.png": "0ebdfd296fef242e990e99e5ea453c2fffef7d118394043c6e13ac9bbc9e3163"
+ }
+}

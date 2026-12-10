@@ -1,0 +1,7 @@
+product 94d5e38c926fda232bb987b60fa9145e4bcf01a7
+harness 2990d2900b8170792a0dd1c0b62a6a4df225109d
+contract blob 3574a42bb0f03f45040b7b652e29e42fd5f137ab (identical at 55db0e9: yes)
+requirements.txt blob 49cbc5995cded79958d3fc0f6e7662a86f7b44cf
+package-lock.json blob e16bedd3b503951db61631df4c31722349f7ffd1
+dot/w102 tip 55db0e9182e2fba3296418031876ae17b955e464 is ancestor of 94d5e38: yes
+non-harness tree identical to 94d5e38: yes

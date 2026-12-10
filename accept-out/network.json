@@ -1,0 +1,5383 @@
+[
+ {
+  "t": "2026-12-10T11:23:19.575Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.587Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/@vite/client",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.587Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/main.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.588Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/@react-refresh",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.599Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.599Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom_client.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.599Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-router-dom.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.600Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/styles.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.600Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/styles/w16.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.600Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/pages/CaseInfoPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.600Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/pages/AgentOverviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.600Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/pages/KnowledgePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.600Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/pages/TrackPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.600Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/pages/ShipsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.600Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/pages/EnvironmentPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.601Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/pages/WhatIfPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.601Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/pages/SystemicPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.601Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/pages/HumanFactorsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.601Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/pages/AccessPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.601Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/pages/LobbyPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.601Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/Layout.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.601Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/components/Toast.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.601Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/pages/EvidencePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.602Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/pages/Placeholder.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.602Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/pages/ColregPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.602Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/pages/InterviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.602Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/pages/RecommendationsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.602Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/pages/ReportPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.602Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/routes.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.602Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/pages/AnalysisPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.602Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.606Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-KmrX6ZMc.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.627Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.628Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/agents/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.628Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/agents/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.628Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/agentOverview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.628Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/agentOverview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.628Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/styles/w203.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.628Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/caseMetadata/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.628Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/caseMetadata/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.629Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/caseMetadata/events.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.629Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/styles/w8-case-info.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.643Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/knowledge/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.643Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/knowledge/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.643Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/styles/w19.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.643Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.644Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/knowledge/SuggestionPreview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.644Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/cases/identity.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.644Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/tracks/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.644Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/tracks/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.644Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/tracks/TrackView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.644Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/trackInput/TrackInputPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.644Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/styles/w10.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.645Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/tracks/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.645Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/vessels/CreateVesselPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.645Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/vessels/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.645Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/styles/w9.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.651Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/environment/CreateObservationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.651Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/environment/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.651Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/styles/w9-environment.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.654Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/packages/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.654Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/nomotoPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.654Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/nomotoPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.654Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/nomotoPreview/NomotoForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.654Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/styles/w14-nomoto.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.668Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/rolldown-runtime-SbdDWaPq.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.668Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom-DmpRhOy3.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.673Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/bowtiePreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.673Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/bowtiePreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.673Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/bowtiePreview/BowtieForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.673Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/styles/w15-bowtie.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.673Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.674Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.674Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.674Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/RestForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.674Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/styles/w18-rest.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.674Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/accessWorkbench/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.674Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/accessWorkbench/AccessContent.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.675Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/styles/w17-access.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.675Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/cases/CreateCasePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.675Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/cases/create.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.675Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/cases/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.675Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/styles/w8.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.676Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/packages/PackagePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.676Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/packageIntake/PackageIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.676Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/packages/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.676Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/config.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.676Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/caseContext.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.681Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-w11-lobby-edit-cand/web/node_modules/vite/dist/client/env.mjs",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.681Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/evidenceIntake/EvidenceIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.681Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/evidenceIntake/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.682Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/align/AlignPreviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.682Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/components/EChart.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.682Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/components/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.682Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/format.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.682Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/cases/evidenceTime.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.682Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/hooks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.683Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/colreg/ColregView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.683Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/colreg/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.683Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/styles/w6.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.683Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/interview/contentAccess.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.683Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/interview/InterviewView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.683Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/interview/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.683Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/interview/interview.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.683Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/interviewIntake/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.684Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/archiveProvenance/Provenance.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.684Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/agents/AgentReviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.684Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/reports/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.684Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/reports/ReportView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.684Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/reportOutput/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.685Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/reports/types.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.686Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/recommendationReview/RecommendationReview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.686Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/consultation/ConsultationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.686Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/analysis/AnalysisView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.686Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/analysis/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.687Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/analysis/analysis.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.689Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.689Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.690Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/styles/w19-archive.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.690Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/knowledge/suggestionModel.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.692Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/trackInput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.692Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/trackInput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.693Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/trackInput/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.693Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/styles/w10-input.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.696Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/nomotoPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.701Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/bowtiePreview/Diagram.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.702Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.703Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.703Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.703Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/styles/w18-hfacs.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.703Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/accessWorkbench/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.705Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/packages/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.705Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/styles/w8-package.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.706Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/packageIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.706Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/packageIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.706Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/styles/w8-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.708Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/evidenceIntake/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.708Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/evidenceIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.708Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/evidenceIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.708Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/styles/w4-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.709Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/align/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.709Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/styles/w4.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.709Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/echarts.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.711Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/colreg/ColregMatrix.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.711Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/colreg/ColregRuns.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.711Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/colreg/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.711Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/interviewIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.712Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/interviewIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.712Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/interviewIntake/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.712Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/styles/w5-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.712Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/styles/w20-agent.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.713Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/recommendationReview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.713Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/recommendationReview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.713Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/styles/w74.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.713Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/reportOutput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.713Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/reportOutput/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.713Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/styles/w16-output.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.720Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/consultation/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.721Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/consultation/RoundLifecycle.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.721Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/styles/w7.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.837Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/reportOutput/strictJson.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.837Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/reportOutput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.838Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/src/reportOutput/zip.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:19.840Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-w102-94d5e38/contracts/schemas/report.schema.json?import",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:20.103Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 404
+ },
+ {
+  "t": "2026-12-10T11:23:20.104Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 404
+ },
+ {
+  "t": "2026-12-10T11:23:20.232Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:20.233Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:20.275Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:20.275Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:20.948Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "POST",
+  "path": "/api/v1/cases",
+  "status": 201
+ },
+ {
+  "t": "2026-12-10T11:23:20.967Z",
+  "phase": "S1 home -> lobby -> create synthetic case via UI",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:21.251Z",
+  "phase": "S2 register synthetic vessel via ships UI",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/access-policy",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:21.252Z",
+  "phase": "S2 register synthetic vessel via ships UI",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:21.252Z",
+  "phase": "S2 register synthetic vessel via ships UI",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/evidence",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:21.252Z",
+  "phase": "S2 register synthetic vessel via ships UI",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/custody:verify-chain",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:21.252Z",
+  "phase": "S2 register synthetic vessel via ships UI",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/timeline",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:21.252Z",
+  "phase": "S2 register synthetic vessel via ships UI",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/conflicts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:21.252Z",
+  "phase": "S2 register synthetic vessel via ships UI",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:21.253Z",
+  "phase": "S2 register synthetic vessel via ships UI",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:21.253Z",
+  "phase": "S2 register synthetic vessel via ships UI",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/access-policy",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:21.253Z",
+  "phase": "S2 register synthetic vessel via ships UI",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:21.253Z",
+  "phase": "S2 register synthetic vessel via ships UI",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/evidence",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:21.253Z",
+  "phase": "S2 register synthetic vessel via ships UI",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/custody:verify-chain",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:21.253Z",
+  "phase": "S2 register synthetic vessel via ships UI",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/timeline",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:21.253Z",
+  "phase": "S2 register synthetic vessel via ships UI",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/conflicts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:21.253Z",
+  "phase": "S2 register synthetic vessel via ships UI",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:21.283Z",
+  "phase": "S2 register synthetic vessel via ships UI",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:21.284Z",
+  "phase": "S2 register synthetic vessel via ships UI",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/vessels",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:21.284Z",
+  "phase": "S2 register synthetic vessel via ships UI",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:21.284Z",
+  "phase": "S2 register synthetic vessel via ships UI",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/vessels",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:21.565Z",
+  "phase": "S2 register synthetic vessel via ships UI",
+  "method": "POST",
+  "path": "/api/v1/cases/SYN-W102-UI-001/vessels",
+  "status": 201
+ },
+ {
+  "t": "2026-12-10T11:23:21.750Z",
+  "phase": "S3 track page -> upload 3-point UTC CSV -> server preview (no persist)",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T11:23:21.750Z",
+  "phase": "S3 track page -> upload 3-point UTC CSV -> server preview (no persist)",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/vessels",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T11:23:21.751Z",
+  "phase": "S3 track page -> upload 3-point UTC CSV -> server preview (no persist)",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T11:23:21.751Z",
+  "phase": "S3 track page -> upload 3-point UTC CSV -> server preview (no persist)",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:21.751Z",
+  "phase": "S3 track page -> upload 3-point UTC CSV -> server preview (no persist)",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/vessels",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:21.751Z",
+  "phase": "S3 track page -> upload 3-point UTC CSV -> server preview (no persist)",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.414Z",
+  "phase": "S3 track page -> upload 3-point UTC CSV -> server preview (no persist)",
+  "method": "POST",
+  "path": "/api/v1/cases/SYN-W102-UI-001/track-imports:preview",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.633Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.646Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/@vite/client",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.646Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/main.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.647Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/@react-refresh",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.650Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.650Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom_client.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.650Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-router-dom.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.650Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/styles.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.650Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/styles/w16.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.651Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/pages/CaseInfoPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.651Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/pages/AgentOverviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.651Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/pages/KnowledgePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.651Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/pages/TrackPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.651Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/pages/ShipsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.651Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/pages/EnvironmentPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.651Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/pages/WhatIfPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.652Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/pages/SystemicPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.652Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/pages/HumanFactorsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.652Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/pages/AccessPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.652Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/pages/LobbyPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.652Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/Layout.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.652Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/components/Toast.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.652Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/pages/EvidencePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.652Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/pages/Placeholder.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.652Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/pages/ColregPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.653Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/pages/InterviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.653Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/pages/RecommendationsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.653Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/pages/ReportPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.653Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/routes.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.653Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/pages/AnalysisPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.653Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.654Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-w11-lobby-edit-cand/web/node_modules/vite/dist/client/env.mjs",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.655Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-KmrX6ZMc.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.660Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/rolldown-runtime-SbdDWaPq.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.667Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.667Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/agents/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.668Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/agents/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.668Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/agentOverview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.668Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/agentOverview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.668Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/styles/w203.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.671Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/cases/identity.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.671Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/tracks/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.671Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/tracks/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.671Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/tracks/TrackView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.671Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/trackInput/TrackInputPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.672Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/styles/w10.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.672Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/tracks/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.672Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/vessels/CreateVesselPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.672Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/vessels/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.672Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/styles/w9.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.672Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/knowledge/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.673Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/knowledge/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.673Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/styles/w19.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.673Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.673Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/knowledge/SuggestionPreview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.673Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/environment/CreateObservationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.673Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/environment/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.673Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/styles/w9-environment.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.674Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/caseMetadata/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.674Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/caseMetadata/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.674Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/caseMetadata/events.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.675Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/styles/w8-case-info.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.675Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/packages/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.675Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/nomotoPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.675Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/nomotoPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.675Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/nomotoPreview/NomotoForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.675Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/styles/w14-nomoto.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.675Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/bowtiePreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.676Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/bowtiePreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.676Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/bowtiePreview/BowtieForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.676Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/styles/w15-bowtie.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.677Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/accessWorkbench/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.677Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/accessWorkbench/AccessContent.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.677Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/styles/w17-access.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.677Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.677Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.678Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.678Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/RestForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.678Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/styles/w18-rest.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.679Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/cases/CreateCasePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.679Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/cases/create.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.679Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/cases/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.680Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/styles/w8.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.680Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/packages/PackagePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.680Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/packageIntake/PackageIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.680Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/packages/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.685Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/config.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.685Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/caseContext.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.685Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/interview/contentAccess.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.685Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/interview/InterviewView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.686Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/interview/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.686Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/interview/interview.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.686Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/interviewIntake/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.686Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/archiveProvenance/Provenance.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.686Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/agents/AgentReviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.687Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/colreg/ColregView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.687Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/colreg/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.687Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/hooks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.687Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/styles/w6.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.687Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/evidenceIntake/EvidenceIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.687Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/evidenceIntake/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.687Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/align/AlignPreviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.688Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/components/EChart.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.688Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/components/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.688Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/format.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.688Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/cases/evidenceTime.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.688Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/analysis/AnalysisView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.688Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/analysis/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.689Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/analysis/analysis.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.689Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/reports/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.689Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/reports/ReportView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.689Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/reportOutput/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.689Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/reports/types.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.691Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/recommendationReview/RecommendationReview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.691Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/consultation/ConsultationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.700Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/trackInput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.700Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/trackInput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.700Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/trackInput/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.700Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/styles/w10-input.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.700Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.701Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.701Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/styles/w19-archive.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.704Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom-DmpRhOy3.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.704Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/knowledge/suggestionModel.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.706Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/nomotoPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.707Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/bowtiePreview/Diagram.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.708Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/accessWorkbench/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.710Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.710Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.711Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/styles/w18-hfacs.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.711Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.715Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/packages/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.715Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/styles/w8-package.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.716Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/packageIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.716Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/packageIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.716Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/styles/w8-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.717Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/interviewIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.717Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/interviewIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.717Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/interviewIntake/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.717Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/styles/w5-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.720Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/styles/w20-agent.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.721Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/colreg/ColregMatrix.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.721Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/colreg/ColregRuns.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.722Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/colreg/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.722Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/evidenceIntake/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.722Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/evidenceIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.722Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/evidenceIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.722Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/styles/w4-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.722Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/align/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.722Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/styles/w4.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.722Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/echarts.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.752Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/reportOutput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.752Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/reportOutput/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.752Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/styles/w16-output.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.755Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/recommendationReview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.755Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/recommendationReview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.756Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/styles/w74.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.760Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/consultation/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.760Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/consultation/RoundLifecycle.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.760Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/styles/w7.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.876Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/reportOutput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.876Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/reportOutput/strictJson.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.876Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/src/reportOutput/zip.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:22.878Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-w102-94d5e38/contracts/schemas/report.schema.json?import",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:23.138Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 404
+ },
+ {
+  "t": "2026-12-10T11:23:23.138Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 404
+ },
+ {
+  "t": "2026-12-10T11:23:23.190Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:23.190Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:23.331Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/access-policy",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:23.332Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:23.332Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/evidence",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:23.332Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/custody:verify-chain",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:23.333Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/timeline",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:23.333Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/conflicts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:23.333Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:23.334Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:23.334Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/access-policy",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:23.334Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:23.335Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/evidence",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:23.335Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/custody:verify-chain",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:23.335Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/timeline",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:23.335Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/conflicts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:23.335Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:24.929Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T11:23:24.929Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/vessels",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T11:23:24.930Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T11:23:24.930Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:24.930Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/vessels",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:24.930Z",
+  "phase": "S3b",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:25.688Z",
+  "phase": "S4 explicit confirm once",
+  "method": "POST",
+  "path": "/api/v1/cases/SYN-W102-UI-001/track-imports:commit",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.878Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.897Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/@vite/client",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.897Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/main.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.897Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/@react-refresh",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.897Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-w11-lobby-edit-cand/web/node_modules/vite/dist/client/env.mjs",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.898Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.898Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom_client.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.898Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-router-dom.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.898Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.898Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w16.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.898Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/CaseInfoPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.899Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/AgentOverviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.899Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/KnowledgePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.899Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/TrackPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.899Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/ShipsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.899Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/EnvironmentPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.900Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/WhatIfPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.900Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/SystemicPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.900Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/HumanFactorsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.900Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/AccessPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.901Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/LobbyPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.901Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/Layout.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.901Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/components/Toast.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.901Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/EvidencePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.901Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/Placeholder.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.901Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/ColregPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.901Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/InterviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.901Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/RecommendationsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.901Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/ReportPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.902Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/routes.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.902Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/AnalysisPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.902Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.903Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-KmrX6ZMc.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.909Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.909Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/caseMetadata/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.909Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/caseMetadata/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.909Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/caseMetadata/events.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.909Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w8-case-info.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.910Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/rolldown-runtime-SbdDWaPq.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.910Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/cases/identity.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.910Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/vessels/CreateVesselPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.911Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/vessels/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.911Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w9.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.912Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/tracks/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.913Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/tracks/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.913Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/tracks/TrackView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.913Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/trackInput/TrackInputPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.913Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w10.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.913Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/tracks/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.913Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/knowledge/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.913Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/knowledge/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.913Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w19.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.914Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.914Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/knowledge/SuggestionPreview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.914Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/agents/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.914Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/agents/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.914Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/agentOverview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.914Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/agentOverview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.914Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w203.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.915Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/environment/CreateObservationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.915Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/environment/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.915Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w9-environment.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.917Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/packages/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.917Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/nomotoPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.918Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/nomotoPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.918Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/nomotoPreview/NomotoForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.918Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w14-nomoto.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.921Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/bowtiePreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.921Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/bowtiePreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.922Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/bowtiePreview/BowtieForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.922Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w15-bowtie.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.923Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.923Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.923Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.923Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/RestForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.923Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w18-rest.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.924Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/accessWorkbench/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.924Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/accessWorkbench/AccessContent.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.924Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w17-access.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.924Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/cases/CreateCasePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.925Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/cases/create.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.925Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/cases/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.925Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w8.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.925Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/packages/PackagePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.925Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/packageIntake/PackageIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.926Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/packages/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.927Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/config.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.927Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/caseContext.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.931Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/colreg/ColregView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.932Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/colreg/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.932Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/hooks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.932Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w6.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.934Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/interview/contentAccess.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.934Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/interview/InterviewView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.934Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/interview/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.935Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/interview/interview.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.935Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/interviewIntake/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.935Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/archiveProvenance/Provenance.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.935Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/agents/AgentReviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.936Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/recommendationReview/RecommendationReview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.936Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/consultation/ConsultationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.936Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/components/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.936Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/format.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.937Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/analysis/AnalysisView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.937Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/analysis/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.937Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/analysis/analysis.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.941Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom-DmpRhOy3.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.941Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/evidenceIntake/EvidenceIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.941Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/evidenceIntake/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.942Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/align/AlignPreviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.942Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/components/EChart.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.942Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/cases/evidenceTime.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.942Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/reports/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.942Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/reports/ReportView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.942Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/reportOutput/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.942Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/reports/types.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.944Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/trackInput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.944Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/trackInput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.945Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/trackInput/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.945Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w10-input.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.946Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/knowledge/suggestionModel.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.948Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.948Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.949Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w19-archive.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.952Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/nomotoPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.954Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/bowtiePreview/Diagram.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.955Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.955Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.955Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w18-hfacs.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.955Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.956Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/accessWorkbench/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.959Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/packages/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.959Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w8-package.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.961Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/packageIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.961Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/packageIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.961Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w8-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.964Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/colreg/ColregMatrix.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.964Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/colreg/ColregRuns.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.965Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/colreg/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.966Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/interviewIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.966Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/interviewIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.966Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/interviewIntake/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.966Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w5-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.970Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/recommendationReview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.970Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/recommendationReview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.970Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w74.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.971Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w20-agent.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.972Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/consultation/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.972Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/consultation/RoundLifecycle.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.972Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w7.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.973Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/align/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.974Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w4.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.974Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/echarts.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.975Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/evidenceIntake/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.975Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/evidenceIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.975Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/evidenceIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.976Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w4-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.976Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/reportOutput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.976Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/reportOutput/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:26.976Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w16-output.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:27.090Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/reportOutput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:27.090Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/reportOutput/strictJson.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:27.090Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/reportOutput/zip.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:27.093Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-w102-94d5e38/contracts/schemas/report.schema.json?import",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:27.403Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 404
+ },
+ {
+  "t": "2026-12-10T11:23:27.404Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 404
+ },
+ {
+  "t": "2026-12-10T11:23:27.466Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:27.466Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:27.572Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/access-policy",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:27.572Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:27.573Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/evidence",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:27.573Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/custody:verify-chain",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:27.573Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/timeline",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:27.573Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/conflicts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:27.573Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:27.573Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:27.573Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/access-policy",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:27.573Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:27.574Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/evidence",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:27.576Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/custody:verify-chain",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:27.577Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/timeline",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:27.577Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/conflicts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:27.577Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:27.635Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T11:23:27.635Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/vessels",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T11:23:27.635Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T11:23:27.635Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:27.636Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/vessels",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:27.636Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.301Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.321Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/@vite/client",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.321Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/main.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.321Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/@react-refresh",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.326Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.326Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom_client.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.327Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-router-dom.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.327Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.327Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w16.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.328Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/CaseInfoPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.328Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/AgentOverviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.328Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/KnowledgePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.328Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/TrackPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.328Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/ShipsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.328Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/EnvironmentPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.328Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/WhatIfPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.328Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/SystemicPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.328Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/HumanFactorsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.329Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/AccessPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.329Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/LobbyPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.329Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/Layout.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.329Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/components/Toast.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.329Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/EvidencePage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.329Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/Placeholder.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.329Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/ColregPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.329Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/InterviewPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.329Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/RecommendationsPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.330Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/ReportPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.330Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/routes.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.330Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/pages/AnalysisPage.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.330Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.331Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-KmrX6ZMc.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.331Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/rolldown-runtime-SbdDWaPq.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.331Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/react-dom-DmpRhOy3.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.332Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-w11-lobby-edit-cand/web/node_modules/vite/dist/client/env.mjs",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.333Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.333Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/caseMetadata/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.333Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/caseMetadata/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.333Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/caseMetadata/events.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.333Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w8-case-info.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.333Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/agents/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.334Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/agents/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.334Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/agentOverview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.334Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/agentOverview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.334Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w203.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.334Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/knowledge/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.335Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/knowledge/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.335Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w19.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.335Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.335Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/knowledge/SuggestionPreview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.335Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/cases/identity.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.335Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/tracks/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.335Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/tracks/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.335Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/tracks/TrackView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.336Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/trackInput/TrackInputPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.336Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w10.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.336Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/tracks/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.336Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/vessels/CreateVesselPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.336Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/vessels/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.336Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w9.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.337Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/environment/CreateObservationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.337Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/environment/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.337Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w9-environment.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.337Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/packages/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.337Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/nomotoPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.337Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/nomotoPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.338Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/nomotoPreview/NomotoForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.338Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w14-nomoto.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.339Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/bowtiePreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.340Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/bowtiePreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.340Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/bowtiePreview/BowtieForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.340Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w15-bowtie.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.340Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/accessWorkbench/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.340Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/accessWorkbench/AccessContent.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.340Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w17-access.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.341Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.341Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.341Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.341Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/RestForm.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.341Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w18-rest.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.341Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/cases/CreateCasePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.341Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/cases/create.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.342Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/cases/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.342Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w8.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.342Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/packages/PackagePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.342Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/packageIntake/PackageIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.342Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/packages/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.342Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/config.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.343Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/caseContext.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.346Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/colreg/ColregView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.346Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/colreg/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.346Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/hooks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.346Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w6.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.347Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/interview/contentAccess.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.348Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/interview/InterviewView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.348Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/interview/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.348Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/interview/interview.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.348Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/interviewIntake/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.348Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/archiveProvenance/Provenance.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.348Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/agents/AgentReviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.349Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/reports/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.349Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/reports/ReportView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.349Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/reportOutput/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.349Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/reports/types.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.349Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/evidenceIntake/EvidenceIntakePanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.349Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/evidenceIntake/navigation.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.350Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/align/AlignPreviewPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.350Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/components/EChart.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.350Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/components/Panel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.350Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/format.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.350Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/cases/evidenceTime.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.350Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/recommendationReview/RecommendationReview.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.351Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/consultation/ConsultationPanel.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.351Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/analysis/AnalysisView.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.351Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/analysis/derive.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.351Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/analysis/analysis.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.357Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.357Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/knowledgeArchive/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.358Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w19-archive.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.358Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/knowledge/suggestionModel.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.361Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/trackInput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.362Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/trackInput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.362Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/trackInput/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.362Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w10-input.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.366Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/nomotoPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.367Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/bowtiePreview/Diagram.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.372Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/accessWorkbench/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.373Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/humanFactorsPreview/Result.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.374Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.374Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/hfacsDrafts/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.374Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w18-hfacs.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.375Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/packages/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.375Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w8-package.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.375Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/packageIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.375Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/packageIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.376Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w8-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.376Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/colreg/ColregMatrix.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.376Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/colreg/ColregRuns.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.377Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/colreg/labels.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.378Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/interviewIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.378Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/interviewIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.378Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/interviewIntake/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.378Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w5-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.378Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w20-agent.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.380Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/reportOutput/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.380Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/reportOutput/locks.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.380Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w16-output.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.383Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/node_modules/.vite/deps/echarts.js?v=d609ae66",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.383Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/evidenceIntake/history.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.383Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/evidenceIntake/api.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.384Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/evidenceIntake/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.384Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w4-intake.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.384Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/align/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.384Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w4.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.384Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/consultation/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.384Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/consultation/RoundLifecycle.tsx",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.384Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w7.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.384Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/recommendationReview/context.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.384Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/recommendationReview/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.385Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/styles/w74.css",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.399Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/reportOutput/model.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.399Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/reportOutput/strictJson.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.399Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/src/reportOutput/zip.ts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.492Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/@fs/workspace/mcis-w102-94d5e38/contracts/schemas/report.schema.json?import",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.712Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T11:23:29.712Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/vessels",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T11:23:29.712Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-10T11:23:29.713Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.713Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.713Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/vessels",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.713Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:29.713Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:30.344Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/track-imports?vesselId=SYN-V1",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:30.412Z",
+  "phase": "S5 reopen from home and read back points, source, unknown HDG, original CSV",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/track-imports/7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f/source",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:30.582Z",
+  "phase": "S6 evidence center shows original CSV registration digest",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/access-policy",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:30.582Z",
+  "phase": "S6 evidence center shows original CSV registration digest",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:30.582Z",
+  "phase": "S6 evidence center shows original CSV registration digest",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/evidence",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:30.583Z",
+  "phase": "S6 evidence center shows original CSV registration digest",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/custody:verify-chain",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:30.583Z",
+  "phase": "S6 evidence center shows original CSV registration digest",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/timeline",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:30.583Z",
+  "phase": "S6 evidence center shows original CSV registration digest",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/conflicts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:30.583Z",
+  "phase": "S6 evidence center shows original CSV registration digest",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:30.583Z",
+  "phase": "S6 evidence center shows original CSV registration digest",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/access-policy",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:30.583Z",
+  "phase": "S6 evidence center shows original CSV registration digest",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:30.583Z",
+  "phase": "S6 evidence center shows original CSV registration digest",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/evidence",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:30.583Z",
+  "phase": "S6 evidence center shows original CSV registration digest",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/custody:verify-chain",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:30.584Z",
+  "phase": "S6 evidence center shows original CSV registration digest",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/timeline",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:30.584Z",
+  "phase": "S6 evidence center shows original CSV registration digest",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/conflicts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:30.584Z",
+  "phase": "S6 evidence center shows original CSV registration digest",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-10T11:23:30.647Z",
+  "phase": "S6 evidence center shows original CSV registration digest",
+  "method": "GET",
+  "path": "/api/v1/cases/SYN-W102-UI-001/evidence/EV-001/custody",
+  "status": 200
+ }
+]
