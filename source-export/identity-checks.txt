@@ -1,0 +1,4 @@
+package-lock.json d994a104 vs 9cf3f89: exit 0 (0 = identical)
+tests_acceptance + service + web/package.json: exit 0 (0 = identical)
+everything except Layout.tsx/main.tsx: exit 0 (0 = identical)
+d994a104 is ancestor of 9cf3f89: exit 0

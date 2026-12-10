@@ -1,0 +1,8 @@
+sha=9cf3f899f71244f306bb67f28db5b2f2ef73bccd
+branch=candidate/w11-neutral-lobby-20261207 (based on d994a1043eab108da418967b13587f5299dd3a44)
+command=W11_LOBBY_OUT=<new empty dir> W11_SERVICE_PYTHON=<worktree>/service/.venv/bin/python MCIS_DOTNET=$HOME/.dotnet/dotnet timeout --signal=TERM --kill-after=10s 150s /workspace/w17-pyplaywright-venv/bin/python tests_acceptance/w11-lobby-edit/run.py
+exit=0
+meaning=0 all checks pass; 1 at least one check failed; 2 exception/stop
+checks=39 passed / 39 total
+started=2026-12-10 16:26:37 CST
+finished=2026-12-10 16:26:53 CST

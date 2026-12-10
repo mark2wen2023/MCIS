@@ -1,0 +1,42 @@
+{
+ "prep": {
+  "total_requests": 197,
+  "api_requests": 22,
+  "case_list": 0,
+  "case_detail": 22,
+  "case_detail_no_response": 1,
+  "all_no_response": 1
+ },
+ "A1-home-bootstrap": {
+  "total_requests": 177,
+  "api_requests": 2,
+  "case_list": 2,
+  "case_detail": 0,
+  "case_detail_no_response": 0,
+  "all_no_response": 0
+ },
+ "A2-enter-case": {
+  "total_requests": 19,
+  "api_requests": 19,
+  "case_list": 0,
+  "case_detail": 19,
+  "case_detail_no_response": 1,
+  "all_no_response": 1
+ },
+ "A5-save": {
+  "total_requests": 1,
+  "api_requests": 1,
+  "case_list": 0,
+  "case_detail": 1,
+  "case_detail_no_response": 0,
+  "all_no_response": 0
+ },
+ "A6-readback": {
+  "total_requests": 4,
+  "api_requests": 4,
+  "case_list": 0,
+  "case_detail": 4,
+  "case_detail_no_response": 0,
+  "all_no_response": 0
+ }
+}
