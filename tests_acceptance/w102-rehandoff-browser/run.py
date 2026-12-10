@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[2];HERE=Path(__file__).parent
 OUT=Path(os.environ['HO_OUT']);OUT.mkdir(parents=True,exist_ok=True)
-PY=os.environ['HO_SERVICE_PYTHON'];SEED=Path(os.environ['HO_SOURCE_SEED']);CHROME=os.environ.get('MCIS_BROWSER_BIN','/opt/google/chrome/google-chrome')
+PY=os.environ['HO_SERVICE_PYTHON'];INPUT_PKG=Path(os.environ['HO_INPUT_PACKAGE']);SEED=Path(os.environ['HO_SOURCE_SEED']);CHROME=os.environ.get('MCIS_BROWSER_BIN','/opt/google/chrome/google-chrome')
 CID='SYN-W102-UI-001';TITLE='Synthetic W10.2 first track UI recheck';VID='SYN-V1';CSVNAME='synthetic-w102-3pt.csv'
 DIGEST='7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f'
 CSV_SHA='ff2bee0a8a89893968d1aa74595d7403c88d5bfd768ef8184e231afd6919acfc'
@@ -90,6 +90,10 @@ try:
   S['db1Points']=[json.loads(r[0]) for r in c.execute('select doc from track_points order by time_sec')]
  check(S['db1Counts']['track_points']==3 and S['db1Counts']['track_local_receipts']==0 and S['db1Counts']['investigation_reports']==1 and S['db1Counts']['archive_import_history']==1,'S0: read-only: DB1 has 3 points, 0 local receipts, 1 report, 1 import history')
  orig=(d1/f'blobs/{CID}/_package_intake/source.mcase').read_bytes();check(sha(orig)==ORIG_MCASE_SHA,'S0: read-only: DB1 retains the original source package dca3539b byte-identical')
+ inp=INPUT_PKG.read_bytes();check(sha(inp)==ORIG_MCASE_SHA and inp==orig,'S0: fixed input package (evidence 60d1c5f accept-out/source-case.mcase) digest is dca3539b and equals DB1 intake original')
+ with zipfile.ZipFile(INPUT_PKG) as z:INMEM={n:z.read(n) for n in z.namelist()}
+ S['db1MaxAuditSeq']=None
+ with sqlite3.connect(f'file:{d1/"mcis.db"}?mode=ro',uri=True) as c:S['db1MaxAuditSeq']=c.execute('select max(seq) from audit_events').fetchone()[0]
  db1=start('db1',d1);db2=start('db2',tmp/'db2')
  pw=sync_playwright().start()
  browser=pw.chromium.launch(executable_path=CHROME,headless=True,chromium_sandbox=True);R['browserVersion']=browser.version
@@ -111,6 +115,14 @@ try:
   check(S['csvMembers'] and S['reportJsonMembers'],'S1: re-exported package carries original CSV and import-record JSON bytes')
   check(any(n.endswith(ORIG_MCASE_SHA+'.bin') for n in S['origPackageMembers']),'S1: re-exported package retains the original source package dca3539b byte-identical as history artifact')
   R['observed']['matchesDotSha']=S['mcaseSha']==DOT_MCASE_SHA
+  tj='derived/tracks/SYN-V1.track.json';raws=[n for n in INMEM if n.startswith('raw/track-imports/') and not n.endswith('/.keep')]
+  S['identical']={n:(n in mem and mem[n]==INMEM[n]) for n in [tj]+raws};S['identicalSha']={n:sha(mem[n]) for n in [tj]+raws if n in mem}
+  check(len(raws)==2 and all(S['identical'].values()),'S1: derived/tracks/SYN-V1.track.json and the two raw/track-imports originals are byte-identical to the input package')
+  aud=[json.loads(l) for l in mem.get('audit/audit.jsonl',b'').decode().splitlines() if l.strip()];S['pkgAuditActions']=[a.get('action') for a in aud]
+  check(any(a.get('action')=='report.export' and PDF_SHA in json.dumps(a,ensure_ascii=False) for a in aud),'S1: package audit carries report.export with the Chinese PDF SHA-256 921c4019')
+  check(any(RID.encode() in v for k,v in mem.items() if k.startswith('working-records/')),'S1: package working records carry report '+RID)
+  R['observed']['pkgContainsPdf']=any(sha(v)==PDF_SHA for v in mem.values())
+  R['observed']['pkgLastAuditAction']=S['pkgAuditActions'][-1] if S['pkgAuditActions'] else None
   shot('01-db1-reexport.png')
   return {'file':d.suggested_filename,'bytes':len(b),'sha256':S['mcaseSha'],'origPackageMembers':S['origPackageMembers']}
  step('S1 DB1: home -> lobby -> export .mcase again via UI',s1)
@@ -193,6 +205,10 @@ finally:
             'points':[json.loads(r[0]) for r in c.execute('select doc from track_points order by time_sec')]}
    c.close()
   R['dbReadOnly']=db;t=db['db2']
+  new1=[a for a in db['db1']['audit'] if a[0]>(S.get('db1MaxAuditSeq') or 0)];S['db1NewAudit']=new1
+  pc['POST-RO: DB1 audit gained exactly one package.export (export stage)']=[a[2] for a in new1]==['package.export']
+  pa=S.get('pkgAuditActions') or [];d2=[a[2] for a in t['audit']];S['db2NewAudit']=t['audit'][len(pa):]
+  pc['POST-RO: DB2 audit = package audit + package.import (confirm) + 2x custody.access (history download); preview wrote none']=d2==pa+['package.import','custody.access','custody.access']
   pc['POST-RO: DB2 has 0 local track receipts (old receipt not activated)']=t['counts'].get('track_local_receipts')==0
   pc['POST-RO: DB2 3 point docs identical to DB1']=t['points']==db['db1']['points'] and len(t['points'])==3
   pc['POST-RO: DB2 exactly 1 report']=t['counts'].get('investigation_reports')==1
