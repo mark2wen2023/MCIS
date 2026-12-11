@@ -381,6 +381,19 @@ class OffsetTable:
     def stations(self):
         return sorted(self.station_of_row.values())
 
+    def fill_cells(self):
+        """逐格取数（含义定了的列才取）：(站号, 含义, 参数) -> (数值或 None, 原文, 行号, 列号)。数还是图上的原数。"""
+        self.cells = {}
+        for ri, st in self.station_of_row.items():
+            for c in self.columns:
+                if c.role in (STATION, UNKNOWN):
+                    continue
+                raw = self.t.value(ri, c.index)
+                v = float(raw) if is_number(raw) else None
+                self.cells[(st, c.role, c.param)] = (v, raw, ri, c.index)
+                if v is not None and "." in raw:                  # 数字写到小数点后第几位
+                    self.resolution = min(self.resolution, 10.0 ** -len(raw.replace(" ", "").split(".", 1)[1]))
+
     def summary(self):
         cells = [(ri, ci) for ri in self.station_of_row for ci in range(self.t.n_cols) if ci != self.station_col]
         num = sum(1 for k in cells if is_number(self.t.value(*k)))
@@ -601,15 +614,7 @@ def parse_offset_table(table: Table, log=None):
                 ot.columns[i].role, ot.columns[i].param = "wl", known[first] - step * (first - i)
                 ot.columns[i].how = "表头没写，按水线等差递推（推到一级水线）"
     # 5) 逐格取数
-    for ri, st in ot.station_of_row.items():
-        for c in ot.columns:
-            if c.role in (STATION, UNKNOWN):
-                continue
-            raw = table.value(ri, c.index)
-            v = float(raw) if is_number(raw) else None
-            ot.cells[(st, c.role, c.param)] = (v, raw, ri, c.index)
-            if v is not None and "." in raw:                  # 数字写到小数点后第几位
-                ot.resolution = min(ot.resolution, 10.0 ** -len(raw.replace(" ", "").split(".", 1)[1]))
+    ot.fill_cells()
     if any(c.role == UNKNOWN for c in ot.columns):
         ot.notes.append("这些列的含义没有定下来：" + "、".join(f"第 {c.index + 1} 列“{c.label or '（无文字）'}”" for c in ot.columns if c.role == UNKNOWN))
     if not half_spans and not height_spans and not inferred:
@@ -634,3 +639,137 @@ def _infer_blocks(columns):
     columns[near[0]].block = "half"
     columns[[i for i in deck if i != near[0]][0]].block = "height"
     return True
+
+
+# ---- 调用方（智能体）给的候选解释（T26）：表头认不出时，允许把“每一列是什么、站号是哪列哪行、表里的数乘多少是图纸单位”作为候选交给流程，
+# 由后面的图纸曲线、尺寸、单位证据核验。这里只做套用和规格检查，不替调用方猜任何一项。 ----
+INTERPRETATION_SCHEMA = "offset-interpretation/1"
+ROLE_WORDS = {"station": (STATION, None), "bl": ("bl", None), "bottom": ("bottom", None), "deck_y": ("deck_y", None), "deck_z": ("deck_z", None)}
+
+
+def _role_word(word):
+    """候选解释里一列的含义写法：“bl”“wl 300”“buttock 500”“deck half”“高度 甲板边线”。返回 (含义, 参数) 或 None。"""
+    w = str(word).strip()
+    if w in ROLE_WORDS:
+        return ROLE_WORDS[w]
+    if w in ("unknown", "", "-"):
+        return UNKNOWN, None
+    m = re.match(r"^(wl|水线|buttock|纵剖|剖)\s*([+-]?\d+(?:\.\d+)?)$", w)
+    if m:
+        return ("wl" if m.group(1) in ("wl", "水线") else "buttock"), float(m.group(2))
+    if w in ("deck half", "半宽 甲板边线", "甲板边线半宽"):
+        return "deck_y", None
+    if w in ("deck height", "高度 甲板边线", "甲板边线高度"):
+        return "deck_z", None
+    return None
+
+
+def _num(x, what):
+    try:
+        v = float(x)
+    except (TypeError, ValueError):
+        raise ValueError(f"{what}要写成一个数，给的是 {x!r}") from None
+    if not math.isfinite(v):
+        raise ValueError(f"{what}要写成一个有限的数，给的是 {x!r}")
+    return v
+
+
+def apply_interpretation(ot, spec):
+    """把调用方（智能体）给的候选解释套在一张已经按平常规则解析过的表上：站号列／每行的站号值、每一列的含义、
+    表里数字乘多少是图纸单位（cell_scale）。只改“含义”，格里的数不动。规格不合规矩（schema 不对、列号行号越界、
+    含义写法不认识、数不成数、站号没给够、几列同一个含义）抛 ValueError，话里说清是哪一项；解释对不对不由这里判断——
+    由后面的流程拿图纸曲线、尺寸、单位证据核（对不上会阻塞或量出大的残差）。
+    对外的编号：列号 1 起自左向右，行号 1 起从上往下数（阅读顺序，和 table-evidence.json 一样）；表内部第 0 行在最下面。"""
+    if not isinstance(spec, dict):
+        raise ValueError("候选解释要写成一个 JSON 对象")
+    if spec.get("schema") != INTERPRETATION_SCHEMA:
+        raise ValueError(f'候选解释的 schema 要写 "{INTERPRETATION_SCHEMA}"')
+    keys = set(spec) - {"schema", "table", "transposed", "station_column", "stations", "columns", "cell_scale"}
+    if keys:
+        raise ValueError("候选解释里没有这些键：" + "、".join(sorted(keys)))
+    t, nr, nc = ot.t, ot.t.n_rows, ot.t.n_cols
+    # 1) 站号列与每行的站号
+    station_col = spec.get("station_column")
+    if station_col is not None:
+        if not (isinstance(station_col, int) and not isinstance(station_col, bool) and 1 <= station_col <= nc):
+            raise ValueError(f"station_column 要写 1 到 {nc} 的列号（1 起，自左向右），给的是 {station_col!r}")
+        ot.station_col = station_col - 1
+    explicit = spec.get("stations") or {}
+    if explicit:
+        rows = {}
+        for k, v in explicit.items():
+            try:
+                ri = int(k)
+            except (TypeError, ValueError):
+                raise ValueError(f'stations 的键要写行号（1 到 {nr}，从上往下数，和 table-evidence.json 的“行”一样），给的是 {k!r}') from None
+            if not 1 <= ri <= nr:
+                raise ValueError(f"stations 里的行号 {ri} 越界（这张表 1 到 {nr} 行）")
+            rows[nr - ri] = _num(v, f"stations 里第 {ri} 行的站号")       # 表内部第 0 行在最下面；对外的行号从上往下数
+        ot.station_of_row = rows
+    elif station_col is not None:
+        fy = lambda tx: t.f(tx.x, tx.y)[1]                 # 行的先后按找表坐标架里的 y
+        nums = sorted((tx for (ri, c), v in t.texts.items() if c == ot.station_col for tx in v if is_number(tx.text)), key=fy)
+        if len(nums) < 3:
+            raise ValueError(f"指定的第 {station_col} 列里的数字文字不足 3 个，当不了站号列；站号值请用 stations 逐行给")
+        ot.station_of_row = {t.cell(tx.x, tx.y)[0]: float(tx.text) for tx in nums}
+    else:
+        raise ValueError("候选解释要写明站号：station_column（站号列）或 stations（逐行的站号值）至少给一个")
+    # 2) 表头行（站号行以外、含文字的行）
+    ot.header_rows = [ri for ri in range(nr) if ri not in ot.station_of_row and any(k[0] == ri for k in t.texts)]
+    # 3) 每一列的含义
+    cols_spec = spec.get("columns") or {}
+    if cols_spec:
+        for k in cols_spec:
+            try:
+                ci = int(k)
+            except (TypeError, ValueError):
+                raise ValueError(f"columns 的键要写列号（1 到 {nc}，1 起自左向右），给的是 {k!r}") from None
+            if not 1 <= ci <= nc:
+                raise ValueError(f"columns 里的列号 {ci} 越界（这张表 1 到 {nc} 列）")
+        if ot.station_col is None:
+            raise ValueError("columns 给了每列的含义，可站号列没有定（给 station_column 或 stations）")
+        ot.columns = []
+        for ci in range(nc):
+            label = " ".join(t.value(ri, ci) for ri in ot.header_rows if not _is_group_title(t.value(ri, ci))).strip()
+            col = Column(ci, label)
+            if ci == ot.station_col:
+                col.role, col.how = STATION, "调用方给的站号列"
+            elif str(ci + 1) in cols_spec:
+                role = _role_word(cols_spec[str(ci + 1)])
+                if role is None:
+                    raise ValueError(f'第 {ci + 1} 列的含义写法不认识：{cols_spec[str(ci + 1)]!r}（可写 "bl"、"wl 300"、"buttock 500"、'
+                                     '"bottom"、"deck half"、"deck height"、"deck_z"、"unknown"）')
+                col.role, col.param = role
+                if col.role not in (STATION, UNKNOWN):
+                    col.how = "调用方给的候选解释（表头文字没有认出）"
+            ot.columns.append(col)
+        same = {}
+        for col in ot.columns:                              # 两列说成同一个含义（例如都是“wl 600”）：后一列会盖住前一列的格子，不能收
+            if col.role not in (STATION, UNKNOWN):
+                same.setdefault((col.role, col.param), []).append(col.index + 1)
+        dup = [v for v in same.values() if len(v) > 1]
+        if dup:
+            raise ValueError("候选解释里有几列是同一个含义（同一含义的数会互相盖住）：" + "、".join("第 " + "、".join(map(str, v)) + " 列" for v in dup)
+                             + "；每一列各给一个含义，分不清的写 unknown")
+    else:
+        for c in ot.columns:
+            if c.index == ot.station_col and c.role != STATION:
+                c.role, c.how = STATION, "调用方给的站号列"
+    # 4) 表里数字的倍数
+    scale = spec.get("cell_scale", 1.0)
+    scale = _num(scale, "cell_scale（表里的数字乘上它＝图纸单位）")
+    if scale <= 0:
+        raise ValueError("cell_scale 要是正数")
+    ot.resolution = 1.0                                   # 数字的末一位按这张表自己的文字重新量，不沿用套用以前量到的
+    ot.fill_cells()
+    if scale != 1.0:
+        ot.cells = {k: (None if v[0] is None else v[0] * scale, v[1], v[2], v[3]) for k, v in ot.cells.items()}
+        ot.resolution *= scale                            # 数换了倍数，它的取整分辨率跟着换：它是后面认曲线时的容差
+        ot.notes.append(f"表里的数字按调用方给的倍数 {scale:g} 换算成图纸单位（cell_scale）。")
+    unknown = [c.index + 1 for c in ot.columns if c.role == UNKNOWN and str(c.index + 1) not in cols_spec]
+    ot.notes.append("这张表按调用方（智能体）给的候选解释读：站号列、每行的站号、各列的含义"
+                    + (f"、数字倍数 {scale:g}" if scale != 1.0 else "")
+                    + "。解释对不对由后面的图纸曲线、尺寸、单位证据核验，核不过会阻塞。")
+    if unknown:
+        ot.notes.append("候选解释里没提到、表头也没认出的列：" + "、".join(f"第 {i} 列" for i in unknown))
+    return ot

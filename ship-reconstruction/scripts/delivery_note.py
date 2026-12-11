@@ -127,6 +127,21 @@ def verdict(cls, failed):
     return f"{G.CLASS_NAME[cls]}没过。" if its else f"{G.CLASS_NAME[cls]}的门禁项都过了（独立验收记录和工程批准仍以人的为准）。"
 
 
+def interpretation_basis(hull, g):
+    """船壳的型值表按候选解释读时，依据那一节要说的一句话；没按候选解释读返回 None。
+    船壳回执和定级结果哪边有核验记录用哪边（只给定级目录时回执不在手上）。"""
+    chk = (hull or {}).get("table_interpretation_check") if (hull or {}).get("table_interpretation") is not None else None
+    if chk is None and isinstance((g or {}).get("report"), dict) and isinstance(g["report"].get("table_interpretation"), dict):
+        chk = g["report"]["table_interpretation"]
+    if not isinstance(chk, dict) or not chk.get("checks") or chk.get("status") not in ("verified", "not_verified"):
+        return None
+    c = chk["checks"]
+    numbers = f"型值表对网格平均 {cell((c.get('table_vs_mesh_mean') or {}).get('value'))}、最大 {cell((c.get('table_vs_mesh_max') or {}).get('value'))} 毫米"
+    if chk["status"] == "verified":
+        return f"- 型值表各列的含义来自调用方（智能体）的候选解释，**已拿图纸核住**（{numbers}，都在交付分级的门槛以内；逐项在船壳回执的 `table_interpretation_check`）。"
+    return f"- 型值表各列的含义来自调用方（智能体）的候选解释，**没有通过图纸证据的核验**（{numbers}）：模型只在这种读法下成立，不能当作和图纸一致。"
+
+
 def build(a):
     n = Note()
     g = inv = None
@@ -207,6 +222,9 @@ def build(a):
     contract = ((hull or {}).get("asset") or {}).get("coordinates") or (graded.get("hull") or {}).get("coordinates")     # 船壳没交出模型时回执里没有 asset
     if contract:
         L.append(f"- 坐标：契约 `{cell(contract.get('version'))}`，{cell(contract.get('reference_frame'))}，单位 {cell(contract.get('unit'))}（GLB 按 {cell(contract.get('storage'))} 存）。")
+    said = interpretation_basis(hull, g)
+    if said:
+        L.append(said)
     if asm and hull:
         same = (asm.get("hull") or {}).get("sha256") == (hull.get("asset") or {}).get("sha256")
         L.append("- 装配用的船壳就是这一个（指纹相同）。" if same else "- **装配用的船壳和这个船壳不是同一个（指纹不同）。**")
@@ -237,7 +255,7 @@ def build(a):
             L.append(f"- **{G.CLASS_NAME[cls]}**：{len(failed[cls])} 项没过——")
             L += [f"  - {G.ITEM_NAME.get(x['name'], x['name'])}（`{x['name']}`）：实测 {G.shown(x.get('actual'), base=cell)}；门槛 {limit_of(x)}。"
                   for x in failed[cls]]
-        rep = (g or {}).get("report") or {}
+        rep = {k: v for k, v in ((g or {}).get("report") or {}).items() if k != "table_interpretation"}     # 候选解释的核验在“依据是什么”里单说
         if rep:
             L.append("- 只报不卡的数字：" + "；".join(f"{REPORT.get(k, k)} {G.shown(v, base=cell)}" for k, v in rep.items()) + "。")
     else:
@@ -273,6 +291,9 @@ def build(a):
         L.append("- 装配回执里记着每个构件的来源；带假设项的构件和说不清拦谁的说明见 `assembly-report.json`。")
     if hull:
         L.append("- 船壳：和图上印的、画的证据对得上，不等于和真船一致；站点之间的形状偏差多半看不出来，首尾两端尤其要看假设条。")
+        if hull.get("table_interpretation") is not None:
+            L.append("- **型值表各列的含义**：不是表头文字认出来的，是调用方（智能体）的候选解释。几何上和图纸对得上，不等于表头就是这个意思——"
+                     "请人看图确认（候选解释全文在船壳回执的 `table_interpretation`）。")
     L += ["- **“这条线就是那道构件”、位置定得对不对**：工具核的是句柄在不在、原文对不对、图元落点对不对，核不了选得对不对。",
           "- **板厚**：图上标注的数和布置表里写的板厚一致不一致，工具不比；核过的人在布置表里把 `thickness` 从 `assumed_fields` 里去掉、写上标注的句柄。",
           "- **认不出图种的图**：先由人看图认定是什么，再决定走哪条路。",

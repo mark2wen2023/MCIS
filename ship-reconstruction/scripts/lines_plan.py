@@ -39,6 +39,7 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 import sys
 import traceback
 from pathlib import Path
@@ -54,10 +55,10 @@ from core.drawing_parser import fingerprint                     # noqa: E402
 from geometry import hydro, quality                             # noqa: E402
 from linesplan.dxfio import Drawing                             # noqa: E402
 from linesplan.hull import COARSE_REL, Model, SectionGap, build          # noqa: E402
-from linesplan.lines import analyze, provisional_units, scale_conflict_text, strength, strong, unit_evidence   # noqa: E402
+from linesplan.lines import _witnesses, analyze, provisional_units, scale_conflict_text, strength, strong, unit_evidence   # noqa: E402
 from linesplan.metrics import MeshAccess, table_check           # noqa: E402
 from linesplan.report import ModelAccess, drawing_lines, dump, measure   # noqa: E402
-from linesplan.table import find_tables, read_offset_table     # noqa: E402
+from linesplan.table import INTERPRETATION_SCHEMA, _sensible, apply_interpretation, find_tables, is_number, parse_offset_table, read_offset_table, transposed   # noqa: E402
 
 DEFAULT_OPTS = {"bilge_keel": True, "dense": True, "ring_n": 128, "use_body": True, "stern": True, "camber": "law"}
 EXIT = {"complete": 0, "partial": 10, "blocked": 4, "failed": 1}
@@ -79,9 +80,104 @@ def positive(text):
     return value
 
 
-def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None):
+ROLE_WORD = {("bl", None): "bl", ("bottom", None): "bottom", ("deck_y", None): "deck half", ("deck_z", None): "deck height", ("unknown", None): "unknown"}
+
+
+def _role_word(c):
+    """一列（含义, 参数）在候选解释里的写法：“bl”“wl 300”“buttock 500”“bottom”“deck half”“deck height”“unknown”。"""
+    if c.role in ("wl", "buttock") and c.param is not None:
+        return f"{c.role} {c.param:g}"
+    return ROLE_WORD.get((c.role, None), "unknown")
+
+
+def table_evidence_of(t, index=1):
+    """T26/T27：一张表的中间识别结果——布局、表格文字（数字矩阵和表头都在其中）、斜线格、每列的数字、自动认出的含义，
+    外加一份照着填的候选解释模板。行号从上往下数（阅读顺序）、列号自左向右，和候选解释（--table-interpretation）用的是同一套编号。
+    自动读不通时把它写出去，调用方（智能体）据此提候选解释；它不是成果文件。"""
+    ot = parse_offset_table(t)
+    nr, nc = t.n_rows, t.n_cols
+    rows = [dict(行=nr - ri, 格=[(t.value(ri, ci) or "").strip() for ci in range(nc)]) for ri in reversed(range(nr))]     # 内部第 0 行在最下面；对外的行号从上往下数
+    columns = []
+    for c in ot.columns:
+        nums = [float(v) for v in (t.value(ri, c.index) for ri in reversed(range(nr))) if is_number(v)]
+        columns.append(dict(列=c.index + 1, 表头文字=c.label or None, 数字格数=len(nums), 数字自上而下=nums,
+                            自动认出的含义=None if c.role == "station" else c.role, 参数=c.param, 怎么认的=c.how or None))
+    station_rows = {str(nr - ri): st for ri, st in ot.station_of_row.items()}
+    template = dict(schema=INTERPRETATION_SCHEMA, table=index, **({"transposed": True} if t.transposed else {}))
+    if ot.station_col is not None and len(ot.station_of_row) >= 3 and all(is_number(t.value(ri, ot.station_col)) for ri in ot.station_of_row):
+        template["station_column"] = ot.station_col + 1
+    else:
+        template["stations"] = station_rows          # 站号不是（或不全是）格子里的数字文字：逐行给
+    template["columns"] = {str(c.index + 1): _role_word(c) for c in ot.columns if c.role != "station"}
+    return dict(表序号=index, 转置=bool(t.transposed), 行数=nr, 列数=nc, 无框表=bool(t.borderless), 找表时转的角度=float(t.frame or 0),
+                行号列号怎么数="行号从上往下数（第 1 行最上面），列号自左向右（第 1 列最左边）",
+                表格文字=rows, 斜线格=sorted(f"行{nr - ri}列{ci + 1}" for ri, ci in t.slashes), 各列=columns,
+                自动读法=dict(站号列=None if ot.station_col is None else ot.station_col + 1, 站号行数=len(ot.station_of_row),
+                              表头行=[nr - r for r in ot.header_rows], 说明=list(ot.notes)),
+                候选解释怎么写="照“候选解释模板”填：各列的含义写 bl（平底边线半宽）、wl 高度（水线，高度按表头的数）、buttock 半宽（纵剖线，按表头的数）、"
+                              "bottom（船底高度）、deck half（甲板边线半宽）、deck height（甲板边线高度）、unknown；站号列写 station_column，"
+                              "站号文字不是数字时改用 stations（行号 → 站号）；表里的数不是十进的米制时给 cell_scale。用 --table-interpretation 交给流程核验",
+                候选解释模板=template)
+
+
+def _finite(x):
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+
+
+INTERPRETATION_ITEM = dict(table_vs_mesh_mean="型值表对网格，平均", table_vs_mesh_max="型值表对网格，最大", cells_without_model="印了数可模型上没有对应的点的格数",
+                           body_sections_mean="画了的剖面对模型，平均", loo_mean="留一法，平均", labelled_dimensions_agree="图上带单位的尺寸文字")
+
+
+def interpretation_check(q, lp, ue):
+    """调用方（智能体）给的候选解释有没有被图纸证据核住（T26）：在这次读法下，图上印的数、画的剖面、出的模型三者一致到交付门槛，
+    图上带单位的尺寸文字也和它一致。门槛就是交付分级（grade_by_use.GATES，use-class-gates/1）里科学几何的数字，不另立标准；
+    图上没有的证据（没画剖面、没写带单位的尺寸）如实记成“没有可比的”，不算过也不算不过。曲线一栏只报不卡（每列在图上的见证线）。"""
+    from grade_by_use import GATES
+    g = GATES["scientific"]
+    t = q["型值表_对网格"]
+    b, l = q.get("横剖线图剖面") or {}, q.get("留一法") or {}
+    checks = {}
+
+    def add(name, value, limit, ok, note):
+        checks[name] = dict(value=value, limit=limit, passed=None if ok is None else bool(ok), note=note)
+
+    add("table_vs_mesh_mean", t.get("平均毫米"), g["table_mean_mm"], _finite(t.get("平均毫米")) and 0 <= t["平均毫米"] <= g["table_mean_mm"], "毫米")
+    add("table_vs_mesh_max", t.get("最大毫米"), g["table_max_mm"], _finite(t.get("最大毫米")) and 0 <= t["最大毫米"] <= g["table_max_mm"], "毫米")
+    lost = t.get("模型上没有对应的格数")
+    add("cells_without_model", lost, 0, isinstance(lost, int) and not isinstance(lost, bool) and lost == 0, "应当是 0：印着的每个数都要在模型上对得上")
+    for name, sec, limit, what in (("body_sections_mean", b, g["section_mean_mm"], "画了的剖面"), ("loo_mean", l, g["loo_mean_mm"], "留一法")):
+        if sec.get("剖面条数"):
+            add(name, sec.get("平均毫米"), limit, _finite(sec.get("平均毫米")) and 0 <= sec["平均毫米"] <= limit, "毫米")
+        else:
+            add(name, None, limit, None, f"图上没有{what}可比：这一项没法核")
+    k = ue.get("units_per_m")
+    dims = [e for e in ue.get("evidence") or [] if e.get("units_per_m") and str(e.get("source", "")).startswith("图上文字“") and "旁证" not in e["source"]]
+    off = [e["source"] for e in dims if k and abs(e["units_per_m"] / k - 1) >= 0.01]
+    add("labelled_dimensions_agree", f"{len(dims) - len(off)}/{len(dims)}", "全部一致（1% 以内）", not off if dims else None,
+        "图上带单位的尺寸文字（站距、船宽、船长、比例）各自算出的比例要和采用的一致" + ("；不一致的：" + "、".join(off) if off else ""))
+    tol, wit = _witnesses(lp, lp.rest)                                      # 每一列在图上的见证线：读数和这一列印的数对得上的曲线
+    body = getattr(lp, "body", None) or {}
+    curves = dict(plan_lines_identified=lp.plan.get("n"), profile_lines_identified=lp.prof.get("n"),
+                  stations_on_lattice=f"{len(lp.lattice.matched)}/{len(lp.ot.stations())}",
+                  body_sections_matched={str(s): v.get("n") for s, v in body.items()},
+                  label_unit_evidence={k2: v for k2, v in (getattr(lp, "label_evidence", None) or {}).items() if k2 != "各候选"},
+                  witness_tolerance_table_units=tol,
+                  columns=[dict(column=c.index + 1, header=c.label or None, role=c.role, param=c.param,
+                                numeric_cells=sum(1 for (st, r, p), v in lp.ot.cells.items() if r == c.role and p == c.param and v[0] is not None),
+                                witness_curves=len(wit.get((c.role, c.param), [])) if c.role not in ("station", "unknown") else None)
+                           for c in lp.ot.columns])
+    status = "verified" if all(c["passed"] is not False for c in checks.values()) else "not_verified"
+    return dict(status=status, schema="offset-interpretation-check/1",
+                standard="交付分级 use-class-gates/1 里科学几何的数字门槛（型值表对网格、画了的剖面对模型、留一法），图上带单位的尺寸文字一致（1% 以内）；不另立标准",
+                checks=checks, curves=curves, units=dict(units_per_m=k, basis=ue.get("basis")))
+
+
+def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None, interpretation=None, evidence_only=False):
     """主流程。返回 (状态, 回执字典)。阻塞时回执里写原因。bigfont：图上大字体转义文字用的编码；不给就自己挑。
-    units_per_m：调用方核对过图纸以后给的“每米多少图纸单位”（图上没有带单位的文字时用）；照样拿图核，记成调用方给的。"""
+    units_per_m：调用方核对过图纸以后给的“每米多少图纸单位”（图上没有带单位的文字时用）；照样拿图核，记成调用方给的。
+    interpretation：调用方（智能体）对型值表的候选解释（offset-interpretation/1）：站号列/逐行站号、各列含义、数字倍数。
+    只替“表头认不出”的语义；对不对照样由图纸曲线、尺寸、单位证据核，核不过就阻塞。
+    evidence_only：只导出型值表的中间识别结果（table-evidence.json）就走，不建模——读不通表的时候先看这个。"""
     rec = dict(schema="lines-plan/1", skill_version=version(), engineering_approved=False, formal_calculation_authorized=False,
                source=dict(file=src.name, sha256=fingerprint(src)), opts=opts, dx_m=dx)
     blocked = []
@@ -101,17 +197,56 @@ def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None):
     rec["text_encoding"] = d.text_encoding
     tabs = find_tables(d)
     rec["tables_found"] = len(tabs)
+
+    def table_evidence():
+        """把找到的表和读出的中间结果写成 table-evidence.json：读不通时智能体拿它提候选解释（T26/T27），不是成果文件。
+        正着读不像型值表的表，转置着读的那一份也交出去（各带一份照着填的模板）。"""
+        ev = []
+        for i, t in enumerate(tabs[:6]):
+            ev.append(table_evidence_of(t, i + 1))
+            if not t.borderless and not t.transposed and not _sensible(parse_offset_table(t)):
+                ev.append(table_evidence_of(transposed(t), i + 1))
+        dump(ev, out / "table-evidence.json")
+
     if not tabs:
         blocked.append("no_offset_table: 图上没有找到“行线＋列线”围成的表")
+        table_evidence()
         return stop()
-    ot, layout = read_offset_table(tabs)
+    if evidence_only:
+        table_evidence()
+        blocked.append("table_evidence_only: 只导出了型值表的中间识别结果（table-evidence.json，--table-evidence-only），没有建模")
+        return stop()
+    if interpretation is not None:
+        rec["table_interpretation"] = interpretation
+        rec["table_interpretation_check"] = dict(status="not_verified", schema="offset-interpretation-check/1", checks={},
+                                                 note="流程在量质量数字以前就停了，候选解释的核验没有做成")
+        which = interpretation.get("table", 1)
+        if not (isinstance(which, int) and not isinstance(which, bool) and 1 <= which <= len(tabs[:4])):
+            blocked.append(f"table_interpretation_rejected: 候选解释里 table 要写 1 到 {len(tabs[:4])} 的表序号，给的是 {which!r}")
+            table_evidence()
+            return stop()
+        t = tabs[which - 1]
+        try:
+            if interpretation.get("transposed") and not t.transposed:
+                t = transposed(t)
+            ot = parse_offset_table(t)
+            ot = apply_interpretation(ot, interpretation)
+            layout = "transposed" if t.transposed else ""
+        except ValueError as exc:
+            blocked.append(f"table_interpretation_rejected: 候选解释套不上这张表——{exc}")
+            table_evidence()
+            return stop()
+    else:
+        ot, layout = read_offset_table(tabs)
     if layout:
         rec["table_layout"] = layout
     if not ot.station_of_row:
         blocked.append("no_station_column: 找到的表里没有“沿行单调递增的数字列”，定不了站号列")
+        table_evidence()
         return stop(table_summary=ot.summary(), table_notes=ot.notes)
     if ot.station_of_row and len(ot.station_of_row) < 3:
         blocked.append("too_few_stations: 型值表里的站号不足 3 个")
+        table_evidence()
         return stop(table_summary=ot.summary(), table_notes=ot.notes)
     lp = analyze(ot, d, snap=provisional_units(d, ot))
     if lp.plan is None or lp.prof is None:
@@ -221,7 +356,27 @@ def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None):
         fixed_notes.append("船尾上部外飘的形状是假设：两端的剖面按围长一一对应、中间直着连过去；分界线以下的船底是一块斜平面。图上只画了甲板边线、端线和一条斜线。")
     if M.body:
         fixed_notes.append("没画剖面的位置：画了的剖面与拼的剖面之差沿站号不过冲地插值；画的范围两头以外 0.1 个站内减到零；画了的剖面隔得超过 2 个站距时，中间只信拼的剖面。")
-    rec.update(assumptions=[n for n in (M.notes + lp.notes)] + fixed_notes + ([camber_note] if camber_note else []), weak=weak)
+    interpretation_notes = []
+    if interpretation is not None:
+        chk = rec["table_interpretation_check"] = interpretation_check(q, lp, ue)
+        c = chk["checks"]
+        if chk["status"] == "verified":
+            interpretation_notes.append(
+                "型值表各列的含义不是从表头文字认出来的，是调用方（智能体）给的候选解释；已拿图纸核住：型值表对网格平均 "
+                f"{c['table_vs_mesh_mean']['value']} 毫米、最大 {c['table_vs_mesh_max']['value']} 毫米"
+                + (f"，画了的剖面对模型 {c['body_sections_mean']['value']} 毫米" if c['body_sections_mean']['passed'] else "")
+                + (f"，留一法 {c['loo_mean']['value']} 毫米" if c['loo_mean']['passed'] else "")
+                + "，都在交付分级的门槛以内（记录在回执的 table_interpretation_check）。表头文字到底是不是这个意思，要人看图确认。")
+        else:
+            failed = "；".join(f"{INTERPRETATION_ITEM.get(k, k)} {v['value']}（门槛 {v['limit']}）" for k, v in c.items() if v["passed"] is False)
+            unwitnessed = [f"第 {x['column']} 列" + (f"（{x['role']} {x['param']:g}）" if x["param"] is not None else f"（{x['role']}）")
+                           for x in chk["curves"]["columns"] if x["witness_curves"] == 0]
+            weak.append(f"table_interpretation_unverified: 候选解释没有通过图纸证据的核验——{failed}"
+                        + (f"；图上没有见证线的列：{'、'.join(unwitnessed)}" if unwitnessed else "")
+                        + "。换一个候选解释再试（读 table-evidence.json 和 table-vs-model.csv）；实在定不下来就如实阻塞，请人看图确认")
+            interpretation_notes.append("型值表各列的含义来自调用方（智能体）给的候选解释，没有通过图纸证据的核验（见弱项 table_interpretation_unverified）："
+                                        "模型只在这种读法下成立，不能当作和图纸一致。")
+    rec.update(assumptions=[n for n in (M.notes + lp.notes)] + fixed_notes + interpretation_notes + ([camber_note] if camber_note else []), weak=weak)
     rec["summary"] = dict(
         table_vs_mesh=dict(mean_mm=q["型值表_对网格"]["平均毫米"], max_mm=q["型值表_对网格"]["最大毫米"], cells=q["型值表_对网格"]["比了的格数"]),
         body_sections=dict(mean_mm=q["横剖线图剖面"]["平均毫米"], max_mm=q["横剖线图剖面"]["最大毫米"], within_10mm=q["横剖线图剖面"]["不到10毫米的剖面"]),
@@ -288,6 +443,22 @@ def tumblehome(M, tol=5e-3):
     return out
 
 
+def interpretation_arg(text):
+    """--table-interpretation：offset-interpretation/1 的 JSON，或者存它的文件路径。"""
+    s, path = text, Path(text)
+    if path.is_file():
+        s = path.read_text(encoding="utf-8")
+    try:
+        v = json.loads(s)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(f"要写成 offset-interpretation/1 的 JSON（或存它的文件路径）：{exc}") from None
+    if not isinstance(v, dict):
+        raise argparse.ArgumentTypeError("要写成一个 JSON 对象")
+    if v.get("schema") != INTERPRETATION_SCHEMA:
+        raise argparse.ArgumentTypeError(f'对象里的 schema 要写 "{INTERPRETATION_SCHEMA}"')
+    return v
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("drawing", type=Path)
@@ -298,6 +469,12 @@ def main():
     p.add_argument("--bigfont", help="图上大字体转义文字（\\M+nXXXX）用的编码，例如 gb18030、big5；不给就按 gb18030、big5、cp932、cp949 依次试")
     p.add_argument("--units-per-m", type=positive, default=None,
                    help="每米多少图纸单位（你核对过图纸标题栏的比例或主尺度以后给，例如 1:25 的毫米图是 40）。图上没有带单位的文字时用它；照样拿图核，和图对不上就阻塞")
+    p.add_argument("--table-interpretation", type=interpretation_arg, default=None,
+                   help="型值表的候选解释（offset-interpretation/1 的 JSON 或存它的文件）：表头认不出时给 station_column（站号列，1 起）或 stations"
+                        "（逐行站号）、columns（各列含义：\"bl\"、\"wl 300\"、\"buttock 500\"、\"bottom\"、\"deck half\"、\"deck height\"）、"
+                        "cell_scale（表里的数字乘上它＝图纸单位）。照常拿图纸曲线、尺寸、单位证据核，核不过记弱项；解释用上了会核验并记录")
+    p.add_argument("--table-evidence-only", action="store_true",
+                   help="只把型值表的中间识别结果导出来（table-evidence.json：表格文字、每列的数字、自动认出的含义、照着填的候选解释模板），不建模；退出码 4")
     a = p.parse_args()
     if a.oda and not Path(a.oda).expanduser().is_file():
         p.error(f"--oda 给的转换器不存在：{a.oda}")
@@ -320,7 +497,8 @@ def main():
     opts = dict(DEFAULT_OPTS, **given)
     rec = dict(schema="lines-plan/1", engineering_approved=False, formal_calculation_authorized=False, opts=opts)
     try:
-        status, rec, extra = run(src, out, opts, a.dx, a.oda, a.bigfont, units_per_m=a.units_per_m)
+        status, rec, extra = run(src, out, opts, a.dx, a.oda, a.bigfont, units_per_m=a.units_per_m,
+                                 interpretation=a.table_interpretation, evidence_only=a.table_evidence_only)
     except Exception as exc:                      # 失败也留下回执
         status = "failed"
         rec.update(status=status, error=dict(type=type(exc).__name__, message=str(exc), traceback=traceback.format_exc()))

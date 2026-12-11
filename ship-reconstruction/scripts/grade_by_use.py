@@ -282,6 +282,7 @@ class Hull(Run):
         super().__init__(d, "型线图路径", "hull.glb", ("quality.json",))
         self.q = self.load("quality.json")
         self.contract = (self.rec.get("asset") or {}).get("coordinates")
+        self.interpretation = self.check_interpretation()
         self.facts = mesh_facts(self.file)                             # 从 hull.glb 字节独立重测的网格拓扑
         m = self.q.get("网格与拓扑") or {}
         if m.get("closed_verified") is True:                           # 运行自己说封闭、干净、一整块：重测必须也说一样
@@ -292,6 +293,40 @@ class Hull(Run):
                                  f"quality.json 说封闭、干净、一整块，重测出来 {'、'.join(f'{k}={v}' for k, v in sorted(bad.items()))}。"
                                  "模型文件和它的质量证据不是同一份东西，不能定级")
 
+    def check_interpretation(self):
+        """回执说型值表按调用方给的候选解释读时，核验记录要齐全、和弱项对得上，记的数字要和这一次的 quality.json 一样。
+        返回核验状态的摘要（写进定级结果）；没有候选解释返回 None。对不上号是证据不一致：阻塞。"""
+        if self.rec.get("table_interpretation") is None:
+            return None
+        chk = self.rec.get("table_interpretation_check")
+        if not isinstance(chk, dict) or chk.get("status") not in ("verified", "not_verified"):
+            raise ValueError("型线图路径的回执说型值表按候选解释读，可没有合格的核验记录（table_interpretation_check 的 status 要是 verified 或 not_verified，"
+                             f"回执里是 {str(chk.get('status') if isinstance(chk, dict) else chk)[:40]!r}）：候选解释有没有被图纸证据核住无从知道，不能定级")
+        flagged = "table_interpretation_unverified" in weak_kinds(self.rec.get("weak"))
+        if flagged != (chk["status"] == "not_verified"):
+            raise ValueError("型线图路径回执里的候选解释核验记录和弱项对不上："
+                             + ("核验记录说是 verified，弱项里却有 table_interpretation_unverified" if flagged
+                                else "核验记录说是 not_verified，弱项里却没有 table_interpretation_unverified"))
+        checks = chk.get("checks") if isinstance(chk.get("checks"), dict) else None
+        if chk["status"] == "verified":
+            if not checks:
+                raise ValueError("型线图路径回执里的候选解释核验记录说是 verified，可没有逐项的数：不能定级")
+            q = self.q
+
+            def same(name, section, key):                             # 核验记录里的数要和这一次 quality.json 里的一栏一样（没法核的那几项除外）
+                if name not in checks or not isinstance(checks[name], dict):
+                    return False
+                c = checks[name]
+                sec = q.get(section)
+                v = sec.get(key) if isinstance(sec, dict) else None
+                if c.get("passed") is None and not (isinstance(sec, dict) and sec.get("剖面条数")):
+                    return True                                        # 两边都记着“没有可比的”
+                return c.get("passed") is True and is_number(c.get("value")) and is_number(v) and abs(c["value"] - v) <= 1e-9
+            if not (same("table_vs_mesh_mean", "型值表_对网格", "平均毫米") and same("table_vs_mesh_max", "型值表_对网格", "最大毫米")
+                    and same("body_sections_mean", "横剖线图剖面", "平均毫米") and same("loo_mean", "留一法", "平均毫米")):
+                raise ValueError("型线图路径回执里候选解释的核验记录和这一次的 quality.json 对不上：核验记录不是这一次运行的，不能定级")
+        return dict(status=chk["status"], standard=chk.get("standard"), checks=checks,
+                    units=(chk.get("units") or {}).get("basis"))
 
 
 class Assembly(Run):
@@ -541,6 +576,7 @@ def grade(hull, asm, reads, gates):
         classes = dict(display=disp + disp_a + basis, scientific=sci + sci_a, structure=st)
     level = asm_level if asm is not None else hull_level
     passed = dict(display=level != "none", scientific=level in ("scientific", "structure"), structure=None if asm is None else level == "structure")
+    report["table_interpretation"] = hull.interpretation             # 型值表按候选解释读时：核验状态和逐项的数；没按候选解释读是 None
     comps = inv["assembly"]["components"] if inv["assembly"] else []
     live = [c for c in comps if c["built"] and c["installed"]]
     res = dict(schema=GATES["schema"], gates_used=gates, level=level, level_name=LEVEL_NAME[level], passed=passed, classes=classes, report=report,

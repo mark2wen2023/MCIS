@@ -601,6 +601,53 @@ class MalformedEvidence(Base):
                 self.assertIn("displacement_vs_drawing", failed(out, "scientific"))
 
 
+class InterpretationEvidence(Base):
+    """T26：型值表按调用方给的候选解释读的回执，核验记录要齐全、和弱项对得上，记的数字要和这一次的 quality.json 一样。"""
+    SPEC = dict(schema="offset-interpretation/1", station_column=1, columns={"2": "bl"})
+
+    def record(self, status="verified", mean=0.3):
+        return dict(status=status, schema="offset-interpretation-check/1", standard="交付分级 use-class-gates/1", checks=dict(
+            table_vs_mesh_mean=dict(value=mean, limit=2.0, passed=mean <= 2.0), table_vs_mesh_max=dict(value=3.0, limit=10.0, passed=True),
+            cells_without_model=dict(value=0, limit=0, passed=True), body_sections_mean=dict(value=0.4, limit=2.0, passed=True),
+            loo_mean=dict(value=0.8, limit=3.0, passed=True), labelled_dimensions_agree=dict(value="3/3", limit="全部一致", passed=True)), curves={}, units={})
+
+    def message(self, name, **receipt):
+        hull = hull_run(self.root, name=name, **receipt)
+        code, line, out = grade(self.root, hull, where=f"out-{name}")
+        self.assertEqual((code, line["status"]), (4, "blocked"), line)
+        return load(out / "grading.json")["error"]["message"]
+
+    def test_a_receipt_that_used_an_interpretation_without_a_check_record_is_blocked(self):
+        self.assertIn("核验记录", self.message("none", table_interpretation=self.SPEC))
+        self.assertIn("verified", self.message("bad", table_interpretation=self.SPEC, table_interpretation_check=dict(status="probably")))
+
+    def test_the_check_record_must_agree_with_the_weak_items(self):
+        self.assertIn("对不上", self.message("flagged", table_interpretation=self.SPEC, table_interpretation_check=self.record("verified"),
+                                            weak=("table_interpretation_unverified: 测试",)))
+        self.assertIn("对不上", self.message("unflagged", table_interpretation=self.SPEC, table_interpretation_check=self.record("not_verified")))
+
+    def test_a_verified_record_must_carry_this_run_s_numbers(self):
+        self.assertIn("quality.json 对不上", self.message("other", table_interpretation=self.SPEC, table_interpretation_check=self.record("verified", mean=0.25)))
+        no_numbers = self.record("verified")
+        no_numbers["checks"] = {}
+        self.assertIn("没有逐项的数", self.message("bare", table_interpretation=self.SPEC, table_interpretation_check=no_numbers))
+
+    def test_a_verified_interpretation_is_graded_on_its_numbers_and_said_in_the_report(self):
+        hull = hull_run(self.root, table_interpretation=self.SPEC, table_interpretation_check=self.record())
+        code, line, out = grade(self.root, hull)
+        self.assertEqual((code, line["level"]), (0, "scientific"), failed(out, "scientific"))
+        said = load(out / "grading.json")["report"]["table_interpretation"]
+        self.assertEqual((said["status"], said["checks"]["table_vs_mesh_mean"]["value"]), ("verified", 0.3))
+        self.assertEqual(load(out / "assumptions.json")["hull"]["weak"], ["stern_flat: 测试"])
+
+    def test_an_unverified_interpretation_keeps_the_hull_below_scientific_geometry(self):
+        hull = hull_run(self.root, table_interpretation=self.SPEC, table_interpretation_check=self.record("not_verified"),
+                        weak=("stern_flat: 测试", "table_interpretation_unverified: 型值表对网格，平均 19.09（门槛 2.0）"))
+        code, line, out = grade(self.root, hull)
+        self.assertEqual((code, line["level"]), (10, "display"))
+        self.assertEqual(failed(out, "scientific"), ["no_blocking_weak"])
+
+
 class EndToEnd(Fixtures, Base):
     """两条路径真跑出来的运行目录：定级工具读的就是它们实际写的格式。"""
 

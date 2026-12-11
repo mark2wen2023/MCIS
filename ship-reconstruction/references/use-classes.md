@@ -44,6 +44,8 @@ python scripts/grade_by_use.py --hull <型线图路径的运行目录> [--assemb
 | `assumptions.json` | 研究模型的假设清单：船壳的假设和弱项、读图的弱项、装配的假设、每个构件的来源状态和假设项、说不清拦谁的说明 |
 | `SHA256SUMS` | 输入文件和输出文件的指纹，每行是“指纹  角色名/文件名”（如 `hull/receipt.json`、`read_1/receipt.json`），不带本机路径 |
 
+型值表按调用方给的候选解释读的运行（回执里有 `table_interpretation`）：核验记录（`table_interpretation_check`）必须齐全、和弱项对得上，记的数字必须和这一次的 `quality.json` 一样，对不上号是证据不一致，阻塞。核住了的（`verified`）照常按数字定级，`report.table_interpretation` 里写着核验状态；没核住的带着弱项 `table_interpretation_unverified`，科学几何过不了。做法见[型线图整船路径](lines-plan.md)的“表头认不出时：候选解释接口”。
+
 定级是确定性的：同一组输入连跑两遍，四个输出文件逐字节一样。
 
 ## 交付时怎么说

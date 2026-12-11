@@ -171,8 +171,8 @@ def _prepare(cols, ref, res):
     返回 (各列, 列的字典, 分母, 型值表数字的最大值, 容差)。"""
     ref = np.asarray(ref, float)
     good_ref = np.isfinite(ref) & (ref != 0)
-    refmax = float(np.nanmax(np.abs(np.where(good_ref, ref, np.nan))))     # 型值表数字的最大值（型值表的单位）
-    tol = MATCH_TOL + 0.5 * res / refmax                                   # 表里的数取整到末一位，多留半个末位
+    refmax = float(np.nanmax(np.abs(np.where(good_ref, ref, np.nan)))) if good_ref.any() else float("nan")   # 型值表数字的最大值（型值表的单位）
+    tol = MATCH_TOL + 0.5 * res / refmax                                   # 表里的数取整到末一位，多留半个末位；参照列没有可用的数时是 nan：谁都对不上
     merged, seen = [], {}
     for role, param, col in cols:
         k = tuple(np.round(np.nan_to_num(np.asarray(col, float), nan=-1e9), 3))
