@@ -1,0 +1,2513 @@
+{
+ "product": "94d5e38c926fda232bb987b60fa9145e4bcf01a7",
+ "chrome": "/opt/google/chrome/google-chrome",
+ "sandbox": "chromium_sandbox=True, no --no-sandbox",
+ "routing": "none (no page.route/context.route)",
+ "apiDoubles": false,
+ "steps": [
+  {
+   "step": "S0: input integrity + derive case/report identity from input package; new empty target dir",
+   "start": "2026-12-11T00:46:20.754Z",
+   "detail": {
+    "path": "/workspace/mcis-fresh-colleague-b1394d1/repo/tests_acceptance/clean-env-colleague-94d5e38/input/db1-reexport.mcase",
+    "caseId": "SYN-W102-UI-001",
+    "title": "Synthetic W10.2 first track UI recheck",
+    "packageVersion": "1.3.0",
+    "reportId": "RPT-fed4483300944b529989",
+    "reportVersion": 1,
+    "auditRows": 12,
+    "reportSnapshots": 2
+   },
+   "checks": {
+    "S0 INPUT-integrity: archived input .mcase SHA-256 = fc410abf… (fixed archived input, evidence b634a0d)": true,
+    "S0: input package working records carry exactly 1 report (RPT-fed4483300944b529989 v1)": true,
+    "S0: target data dir does not exist before the run (new empty DB; no prior DB copied)": true,
+    "S0: worktree product files identical to 94d5e38 (only tests_acceptance/ docs/ differ)": true
+   },
+   "result": "browser-passed",
+   "end": "2026-12-11T00:46:20.758Z"
+  },
+  {
+   "step": "S1: restore the archived input .mcase into the NEW EMPTY DB via existing preview/confirm import UI",
+   "start": "2026-12-11T00:46:23.482Z",
+   "detail": {
+    "preview": "服务端受限恢复范围预览\n案号\nSYN-W102-UI-001\n案件名称\nSynthetic W10.2 first track UI recheck\n包 SHA-256\nfc410abffb3b48733dc1218e53c10d4be5268c3bec3867dc364cfb1466eaa9b6\n字节数\n27590\n支持范围\nMCIS-BASIC-INTAKE-1\n案件包版本\n1.3.0\nvessels: 1\ntracks: 1\nenvironment: 0\nevidence: 2\ncustodyEvents: 4\nauditEvents: 12\n\n此包不含HFACS草稿、修订或请求回执扩展。\n\n1.3.0 受限工作记录归档\n航迹历史回执数（不激活）\n1\n笔录数\n0\n已存报告版本数\n1\n报告操作快照数\n2\n人工笔录历史回执数\n0\n\n仅同案号新案恢复，不覆盖。历史回执只读归档，不激活或重放；当前请求只能由本次服务回执核验。\n\n原有签署、确认和审核仅为历史工作流字段，不是本次签署或审核，更不是事实或身份认证。未知模块、缺失依赖、非默认策略及超预算均整包拒绝，不截断历史。\n\n多代来源包原字节保留：历史单件上限16 MiB；外包与历史检查累计展开64 MiB、2048成员，外包32 MiB、最多32历史件与8层声明关系。旧来源包可能因此不能再次归档；不会丢弃祖先来凑上限。不是跨案知识库或整个系统备份。\n\n仅基础资料及明确支持的HFACS完整扩展；其他业务模块不在范围。\n\n历史回执仅归档，不恢复活跃重放；原请求摘要无法由现存文档重算。\n\n本地角色头不是生产身份认证；旧读器不保证保留扩展。\n\n哈希一致不代表来源真实。导入资料仍需调查人员核验。\n1.3.0 受限工作记录归档\n航迹历史回执数（不激活）\n1\n笔录数\n0\n已存报告版本数\n1\n报告操作快照数\n2\n人工笔录历史回执数\n0\n\n仅同案号新案恢复，不覆盖。历史回执只读归档，不激活或重放；当前请求只能由本次服务回执核验。\n\n原有签署、确认和审核仅为历史工作流字段，不是本次签署或审核，更不是事实或身份认证。未知模块、缺失依赖、非默认策略及超预算均整包拒绝，不截断历史。\n\n多代来源包原字节保留：历史单件上限16 MiB；外包与历史检查累计展开64 MiB、2048成员，外包32 MiB、最多32历史件与8层声明关系。旧来源包可能因此不能再次归档；不会丢弃祖先来凑上限。不是跨案知识库或整个系统备份。",
+    "auditAfterImport": [
+     "case.create",
+     "vessel.create",
+     "custody.register",
+     "custody.register",
+     "track.import",
+     "report.generate",
+     "report.export",
+     "package.export",
+     "package.import",
+     "custody.access",
+     "custody.access",
+     "package.export",
+     "package.import"
+    ]
+   },
+   "checks": {
+    "S1: new DB starts empty (lobby shows 「暂无案件。」)": true,
+    "S1: read-only: new DB has 0 cases, 0 reports, 0 audit rows before import": true,
+    "S1: import preview shows the input package case id and the input package SHA-256 (this run recomputed)": true,
+    "S1: read-only: after UI confirm, 1 case and the 1 input report (RPT-fed4483300944b529989 v1) restored": true,
+    "S1: read-only: restored audit starts with the input package audit actions ['case.create', 'vessel.create', 'custody.register', 'custody.register', 'track.import', 'report.generate', 'report.export', 'package.export', 'package.import', 'custody.access', 'custody.access', 'package.export']; confirm added package.import": true,
+    "S1: read-only: restored audit line texts byte-identical to the input package audit/audit.jsonl": true,
+    "S1: read-only: restored report audit snapshots = those in the input package [6, 7]": true
+   },
+   "result": "browser-passed",
+   "end": "2026-12-11T00:46:25.734Z"
+  },
+  {
+   "step": "S2: open restored report; preview DOCX/中文; generate ONE Chinese DOCX ZIP; save and inspect downloaded bytes",
+   "start": "2026-12-11T00:46:25.734Z",
+   "detail": {
+    "zip": [
+     59995,
+     "7fa1d98a7641354daf59bc7a7301e7aaf1747f2ba6dd930d37f3b1c10e232670"
+    ],
+    "docx": [
+     39270,
+     "5218c18d99ab3204b1bfb23ce346100564d0131e0f2ed982edf1b688c116ae67"
+    ],
+    "newAuditSeq": 14,
+    "auditListBeforeGen": [
+     "#6 · 2026-12-10T13:57:09Z 首席调查官 · report.generate · 报告",
+     "#7 · 2026-12-10T13:57:11Z 首席调查官 · report.export · 报告"
+    ]
+   },
+   "checks": {
+    "S2: lobby (from home) lists the restored case once": true,
+    "S2: report page opens the single restored report version: IMO 格式 · 中英双语 · v1 · Draft · RPT-fed4483300944b529989": true,
+    "S2: 「报告审计」 list before generation shows exactly the input package report audit entries [6, 7]": true,
+    "S2: existing panel 「当次可追溯下载包」 is present": true,
+    "S2: opening the report wrote no audit": true,
+    "S2: output preview shows RPT-fed4483300944b529989 v1 (version from input package)": true,
+    "S2: exactly one GET output-bundle:preview, HTTP 200": true,
+    "S2: output preview wrote no audit": true,
+    "S2: exactly one POST output-bundle, HTTP 200": true,
+    "S2: saved download report-output.zip; SHA-256 recomputed from downloaded bytes = X-Sha256 response header = SHA shown in UI": true,
+    "S2: downloaded ZIP has exactly 4 members report.docx/report.json/audit.json/manifest.json, CRC ok": true,
+    "S2: manifest = docx/zh for this case/report; member lengths and SHA-256 recomputed from downloaded bytes match": true,
+    "S2: report.json = RPT-fed4483300944b529989 v1; its SHA-256 = output preview digest": true,
+    "S2: audit.json in ZIP = one report.export for this report; line hash ok; binds THIS run DOCX SHA and report digest": true,
+    "S2: DOCX is valid OOXML, word/document.xml parses, has Chinese body text and the case id; python-docx opens it": true,
+    "S2: one generation added exactly one report.export audit row (DB seq = audit.json seq 14); report audit snapshots +1; earlier audit rows unchanged": true,
+    "S2: read-only: DB audit line for the new seq is byte-identical to audit.json line in the downloaded ZIP": true,
+    "S2: report not regenerated: still 1 report, same version, stored report doc unchanged": true
+   },
+   "result": "browser-passed",
+   "end": "2026-12-11T00:46:30.848Z"
+  },
+  {
+   "step": "S3: close page, reopen from home read-only; read 「报告审计」 list and compare with this run records",
+   "start": "2026-12-11T00:46:30.936Z",
+   "detail": {
+    "summaries": [
+     "#6 · 2026-12-10T13:57:09Z 首席调查官 · report.generate · 报告",
+     "#7 · 2026-12-10T13:57:11Z 首席调查官 · report.export · 报告",
+     "#14 · 2026-12-11T00:46:30Z 首席调查官 · report.export · 报告"
+    ],
+    "auditGetSeqs": [
+     6,
+     7,
+     14
+    ]
+   },
+   "checks": {
+    "S3: reopen from home (new browser context): same single report version: IMO 格式 · 中英双语 · v1 · Draft · RPT-fed4483300944b529989": true,
+    "S3: 「报告审计」 list after reopen = original entries [6, 7] + this run new entry #14": true,
+    "S3: new entry is report.export and its expanded text shows THIS run DOCX SHA-256": true,
+    "S3: new entry expanded text shows THIS run report document digest": true,
+    "S3: original report audit entries unchanged (same text as read before generation)": true,
+    "S3: browser GET …/reports/<report>/audit responded 200 with seqs [6, 7, 14]": true,
+    "S3: read-only: reopen added no audit rows (audit and report audit = after generation)": true
+   },
+   "result": "browser-passed",
+   "end": "2026-12-11T00:46:35.878Z"
+  }
+ ],
+ "checks": {
+  "S0 INPUT-integrity: archived input .mcase SHA-256 = fc410abf… (fixed archived input, evidence b634a0d)": true,
+  "S0: input package working records carry exactly 1 report (RPT-fed4483300944b529989 v1)": true,
+  "S0: target data dir does not exist before the run (new empty DB; no prior DB copied)": true,
+  "S0: worktree product files identical to 94d5e38 (only tests_acceptance/ docs/ differ)": true,
+  "S1: new DB starts empty (lobby shows 「暂无案件。」)": true,
+  "S1: read-only: new DB has 0 cases, 0 reports, 0 audit rows before import": true,
+  "S1: import preview shows the input package case id and the input package SHA-256 (this run recomputed)": true,
+  "S1: read-only: after UI confirm, 1 case and the 1 input report (RPT-fed4483300944b529989 v1) restored": true,
+  "S1: read-only: restored audit starts with the input package audit actions ['case.create', 'vessel.create', 'custody.register', 'custody.register', 'track.import', 'report.generate', 'report.export', 'package.export', 'package.import', 'custody.access', 'custody.access', 'package.export']; confirm added package.import": true,
+  "S1: read-only: restored audit line texts byte-identical to the input package audit/audit.jsonl": true,
+  "S1: read-only: restored report audit snapshots = those in the input package [6, 7]": true,
+  "S2: lobby (from home) lists the restored case once": true,
+  "S2: report page opens the single restored report version: IMO 格式 · 中英双语 · v1 · Draft · RPT-fed4483300944b529989": true,
+  "S2: 「报告审计」 list before generation shows exactly the input package report audit entries [6, 7]": true,
+  "S2: existing panel 「当次可追溯下载包」 is present": true,
+  "S2: opening the report wrote no audit": true,
+  "S2: output preview shows RPT-fed4483300944b529989 v1 (version from input package)": true,
+  "S2: exactly one GET output-bundle:preview, HTTP 200": true,
+  "S2: output preview wrote no audit": true,
+  "S2: exactly one POST output-bundle, HTTP 200": true,
+  "S2: saved download report-output.zip; SHA-256 recomputed from downloaded bytes = X-Sha256 response header = SHA shown in UI": true,
+  "S2: downloaded ZIP has exactly 4 members report.docx/report.json/audit.json/manifest.json, CRC ok": true,
+  "S2: manifest = docx/zh for this case/report; member lengths and SHA-256 recomputed from downloaded bytes match": true,
+  "S2: report.json = RPT-fed4483300944b529989 v1; its SHA-256 = output preview digest": true,
+  "S2: audit.json in ZIP = one report.export for this report; line hash ok; binds THIS run DOCX SHA and report digest": true,
+  "S2: DOCX is valid OOXML, word/document.xml parses, has Chinese body text and the case id; python-docx opens it": true,
+  "S2: one generation added exactly one report.export audit row (DB seq = audit.json seq 14); report audit snapshots +1; earlier audit rows unchanged": true,
+  "S2: read-only: DB audit line for the new seq is byte-identical to audit.json line in the downloaded ZIP": true,
+  "S2: report not regenerated: still 1 report, same version, stored report doc unchanged": true,
+  "S3: reopen from home (new browser context): same single report version: IMO 格式 · 中英双语 · v1 · Draft · RPT-fed4483300944b529989": true,
+  "S3: 「报告审计」 list after reopen = original entries [6, 7] + this run new entry #14": true,
+  "S3: new entry is report.export and its expanded text shows THIS run DOCX SHA-256": true,
+  "S3: new entry expanded text shows THIS run report document digest": true,
+  "S3: original report audit entries unchanged (same text as read before generation)": true,
+  "S3: browser GET …/reports/<report>/audit responded 200 with seqs [6, 7, 14]": true,
+  "S3: read-only: reopen added no audit rows (audit and report audit = after generation)": true
+ },
+ "failed": [],
+ "observed": {
+  "ports": {
+   "api": 51359,
+   "web": 35519,
+   "apiBind": "127.0.0.1",
+   "webBind": "127.0.0.1",
+   "dataDir": "/tmp/cleanenv-8qinwlan/db"
+  }
+ },
+ "pageerrors": [],
+ "externalRequests": [],
+ "stoppedAt": null,
+ "tempRoot": "/tmp/cleanenv-8qinwlan",
+ "startUtc": "2026-12-11T00:46:20.572Z",
+ "environment": {
+  "harnessPython": "3.13.5",
+  "servicePython": {
+   "path": "/workspace/mcis-fresh-colleague-b1394d1/repo/service/.venv/bin/python",
+   "version": "3.13.5",
+   "fastapi": "0.167.0",
+   "uvicorn": "0.56.0"
+  },
+  "node": "v24.22.3",
+  "vite": "8.3.8",
+  "playwrightPython": "1.66.0",
+  "chrome": "Google Chrome 157.0.8103.78",
+  "platform": "Linux-6.12.115+-x86_64-with-glibc2.41",
+  "worktree": {
+   "path": "/workspace/mcis-fresh-colleague-b1394d1/repo",
+   "head": "b1394d13332f5a393780148a245ec6b0996057f0",
+   "filesChangedVsProduct": [
+    "tests_acceptance/clean-env-colleague-94d5e38/input/db1-reexport.mcase",
+    "tests_acceptance/clean-env-colleague-94d5e38/run.py",
+    "tests_acceptance/clean-env-colleague-94d5e38/server.py",
+    "tests_acceptance/clean-env-colleague-94d5e38/验收说明.md"
+   ],
+   "gitStatus": [],
+   "serviceVenvIsSymlink": false,
+   "serviceVenvTarget": "/workspace/mcis-fresh-colleague-b1394d1/repo/service/.venv",
+   "webNodeModulesIsSymlink": false,
+   "webNodeModulesTarget": "/workspace/mcis-fresh-colleague-b1394d1/repo/web/node_modules"
+  },
+  "freshMachineInstall": "未验 (dependencies not installed in this run)"
+ },
+ "browserVersion": "157.0.8103.78",
+ "dbReadOnlyAfter": {
+  "cases": 1,
+  "reports": 1,
+  "reportVersion": {
+   "RPT-fed4483300944b529989": 1
+  },
+  "reportDocSha": {
+   "RPT-fed4483300944b529989": "2ee3bad95a270e93566d4d289d9702f69b95132952e3d3dad9634ca2a29c5d35"
+  },
+  "reportAuditSnapshots": [
+   {
+    "key": "RA-e7934a2f45b44ed6af78c8150c8e10d2",
+    "auditSeq": 6,
+    "reportId": "RPT-fed4483300944b529989"
+   },
+   {
+    "key": "RA-0f2ec4fc1afb456e9b4a9f40bef68433",
+    "auditSeq": 7,
+    "reportId": "RPT-fed4483300944b529989"
+   },
+   {
+    "key": "RA-88c3451f131c4352a804e744bba54923",
+    "auditSeq": 14,
+    "reportId": "RPT-fed4483300944b529989"
+   }
+  ],
+  "reportAudit": 3,
+  "audit": [
+   [
+    1,
+    "2026-12-10T11:23:20Z",
+    "case.create",
+    "case",
+    "SYN-W102-UI-001"
+   ],
+   [
+    2,
+    "2026-12-10T11:23:21Z",
+    "vessel.create",
+    "vessel",
+    "SYN-V1"
+   ],
+   [
+    3,
+    "2026-12-10T11:23:25Z",
+    "custody.register",
+    "evidence",
+    "EV-001"
+   ],
+   [
+    4,
+    "2026-12-10T11:23:25Z",
+    "custody.register",
+    "evidence",
+    "EV-002"
+   ],
+   [
+    5,
+    "2026-12-10T11:23:25Z",
+    "track.import",
+    "track-import",
+    "7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f"
+   ],
+   [
+    6,
+    "2026-12-10T13:57:09Z",
+    "report.generate",
+    "report",
+    "RPT-fed4483300944b529989"
+   ],
+   [
+    7,
+    "2026-12-10T13:57:11Z",
+    "report.export",
+    "report",
+    "RPT-fed4483300944b529989"
+   ],
+   [
+    8,
+    "2026-12-10T13:57:11Z",
+    "package.export",
+    "case",
+    "SYN-W102-UI-001"
+   ],
+   [
+    9,
+    "2026-12-10T13:57:13Z",
+    "package.import",
+    "case",
+    "SYN-W102-UI-001"
+   ],
+   [
+    10,
+    "2026-12-10T13:57:19Z",
+    "custody.access",
+    "evidence",
+    "EV-001"
+   ],
+   [
+    11,
+    "2026-12-10T13:57:19Z",
+    "custody.access",
+    "evidence",
+    "EV-002"
+   ],
+   [
+    12,
+    "2026-12-10T14:39:12Z",
+    "package.export",
+    "case",
+    "SYN-W102-UI-001"
+   ],
+   [
+    13,
+    "2026-12-11T00:46:25Z",
+    "package.import",
+    "case",
+    "SYN-W102-UI-001"
+   ],
+   [
+    14,
+    "2026-12-11T00:46:30Z",
+    "report.export",
+    "report",
+    "RPT-fed4483300944b529989"
+   ]
+  ],
+  "auditLineSha": {
+   "1": "1bb4afa7e3b00fb3554aaf6d5bec67ae5506dd51b1135e47e5ccbda8d7c06fba",
+   "2": "e3e09c33f88e095bffe43533a0f09aed168ba72bd3df722dafc55e0be6fb9488",
+   "3": "b44b6ee4941582b2247348490d47b5f81fe366c542c24ebac76ddd8161624cf9",
+   "4": "74ad9ac99268f7c9559d9c62f0be7e0fa5a8e05401ba99b3c513cc83198a6d1c",
+   "5": "0663ee96238ea4831ed3469702d74ef050c23d3bb6a34aa77a134d738389103e",
+   "6": "35535ca9be7dd8c0f67e5edf4b447e57f3d9bfe4801d25f62611debeb829de5b",
+   "7": "98c563841ea0c15dd1eb3ededbf10489a8d710f6a1f14990157ebe30eb6846c8",
+   "8": "0855a519031f2f8fcc016e321b75f0aad188abb0d25272450e6839a0fa5e04cd",
+   "9": "91e2d5febf9fea389fc8a7c9322bf5e9695deeed42e149150a6a37be39f10894",
+   "10": "40903c982edd1ce3fa693b450b49a597d41148381dab4fa5cd022c7473b89676",
+   "11": "4f9a0b204209230dddf78a8a76d2ef58ccba0a09af5e65e7c019f11d01876782",
+   "12": "3db1a20e0832db82e18bbc468f50afa33e1dc042845c4ee5da48b7cb7806b97e",
+   "13": "dc3cec2c473e3f81e0c6d26d3112f3090a49079f5ef6726f43d70ba15c06daba",
+   "14": "94775882c02d82468e6475b5864d452e6b653a29eff3482d0197c31e5e31c9cf"
+  },
+  "auditLines": {
+   "1": "{\"utc\":\"2026-12-10T11:23:20Z\",\"operator\":\"首席调查官\",\"action\":\"case.create\",\"category\":\"Case\",\"command\":\"创建案件 SYN-W102-UI-001\",\"before\":\"\",\"after\":\"Synthetic W10.2 first track UI recheck\",\"seq\":1,\"role\":\"LeadInvestigator\",\"entity_type\":\"case\",\"entity_id\":\"SYN-W102-UI-001\",\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\"}",
+   "2": "{\"utc\":\"2026-12-10T11:23:21Z\",\"operator\":\"首席调查官\",\"action\":\"vessel.create\",\"category\":\"Case\",\"command\":\"新增船舶静态参数\",\"before\":\"\",\"after\":\"{'caseId': 'SYN-W102-UI-001', 'vesselId': 'SYN-V1', 'name': 'Synthetic Vessel A (fictional)'}\",\"seq\":2,\"role\":\"LeadInvestigator\",\"entity_type\":\"vessel\",\"entity_id\":\"SYN-V1\",\"prev\":\"1bb4afa7e3b00fb3554aaf6d5bec67ae5506dd51b1135e47e5ccbda8d7c06fba\"}",
+   "3": "{\"utc\":\"2026-12-10T11:23:25Z\",\"operator\":\"首席调查官\",\"action\":\"custody.register\",\"category\":\"Custody\",\"command\":\"登记证据 EV-001\",\"before\":\"\",\"after\":\"ff2bee0a8a89893968d1aa74595d7403c88d5bfd768ef8184e231afd6919acfc\",\"seq\":3,\"role\":\"LeadInvestigator\",\"entity_type\":\"evidence\",\"entity_id\":\"EV-001\",\"prev\":\"e3e09c33f88e095bffe43533a0f09aed168ba72bd3df722dafc55e0be6fb9488\"}",
+   "4": "{\"utc\":\"2026-12-10T11:23:25Z\",\"operator\":\"首席调查官\",\"action\":\"custody.register\",\"category\":\"Custody\",\"command\":\"登记证据 EV-002\",\"before\":\"\",\"after\":\"611174c943af5f0b58fea7fdf3009bc024921f9ea1b8a9cc19f74e36433a15a7\",\"seq\":4,\"role\":\"LeadInvestigator\",\"entity_type\":\"evidence\",\"entity_id\":\"EV-002\",\"prev\":\"b44b6ee4941582b2247348490d47b5f81fe366c542c24ebac76ddd8161624cf9\"}",
+   "5": "{\"utc\":\"2026-12-10T11:23:25Z\",\"operator\":\"首席调查官\",\"action\":\"track.import\",\"category\":\"Case\",\"command\":\"人工确认单船首次航迹输入\",\"before\":\"\",\"after\":\"{'caseId': 'SYN-W102-UI-001', 'vesselId': 'SYN-V1', 'previewDigest': '7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f', 'sourceSha256': 'ff2bee0a8a89893968d1aa74595d7403c88d5bfd768ef8184e231afd6919acfc', 'pointCount': 3, 'sourceEvidenceId': 'EV-001', 'reportEvidenceId': 'EV-002', 'committedUtc': '2026-12-10T11:23:25Z'}\",\"seq\":5,\"role\":\"LeadInvestigator\",\"entity_type\":\"track-import\",\"entity_id\":\"7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f\",\"prev\":\"74ad9ac99268f7c9559d9c62f0be7e0fa5a8e05401ba99b3c513cc83198a6d1c\"}",
+   "6": "{\"utc\":\"2026-12-10T13:57:09Z\",\"operator\":\"首席调查官\",\"action\":\"report.generate\",\"category\":\"Report\",\"command\":\"report.generate RPT-fed4483300944b529989\",\"before\":\"\",\"after\":\"{'reportId': 'RPT-fed4483300944b529989', 'familyId': 'RPT-fed4483300944b529989', 'parentReportId': None, 'caseId': 'SYN-W102-UI-001', 'templateId': 'imo-cic', 'lang': 'bilingual', 'version': 1, 'status': 'Draft', 'isFictionalDemo': True, 'realDataStatus': 'fictional', 'createdBy': '首席调查官', 'createdUtc': '2026-12-10T13:57:09Z', 'sections': [{'sectionId': 'summary', 'titleZh': '概要', 'titleEn': 'Sum…\",\"seq\":6,\"role\":\"LeadInvestigator\",\"entity_type\":\"report\",\"entity_id\":\"RPT-fed4483300944b529989\",\"prev\":\"0663ee96238ea4831ed3469702d74ef050c23d3bb6a34aa77a134d738389103e\",\"reason\":\"\",\"snapshot_ref\":\"report-snapshot:RA-e7934a2f45b44ed6af78c8150c8e10d2\"}",
+   "7": "{\"utc\":\"2026-12-10T13:57:11Z\",\"operator\":\"首席调查官\",\"action\":\"report.export\",\"category\":\"Report\",\"command\":\"report.export RPT-fed4483300944b529989\",\"before\":\"{'status': 'Draft'}\",\"after\":\"{'format': 'pdf', 'lang': 'zh', 'sha256': '921c401927cca5f396d63ec0fd9a1d47b4da6d3aca7aaff7b5636d11518f2f7d'}\",\"seq\":7,\"role\":\"LeadInvestigator\",\"entity_type\":\"report\",\"entity_id\":\"RPT-fed4483300944b529989\",\"prev\":\"35535ca9be7dd8c0f67e5edf4b447e57f3d9bfe4801d25f62611debeb829de5b\",\"reason\":\"\",\"snapshot_ref\":\"report-snapshot:RA-0f2ec4fc1afb456e9b4a9f40bef68433\"}",
+   "8": "{\"utc\":\"2026-12-10T13:57:11Z\",\"operator\":\"首席调查官\",\"action\":\"package.export\",\"category\":\"Package\",\"command\":\"导出案件包 SYN-W102-UI-001.mcase\",\"before\":\"\",\"after\":\"MCIS-Service-0.1.0\",\"seq\":8,\"role\":\"LeadInvestigator\",\"entity_type\":\"case\",\"entity_id\":\"SYN-W102-UI-001\",\"prev\":\"98c563841ea0c15dd1eb3ededbf10489a8d710f6a1f14990157ebe30eb6846c8\"}",
+   "9": "{\"utc\":\"2026-12-10T13:57:13Z\",\"operator\":\"首席调查官\",\"action\":\"package.import\",\"category\":\"Package\",\"command\":\"导入案件包 SYN-W102-UI-001\",\"before\":\"\",\"after\":\"MCIS-Service-0.1.0；文件 29 个；额外 0 个\",\"seq\":9,\"role\":\"LeadInvestigator\",\"entity_type\":\"case\",\"entity_id\":\"SYN-W102-UI-001\",\"prev\":\"0855a519031f2f8fcc016e321b75f0aad188abb0d25272450e6839a0fa5e04cd\"}",
+   "10": "{\"utc\":\"2026-12-10T13:57:19Z\",\"operator\":\"首席调查官\",\"action\":\"custody.access\",\"category\":\"Custody\",\"command\":\"访问证据 EV-001\",\"before\":\"\",\"after\":\"读取航迹归档原件（非活跃回执）\",\"seq\":10,\"role\":\"LeadInvestigator\",\"entity_type\":\"evidence\",\"entity_id\":\"EV-001\",\"prev\":\"91e2d5febf9fea389fc8a7c9322bf5e9695deeed42e149150a6a37be39f10894\"}",
+   "11": "{\"utc\":\"2026-12-10T13:57:19Z\",\"operator\":\"首席调查官\",\"action\":\"custody.access\",\"category\":\"Custody\",\"command\":\"访问证据 EV-002\",\"before\":\"\",\"after\":\"读取航迹归档原件（非活跃回执）\",\"seq\":11,\"role\":\"LeadInvestigator\",\"entity_type\":\"evidence\",\"entity_id\":\"EV-002\",\"prev\":\"40903c982edd1ce3fa693b450b49a597d41148381dab4fa5cd022c7473b89676\"}",
+   "12": "{\"utc\":\"2026-12-10T14:39:12Z\",\"operator\":\"首席调查官\",\"action\":\"package.export\",\"category\":\"Package\",\"command\":\"导出案件包 SYN-W102-UI-001.mcase\",\"before\":\"\",\"after\":\"MCIS-Service-0.1.0\",\"seq\":12,\"role\":\"LeadInvestigator\",\"entity_type\":\"case\",\"entity_id\":\"SYN-W102-UI-001\",\"prev\":\"4f9a0b204209230dddf78a8a76d2ef58ccba0a09af5e65e7c019f11d01876782\"}",
+   "13": "{\"utc\":\"2026-12-11T00:46:25Z\",\"operator\":\"首席调查官\",\"action\":\"package.import\",\"category\":\"Package\",\"command\":\"导入案件包 SYN-W102-UI-001\",\"before\":\"\",\"after\":\"MCIS-Service-0.1.0；文件 30 个；额外 0 个\",\"seq\":13,\"role\":\"LeadInvestigator\",\"entity_type\":\"case\",\"entity_id\":\"SYN-W102-UI-001\",\"prev\":\"3db1a20e0832db82e18bbc468f50afa33e1dc042845c4ee5da48b7cb7806b97e\"}",
+   "14": "{\"utc\":\"2026-12-11T00:46:30Z\",\"operator\":\"首席调查官\",\"action\":\"report.export\",\"category\":\"Report\",\"command\":\"report.export RPT-fed4483300944b529989\",\"before\":\"{'status': 'Draft'}\",\"after\":\"{'format': 'docx', 'lang': 'zh', 'sha256': '5218c18d99ab3204b1bfb23ce346100564d0131e0f2ed982edf1b688c116ae67'}\",\"seq\":14,\"role\":\"LeadInvestigator\",\"entity_type\":\"report\",\"entity_id\":\"RPT-fed4483300944b529989\",\"prev\":\"dc3cec2c473e3f81e0c6d26d3112f3090a49079f5ef6726f43d70ba15c06daba\",\"reason\":\"{\\\"bundleFormat\\\":\\\"MCIS-REPORT-OUTPUT-BUNDLE\\\",\\\"bundleVersion\\\":1,\\\"documentSha256\\\":\\\"5218c18d99ab3204b1bfb23ce346100564d0131e0f2ed982edf1b688c116ae67\\\",\\\"format\\\":\\\"docx\\\",\\\"lang\\\":\\\"zh\\\",\\\"reportDocumentSha256\\\":\\\"00f9f73e670ae7d6eff2eff873db0b8cb0313e410b2f7d8581dc495baaaacf1f\\\"}\",\"snapshot_ref\":\"report-snapshot:RA-88c3451f131c4352a804e744bba54923\"}"
+  }
+ },
+ "networkSummary": {
+  "total": 568,
+  "byMethod": {
+   "GET": 565,
+   "POST": 3
+  },
+  "byPhase": {
+   "S1: restore the archived input .mcase into the NEW EMPTY DB via existing preview/confirm import UI": 173,
+   "S2: open restored report; preview DOCX/中文; generate ONE Chinese DOCX ZIP; save and inspect downloaded bytes": 198,
+   "S3: close page, reopen from home read-only; read 「报告审计」 list and compare with this run records": 197
+  },
+  "writes": [
+   {
+    "phase": "S1: restore the archived input .mcase into the NEW EMPTY DB via existing preview/confirm import UI",
+    "method": "POST",
+    "path": "/api/v1/packages/intakes:preview",
+    "status": 200
+   },
+   {
+    "phase": "S1: restore the archived input .mcase into the NEW EMPTY DB via existing preview/confirm import UI",
+    "method": "POST",
+    "path": "/api/v1/packages/intakes:commit",
+    "status": 200
+   },
+   {
+    "phase": "S2: open restored report; preview DOCX/中文; generate ONE Chinese DOCX ZIP; save and inspect downloaded bytes",
+    "method": "POST",
+    "path": "/api/v1/cases/SYN-W102-UI-001/reports/RPT-fed4483300944b529989/output-bundle",
+    "status": 200
+   }
+  ],
+  "noResponse": [
+   {
+    "phase": "S2: open restored report; preview DOCX/中文; generate ONE Chinese DOCX ZIP; save and inspect downloaded bytes",
+    "method": "GET",
+    "path": "/api/v1/cases",
+    "failure": "net::ERR_ABORTED"
+   },
+   {
+    "phase": "S2: open restored report; preview DOCX/中文; generate ONE Chinese DOCX ZIP; save and inspect downloaded bytes",
+    "method": "GET",
+    "path": "/api/v1/report-templates?caseId=SYN-W102-UI-001",
+    "failure": "net::ERR_ABORTED"
+   },
+   {
+    "phase": "S2: open restored report; preview DOCX/中文; generate ONE Chinese DOCX ZIP; save and inspect downloaded bytes",
+    "method": "GET",
+    "path": "/api/v1/cases/SYN-W102-UI-001/reports",
+    "failure": "net::ERR_ABORTED"
+   },
+   {
+    "phase": "S2: open restored report; preview DOCX/中文; generate ONE Chinese DOCX ZIP; save and inspect downloaded bytes",
+    "method": "GET",
+    "path": "/api/v1/cases/SYN-W102-UI-001/archive-history/provenance/report/RPT-fed4483300944b529989",
+    "failure": "net::ERR_ABORTED"
+   },
+   {
+    "phase": "S3: close page, reopen from home read-only; read 「报告审计」 list and compare with this run records",
+    "method": "GET",
+    "path": "/api/v1/cases",
+    "failure": "net::ERR_ABORTED"
+   },
+   {
+    "phase": "S3: close page, reopen from home read-only; read 「报告审计」 list and compare with this run records",
+    "method": "GET",
+    "path": "/api/v1/report-templates?caseId=SYN-W102-UI-001",
+    "failure": "net::ERR_ABORTED"
+   },
+   {
+    "phase": "S3: close page, reopen from home read-only; read 「报告审计」 list and compare with this run records",
+    "method": "GET",
+    "path": "/api/v1/cases/SYN-W102-UI-001/reports",
+    "failure": "net::ERR_ABORTED"
+   },
+   {
+    "phase": "S3: close page, reopen from home read-only; read 「报告审计」 list and compare with this run records",
+    "method": "GET",
+    "path": "/api/v1/cases/SYN-W102-UI-001/archive-history/provenance/report/RPT-fed4483300944b529989",
+    "failure": "net::ERR_ABORTED"
+   }
+  ],
+  "demo404": 6,
+  "externalRequests": 0,
+  "pageerrors": 0
+ },
+ "postRunReadOnlyChecks": {
+  "POST: input package file unchanged (SHA-256 fc410abf…)": true,
+  "POST-RO: after services stop, audit = audit after generation (reopen wrote nothing)": true,
+  "POST-RO: audit rows restored by import still present unchanged": true,
+  "POST-RO: reopen phase S3 had zero POST/PUT/PATCH/DELETE requests": true
+ },
+ "endUtc": "2026-12-11T00:46:36.194Z",
+ "auditGetBodies": [
+  {
+   "t": "2026-12-11T00:46:28.120Z",
+   "phase": "S2: open restored report; preview DOCX/中文; generate ONE Chinese DOCX ZIP; save and inspect downloaded bytes",
+   "path": "/api/v1/cases/SYN-W102-UI-001/reports/RPT-fed4483300944b529989/audit",
+   "status": 200,
+   "bytes": 21301,
+   "sha256": "5c653bf72cae41e968d511ba8fa38ca1d2cf5b802a99331b3b73efc215632624",
+   "json": [
+    {
+     "afterValue": {
+      "caseId": "SYN-W102-UI-001",
+      "createdBy": "首席调查官",
+      "createdUtc": "2026-12-10T13:57:09Z",
+      "disclaimerEn": "This report does not apportion blame or liability",
+      "disclaimerZh": "不作责任认定",
+      "familyId": "RPT-fed4483300944b529989",
+      "isFictionalDemo": true,
+      "lang": "bilingual",
+      "parentReportId": null,
+      "realDataStatus": "fictional",
+      "reportHref": "#/report?case=SYN-W102-UI-001&report=RPT-fed4483300944b529989",
+      "reportId": "RPT-fed4483300944b529989",
+      "sections": [
+       {
+        "dataSources": [
+         "case",
+         "vessels",
+         "evidence"
+        ],
+        "generatedText": {
+         "textEn": "Case fields: SYN-W102-UI-001; event type=Collision; incident time UTC=2026-01-01T08:30:00Z.\nThe evidence register contains 2 registered items.",
+         "textZh": "案件字段：SYN-W102-UI-001；事件类型=Collision；事故时间 UTC=2026-01-01T08:30:00Z。\n证据台账已登记 2 项证据。"
+        },
+        "missing": false,
+        "reviewedAt": null,
+        "reviewedBy": null,
+        "reviews": [],
+        "sectionId": "summary",
+        "sentences": [
+         {
+          "citations": [],
+          "generatedText": {
+           "textEn": "Case fields: SYN-W102-UI-001; event type=Collision; incident time UTC=2026-01-01T08:30:00Z.",
+           "textZh": "案件字段：SYN-W102-UI-001；事件类型=Collision；事故时间 UTC=2026-01-01T08:30:00Z。"
+          },
+          "missing": false,
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "reviews": [],
+          "sentenceId": "summary-case-fields",
+          "source": "Generated",
+          "sourceStatus": "CaseFields",
+          "status": "Draft",
+          "textEn": "Case fields: SYN-W102-UI-001; event type=Collision; incident time UTC=2026-01-01T08:30:00Z.",
+          "textZh": "案件字段：SYN-W102-UI-001；事件类型=Collision；事故时间 UTC=2026-01-01T08:30:00Z。"
+         },
+         {
+          "citations": [
+           {
+            "href": "#/evidence?id=EV-001&case=SYN-W102-UI-001",
+            "id": "EV-001",
+            "kind": "evidence",
+            "needsReview": false,
+            "registration": "registered",
+            "sourceRef": "evidence/EV-001",
+            "unregistered": false
+           },
+           {
+            "href": "#/evidence?id=EV-002&case=SYN-W102-UI-001",
+            "id": "EV-002",
+            "kind": "evidence",
+            "needsReview": false,
+            "registration": "registered",
+            "sourceRef": "evidence/EV-002",
+            "unregistered": false
+           }
+          ],
+          "generatedText": {
+           "textEn": "The evidence register contains 2 registered items.",
+           "textZh": "证据台账已登记 2 项证据。"
+          },
+          "missing": false,
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "reviews": [],
+          "sentenceId": "summary-evidence-count",
+          "source": "Generated",
+          "sourceStatus": "Registered",
+          "status": "Draft",
+          "textEn": "The evidence register contains 2 registered items.",
+          "textZh": "证据台账已登记 2 项证据。"
+         }
+        ],
+        "source": "Generated",
+        "status": "Draft",
+        "textEn": "Case fields: SYN-W102-UI-001; event type=Collision; incident time UTC=2026-01-01T08:30:00Z.\nThe evidence register contains 2 registered items.",
+        "textZh": "案件字段：SYN-W102-UI-001；事件类型=Collision；事故时间 UTC=2026-01-01T08:30:00Z。\n证据台账已登记 2 项证据。",
+        "titleEn": "Summary",
+        "titleZh": "概要"
+       },
+       {
+        "dataSources": [
+         "case",
+         "vessels",
+         "evidence",
+         "interview-crosscheck"
+        ],
+        "generatedText": {
+         "textEn": "Case location fields: latitude=31.2; longitude=121.5.\nVessel fields: name=Synthetic Vessel A (fictional); IMO=Missing data; flag=Missing data; type=Missing data.\nEvidence register EV-001: custody status=Unverified; source title (original language): \"synthetic-w102-3pt.csv\".\nEvidence register EV-002: custody status=Unverified; source title (original language): \"航迹输入记录 synthetic-w102-3pt.csv\".",
+         "textZh": "案件位置字段：纬度=31.2；经度=121.5。\n船舶字段：Synthetic Vessel A (fictional)；IMO=缺数据；船旗=缺数据；类型=缺数据。\n证据台账 EV-001 登记标题“synthetic-w102-3pt.csv”，保管链状态=Unverified。\n证据台账 EV-002 登记标题“航迹输入记录 synthetic-w102-3pt.csv”，保管链状态=Unverified。"
+        },
+        "missing": true,
+        "reviewedAt": null,
+        "reviewedBy": null,
+        "reviews": [],
+        "sectionId": "facts",
+        "sentences": [
+         {
+          "citations": [],
+          "generatedText": {
+           "textEn": "Case location fields: latitude=31.2; longitude=121.5.",
+           "textZh": "案件位置字段：纬度=31.2；经度=121.5。"
+          },
+          "missing": false,
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "reviews": [],
+          "sentenceId": "facts-case-position",
+          "source": "Generated",
+          "sourceStatus": "CaseFields",
+          "status": "Draft",
+          "textEn": "Case location fields: latitude=31.2; longitude=121.5.",
+          "textZh": "案件位置字段：纬度=31.2；经度=121.5。"
+         },
+         {
+          "citations": [],
+          "generatedText": {
+           "textEn": "Vessel fields: name=Synthetic Vessel A (fictional); IMO=Missing data; flag=Missing data; type=Missing data.",
+           "textZh": "船舶字段：Synthetic Vessel A (fictional)；IMO=缺数据；船旗=缺数据；类型=缺数据。"
+          },
+          "missing": true,
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "reviews": [],
+          "sentenceId": "facts-vessel-SYN-V1",
+          "source": "Generated",
+          "sourceStatus": "CaseFields",
+          "status": "Draft",
+          "textEn": "Vessel fields: name=Synthetic Vessel A (fictional); IMO=Missing data; flag=Missing data; type=Missing data.",
+          "textZh": "船舶字段：Synthetic Vessel A (fictional)；IMO=缺数据；船旗=缺数据；类型=缺数据。"
+         },
+         {
+          "citations": [
+           {
+            "href": "#/evidence?id=EV-001&case=SYN-W102-UI-001",
+            "id": "EV-001",
+            "kind": "evidence",
+            "needsReview": false,
+            "registration": "registered",
+            "sourceRef": "evidence/EV-001",
+            "unregistered": false
+           }
+          ],
+          "generatedText": {
+           "textEn": "Evidence register EV-001: custody status=Unverified; source title (original language): \"synthetic-w102-3pt.csv\".",
+           "textZh": "证据台账 EV-001 登记标题“synthetic-w102-3pt.csv”，保管链状态=Unverified。"
+          },
+          "missing": false,
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "reviews": [],
+          "sentenceId": "facts-evidence-EV-001",
+          "source": "Generated",
+          "sourceStatus": "Unverified",
+          "status": "Draft",
+          "textEn": "Evidence register EV-001: custody status=Unverified; source title (original language): \"synthetic-w102-3pt.csv\".",
+          "textZh": "证据台账 EV-001 登记标题“synthetic-w102-3pt.csv”，保管链状态=Unverified。"
+         },
+         {
+          "citations": [
+           {
+            "href": "#/evidence?id=EV-002&case=SYN-W102-UI-001",
+            "id": "EV-002",
+            "kind": "evidence",
+            "needsReview": false,
+            "registration": "registered",
+            "sourceRef": "evidence/EV-002",
+            "unregistered": false
+           }
+          ],
+          "generatedText": {
+           "textEn": "Evidence register EV-002: custody status=Unverified; source title (original language): \"航迹输入记录 synthetic-w102-3pt.csv\".",
+           "textZh": "证据台账 EV-002 登记标题“航迹输入记录 synthetic-w102-3pt.csv”，保管链状态=Unverified。"
+          },
+          "missing": false,
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "reviews": [],
+          "sentenceId": "facts-evidence-EV-002",
+          "source": "Generated",
+          "sourceStatus": "Unverified",
+          "status": "Draft",
+          "textEn": "Evidence register EV-002: custody status=Unverified; source title (original language): \"航迹输入记录 synthetic-w102-3pt.csv\".",
+          "textZh": "证据台账 EV-002 登记标题“航迹输入记录 synthetic-w102-3pt.csv”，保管链状态=Unverified。"
+         }
+        ],
+        "source": "Generated",
+        "status": "Draft",
+        "textEn": "Case location fields: latitude=31.2; longitude=121.5.\nVessel fields: name=Synthetic Vessel A (fictional); IMO=Missing data; flag=Missing data; type=Missing data.\nEvidence register EV-001: custody status=Unverified; source title (original language): \"synthetic-w102-3pt.csv\".\nEvidence register EV-002: custody status=Unverified; source title (original language): \"航迹输入记录 synthetic-w102-3pt.csv\".",
+        "textZh": "案件位置字段：纬度=31.2；经度=121.5。\n船舶字段：Synthetic Vessel A (fictional)；IMO=缺数据；船旗=缺数据；类型=缺数据。\n证据台账 EV-001 登记标题“synthetic-w102-3pt.csv”，保管链状态=Unverified。\n证据台账 EV-002 登记标题“航迹输入记录 synthetic-w102-3pt.csv”，保管链状态=Unverified。",
+        "titleEn": "Ship particulars and factual narrative",
+        "titleZh": "船舶资料与事实经过"
+       },
+       {
+        "dataSources": [
+         "colreg-check",
+         "interview-crosscheck",
+         "whatif",
+         "systemic",
+         "evidence"
+        ],
+        "generatedText": {
+         "textEn": "Missing data: COLREG checks have not been provided.\nMissing data: W14 what-if comparison table has not been provided\nMissing data: W15 systemic analysis has not been provided",
+         "textZh": "缺数据：COLREG 核查项未提供。\n缺数据：W14 推演对比表未提供\n缺数据：W15 系统分析未提供"
+        },
+        "missing": true,
+        "reviewedAt": null,
+        "reviewedBy": null,
+        "reviews": [],
+        "sectionId": "analysis",
+        "sentences": [
+         {
+          "citations": [],
+          "generatedText": {
+           "textEn": "Missing data: COLREG checks have not been provided.",
+           "textZh": "缺数据：COLREG 核查项未提供。"
+          },
+          "missing": true,
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "reviews": [],
+          "sentenceId": "analysis-colreg-missing",
+          "source": "Generated",
+          "sourceStatus": "Missing",
+          "status": "Draft",
+          "textEn": "Missing data: COLREG checks have not been provided.",
+          "textZh": "缺数据：COLREG 核查项未提供。"
+         },
+         {
+          "citations": [
+           {
+            "href": "#/analysis?case=SYN-W102-UI-001",
+            "id": "W14",
+            "kind": "whatif",
+            "needsReview": false,
+            "registration": "missing",
+            "sourceRef": "W14",
+            "unregistered": false
+           }
+          ],
+          "generatedText": {
+           "textEn": "Missing data: W14 what-if comparison table has not been provided",
+           "textZh": "缺数据：W14 推演对比表未提供"
+          },
+          "missing": true,
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "reviews": [],
+          "sentenceId": "analysis-whatif-missing",
+          "source": "Generated",
+          "sourceStatus": "Missing",
+          "status": "Draft",
+          "textEn": "Missing data: W14 what-if comparison table has not been provided",
+          "textZh": "缺数据：W14 推演对比表未提供"
+         },
+         {
+          "citations": [
+           {
+            "href": "#/systemic?case=SYN-W102-UI-001",
+            "id": "W15",
+            "kind": "systemic",
+            "needsReview": false,
+            "registration": "missing",
+            "sourceRef": "W15",
+            "unregistered": false
+           }
+          ],
+          "generatedText": {
+           "textEn": "Missing data: W15 systemic analysis has not been provided",
+           "textZh": "缺数据：W15 系统分析未提供"
+          },
+          "missing": true,
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "reviews": [],
+          "sentenceId": "analysis-systemic-missing",
+          "source": "Generated",
+          "sourceStatus": "Missing",
+          "status": "Draft",
+          "textEn": "Missing data: W15 systemic analysis has not been provided",
+          "textZh": "缺数据：W15 系统分析未提供"
+         }
+        ],
+        "source": "Generated",
+        "status": "Draft",
+        "textEn": "Missing data: COLREG checks have not been provided.\nMissing data: W14 what-if comparison table has not been provided\nMissing data: W15 systemic analysis has not been provided",
+        "textZh": "缺数据：COLREG 核查项未提供。\n缺数据：W14 推演对比表未提供\n缺数据：W15 系统分析未提供",
+        "titleEn": "Analysis of causal factors",
+        "titleZh": "原因分析"
+       },
+       {
+        "dataSources": [
+         "colreg-check",
+         "interview-crosscheck",
+         "whatif",
+         "systemic"
+        ],
+        "generatedText": {
+         "textEn": "Missing data: no confirmed or modified COLREG findings or confirmed interview crosschecks are available.",
+         "textZh": "缺数据：尚无已人工确认或修改的规则核查、或已确认的询问比对结论。"
+        },
+        "missing": true,
+        "reviewedAt": null,
+        "reviewedBy": null,
+        "reviews": [],
+        "sectionId": "conclusions",
+        "sentences": [
+         {
+          "citations": [],
+          "generatedText": {
+           "textEn": "Missing data: no confirmed or modified COLREG findings or confirmed interview crosschecks are available.",
+           "textZh": "缺数据：尚无已人工确认或修改的规则核查、或已确认的询问比对结论。"
+          },
+          "missing": true,
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "reviews": [],
+          "sentenceId": "conclusions-reviewed-missing",
+          "source": "Generated",
+          "sourceStatus": "Missing",
+          "status": "Draft",
+          "textEn": "Missing data: no confirmed or modified COLREG findings or confirmed interview crosschecks are available.",
+          "textZh": "缺数据：尚无已人工确认或修改的规则核查、或已确认的询问比对结论。"
+         }
+        ],
+        "source": "Generated",
+        "status": "Draft",
+        "textEn": "Missing data: no confirmed or modified COLREG findings or confirmed interview crosschecks are available.",
+        "textZh": "缺数据：尚无已人工确认或修改的规则核查、或已确认的询问比对结论。",
+        "titleEn": "Findings and conclusions",
+        "titleZh": "调查发现与结论"
+       },
+       {
+        "dataSources": [
+         "recommendation",
+         "consultation"
+        ],
+        "generatedText": {
+         "textEn": "Missing data: records of action taken have not been provided.",
+         "textZh": "缺数据：已采取措施记录未提供。"
+        },
+        "missing": true,
+        "reviewedAt": null,
+        "reviewedBy": null,
+        "reviews": [],
+        "sectionId": "actions",
+        "sentences": [
+         {
+          "citations": [],
+          "generatedText": {
+           "textEn": "Missing data: records of action taken have not been provided.",
+           "textZh": "缺数据：已采取措施记录未提供。"
+          },
+          "missing": true,
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "reviews": [],
+          "sentenceId": "actions-missing",
+          "source": "Generated",
+          "sourceStatus": "Missing",
+          "status": "Draft",
+          "textEn": "Missing data: records of action taken have not been provided.",
+          "textZh": "缺数据：已采取措施记录未提供。"
+         }
+        ],
+        "source": "Generated",
+        "status": "Draft",
+        "textEn": "Missing data: records of action taken have not been provided.",
+        "textZh": "缺数据：已采取措施记录未提供。",
+        "titleEn": "Safety action taken",
+        "titleZh": "已采取的安全措施"
+       },
+       {
+        "dataSources": [
+         "recommendation",
+         "consultation",
+         "evidence"
+        ],
+        "generatedText": {
+         "textEn": "Missing data: safety recommendations have not been provided.",
+         "textZh": "缺数据：安全建议未提供。"
+        },
+        "missing": true,
+        "reviewedAt": null,
+        "reviewedBy": null,
+        "reviews": [],
+        "sectionId": "recommendations",
+        "sentences": [
+         {
+          "citations": [],
+          "generatedText": {
+           "textEn": "Missing data: safety recommendations have not been provided.",
+           "textZh": "缺数据：安全建议未提供。"
+          },
+          "missing": true,
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "reviews": [],
+          "sentenceId": "recommendations-missing",
+          "source": "Generated",
+          "sourceStatus": "Missing",
+          "status": "Draft",
+          "textEn": "Missing data: safety recommendations have not been provided.",
+          "textZh": "缺数据：安全建议未提供。"
+         }
+        ],
+        "source": "Generated",
+        "status": "Draft",
+        "textEn": "Missing data: safety recommendations have not been provided.",
+        "textZh": "缺数据：安全建议未提供。",
+        "titleEn": "Safety recommendations",
+        "titleZh": "安全建议"
+       },
+       {
+        "dataSources": [
+         "evidence",
+         "glossary",
+         "gisis"
+        ],
+        "generatedText": {
+         "textEn": "Reference register EV-001: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\".\nReference register EV-002: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\".",
+         "textZh": "引用登记 EV-001：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。\n引用登记 EV-002：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。"
+        },
+        "missing": false,
+        "reviewedAt": null,
+        "reviewedBy": null,
+        "reviews": [],
+        "sectionId": "appendix",
+        "sentences": [
+         {
+          "citations": [
+           {
+            "href": "#/evidence?id=EV-001&case=SYN-W102-UI-001",
+            "id": "EV-001",
+            "kind": "evidence",
+            "needsReview": false,
+            "registration": "registered",
+            "sourceRef": "evidence/EV-001",
+            "unregistered": false
+           }
+          ],
+          "generatedText": {
+           "textEn": "Reference register EV-001: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\".",
+           "textZh": "引用登记 EV-001：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。"
+          },
+          "missing": false,
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "reviews": [],
+          "sentenceId": "appendix-evidence-EV-001",
+          "source": "Generated",
+          "sourceStatus": "Unverified",
+          "status": "Draft",
+          "textEn": "Reference register EV-001: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\".",
+          "textZh": "引用登记 EV-001：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。"
+         },
+         {
+          "citations": [
+           {
+            "href": "#/evidence?id=EV-002&case=SYN-W102-UI-001",
+            "id": "EV-002",
+            "kind": "evidence",
+            "needsReview": false,
+            "registration": "registered",
+            "sourceRef": "evidence/EV-002",
+            "unregistered": false
+           }
+          ],
+          "generatedText": {
+           "textEn": "Reference register EV-002: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\".",
+           "textZh": "引用登记 EV-002：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。"
+          },
+          "missing": false,
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "reviews": [],
+          "sentenceId": "appendix-evidence-EV-002",
+          "source": "Generated",
+          "sourceStatus": "Unverified",
+          "status": "Draft",
+          "textEn": "Reference register EV-002: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\".",
+          "textZh": "引用登记 EV-002：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。"
+         }
+        ],
+        "source": "Generated",
+        "status": "Draft",
+        "textEn": "Reference register EV-001: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\".\nReference register EV-002: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\".",
+        "textZh": "引用登记 EV-001：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。\n引用登记 EV-002：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。",
+        "titleEn": "Appendices and sources",
+        "titleZh": "附录与来源"
+       }
+      ],
+      "status": "Draft",
+      "templateId": "imo-cic",
+      "version": 1
+     },
+     "beforeValue": null,
+     "reason": "",
+     "reportId": "RPT-fed4483300944b529989",
+     "sectionId": null,
+     "sentenceId": null,
+     "summary": "report.generate · RPT-fed4483300944b529989",
+     "snapshotRef": "report-snapshot:RA-e7934a2f45b44ed6af78c8150c8e10d2",
+     "auditEvent": {
+      "seq": 6,
+      "caseId": "SYN-W102-UI-001",
+      "utc": "2026-12-10T13:57:09Z",
+      "operator": "首席调查官",
+      "role": "LeadInvestigator",
+      "action": "report.generate",
+      "category": "Report",
+      "command": "report.generate RPT-fed4483300944b529989",
+      "before": "",
+      "after": "{'reportId': 'RPT-fed4483300944b529989', 'familyId': 'RPT-fed4483300944b529989', 'parentReportId': None, 'caseId': 'SYN-W102-UI-001', 'templateId': 'imo-cic', 'lang': 'bilingual', 'version': 1, 'status': 'Draft', 'isFictionalDemo': True, 'realDataStatus': 'fictional', 'createdBy': '首席调查官', 'createdUtc': '2026-12-10T13:57:09Z', 'sections': [{'sectionId': 'summary', 'titleZh': '概要', 'titleEn': 'Sum…",
+      "entityType": "report",
+      "entityId": "RPT-fed4483300944b529989",
+      "prevHash": "0663ee96238ea4831ed3469702d74ef050c23d3bb6a34aa77a134d738389103e",
+      "line": "{\"utc\":\"2026-12-10T13:57:09Z\",\"operator\":\"首席调查官\",\"action\":\"report.generate\",\"category\":\"Report\",\"command\":\"report.generate RPT-fed4483300944b529989\",\"before\":\"\",\"after\":\"{'reportId': 'RPT-fed4483300944b529989', 'familyId': 'RPT-fed4483300944b529989', 'parentReportId': None, 'caseId': 'SYN-W102-UI-001', 'templateId': 'imo-cic', 'lang': 'bilingual', 'version': 1, 'status': 'Draft', 'isFictionalDemo': True, 'realDataStatus': 'fictional', 'createdBy': '首席调查官', 'createdUtc': '2026-12-10T13:57:09Z', 'sections': [{'sectionId': 'summary', 'titleZh': '概要', 'titleEn': 'Sum…\",\"seq\":6,\"role\":\"LeadInvestigator\",\"entity_type\":\"report\",\"entity_id\":\"RPT-fed4483300944b529989\",\"prev\":\"0663ee96238ea4831ed3469702d74ef050c23d3bb6a34aa77a134d738389103e\",\"reason\":\"\",\"snapshot_ref\":\"report-snapshot:RA-e7934a2f45b44ed6af78c8150c8e10d2\"}",
+      "snapshotRef": "report-snapshot:RA-e7934a2f45b44ed6af78c8150c8e10d2"
+     }
+    },
+    {
+     "afterValue": {
+      "format": "pdf",
+      "lang": "zh",
+      "sha256": "921c401927cca5f396d63ec0fd9a1d47b4da6d3aca7aaff7b5636d11518f2f7d"
+     },
+     "beforeValue": {
+      "status": "Draft"
+     },
+     "reason": "",
+     "reportId": "RPT-fed4483300944b529989",
+     "sectionId": null,
+     "sentenceId": null,
+     "summary": "report.export · RPT-fed4483300944b529989",
+     "snapshotRef": "report-snapshot:RA-0f2ec4fc1afb456e9b4a9f40bef68433",
+     "auditEvent": {
+      "seq": 7,
+      "caseId": "SYN-W102-UI-001",
+      "utc": "2026-12-10T13:57:11Z",
+      "operator": "首席调查官",
+      "role": "LeadInvestigator",
+      "action": "report.export",
+      "category": "Report",
+      "command": "report.export RPT-fed4483300944b529989",
+      "before": "{'status': 'Draft'}",
+      "after": "{'format': 'pdf', 'lang': 'zh', 'sha256': '921c401927cca5f396d63ec0fd9a1d47b4da6d3aca7aaff7b5636d11518f2f7d'}",
+      "entityType": "report",
+      "entityId": "RPT-fed4483300944b529989",
+      "prevHash": "35535ca9be7dd8c0f67e5edf4b447e57f3d9bfe4801d25f62611debeb829de5b",
+      "line": "{\"utc\":\"2026-12-10T13:57:11Z\",\"operator\":\"首席调查官\",\"action\":\"report.export\",\"category\":\"Report\",\"command\":\"report.export RPT-fed4483300944b529989\",\"before\":\"{'status': 'Draft'}\",\"after\":\"{'format': 'pdf', 'lang': 'zh', 'sha256': '921c401927cca5f396d63ec0fd9a1d47b4da6d3aca7aaff7b5636d11518f2f7d'}\",\"seq\":7,\"role\":\"LeadInvestigator\",\"entity_type\":\"report\",\"entity_id\":\"RPT-fed4483300944b529989\",\"prev\":\"35535ca9be7dd8c0f67e5edf4b447e57f3d9bfe4801d25f62611debeb829de5b\",\"reason\":\"\",\"snapshot_ref\":\"report-snapshot:RA-0f2ec4fc1afb456e9b4a9f40bef68433\"}",
+      "snapshotRef": "report-snapshot:RA-0f2ec4fc1afb456e9b4a9f40bef68433"
+     }
+    }
+   ]
+  },
+  {
+   "t": "2026-12-11T00:46:33.362Z",
+   "phase": "S3: close page, reopen from home read-only; read 「报告审计」 list and compare with this run records",
+   "path": "/api/v1/cases/SYN-W102-UI-001/reports/RPT-fed4483300944b529989/audit",
+   "status": 200,
+   "bytes": 23490,
+   "sha256": "aa631b4f223bc4880f13b278979b1d0633b22820adba5459b170c0bae9f3682d",
+   "json": [
+    {
+     "afterValue": {
+      "caseId": "SYN-W102-UI-001",
+      "createdBy": "首席调查官",
+      "createdUtc": "2026-12-10T13:57:09Z",
+      "disclaimerEn": "This report does not apportion blame or liability",
+      "disclaimerZh": "不作责任认定",
+      "familyId": "RPT-fed4483300944b529989",
+      "isFictionalDemo": true,
+      "lang": "bilingual",
+      "parentReportId": null,
+      "realDataStatus": "fictional",
+      "reportHref": "#/report?case=SYN-W102-UI-001&report=RPT-fed4483300944b529989",
+      "reportId": "RPT-fed4483300944b529989",
+      "sections": [
+       {
+        "dataSources": [
+         "case",
+         "vessels",
+         "evidence"
+        ],
+        "generatedText": {
+         "textEn": "Case fields: SYN-W102-UI-001; event type=Collision; incident time UTC=2026-01-01T08:30:00Z.\nThe evidence register contains 2 registered items.",
+         "textZh": "案件字段：SYN-W102-UI-001；事件类型=Collision；事故时间 UTC=2026-01-01T08:30:00Z。\n证据台账已登记 2 项证据。"
+        },
+        "missing": false,
+        "reviewedAt": null,
+        "reviewedBy": null,
+        "reviews": [],
+        "sectionId": "summary",
+        "sentences": [
+         {
+          "citations": [],
+          "generatedText": {
+           "textEn": "Case fields: SYN-W102-UI-001; event type=Collision; incident time UTC=2026-01-01T08:30:00Z.",
+           "textZh": "案件字段：SYN-W102-UI-001；事件类型=Collision；事故时间 UTC=2026-01-01T08:30:00Z。"
+          },
+          "missing": false,
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "reviews": [],
+          "sentenceId": "summary-case-fields",
+          "source": "Generated",
+          "sourceStatus": "CaseFields",
+          "status": "Draft",
+          "textEn": "Case fields: SYN-W102-UI-001; event type=Collision; incident time UTC=2026-01-01T08:30:00Z.",
+          "textZh": "案件字段：SYN-W102-UI-001；事件类型=Collision；事故时间 UTC=2026-01-01T08:30:00Z。"
+         },
+         {
+          "citations": [
+           {
+            "href": "#/evidence?id=EV-001&case=SYN-W102-UI-001",
+            "id": "EV-001",
+            "kind": "evidence",
+            "needsReview": false,
+            "registration": "registered",
+            "sourceRef": "evidence/EV-001",
+            "unregistered": false
+           },
+           {
+            "href": "#/evidence?id=EV-002&case=SYN-W102-UI-001",
+            "id": "EV-002",
+            "kind": "evidence",
+            "needsReview": false,
+            "registration": "registered",
+            "sourceRef": "evidence/EV-002",
+            "unregistered": false
+           }
+          ],
+          "generatedText": {
+           "textEn": "The evidence register contains 2 registered items.",
+           "textZh": "证据台账已登记 2 项证据。"
+          },
+          "missing": false,
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "reviews": [],
+          "sentenceId": "summary-evidence-count",
+          "source": "Generated",
+          "sourceStatus": "Registered",
+          "status": "Draft",
+          "textEn": "The evidence register contains 2 registered items.",
+          "textZh": "证据台账已登记 2 项证据。"
+         }
+        ],
+        "source": "Generated",
+        "status": "Draft",
+        "textEn": "Case fields: SYN-W102-UI-001; event type=Collision; incident time UTC=2026-01-01T08:30:00Z.\nThe evidence register contains 2 registered items.",
+        "textZh": "案件字段：SYN-W102-UI-001；事件类型=Collision；事故时间 UTC=2026-01-01T08:30:00Z。\n证据台账已登记 2 项证据。",
+        "titleEn": "Summary",
+        "titleZh": "概要"
+       },
+       {
+        "dataSources": [
+         "case",
+         "vessels",
+         "evidence",
+         "interview-crosscheck"
+        ],
+        "generatedText": {
+         "textEn": "Case location fields: latitude=31.2; longitude=121.5.\nVessel fields: name=Synthetic Vessel A (fictional); IMO=Missing data; flag=Missing data; type=Missing data.\nEvidence register EV-001: custody status=Unverified; source title (original language): \"synthetic-w102-3pt.csv\".\nEvidence register EV-002: custody status=Unverified; source title (original language): \"航迹输入记录 synthetic-w102-3pt.csv\".",
+         "textZh": "案件位置字段：纬度=31.2；经度=121.5。\n船舶字段：Synthetic Vessel A (fictional)；IMO=缺数据；船旗=缺数据；类型=缺数据。\n证据台账 EV-001 登记标题“synthetic-w102-3pt.csv”，保管链状态=Unverified。\n证据台账 EV-002 登记标题“航迹输入记录 synthetic-w102-3pt.csv”，保管链状态=Unverified。"
+        },
+        "missing": true,
+        "reviewedAt": null,
+        "reviewedBy": null,
+        "reviews": [],
+        "sectionId": "facts",
+        "sentences": [
+         {
+          "citations": [],
+          "generatedText": {
+           "textEn": "Case location fields: latitude=31.2; longitude=121.5.",
+           "textZh": "案件位置字段：纬度=31.2；经度=121.5。"
+          },
+          "missing": false,
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "reviews": [],
+          "sentenceId": "facts-case-position",
+          "source": "Generated",
+          "sourceStatus": "CaseFields",
+          "status": "Draft",
+          "textEn": "Case location fields: latitude=31.2; longitude=121.5.",
+          "textZh": "案件位置字段：纬度=31.2；经度=121.5。"
+         },
+         {
+          "citations": [],
+          "generatedText": {
+           "textEn": "Vessel fields: name=Synthetic Vessel A (fictional); IMO=Missing data; flag=Missing data; type=Missing data.",
+           "textZh": "船舶字段：Synthetic Vessel A (fictional)；IMO=缺数据；船旗=缺数据；类型=缺数据。"
+          },
+          "missing": true,
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "reviews": [],
+          "sentenceId": "facts-vessel-SYN-V1",
+          "source": "Generated",
+          "sourceStatus": "CaseFields",
+          "status": "Draft",
+          "textEn": "Vessel fields: name=Synthetic Vessel A (fictional); IMO=Missing data; flag=Missing data; type=Missing data.",
+          "textZh": "船舶字段：Synthetic Vessel A (fictional)；IMO=缺数据；船旗=缺数据；类型=缺数据。"
+         },
+         {
+          "citations": [
+           {
+            "href": "#/evidence?id=EV-001&case=SYN-W102-UI-001",
+            "id": "EV-001",
+            "kind": "evidence",
+            "needsReview": false,
+            "registration": "registered",
+            "sourceRef": "evidence/EV-001",
+            "unregistered": false
+           }
+          ],
+          "generatedText": {
+           "textEn": "Evidence register EV-001: custody status=Unverified; source title (original language): \"synthetic-w102-3pt.csv\".",
+           "textZh": "证据台账 EV-001 登记标题“synthetic-w102-3pt.csv”，保管链状态=Unverified。"
+          },
+          "missing": false,
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "reviews": [],
+          "sentenceId": "facts-evidence-EV-001",
+          "source": "Generated",
+          "sourceStatus": "Unverified",
+          "status": "Draft",
+          "textEn": "Evidence register EV-001: custody status=Unverified; source title (original language): \"synthetic-w102-3pt.csv\".",
+          "textZh": "证据台账 EV-001 登记标题“synthetic-w102-3pt.csv”，保管链状态=Unverified。"
+         },
+         {
+          "citations": [
+           {
+            "href": "#/evidence?id=EV-002&case=SYN-W102-UI-001",
+            "id": "EV-002",
+            "kind": "evidence",
+            "needsReview": false,
+            "registration": "registered",
+            "sourceRef": "evidence/EV-002",
+            "unregistered": false
+           }
+          ],
+          "generatedText": {
+           "textEn": "Evidence register EV-002: custody status=Unverified; source title (original language): \"航迹输入记录 synthetic-w102-3pt.csv\".",
+           "textZh": "证据台账 EV-002 登记标题“航迹输入记录 synthetic-w102-3pt.csv”，保管链状态=Unverified。"
+          },
+          "missing": false,
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "reviews": [],
+          "sentenceId": "facts-evidence-EV-002",
+          "source": "Generated",
+          "sourceStatus": "Unverified",
+          "status": "Draft",
+          "textEn": "Evidence register EV-002: custody status=Unverified; source title (original language): \"航迹输入记录 synthetic-w102-3pt.csv\".",
+          "textZh": "证据台账 EV-002 登记标题“航迹输入记录 synthetic-w102-3pt.csv”，保管链状态=Unverified。"
+         }
+        ],
+        "source": "Generated",
+        "status": "Draft",
+        "textEn": "Case location fields: latitude=31.2; longitude=121.5.\nVessel fields: name=Synthetic Vessel A (fictional); IMO=Missing data; flag=Missing data; type=Missing data.\nEvidence register EV-001: custody status=Unverified; source title (original language): \"synthetic-w102-3pt.csv\".\nEvidence register EV-002: custody status=Unverified; source title (original language): \"航迹输入记录 synthetic-w102-3pt.csv\".",
+        "textZh": "案件位置字段：纬度=31.2；经度=121.5。\n船舶字段：Synthetic Vessel A (fictional)；IMO=缺数据；船旗=缺数据；类型=缺数据。\n证据台账 EV-001 登记标题“synthetic-w102-3pt.csv”，保管链状态=Unverified。\n证据台账 EV-002 登记标题“航迹输入记录 synthetic-w102-3pt.csv”，保管链状态=Unverified。",
+        "titleEn": "Ship particulars and factual narrative",
+        "titleZh": "船舶资料与事实经过"
+       },
+       {
+        "dataSources": [
+         "colreg-check",
+         "interview-crosscheck",
+         "whatif",
+         "systemic",
+         "evidence"
+        ],
+        "generatedText": {
+         "textEn": "Missing data: COLREG checks have not been provided.\nMissing data: W14 what-if comparison table has not been provided\nMissing data: W15 systemic analysis has not been provided",
+         "textZh": "缺数据：COLREG 核查项未提供。\n缺数据：W14 推演对比表未提供\n缺数据：W15 系统分析未提供"
+        },
+        "missing": true,
+        "reviewedAt": null,
+        "reviewedBy": null,
+        "reviews": [],
+        "sectionId": "analysis",
+        "sentences": [
+         {
+          "citations": [],
+          "generatedText": {
+           "textEn": "Missing data: COLREG checks have not been provided.",
+           "textZh": "缺数据：COLREG 核查项未提供。"
+          },
+          "missing": true,
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "reviews": [],
+          "sentenceId": "analysis-colreg-missing",
+          "source": "Generated",
+          "sourceStatus": "Missing",
+          "status": "Draft",
+          "textEn": "Missing data: COLREG checks have not been provided.",
+          "textZh": "缺数据：COLREG 核查项未提供。"
+         },
+         {
+          "citations": [
+           {
+            "href": "#/analysis?case=SYN-W102-UI-001",
+            "id": "W14",
+            "kind": "whatif",
+            "needsReview": false,
+            "registration": "missing",
+            "sourceRef": "W14",
+            "unregistered": false
+           }
+          ],
+          "generatedText": {
+           "textEn": "Missing data: W14 what-if comparison table has not been provided",
+           "textZh": "缺数据：W14 推演对比表未提供"
+          },
+          "missing": true,
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "reviews": [],
+          "sentenceId": "analysis-whatif-missing",
+          "source": "Generated",
+          "sourceStatus": "Missing",
+          "status": "Draft",
+          "textEn": "Missing data: W14 what-if comparison table has not been provided",
+          "textZh": "缺数据：W14 推演对比表未提供"
+         },
+         {
+          "citations": [
+           {
+            "href": "#/systemic?case=SYN-W102-UI-001",
+            "id": "W15",
+            "kind": "systemic",
+            "needsReview": false,
+            "registration": "missing",
+            "sourceRef": "W15",
+            "unregistered": false
+           }
+          ],
+          "generatedText": {
+           "textEn": "Missing data: W15 systemic analysis has not been provided",
+           "textZh": "缺数据：W15 系统分析未提供"
+          },
+          "missing": true,
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "reviews": [],
+          "sentenceId": "analysis-systemic-missing",
+          "source": "Generated",
+          "sourceStatus": "Missing",
+          "status": "Draft",
+          "textEn": "Missing data: W15 systemic analysis has not been provided",
+          "textZh": "缺数据：W15 系统分析未提供"
+         }
+        ],
+        "source": "Generated",
+        "status": "Draft",
+        "textEn": "Missing data: COLREG checks have not been provided.\nMissing data: W14 what-if comparison table has not been provided\nMissing data: W15 systemic analysis has not been provided",
+        "textZh": "缺数据：COLREG 核查项未提供。\n缺数据：W14 推演对比表未提供\n缺数据：W15 系统分析未提供",
+        "titleEn": "Analysis of causal factors",
+        "titleZh": "原因分析"
+       },
+       {
+        "dataSources": [
+         "colreg-check",
+         "interview-crosscheck",
+         "whatif",
+         "systemic"
+        ],
+        "generatedText": {
+         "textEn": "Missing data: no confirmed or modified COLREG findings or confirmed interview crosschecks are available.",
+         "textZh": "缺数据：尚无已人工确认或修改的规则核查、或已确认的询问比对结论。"
+        },
+        "missing": true,
+        "reviewedAt": null,
+        "reviewedBy": null,
+        "reviews": [],
+        "sectionId": "conclusions",
+        "sentences": [
+         {
+          "citations": [],
+          "generatedText": {
+           "textEn": "Missing data: no confirmed or modified COLREG findings or confirmed interview crosschecks are available.",
+           "textZh": "缺数据：尚无已人工确认或修改的规则核查、或已确认的询问比对结论。"
+          },
+          "missing": true,
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "reviews": [],
+          "sentenceId": "conclusions-reviewed-missing",
+          "source": "Generated",
+          "sourceStatus": "Missing",
+          "status": "Draft",
+          "textEn": "Missing data: no confirmed or modified COLREG findings or confirmed interview crosschecks are available.",
+          "textZh": "缺数据：尚无已人工确认或修改的规则核查、或已确认的询问比对结论。"
+         }
+        ],
+        "source": "Generated",
+        "status": "Draft",
+        "textEn": "Missing data: no confirmed or modified COLREG findings or confirmed interview crosschecks are available.",
+        "textZh": "缺数据：尚无已人工确认或修改的规则核查、或已确认的询问比对结论。",
+        "titleEn": "Findings and conclusions",
+        "titleZh": "调查发现与结论"
+       },
+       {
+        "dataSources": [
+         "recommendation",
+         "consultation"
+        ],
+        "generatedText": {
+         "textEn": "Missing data: records of action taken have not been provided.",
+         "textZh": "缺数据：已采取措施记录未提供。"
+        },
+        "missing": true,
+        "reviewedAt": null,
+        "reviewedBy": null,
+        "reviews": [],
+        "sectionId": "actions",
+        "sentences": [
+         {
+          "citations": [],
+          "generatedText": {
+           "textEn": "Missing data: records of action taken have not been provided.",
+           "textZh": "缺数据：已采取措施记录未提供。"
+          },
+          "missing": true,
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "reviews": [],
+          "sentenceId": "actions-missing",
+          "source": "Generated",
+          "sourceStatus": "Missing",
+          "status": "Draft",
+          "textEn": "Missing data: records of action taken have not been provided.",
+          "textZh": "缺数据：已采取措施记录未提供。"
+         }
+        ],
+        "source": "Generated",
+        "status": "Draft",
+        "textEn": "Missing data: records of action taken have not been provided.",
+        "textZh": "缺数据：已采取措施记录未提供。",
+        "titleEn": "Safety action taken",
+        "titleZh": "已采取的安全措施"
+       },
+       {
+        "dataSources": [
+         "recommendation",
+         "consultation",
+         "evidence"
+        ],
+        "generatedText": {
+         "textEn": "Missing data: safety recommendations have not been provided.",
+         "textZh": "缺数据：安全建议未提供。"
+        },
+        "missing": true,
+        "reviewedAt": null,
+        "reviewedBy": null,
+        "reviews": [],
+        "sectionId": "recommendations",
+        "sentences": [
+         {
+          "citations": [],
+          "generatedText": {
+           "textEn": "Missing data: safety recommendations have not been provided.",
+           "textZh": "缺数据：安全建议未提供。"
+          },
+          "missing": true,
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "reviews": [],
+          "sentenceId": "recommendations-missing",
+          "source": "Generated",
+          "sourceStatus": "Missing",
+          "status": "Draft",
+          "textEn": "Missing data: safety recommendations have not been provided.",
+          "textZh": "缺数据：安全建议未提供。"
+         }
+        ],
+        "source": "Generated",
+        "status": "Draft",
+        "textEn": "Missing data: safety recommendations have not been provided.",
+        "textZh": "缺数据：安全建议未提供。",
+        "titleEn": "Safety recommendations",
+        "titleZh": "安全建议"
+       },
+       {
+        "dataSources": [
+         "evidence",
+         "glossary",
+         "gisis"
+        ],
+        "generatedText": {
+         "textEn": "Reference register EV-001: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\".\nReference register EV-002: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\".",
+         "textZh": "引用登记 EV-001：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。\n引用登记 EV-002：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。"
+        },
+        "missing": false,
+        "reviewedAt": null,
+        "reviewedBy": null,
+        "reviews": [],
+        "sectionId": "appendix",
+        "sentences": [
+         {
+          "citations": [
+           {
+            "href": "#/evidence?id=EV-001&case=SYN-W102-UI-001",
+            "id": "EV-001",
+            "kind": "evidence",
+            "needsReview": false,
+            "registration": "registered",
+            "sourceRef": "evidence/EV-001",
+            "unregistered": false
+           }
+          ],
+          "generatedText": {
+           "textEn": "Reference register EV-001: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\".",
+           "textZh": "引用登记 EV-001：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。"
+          },
+          "missing": false,
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "reviews": [],
+          "sentenceId": "appendix-evidence-EV-001",
+          "source": "Generated",
+          "sourceStatus": "Unverified",
+          "status": "Draft",
+          "textEn": "Reference register EV-001: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\".",
+          "textZh": "引用登记 EV-001：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。"
+         },
+         {
+          "citations": [
+           {
+            "href": "#/evidence?id=EV-002&case=SYN-W102-UI-001",
+            "id": "EV-002",
+            "kind": "evidence",
+            "needsReview": false,
+            "registration": "registered",
+            "sourceRef": "evidence/EV-002",
+            "unregistered": false
+           }
+          ],
+          "generatedText": {
+           "textEn": "Reference register EV-002: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\".",
+           "textZh": "引用登记 EV-002：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。"
+          },
+          "missing": false,
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "reviews": [],
+          "sentenceId": "appendix-evidence-EV-002",
+          "source": "Generated",
+          "sourceStatus": "Unverified",
+          "status": "Draft",
+          "textEn": "Reference register EV-002: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\".",
+          "textZh": "引用登记 EV-002：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。"
+         }
+        ],
+        "source": "Generated",
+        "status": "Draft",
+        "textEn": "Reference register EV-001: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\".\nReference register EV-002: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\".",
+        "textZh": "引用登记 EV-001：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。\n引用登记 EV-002：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。",
+        "titleEn": "Appendices and sources",
+        "titleZh": "附录与来源"
+       }
+      ],
+      "status": "Draft",
+      "templateId": "imo-cic",
+      "version": 1
+     },
+     "beforeValue": null,
+     "reason": "",
+     "reportId": "RPT-fed4483300944b529989",
+     "sectionId": null,
+     "sentenceId": null,
+     "summary": "report.generate · RPT-fed4483300944b529989",
+     "snapshotRef": "report-snapshot:RA-e7934a2f45b44ed6af78c8150c8e10d2",
+     "auditEvent": {
+      "seq": 6,
+      "caseId": "SYN-W102-UI-001",
+      "utc": "2026-12-10T13:57:09Z",
+      "operator": "首席调查官",
+      "role": "LeadInvestigator",
+      "action": "report.generate",
+      "category": "Report",
+      "command": "report.generate RPT-fed4483300944b529989",
+      "before": "",
+      "after": "{'reportId': 'RPT-fed4483300944b529989', 'familyId': 'RPT-fed4483300944b529989', 'parentReportId': None, 'caseId': 'SYN-W102-UI-001', 'templateId': 'imo-cic', 'lang': 'bilingual', 'version': 1, 'status': 'Draft', 'isFictionalDemo': True, 'realDataStatus': 'fictional', 'createdBy': '首席调查官', 'createdUtc': '2026-12-10T13:57:09Z', 'sections': [{'sectionId': 'summary', 'titleZh': '概要', 'titleEn': 'Sum…",
+      "entityType": "report",
+      "entityId": "RPT-fed4483300944b529989",
+      "prevHash": "0663ee96238ea4831ed3469702d74ef050c23d3bb6a34aa77a134d738389103e",
+      "line": "{\"utc\":\"2026-12-10T13:57:09Z\",\"operator\":\"首席调查官\",\"action\":\"report.generate\",\"category\":\"Report\",\"command\":\"report.generate RPT-fed4483300944b529989\",\"before\":\"\",\"after\":\"{'reportId': 'RPT-fed4483300944b529989', 'familyId': 'RPT-fed4483300944b529989', 'parentReportId': None, 'caseId': 'SYN-W102-UI-001', 'templateId': 'imo-cic', 'lang': 'bilingual', 'version': 1, 'status': 'Draft', 'isFictionalDemo': True, 'realDataStatus': 'fictional', 'createdBy': '首席调查官', 'createdUtc': '2026-12-10T13:57:09Z', 'sections': [{'sectionId': 'summary', 'titleZh': '概要', 'titleEn': 'Sum…\",\"seq\":6,\"role\":\"LeadInvestigator\",\"entity_type\":\"report\",\"entity_id\":\"RPT-fed4483300944b529989\",\"prev\":\"0663ee96238ea4831ed3469702d74ef050c23d3bb6a34aa77a134d738389103e\",\"reason\":\"\",\"snapshot_ref\":\"report-snapshot:RA-e7934a2f45b44ed6af78c8150c8e10d2\"}",
+      "snapshotRef": "report-snapshot:RA-e7934a2f45b44ed6af78c8150c8e10d2"
+     }
+    },
+    {
+     "afterValue": {
+      "format": "pdf",
+      "lang": "zh",
+      "sha256": "921c401927cca5f396d63ec0fd9a1d47b4da6d3aca7aaff7b5636d11518f2f7d"
+     },
+     "beforeValue": {
+      "status": "Draft"
+     },
+     "reason": "",
+     "reportId": "RPT-fed4483300944b529989",
+     "sectionId": null,
+     "sentenceId": null,
+     "summary": "report.export · RPT-fed4483300944b529989",
+     "snapshotRef": "report-snapshot:RA-0f2ec4fc1afb456e9b4a9f40bef68433",
+     "auditEvent": {
+      "seq": 7,
+      "caseId": "SYN-W102-UI-001",
+      "utc": "2026-12-10T13:57:11Z",
+      "operator": "首席调查官",
+      "role": "LeadInvestigator",
+      "action": "report.export",
+      "category": "Report",
+      "command": "report.export RPT-fed4483300944b529989",
+      "before": "{'status': 'Draft'}",
+      "after": "{'format': 'pdf', 'lang': 'zh', 'sha256': '921c401927cca5f396d63ec0fd9a1d47b4da6d3aca7aaff7b5636d11518f2f7d'}",
+      "entityType": "report",
+      "entityId": "RPT-fed4483300944b529989",
+      "prevHash": "35535ca9be7dd8c0f67e5edf4b447e57f3d9bfe4801d25f62611debeb829de5b",
+      "line": "{\"utc\":\"2026-12-10T13:57:11Z\",\"operator\":\"首席调查官\",\"action\":\"report.export\",\"category\":\"Report\",\"command\":\"report.export RPT-fed4483300944b529989\",\"before\":\"{'status': 'Draft'}\",\"after\":\"{'format': 'pdf', 'lang': 'zh', 'sha256': '921c401927cca5f396d63ec0fd9a1d47b4da6d3aca7aaff7b5636d11518f2f7d'}\",\"seq\":7,\"role\":\"LeadInvestigator\",\"entity_type\":\"report\",\"entity_id\":\"RPT-fed4483300944b529989\",\"prev\":\"35535ca9be7dd8c0f67e5edf4b447e57f3d9bfe4801d25f62611debeb829de5b\",\"reason\":\"\",\"snapshot_ref\":\"report-snapshot:RA-0f2ec4fc1afb456e9b4a9f40bef68433\"}",
+      "snapshotRef": "report-snapshot:RA-0f2ec4fc1afb456e9b4a9f40bef68433"
+     }
+    },
+    {
+     "reportId": "RPT-fed4483300944b529989",
+     "sectionId": null,
+     "sentenceId": null,
+     "reason": "{\"bundleFormat\":\"MCIS-REPORT-OUTPUT-BUNDLE\",\"bundleVersion\":1,\"documentSha256\":\"5218c18d99ab3204b1bfb23ce346100564d0131e0f2ed982edf1b688c116ae67\",\"format\":\"docx\",\"lang\":\"zh\",\"reportDocumentSha256\":\"00f9f73e670ae7d6eff2eff873db0b8cb0313e410b2f7d8581dc495baaaacf1f\"}",
+     "beforeValue": {
+      "status": "Draft"
+     },
+     "afterValue": {
+      "format": "docx",
+      "lang": "zh",
+      "sha256": "5218c18d99ab3204b1bfb23ce346100564d0131e0f2ed982edf1b688c116ae67"
+     },
+     "summary": "report.export · RPT-fed4483300944b529989",
+     "snapshotRef": "report-snapshot:RA-88c3451f131c4352a804e744bba54923",
+     "auditEvent": {
+      "seq": 14,
+      "caseId": "SYN-W102-UI-001",
+      "utc": "2026-12-11T00:46:30Z",
+      "operator": "首席调查官",
+      "role": "LeadInvestigator",
+      "action": "report.export",
+      "category": "Report",
+      "command": "report.export RPT-fed4483300944b529989",
+      "before": "{'status': 'Draft'}",
+      "after": "{'format': 'docx', 'lang': 'zh', 'sha256': '5218c18d99ab3204b1bfb23ce346100564d0131e0f2ed982edf1b688c116ae67'}",
+      "entityType": "report",
+      "entityId": "RPT-fed4483300944b529989",
+      "prevHash": "dc3cec2c473e3f81e0c6d26d3112f3090a49079f5ef6726f43d70ba15c06daba",
+      "line": "{\"utc\":\"2026-12-11T00:46:30Z\",\"operator\":\"首席调查官\",\"action\":\"report.export\",\"category\":\"Report\",\"command\":\"report.export RPT-fed4483300944b529989\",\"before\":\"{'status': 'Draft'}\",\"after\":\"{'format': 'docx', 'lang': 'zh', 'sha256': '5218c18d99ab3204b1bfb23ce346100564d0131e0f2ed982edf1b688c116ae67'}\",\"seq\":14,\"role\":\"LeadInvestigator\",\"entity_type\":\"report\",\"entity_id\":\"RPT-fed4483300944b529989\",\"prev\":\"dc3cec2c473e3f81e0c6d26d3112f3090a49079f5ef6726f43d70ba15c06daba\",\"reason\":\"{\\\"bundleFormat\\\":\\\"MCIS-REPORT-OUTPUT-BUNDLE\\\",\\\"bundleVersion\\\":1,\\\"documentSha256\\\":\\\"5218c18d99ab3204b1bfb23ce346100564d0131e0f2ed982edf1b688c116ae67\\\",\\\"format\\\":\\\"docx\\\",\\\"lang\\\":\\\"zh\\\",\\\"reportDocumentSha256\\\":\\\"00f9f73e670ae7d6eff2eff873db0b8cb0313e410b2f7d8581dc495baaaacf1f\\\"}\",\"snapshot_ref\":\"report-snapshot:RA-88c3451f131c4352a804e744bba54923\"}",
+      "snapshotRef": "report-snapshot:RA-88c3451f131c4352a804e744bba54923"
+     }
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "inputSha": "fc410abffb3b48733dc1218e53c10d4be5268c3bec3867dc364cfb1466eaa9b6",
+  "inputBytes": 27590,
+  "inputReportVersion": 1,
+  "inputAudit": [
+   {
+    "seq": 1,
+    "action": "case.create",
+    "lineSha256": "1bb4afa7e3b00fb3554aaf6d5bec67ae5506dd51b1135e47e5ccbda8d7c06fba"
+   },
+   {
+    "seq": 2,
+    "action": "vessel.create",
+    "lineSha256": "e3e09c33f88e095bffe43533a0f09aed168ba72bd3df722dafc55e0be6fb9488"
+   },
+   {
+    "seq": 3,
+    "action": "custody.register",
+    "lineSha256": "b44b6ee4941582b2247348490d47b5f81fe366c542c24ebac76ddd8161624cf9"
+   },
+   {
+    "seq": 4,
+    "action": "custody.register",
+    "lineSha256": "74ad9ac99268f7c9559d9c62f0be7e0fa5a8e05401ba99b3c513cc83198a6d1c"
+   },
+   {
+    "seq": 5,
+    "action": "track.import",
+    "lineSha256": "0663ee96238ea4831ed3469702d74ef050c23d3bb6a34aa77a134d738389103e"
+   },
+   {
+    "seq": 6,
+    "action": "report.generate",
+    "lineSha256": "35535ca9be7dd8c0f67e5edf4b447e57f3d9bfe4801d25f62611debeb829de5b"
+   },
+   {
+    "seq": 7,
+    "action": "report.export",
+    "lineSha256": "98c563841ea0c15dd1eb3ededbf10489a8d710f6a1f14990157ebe30eb6846c8"
+   },
+   {
+    "seq": 8,
+    "action": "package.export",
+    "lineSha256": "0855a519031f2f8fcc016e321b75f0aad188abb0d25272450e6839a0fa5e04cd"
+   },
+   {
+    "seq": 9,
+    "action": "package.import",
+    "lineSha256": "91e2d5febf9fea389fc8a7c9322bf5e9695deeed42e149150a6a37be39f10894"
+   },
+   {
+    "seq": 10,
+    "action": "custody.access",
+    "lineSha256": "40903c982edd1ce3fa693b450b49a597d41148381dab4fa5cd022c7473b89676"
+   },
+   {
+    "seq": 11,
+    "action": "custody.access",
+    "lineSha256": "4f9a0b204209230dddf78a8a76d2ef58ccba0a09af5e65e7c019f11d01876782"
+   },
+   {
+    "seq": 12,
+    "action": "package.export",
+    "lineSha256": "3db1a20e0832db82e18bbc468f50afa33e1dc042845c4ee5da48b7cb7806b97e"
+   }
+  ],
+  "inputReportSnapshotSeqs": [
+   6,
+   7
+  ],
+  "input": {
+   "path": "/workspace/mcis-fresh-colleague-b1394d1/repo/tests_acceptance/clean-env-colleague-94d5e38/input/db1-reexport.mcase",
+   "caseId": "SYN-W102-UI-001",
+   "title": "Synthetic W10.2 first track UI recheck",
+   "packageVersion": "1.3.0",
+   "reportId": "RPT-fed4483300944b529989",
+   "reportVersion": 1,
+   "auditRows": 12,
+   "reportSnapshots": 2
+  },
+  "importPreview": "服务端受限恢复范围预览\n案号\nSYN-W102-UI-001\n案件名称\nSynthetic W10.2 first track UI recheck\n包 SHA-256\nfc410abffb3b48733dc1218e53c10d4be5268c3bec3867dc364cfb1466eaa9b6\n字节数\n27590\n支持范围\nMCIS-BASIC-INTAKE-1\n案件包版本\n1.3.0\nvessels: 1\ntracks: 1\nenvironment: 0\nevidence: 2\ncustodyEvents: 4\nauditEvents: 12\n\n此包不含HFACS草稿、修订或请求回执扩展。\n\n1.3.0 受限工作记录归档\n航迹历史回执数（不激活）\n1\n笔录数\n0\n已存报告版本数\n1\n报告操作快照数\n2\n人工笔录历史回执数\n0\n\n仅同案号新案恢复，不覆盖。历史回执只读归档，不激活或重放；当前请求只能由本次服务回执核验。\n\n原有签署、确认和审核仅为历史工作流字段，不是本次签署或审核，更不是事实或身份认证。未知模块、缺失依赖、非默认策略及超预算均整包拒绝，不截断历史。\n\n多代来源包原字节保留：历史单件上限16 MiB；外包与历史检查累计展开64 MiB、2048成员，外包32 MiB、最多32历史件与8层声明关系。旧来源包可能因此不能再次归档；不会丢弃祖先来凑上限。不是跨案知识库或整个系统备份。\n\n仅基础资料及明确支持的HFACS完整扩展；其他业务模块不在范围。\n\n历史回执仅归档，不恢复活跃重放；原请求摘要无法由现存文档重算。\n\n本地角色头不是生产身份认证；旧读器不保证保留扩展。\n\n哈希一致不代表来源真实。导入资料仍需调查人员核验。\n1.3.0 受限工作记录归档\n航迹历史回执数（不激活）\n1\n笔录数\n0\n已存报告版本数\n1\n报告操作快照数\n2\n人工笔录历史回执数\n0\n\n仅同案号新案恢复，不覆盖。历史回执只读归档，不激活或重放；当前请求只能由本次服务回执核验。\n\n原有签署、确认和审核仅为历史工作流字段，不是本次签署或审核，更不是事实或身份认证。未知模块、缺失依赖、非默认策略及超预算均整包拒绝，不截断历史。\n\n多代来源包原字节保留：历史单件上限16 MiB；外包与历史检查累计展开64 MiB、2048成员，外包32 MiB、最多32历史件与8层声明关系。旧来源包可能因此不能再次归档；不会丢弃祖先来凑上限。不是跨案知识库或整个系统备份。",
+  "dbAfterImport": {
+   "cases": 1,
+   "reports": 1,
+   "reportVersion": {
+    "RPT-fed4483300944b529989": 1
+   },
+   "reportDocSha": {
+    "RPT-fed4483300944b529989": "2ee3bad95a270e93566d4d289d9702f69b95132952e3d3dad9634ca2a29c5d35"
+   },
+   "reportAuditSnapshots": [
+    {
+     "key": "RA-e7934a2f45b44ed6af78c8150c8e10d2",
+     "auditSeq": 6,
+     "reportId": "RPT-fed4483300944b529989"
+    },
+    {
+     "key": "RA-0f2ec4fc1afb456e9b4a9f40bef68433",
+     "auditSeq": 7,
+     "reportId": "RPT-fed4483300944b529989"
+    }
+   ],
+   "reportAudit": 2,
+   "audit": [
+    [
+     1,
+     "2026-12-10T11:23:20Z",
+     "case.create",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     2,
+     "2026-12-10T11:23:21Z",
+     "vessel.create",
+     "vessel",
+     "SYN-V1"
+    ],
+    [
+     3,
+     "2026-12-10T11:23:25Z",
+     "custody.register",
+     "evidence",
+     "EV-001"
+    ],
+    [
+     4,
+     "2026-12-10T11:23:25Z",
+     "custody.register",
+     "evidence",
+     "EV-002"
+    ],
+    [
+     5,
+     "2026-12-10T11:23:25Z",
+     "track.import",
+     "track-import",
+     "7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f"
+    ],
+    [
+     6,
+     "2026-12-10T13:57:09Z",
+     "report.generate",
+     "report",
+     "RPT-fed4483300944b529989"
+    ],
+    [
+     7,
+     "2026-12-10T13:57:11Z",
+     "report.export",
+     "report",
+     "RPT-fed4483300944b529989"
+    ],
+    [
+     8,
+     "2026-12-10T13:57:11Z",
+     "package.export",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     9,
+     "2026-12-10T13:57:13Z",
+     "package.import",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     10,
+     "2026-12-10T13:57:19Z",
+     "custody.access",
+     "evidence",
+     "EV-001"
+    ],
+    [
+     11,
+     "2026-12-10T13:57:19Z",
+     "custody.access",
+     "evidence",
+     "EV-002"
+    ],
+    [
+     12,
+     "2026-12-10T14:39:12Z",
+     "package.export",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     13,
+     "2026-12-11T00:46:25Z",
+     "package.import",
+     "case",
+     "SYN-W102-UI-001"
+    ]
+   ],
+   "auditLineSha": {
+    "1": "1bb4afa7e3b00fb3554aaf6d5bec67ae5506dd51b1135e47e5ccbda8d7c06fba",
+    "2": "e3e09c33f88e095bffe43533a0f09aed168ba72bd3df722dafc55e0be6fb9488",
+    "3": "b44b6ee4941582b2247348490d47b5f81fe366c542c24ebac76ddd8161624cf9",
+    "4": "74ad9ac99268f7c9559d9c62f0be7e0fa5a8e05401ba99b3c513cc83198a6d1c",
+    "5": "0663ee96238ea4831ed3469702d74ef050c23d3bb6a34aa77a134d738389103e",
+    "6": "35535ca9be7dd8c0f67e5edf4b447e57f3d9bfe4801d25f62611debeb829de5b",
+    "7": "98c563841ea0c15dd1eb3ededbf10489a8d710f6a1f14990157ebe30eb6846c8",
+    "8": "0855a519031f2f8fcc016e321b75f0aad188abb0d25272450e6839a0fa5e04cd",
+    "9": "91e2d5febf9fea389fc8a7c9322bf5e9695deeed42e149150a6a37be39f10894",
+    "10": "40903c982edd1ce3fa693b450b49a597d41148381dab4fa5cd022c7473b89676",
+    "11": "4f9a0b204209230dddf78a8a76d2ef58ccba0a09af5e65e7c019f11d01876782",
+    "12": "3db1a20e0832db82e18bbc468f50afa33e1dc042845c4ee5da48b7cb7806b97e",
+    "13": "dc3cec2c473e3f81e0c6d26d3112f3090a49079f5ef6726f43d70ba15c06daba"
+   },
+   "auditLines": {
+    "1": "{\"utc\":\"2026-12-10T11:23:20Z\",\"operator\":\"首席调查官\",\"action\":\"case.create\",\"category\":\"Case\",\"command\":\"创建案件 SYN-W102-UI-001\",\"before\":\"\",\"after\":\"Synthetic W10.2 first track UI recheck\",\"seq\":1,\"role\":\"LeadInvestigator\",\"entity_type\":\"case\",\"entity_id\":\"SYN-W102-UI-001\",\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\"}",
+    "2": "{\"utc\":\"2026-12-10T11:23:21Z\",\"operator\":\"首席调查官\",\"action\":\"vessel.create\",\"category\":\"Case\",\"command\":\"新增船舶静态参数\",\"before\":\"\",\"after\":\"{'caseId': 'SYN-W102-UI-001', 'vesselId': 'SYN-V1', 'name': 'Synthetic Vessel A (fictional)'}\",\"seq\":2,\"role\":\"LeadInvestigator\",\"entity_type\":\"vessel\",\"entity_id\":\"SYN-V1\",\"prev\":\"1bb4afa7e3b00fb3554aaf6d5bec67ae5506dd51b1135e47e5ccbda8d7c06fba\"}",
+    "3": "{\"utc\":\"2026-12-10T11:23:25Z\",\"operator\":\"首席调查官\",\"action\":\"custody.register\",\"category\":\"Custody\",\"command\":\"登记证据 EV-001\",\"before\":\"\",\"after\":\"ff2bee0a8a89893968d1aa74595d7403c88d5bfd768ef8184e231afd6919acfc\",\"seq\":3,\"role\":\"LeadInvestigator\",\"entity_type\":\"evidence\",\"entity_id\":\"EV-001\",\"prev\":\"e3e09c33f88e095bffe43533a0f09aed168ba72bd3df722dafc55e0be6fb9488\"}",
+    "4": "{\"utc\":\"2026-12-10T11:23:25Z\",\"operator\":\"首席调查官\",\"action\":\"custody.register\",\"category\":\"Custody\",\"command\":\"登记证据 EV-002\",\"before\":\"\",\"after\":\"611174c943af5f0b58fea7fdf3009bc024921f9ea1b8a9cc19f74e36433a15a7\",\"seq\":4,\"role\":\"LeadInvestigator\",\"entity_type\":\"evidence\",\"entity_id\":\"EV-002\",\"prev\":\"b44b6ee4941582b2247348490d47b5f81fe366c542c24ebac76ddd8161624cf9\"}",
+    "5": "{\"utc\":\"2026-12-10T11:23:25Z\",\"operator\":\"首席调查官\",\"action\":\"track.import\",\"category\":\"Case\",\"command\":\"人工确认单船首次航迹输入\",\"before\":\"\",\"after\":\"{'caseId': 'SYN-W102-UI-001', 'vesselId': 'SYN-V1', 'previewDigest': '7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f', 'sourceSha256': 'ff2bee0a8a89893968d1aa74595d7403c88d5bfd768ef8184e231afd6919acfc', 'pointCount': 3, 'sourceEvidenceId': 'EV-001', 'reportEvidenceId': 'EV-002', 'committedUtc': '2026-12-10T11:23:25Z'}\",\"seq\":5,\"role\":\"LeadInvestigator\",\"entity_type\":\"track-import\",\"entity_id\":\"7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f\",\"prev\":\"74ad9ac99268f7c9559d9c62f0be7e0fa5a8e05401ba99b3c513cc83198a6d1c\"}",
+    "6": "{\"utc\":\"2026-12-10T13:57:09Z\",\"operator\":\"首席调查官\",\"action\":\"report.generate\",\"category\":\"Report\",\"command\":\"report.generate RPT-fed4483300944b529989\",\"before\":\"\",\"after\":\"{'reportId': 'RPT-fed4483300944b529989', 'familyId': 'RPT-fed4483300944b529989', 'parentReportId': None, 'caseId': 'SYN-W102-UI-001', 'templateId': 'imo-cic', 'lang': 'bilingual', 'version': 1, 'status': 'Draft', 'isFictionalDemo': True, 'realDataStatus': 'fictional', 'createdBy': '首席调查官', 'createdUtc': '2026-12-10T13:57:09Z', 'sections': [{'sectionId': 'summary', 'titleZh': '概要', 'titleEn': 'Sum…\",\"seq\":6,\"role\":\"LeadInvestigator\",\"entity_type\":\"report\",\"entity_id\":\"RPT-fed4483300944b529989\",\"prev\":\"0663ee96238ea4831ed3469702d74ef050c23d3bb6a34aa77a134d738389103e\",\"reason\":\"\",\"snapshot_ref\":\"report-snapshot:RA-e7934a2f45b44ed6af78c8150c8e10d2\"}",
+    "7": "{\"utc\":\"2026-12-10T13:57:11Z\",\"operator\":\"首席调查官\",\"action\":\"report.export\",\"category\":\"Report\",\"command\":\"report.export RPT-fed4483300944b529989\",\"before\":\"{'status': 'Draft'}\",\"after\":\"{'format': 'pdf', 'lang': 'zh', 'sha256': '921c401927cca5f396d63ec0fd9a1d47b4da6d3aca7aaff7b5636d11518f2f7d'}\",\"seq\":7,\"role\":\"LeadInvestigator\",\"entity_type\":\"report\",\"entity_id\":\"RPT-fed4483300944b529989\",\"prev\":\"35535ca9be7dd8c0f67e5edf4b447e57f3d9bfe4801d25f62611debeb829de5b\",\"reason\":\"\",\"snapshot_ref\":\"report-snapshot:RA-0f2ec4fc1afb456e9b4a9f40bef68433\"}",
+    "8": "{\"utc\":\"2026-12-10T13:57:11Z\",\"operator\":\"首席调查官\",\"action\":\"package.export\",\"category\":\"Package\",\"command\":\"导出案件包 SYN-W102-UI-001.mcase\",\"before\":\"\",\"after\":\"MCIS-Service-0.1.0\",\"seq\":8,\"role\":\"LeadInvestigator\",\"entity_type\":\"case\",\"entity_id\":\"SYN-W102-UI-001\",\"prev\":\"98c563841ea0c15dd1eb3ededbf10489a8d710f6a1f14990157ebe30eb6846c8\"}",
+    "9": "{\"utc\":\"2026-12-10T13:57:13Z\",\"operator\":\"首席调查官\",\"action\":\"package.import\",\"category\":\"Package\",\"command\":\"导入案件包 SYN-W102-UI-001\",\"before\":\"\",\"after\":\"MCIS-Service-0.1.0；文件 29 个；额外 0 个\",\"seq\":9,\"role\":\"LeadInvestigator\",\"entity_type\":\"case\",\"entity_id\":\"SYN-W102-UI-001\",\"prev\":\"0855a519031f2f8fcc016e321b75f0aad188abb0d25272450e6839a0fa5e04cd\"}",
+    "10": "{\"utc\":\"2026-12-10T13:57:19Z\",\"operator\":\"首席调查官\",\"action\":\"custody.access\",\"category\":\"Custody\",\"command\":\"访问证据 EV-001\",\"before\":\"\",\"after\":\"读取航迹归档原件（非活跃回执）\",\"seq\":10,\"role\":\"LeadInvestigator\",\"entity_type\":\"evidence\",\"entity_id\":\"EV-001\",\"prev\":\"91e2d5febf9fea389fc8a7c9322bf5e9695deeed42e149150a6a37be39f10894\"}",
+    "11": "{\"utc\":\"2026-12-10T13:57:19Z\",\"operator\":\"首席调查官\",\"action\":\"custody.access\",\"category\":\"Custody\",\"command\":\"访问证据 EV-002\",\"before\":\"\",\"after\":\"读取航迹归档原件（非活跃回执）\",\"seq\":11,\"role\":\"LeadInvestigator\",\"entity_type\":\"evidence\",\"entity_id\":\"EV-002\",\"prev\":\"40903c982edd1ce3fa693b450b49a597d41148381dab4fa5cd022c7473b89676\"}",
+    "12": "{\"utc\":\"2026-12-10T14:39:12Z\",\"operator\":\"首席调查官\",\"action\":\"package.export\",\"category\":\"Package\",\"command\":\"导出案件包 SYN-W102-UI-001.mcase\",\"before\":\"\",\"after\":\"MCIS-Service-0.1.0\",\"seq\":12,\"role\":\"LeadInvestigator\",\"entity_type\":\"case\",\"entity_id\":\"SYN-W102-UI-001\",\"prev\":\"4f9a0b204209230dddf78a8a76d2ef58ccba0a09af5e65e7c019f11d01876782\"}",
+    "13": "{\"utc\":\"2026-12-11T00:46:25Z\",\"operator\":\"首席调查官\",\"action\":\"package.import\",\"category\":\"Package\",\"command\":\"导入案件包 SYN-W102-UI-001\",\"before\":\"\",\"after\":\"MCIS-Service-0.1.0；文件 30 个；额外 0 个\",\"seq\":13,\"role\":\"LeadInvestigator\",\"entity_type\":\"case\",\"entity_id\":\"SYN-W102-UI-001\",\"prev\":\"3db1a20e0832db82e18bbc468f50afa33e1dc042845c4ee5da48b7cb7806b97e\"}"
+   }
+  },
+  "importAuditActions": [
+   "case.create",
+   "vessel.create",
+   "custody.register",
+   "custody.register",
+   "track.import",
+   "report.generate",
+   "report.export",
+   "package.export",
+   "package.import",
+   "custody.access",
+   "custody.access",
+   "package.export",
+   "package.import"
+  ],
+  "reportOptions": [
+   "IMO 格式 · 中英双语 · v1 · Draft · RPT-fed4483300944b529989"
+  ],
+  "reportOption": "IMO 格式 · 中英双语 · v1 · Draft · RPT-fed4483300944b529989",
+  "auditListBeforeGen": [
+   {
+    "seq": 6,
+    "summary": "#6 · 2026-12-10T13:57:09Z 首席调查官 · report.generate · 报告",
+    "text": "#6 · 2026-12-10T13:57:09Z 首席调查官 · report.generate · 报告\n\nreport.generate · RPT-fed4483300944b529989\n\n原值\nnull\n新值\n{\n  \"caseId\": \"SYN-W102-UI-001\",\n  \"createdBy\": \"首席调查官\",\n  \"createdUtc\": \"2026-12-10T13:57:09Z\",\n  \"disclaimerEn\": \"This report does not apportion blame or liability\",\n  \"disclaimerZh\": \"不作责任认定\",\n  \"familyId\": \"RPT-fed4483300944b529989\",\n  \"isFictionalDemo\": true,\n  \"lang\": \"bilingual\",\n  \"parentReportId\": null,\n  \"realDataStatus\": \"fictional\",\n  \"reportHref\": \"#/report?case=SYN-W102-UI-001&report=RPT-fed4483300944b529989\",\n  \"reportId\": \"RPT-fed4483300944b529989\",\n  \"sections\": [\n    {\n      \"dataSources\": [\n        \"case\",\n        \"vessels\",\n        \"evidence\"\n      ],\n      \"generatedText\": {\n        \"textEn\": \"Case fields: SYN-W102-UI-001; event type=Collision; incident time UTC=2026-01-01T08:30:00Z.\\nThe evidence register contains 2 registered items.\",\n        \"textZh\": \"案件字段：SYN-W102-UI-001；事件类型=Collision；事故时间 UTC=2026-01-01T08:30:00Z。\\n证据台账已登记 2 项证据。\"\n      },\n      \"missing\": false,\n      \"reviewedAt\": null,\n      \"reviewedBy\": null,\n      \"reviews\": [],\n      \"sectionId\": \"summary\",\n      \"sentences\": [\n        {\n          \"citations\": [],\n          \"generatedText\": {\n            \"textEn\": \"Case fields: SYN-W102-UI-001; event type=Collision; incident time UTC=2026-01-01T08:30:00Z.\",\n            \"textZh\": \"案件字段：SYN-W102-UI-001；事件类型=Collision；事故时间 UTC=2026-01-01T08:30:00Z。\"\n          },\n          \"missing\": false,\n          \"reviewedAt\": null,\n          \"reviewedBy\": null,\n          \"reviews\": [],\n          \"sentenceId\": \"summary-case-fields\",\n          \"source\": \"Generated\",\n          \"sourceStatus\": \"CaseFields\",\n          \"status\": \"Draft\",\n          \"textEn\": \"Case fields: SYN-W102-UI-001; event type=Collision; incident time UTC=2026-01-01T08:30:00Z.\",\n          \"textZh\": \"案件字段：SYN-W102-UI-001；事件类型=Collision；事故时间 UTC=2026-01-01T08:30:00Z。\"\n        },\n        {\n          \"citations\": [\n            {\n              \"href\": \"#/evidence?id=EV-001&case=SYN-W102-UI-001\",\n              \"id\": \"EV-001\",\n              \"kind\": \"evidence\",\n              \"needsReview\": false,\n              \"registration\": \"registered\",\n              \"sourceRef\": \"evidence/EV-001\",\n              \"unregistered\": false\n            },\n            {\n              \"href\": \"#/evidence?id=EV-002&case=SYN-W102-UI-001\",\n              \"id\": \"EV-002\",\n              \"kind\": \"evidence\",\n              \"needsReview\": false,\n              \"registration\": \"registered\",\n              \"sourceRef\": \"evidence/EV-002\",\n              \"unregistered\": false\n            }\n          ],\n          \"generatedText\": {\n            \"textEn\": \"The evidence register contains 2 registered items.\",\n            \"textZh\": \"证据台账已登记 2 项证据。\"\n          },\n          \"missing\": false,\n          \"reviewedAt\": null,\n          \"reviewedBy\": null,\n          \"reviews\": [],\n          \"sentenceId\": \"summary-evidence-count\",\n          \"source\": \"Generated\",\n          \"sourceStatus\": \"Registered\",\n          \"status\": \"Draft\",\n          \"textEn\": \"The evidence register contains 2 registered items.\",\n          \"textZh\": \"证据台账已登记 2 项证据。\"\n        }\n      ],\n      \"source\": \"Generated\",\n      \"status\": \"Draft\",\n      \"textEn\": \"Case fields: SYN-W102-UI-001; event type=Collision; incident time UTC=2026-01-01T08:30:00Z.\\nThe evidence register contains 2 registered items.\",\n      \"textZh\": \"案件字段：SYN-W102-UI-001；事件类型=Collision；事故时间 UTC=2026-01-01T08:30:00Z。\\n证据台账已登记 2 项证据。\",\n      \"titleEn\": \"Summary\",\n      \"titleZh\": \"概要\"\n    },\n    {\n      \"dataSources\": [\n        \"case\",\n        \"vessels\",\n        \"evidence\",\n        \"interview-crosscheck\"\n      ],\n      \"generatedText\": {\n        \"textEn\": \"Case location fields: latitude=31.2; longitude=121.5.\\nVessel fields: name=Synthetic Vessel A (fictional); IMO=Missing data; flag=Missing data; type=Missing data.\\nEvidence register EV-001: custody status=Unverified; source title (original language): \\\"synthetic-w102-3pt.csv\\\".\\nEvidence register EV-002: custody status=Unverified; source title (original language): \\\"航迹输入记录 synthetic-w102-3pt.csv\\\".\",\n        \"textZh\": \"案件位置字段：纬度=31.2；经度=121.5。\\n船舶字段：Synthetic Vessel A (fictional)；IMO=缺数据；船旗=缺数据；类型=缺数据。\\n证据台账 EV-001 登记标题“synthetic-w102-3pt.csv”，保管链状态=Unverified。\\n证据台账 EV-002 登记标题“航迹输入记录 synthetic-w102-3pt.csv”，保管链状态=Unverified。\"\n      },\n      \"missing\": true,\n      \"reviewedAt\": null,\n      \"reviewedBy\": null,\n      \"reviews\": [],\n      \"sectionId\": \"facts\",\n      \"sentences\": [\n        {\n          \"citations\": [],\n          \"generatedText\": {\n            \"textEn\": \"Case location fields: latitude=31.2; longitude=121.5.\",\n            \"textZh\": \"案件位置字段：纬度=31.2；经度=121.5。\"\n          },\n          \"missing\": false,\n          \"reviewedAt\": null,\n          \"reviewedBy\": null,\n          \"reviews\": [],\n          \"sentenceId\": \"facts-case-position\",\n          \"source\": \"Generated\",\n          \"sourceStatus\": \"CaseFields\",\n          \"status\": \"Draft\",\n          \"textEn\": \"Case location fields: latitude=31.2; longitude=121.5.\",\n          \"textZh\": \"案件位置字段：纬度=31.2；经度=121.5。\"\n        },\n        {\n          \"citations\": [],\n          \"generatedText\": {\n            \"textEn\": \"Vessel fields: name=Synthetic Vessel A (fictional); IMO=Missing data; flag=Missing data; type=Missing data.\",\n            \"textZh\": \"船舶字段：Synthetic Vessel A (fictional)；IMO=缺数据；船旗=缺数据；类型=缺数据。\"\n          },\n          \"missing\": true,\n          \"reviewedAt\": null,\n          \"reviewedBy\": null,\n          \"reviews\": [],\n          \"sentenceId\": \"facts-vessel-SYN-V1\",\n          \"source\": \"Generated\",\n          \"sourceStatus\": \"CaseFields\",\n          \"status\": \"Draft\",\n          \"textEn\": \"Vessel fields: name=Synthetic Vessel A (fictional); IMO=Missing data; flag=Missing data; type=Missing data.\",\n          \"textZh\": \"船舶字段：Synthetic Vessel A (fictional)；IMO=缺数据；船旗=缺数据；类型=缺数据。\"\n        },\n        {\n          \"citations\": [\n            {\n              \"href\": \"#/evidence?id=EV-001&case=SYN-W102-UI-001\",\n              \"id\": \"EV-001\",\n              \"kind\": \"evidence\",\n              \"needsReview\": false,\n              \"registration\": \"registered\",\n              \"sourceRef\": \"evidence/EV-001\",\n              \"unregistered\": false\n            }\n          ],\n          \"generatedText\": {\n            \"textEn\": \"Evidence register EV-001: custody status=Unverified; source title (original language): \\\"synthetic-w102-3pt.csv\\\".\",\n            \"textZh\": \"证据台账 EV-001 登记标题“synthetic-w102-3pt.csv”，保管链状态=Unverified。\"\n          },\n          \"missing\": false,\n          \"reviewedAt\": null,\n          \"reviewedBy\": null,\n          \"reviews\": [],\n          \"sentenceId\": \"facts-evidence-EV-001\",\n          \"source\": \"Generated\",\n          \"sourceStatus\": \"Unverified\",\n          \"status\": \"Draft\",\n          \"textEn\": \"Evidence register EV-001: custody status=Unverified; source title (original language): \\\"synthetic-w102-3pt.csv\\\".\",\n          \"textZh\": \"证据台账 EV-001 登记标题“synthetic-w102-3pt.csv”，保管链状态=Unverified。\"\n        },\n        {\n          \"citations\": [\n            {\n              \"href\": \"#/evidence?id=EV-002&case=SYN-W102-UI-001\",\n              \"id\": \"EV-002\",\n              \"kind\": \"evidence\",\n              \"needsReview\": false,\n              \"registration\": \"registered\",\n              \"sourceRef\": \"evidence/EV-002\",\n              \"unregistered\": false\n            }\n          ],\n          \"generatedText\": {\n            \"textEn\": \"Evidence register EV-002: custody status=Unverified; source title (original language): \\\"航迹输入记录 synthetic-w102-3pt.csv\\\".\",\n            \"textZh\": \"证据台账 EV-002 登记标题“航迹输入记录 synthetic-w102-3pt.csv”，保管链状态=Unverified。\"\n          },\n          \"missing\": false,\n          \"reviewedAt\": null,\n          \"reviewedBy\": null,\n          \"reviews\": [],\n          \"sentenceId\": \"facts-evidence-EV-002\",\n          \"source\": \"Generated\",\n          \"sourceStatus\": \"Unverified\",\n          \"status\": \"Draft\",\n          \"textEn\": \"Evidence register EV-002: custody status=Unverified; source title (original language): \\\"航迹输入记录 synthetic-w102-3pt.csv\\\".\",\n          \"textZh\": \"证据台账 EV-002 登记标题“航迹输入记录 synthetic-w102-3pt.csv”，保管链状态=Unverified。\"\n        }\n      ],\n      \"source\": \"Generated\",\n      \"status\": \"Draft\",\n      \"textEn\": \"Case location fields: latitude=31.2; longitude=121.5.\\nVessel fields: name=Synthetic Vessel A (fictional); IMO=Missing data; flag=Missing data; type=Missing data.\\nEvidence register EV-001: custody status=Unverified; source title (original language): \\\"synthetic-w102-3pt.csv\\\".\\nEvidence register EV-002: custody status=Unverified; source title (original language): \\\"航迹输入记录 synthetic-w102-3pt.csv\\\".\",\n      \"textZh\": \"案件位置字段：纬度=31.2；经度=121.5。\\n船舶字段：Synthetic Vessel A (fictional)；IMO=缺数据；船旗=缺数据；类型=缺数据。\\n证据台账 EV-001 登记标题“synthetic-w102-3pt.csv”，保管链状态=Unverified。\\n证据台账 EV-002 登记标题“航迹输入记录 synthetic-w102-3pt.csv”，保管链状态=Unverified。\",\n      \"titleEn\": \"Ship particulars and factual narrative\",\n      \"titleZh\": \"船舶资料与事实经过\"\n    },\n    {\n      \"dataSources\": [\n        \"colreg-check\",\n        \"interview-crosscheck\",\n        \"whatif\",\n        \"systemic\",\n        \"evidence\"\n      ],\n      \"generatedText\": {\n        \"textEn\": \"Missing data: COLREG checks have not been provided.\\nMissing data: W14 what-if comparison table has not been provided\\nMissing data: W15 systemic analysis has not been provided\",\n        \"textZh\": \"缺数据：COLREG 核查项未提供。\\n缺数据：W14 推演对比表未提供\\n缺数据：W15 系统分析未提供\"\n      },\n      \"missing\": true,\n      \"reviewedAt\": null,\n      \"reviewedBy\": null,\n      \"reviews\": [],\n      \"sectionId\": \"analysis\",\n      \"sentences\": [\n        {\n          \"citations\": [],\n          \"generatedText\": {\n            \"textEn\": \"Missing data: COLREG checks have not been provided.\",\n            \"textZh\": \"缺数据：COLREG 核查项未提供。\"\n          },\n          \"missing\": true,\n          \"reviewedAt\": null,\n          \"reviewedBy\": null,\n          \"reviews\": [],\n          \"sentenceId\": \"analysis-colreg-missing\",\n          \"source\": \"Generated\",\n          \"sourceStatus\": \"Missing\",\n          \"status\": \"Draft\",\n          \"textEn\": \"Missing data: COLREG checks have not been provided.\",\n          \"textZh\": \"缺数据：COLREG 核查项未提供。\"\n        },\n        {\n          \"citations\": [\n            {\n              \"href\": \"#/analysis?case=SYN-W102-UI-001\",\n              \"id\": \"W14\",\n              \"kind\": \"whatif\",\n              \"needsReview\": false,\n              \"registration\": \"missing\",\n              \"sourceRef\": \"W14\",\n              \"unregistered\": false\n            }\n          ],\n          \"generatedText\": {\n            \"textEn\": \"Missing data: W14 what-if comparison table has not been provided\",\n            \"textZh\": \"缺数据：W14 推演对比表未提供\"\n          },\n          \"missing\": true,\n          \"reviewedAt\": null,\n          \"reviewedBy\": null,\n          \"reviews\": [],\n          \"sentenceId\": \"analysis-whatif-missing\",\n          \"source\": \"Generated\",\n          \"sourceStatus\": \"Missing\",\n          \"status\": \"Draft\",\n          \"textEn\": \"Missing data: W14 what-if comparison table has not been provided\",\n          \"textZh\": \"缺数据：W14 推演对比表未提供\"\n        },\n        {\n          \"citations\": [\n            {\n              \"href\": \"#/systemic?case=SYN-W102-UI-001\",\n              \"id\": \"W15\",\n              \"kind\": \"systemic\",\n              \"needsReview\": false,\n              \"registration\": \"missing\",\n              \"sourceRef\": \"W15\",\n              \"unregistered\": false\n            }\n          ],\n          \"generatedText\": {\n            \"textEn\": \"Missing data: W15 systemic analysis has not been provided\",\n            \"textZh\": \"缺数据：W15 系统分析未提供\"\n          },\n          \"missing\": true,\n          \"reviewedAt\": null,\n          \"reviewedBy\": null,\n          \"reviews\": [],\n          \"sentenceId\": \"analysis-systemic-missing\",\n          \"source\": \"Generated\",\n          \"sourceStatus\": \"Missing\",\n          \"status\": \"Draft\",\n          \"textEn\": \"Missing data: W15 systemic analysis has not been provided\",\n          \"textZh\": \"缺数据：W15 系统分析未提供\"\n        }\n      ],\n      \"source\": \"Generated\",\n      \"status\": \"Draft\",\n      \"textEn\": \"Missing data: COLREG checks have not been provided.\\nMissing data: W14 what-if comparison table has not been provided\\nMissing data: W15 systemic analysis has not been provided\",\n      \"textZh\": \"缺数据：COLREG 核查项未提供。\\n缺数据：W14 推演对比表未提供\\n缺数据：W15 系统分析未提供\",\n      \"titleEn\": \"Analysis of causal factors\",\n      \"titleZh\": \"原因分析\"\n    },\n    {\n      \"dataSources\": [\n        \"colreg-check\",\n        \"interview-crosscheck\",\n        \"whatif\",\n        \"systemic\"\n      ],\n      \"generatedText\": {\n        \"textEn\": \"Missing data: no confirmed or modified COLREG findings or confirmed interview crosschecks are available.\",\n        \"textZh\": \"缺数据：尚无已人工确认或修改的规则核查、或已确认的询问比对结论。\"\n      },\n      \"missing\": true,\n      \"reviewedAt\": null,\n      \"reviewedBy\": null,\n      \"reviews\": [],\n      \"sectionId\": \"conclusions\",\n      \"sentences\": [\n        {\n          \"citations\": [],\n          \"generatedText\": {\n            \"textEn\": \"Missing data: no confirmed or modified COLREG findings or confirmed interview crosschecks are available.\",\n            \"textZh\": \"缺数据：尚无已人工确认或修改的规则核查、或已确认的询问比对结论。\"\n          },\n          \"missing\": true,\n          \"reviewedAt\": null,\n          \"reviewedBy\": null,\n          \"reviews\": [],\n          \"sentenceId\": \"conclusions-reviewed-missing\",\n          \"source\": \"Generated\",\n          \"sourceStatus\": \"Missing\",\n          \"status\": \"Draft\",\n          \"textEn\": \"Missing data: no confirmed or modified COLREG findings or confirmed interview crosschecks are available.\",\n          \"textZh\": \"缺数据：尚无已人工确认或修改的规则核查、或已确认的询问比对结论。\"\n        }\n      ],\n      \"source\": \"Generated\",\n      \"status\": \"Draft\",\n      \"textEn\": \"Missing data: no confirmed or modified COLREG findings or confirmed interview crosschecks are available.\",\n      \"textZh\": \"缺数据：尚无已人工确认或修改的规则核查、或已确认的询问比对结论。\",\n      \"titleEn\": \"Findings and conclusions\",\n      \"titleZh\": \"调查发现与结论\"\n    },\n    {\n      \"dataSources\": [\n        \"recommendation\",\n        \"consultation\"\n      ],\n      \"generatedText\": {\n        \"textEn\": \"Missing data: records of action taken have not been provided.\",\n        \"textZh\": \"缺数据：已采取措施记录未提供。\"\n      },\n      \"missing\": true,\n      \"reviewedAt\": null,\n      \"reviewedBy\": null,\n      \"reviews\": [],\n      \"sectionId\": \"actions\",\n      \"sentences\": [\n        {\n          \"citations\": [],\n          \"generatedText\": {\n            \"textEn\": \"Missing data: records of action taken have not been provided.\",\n            \"textZh\": \"缺数据：已采取措施记录未提供。\"\n          },\n          \"missing\": true,\n          \"reviewedAt\": null,\n          \"reviewedBy\": null,\n          \"reviews\": [],\n          \"sentenceId\": \"actions-missing\",\n          \"source\": \"Generated\",\n          \"sourceStatus\": \"Missing\",\n          \"status\": \"Draft\",\n          \"textEn\": \"Missing data: records of action taken have not been provided.\",\n          \"textZh\": \"缺数据：已采取措施记录未提供。\"\n        }\n      ],\n      \"source\": \"Generated\",\n      \"status\": \"Draft\",\n      \"textEn\": \"Missing data: records of action taken have not been provided.\",\n      \"textZh\": \"缺数据：已采取措施记录未提供。\",\n      \"titleEn\": \"Safety action taken\",\n      \"titleZh\": \"已采取的安全措施\"\n    },\n    {\n      \"dataSources\": [\n        \"recommendation\",\n        \"consultation\",\n        \"evidence\"\n      ],\n      \"generatedText\": {\n        \"textEn\": \"Missing data: safety recommendations have not been provided.\",\n        \"textZh\": \"缺数据：安全建议未提供。\"\n      },\n      \"missing\": true,\n      \"reviewedAt\": null,\n      \"reviewedBy\": null,\n      \"reviews\": [],\n      \"sectionId\": \"recommendations\",\n      \"sentences\": [\n        {\n          \"citations\": [],\n          \"generatedText\": {\n            \"textEn\": \"Missing data: safety recommendations have not been provided.\",\n            \"textZh\": \"缺数据：安全建议未提供。\"\n          },\n          \"missing\": true,\n          \"reviewedAt\": null,\n          \"reviewedBy\": null,\n          \"reviews\": [],\n          \"sentenceId\": \"recommendations-missing\",\n          \"source\": \"Generated\",\n          \"sourceStatus\": \"Missing\",\n          \"status\": \"Draft\",\n          \"textEn\": \"Missing data: safety recommendations have not been provided.\",\n          \"textZh\": \"缺数据：安全建议未提供。\"\n        }\n      ],\n      \"source\": \"Generated\",\n      \"status\": \"Draft\",\n      \"textEn\": \"Missing data: safety recommendations have not been provided.\",\n      \"textZh\": \"缺数据：安全建议未提供。\",\n      \"titleEn\": \"Safety recommendations\",\n      \"titleZh\": \"安全建议\"\n    },\n    {\n      \"dataSources\": [\n        \"evidence\",\n        \"glossary\",\n        \"gisis\"\n      ],\n      \"generatedText\": {\n        \"textEn\": \"Reference register EV-001: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \\\"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\\\".\\nReference register EV-002: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \\\"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\\\".\",\n        \"textZh\": \"引用登记 EV-001：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。\\n引用登记 EV-002：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。\"\n      },\n      \"missing\": false,\n      \"reviewedAt\": null,\n      \"reviewedBy\": null,\n      \"reviews\": [],\n      \"sectionId\": \"appendix\",\n      \"sentences\": [\n        {\n          \"citations\": [\n            {\n              \"href\": \"#/evidence?id=EV-001&case=SYN-W102-UI-001\",\n              \"id\": \"EV-001\",\n              \"kind\": \"evidence\",\n              \"needsReview\": false,\n              \"registration\": \"registered\",\n              \"sourceRef\": \"evidence/EV-001\",\n              \"unregistered\": false\n            }\n          ],\n          \"generatedText\": {\n            \"textEn\": \"Reference register EV-001: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \\\"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\\\".\",\n            \"textZh\": \"引用登记 EV-001：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。\"\n          },\n          \"missing\": false,\n          \"reviewedAt\": null,\n          \"reviewedBy\": null,\n          \"reviews\": [],\n          \"sentenceId\": \"appendix-evidence-EV-001\",\n          \"source\": \"Generated\",\n          \"sourceStatus\": \"Unverified\",\n          \"status\": \"Draft\",\n          \"textEn\": \"Reference register EV-001: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \\\"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\\\".\",\n          \"textZh\": \"引用登记 EV-001：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。\"\n        },\n        {\n          \"citations\": [\n            {\n              \"href\": \"#/evidence?id=EV-002&case=SYN-W102-UI-001\",\n              \"id\": \"EV-002\",\n              \"kind\": \"evidence\",\n              \"needsReview\": false,\n              \"registration\": \"registered\",\n              \"sourceRef\": \"evidence/EV-002\",\n              \"unregistered\": false\n            }\n          ],\n          \"generatedText\": {\n            \"textEn\": \"Reference register EV-002: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \\\"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\\\".\",\n            \"textZh\": \"引用登记 EV-002：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。\"\n          },\n          \"missing\": false,\n          \"reviewedAt\": null,\n          \"reviewedBy\": null,\n          \"reviews\": [],\n          \"sentenceId\": \"appendix-evidence-EV-002\",\n          \"source\": \"Generated\",\n          \"sourceStatus\": \"Unverified\",\n          \"status\": \"Draft\",\n          \"textEn\": \"Reference register EV-002: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \\\"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\\\".\",\n          \"textZh\": \"引用登记 EV-002：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。\"\n        }\n      ],\n      \"source\": \"Generated\",\n      \"status\": \"Draft\",\n      \"textEn\": \"Reference register EV-001: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \\\"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\\\".\\nReference register EV-002: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \\\"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\\\".\",\n      \"textZh\": \"引用登记 EV-001：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。\\n引用登记 EV-002：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。\",\n      \"titleEn\": \"Appendices and sources\",\n      \"titleZh\": \"附录与来源\"\n    }\n  ],\n  \"status\": \"Draft\",\n  \"templateId\": \"imo-cic\",\n  \"version\": 1\n}"
+   },
+   {
+    "seq": 7,
+    "summary": "#7 · 2026-12-10T13:57:11Z 首席调查官 · report.export · 报告",
+    "text": "#7 · 2026-12-10T13:57:11Z 首席调查官 · report.export · 报告\n\nreport.export · RPT-fed4483300944b529989\n\n原值\n{\n  \"status\": \"Draft\"\n}\n新值\n{\n  \"format\": \"pdf\",\n  \"lang\": \"zh\",\n  \"sha256\": \"921c401927cca5f396d63ec0fd9a1d47b4da6d3aca7aaff7b5636d11518f2f7d\"\n}"
+   }
+  ],
+  "dbBeforeGen": {
+   "cases": 1,
+   "reports": 1,
+   "reportVersion": {
+    "RPT-fed4483300944b529989": 1
+   },
+   "reportDocSha": {
+    "RPT-fed4483300944b529989": "2ee3bad95a270e93566d4d289d9702f69b95132952e3d3dad9634ca2a29c5d35"
+   },
+   "reportAuditSnapshots": [
+    {
+     "key": "RA-e7934a2f45b44ed6af78c8150c8e10d2",
+     "auditSeq": 6,
+     "reportId": "RPT-fed4483300944b529989"
+    },
+    {
+     "key": "RA-0f2ec4fc1afb456e9b4a9f40bef68433",
+     "auditSeq": 7,
+     "reportId": "RPT-fed4483300944b529989"
+    }
+   ],
+   "reportAudit": 2,
+   "audit": [
+    [
+     1,
+     "2026-12-10T11:23:20Z",
+     "case.create",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     2,
+     "2026-12-10T11:23:21Z",
+     "vessel.create",
+     "vessel",
+     "SYN-V1"
+    ],
+    [
+     3,
+     "2026-12-10T11:23:25Z",
+     "custody.register",
+     "evidence",
+     "EV-001"
+    ],
+    [
+     4,
+     "2026-12-10T11:23:25Z",
+     "custody.register",
+     "evidence",
+     "EV-002"
+    ],
+    [
+     5,
+     "2026-12-10T11:23:25Z",
+     "track.import",
+     "track-import",
+     "7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f"
+    ],
+    [
+     6,
+     "2026-12-10T13:57:09Z",
+     "report.generate",
+     "report",
+     "RPT-fed4483300944b529989"
+    ],
+    [
+     7,
+     "2026-12-10T13:57:11Z",
+     "report.export",
+     "report",
+     "RPT-fed4483300944b529989"
+    ],
+    [
+     8,
+     "2026-12-10T13:57:11Z",
+     "package.export",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     9,
+     "2026-12-10T13:57:13Z",
+     "package.import",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     10,
+     "2026-12-10T13:57:19Z",
+     "custody.access",
+     "evidence",
+     "EV-001"
+    ],
+    [
+     11,
+     "2026-12-10T13:57:19Z",
+     "custody.access",
+     "evidence",
+     "EV-002"
+    ],
+    [
+     12,
+     "2026-12-10T14:39:12Z",
+     "package.export",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     13,
+     "2026-12-11T00:46:25Z",
+     "package.import",
+     "case",
+     "SYN-W102-UI-001"
+    ]
+   ],
+   "auditLineSha": {
+    "1": "1bb4afa7e3b00fb3554aaf6d5bec67ae5506dd51b1135e47e5ccbda8d7c06fba",
+    "2": "e3e09c33f88e095bffe43533a0f09aed168ba72bd3df722dafc55e0be6fb9488",
+    "3": "b44b6ee4941582b2247348490d47b5f81fe366c542c24ebac76ddd8161624cf9",
+    "4": "74ad9ac99268f7c9559d9c62f0be7e0fa5a8e05401ba99b3c513cc83198a6d1c",
+    "5": "0663ee96238ea4831ed3469702d74ef050c23d3bb6a34aa77a134d738389103e",
+    "6": "35535ca9be7dd8c0f67e5edf4b447e57f3d9bfe4801d25f62611debeb829de5b",
+    "7": "98c563841ea0c15dd1eb3ededbf10489a8d710f6a1f14990157ebe30eb6846c8",
+    "8": "0855a519031f2f8fcc016e321b75f0aad188abb0d25272450e6839a0fa5e04cd",
+    "9": "91e2d5febf9fea389fc8a7c9322bf5e9695deeed42e149150a6a37be39f10894",
+    "10": "40903c982edd1ce3fa693b450b49a597d41148381dab4fa5cd022c7473b89676",
+    "11": "4f9a0b204209230dddf78a8a76d2ef58ccba0a09af5e65e7c019f11d01876782",
+    "12": "3db1a20e0832db82e18bbc468f50afa33e1dc042845c4ee5da48b7cb7806b97e",
+    "13": "dc3cec2c473e3f81e0c6d26d3112f3090a49079f5ef6726f43d70ba15c06daba"
+   },
+   "auditLines": {
+    "1": "{\"utc\":\"2026-12-10T11:23:20Z\",\"operator\":\"首席调查官\",\"action\":\"case.create\",\"category\":\"Case\",\"command\":\"创建案件 SYN-W102-UI-001\",\"before\":\"\",\"after\":\"Synthetic W10.2 first track UI recheck\",\"seq\":1,\"role\":\"LeadInvestigator\",\"entity_type\":\"case\",\"entity_id\":\"SYN-W102-UI-001\",\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\"}",
+    "2": "{\"utc\":\"2026-12-10T11:23:21Z\",\"operator\":\"首席调查官\",\"action\":\"vessel.create\",\"category\":\"Case\",\"command\":\"新增船舶静态参数\",\"before\":\"\",\"after\":\"{'caseId': 'SYN-W102-UI-001', 'vesselId': 'SYN-V1', 'name': 'Synthetic Vessel A (fictional)'}\",\"seq\":2,\"role\":\"LeadInvestigator\",\"entity_type\":\"vessel\",\"entity_id\":\"SYN-V1\",\"prev\":\"1bb4afa7e3b00fb3554aaf6d5bec67ae5506dd51b1135e47e5ccbda8d7c06fba\"}",
+    "3": "{\"utc\":\"2026-12-10T11:23:25Z\",\"operator\":\"首席调查官\",\"action\":\"custody.register\",\"category\":\"Custody\",\"command\":\"登记证据 EV-001\",\"before\":\"\",\"after\":\"ff2bee0a8a89893968d1aa74595d7403c88d5bfd768ef8184e231afd6919acfc\",\"seq\":3,\"role\":\"LeadInvestigator\",\"entity_type\":\"evidence\",\"entity_id\":\"EV-001\",\"prev\":\"e3e09c33f88e095bffe43533a0f09aed168ba72bd3df722dafc55e0be6fb9488\"}",
+    "4": "{\"utc\":\"2026-12-10T11:23:25Z\",\"operator\":\"首席调查官\",\"action\":\"custody.register\",\"category\":\"Custody\",\"command\":\"登记证据 EV-002\",\"before\":\"\",\"after\":\"611174c943af5f0b58fea7fdf3009bc024921f9ea1b8a9cc19f74e36433a15a7\",\"seq\":4,\"role\":\"LeadInvestigator\",\"entity_type\":\"evidence\",\"entity_id\":\"EV-002\",\"prev\":\"b44b6ee4941582b2247348490d47b5f81fe366c542c24ebac76ddd8161624cf9\"}",
+    "5": "{\"utc\":\"2026-12-10T11:23:25Z\",\"operator\":\"首席调查官\",\"action\":\"track.import\",\"category\":\"Case\",\"command\":\"人工确认单船首次航迹输入\",\"before\":\"\",\"after\":\"{'caseId': 'SYN-W102-UI-001', 'vesselId': 'SYN-V1', 'previewDigest': '7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f', 'sourceSha256': 'ff2bee0a8a89893968d1aa74595d7403c88d5bfd768ef8184e231afd6919acfc', 'pointCount': 3, 'sourceEvidenceId': 'EV-001', 'reportEvidenceId': 'EV-002', 'committedUtc': '2026-12-10T11:23:25Z'}\",\"seq\":5,\"role\":\"LeadInvestigator\",\"entity_type\":\"track-import\",\"entity_id\":\"7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f\",\"prev\":\"74ad9ac99268f7c9559d9c62f0be7e0fa5a8e05401ba99b3c513cc83198a6d1c\"}",
+    "6": "{\"utc\":\"2026-12-10T13:57:09Z\",\"operator\":\"首席调查官\",\"action\":\"report.generate\",\"category\":\"Report\",\"command\":\"report.generate RPT-fed4483300944b529989\",\"before\":\"\",\"after\":\"{'reportId': 'RPT-fed4483300944b529989', 'familyId': 'RPT-fed4483300944b529989', 'parentReportId': None, 'caseId': 'SYN-W102-UI-001', 'templateId': 'imo-cic', 'lang': 'bilingual', 'version': 1, 'status': 'Draft', 'isFictionalDemo': True, 'realDataStatus': 'fictional', 'createdBy': '首席调查官', 'createdUtc': '2026-12-10T13:57:09Z', 'sections': [{'sectionId': 'summary', 'titleZh': '概要', 'titleEn': 'Sum…\",\"seq\":6,\"role\":\"LeadInvestigator\",\"entity_type\":\"report\",\"entity_id\":\"RPT-fed4483300944b529989\",\"prev\":\"0663ee96238ea4831ed3469702d74ef050c23d3bb6a34aa77a134d738389103e\",\"reason\":\"\",\"snapshot_ref\":\"report-snapshot:RA-e7934a2f45b44ed6af78c8150c8e10d2\"}",
+    "7": "{\"utc\":\"2026-12-10T13:57:11Z\",\"operator\":\"首席调查官\",\"action\":\"report.export\",\"category\":\"Report\",\"command\":\"report.export RPT-fed4483300944b529989\",\"before\":\"{'status': 'Draft'}\",\"after\":\"{'format': 'pdf', 'lang': 'zh', 'sha256': '921c401927cca5f396d63ec0fd9a1d47b4da6d3aca7aaff7b5636d11518f2f7d'}\",\"seq\":7,\"role\":\"LeadInvestigator\",\"entity_type\":\"report\",\"entity_id\":\"RPT-fed4483300944b529989\",\"prev\":\"35535ca9be7dd8c0f67e5edf4b447e57f3d9bfe4801d25f62611debeb829de5b\",\"reason\":\"\",\"snapshot_ref\":\"report-snapshot:RA-0f2ec4fc1afb456e9b4a9f40bef68433\"}",
+    "8": "{\"utc\":\"2026-12-10T13:57:11Z\",\"operator\":\"首席调查官\",\"action\":\"package.export\",\"category\":\"Package\",\"command\":\"导出案件包 SYN-W102-UI-001.mcase\",\"before\":\"\",\"after\":\"MCIS-Service-0.1.0\",\"seq\":8,\"role\":\"LeadInvestigator\",\"entity_type\":\"case\",\"entity_id\":\"SYN-W102-UI-001\",\"prev\":\"98c563841ea0c15dd1eb3ededbf10489a8d710f6a1f14990157ebe30eb6846c8\"}",
+    "9": "{\"utc\":\"2026-12-10T13:57:13Z\",\"operator\":\"首席调查官\",\"action\":\"package.import\",\"category\":\"Package\",\"command\":\"导入案件包 SYN-W102-UI-001\",\"before\":\"\",\"after\":\"MCIS-Service-0.1.0；文件 29 个；额外 0 个\",\"seq\":9,\"role\":\"LeadInvestigator\",\"entity_type\":\"case\",\"entity_id\":\"SYN-W102-UI-001\",\"prev\":\"0855a519031f2f8fcc016e321b75f0aad188abb0d25272450e6839a0fa5e04cd\"}",
+    "10": "{\"utc\":\"2026-12-10T13:57:19Z\",\"operator\":\"首席调查官\",\"action\":\"custody.access\",\"category\":\"Custody\",\"command\":\"访问证据 EV-001\",\"before\":\"\",\"after\":\"读取航迹归档原件（非活跃回执）\",\"seq\":10,\"role\":\"LeadInvestigator\",\"entity_type\":\"evidence\",\"entity_id\":\"EV-001\",\"prev\":\"91e2d5febf9fea389fc8a7c9322bf5e9695deeed42e149150a6a37be39f10894\"}",
+    "11": "{\"utc\":\"2026-12-10T13:57:19Z\",\"operator\":\"首席调查官\",\"action\":\"custody.access\",\"category\":\"Custody\",\"command\":\"访问证据 EV-002\",\"before\":\"\",\"after\":\"读取航迹归档原件（非活跃回执）\",\"seq\":11,\"role\":\"LeadInvestigator\",\"entity_type\":\"evidence\",\"entity_id\":\"EV-002\",\"prev\":\"40903c982edd1ce3fa693b450b49a597d41148381dab4fa5cd022c7473b89676\"}",
+    "12": "{\"utc\":\"2026-12-10T14:39:12Z\",\"operator\":\"首席调查官\",\"action\":\"package.export\",\"category\":\"Package\",\"command\":\"导出案件包 SYN-W102-UI-001.mcase\",\"before\":\"\",\"after\":\"MCIS-Service-0.1.0\",\"seq\":12,\"role\":\"LeadInvestigator\",\"entity_type\":\"case\",\"entity_id\":\"SYN-W102-UI-001\",\"prev\":\"4f9a0b204209230dddf78a8a76d2ef58ccba0a09af5e65e7c019f11d01876782\"}",
+    "13": "{\"utc\":\"2026-12-11T00:46:25Z\",\"operator\":\"首席调查官\",\"action\":\"package.import\",\"category\":\"Package\",\"command\":\"导入案件包 SYN-W102-UI-001\",\"before\":\"\",\"after\":\"MCIS-Service-0.1.0；文件 30 个；额外 0 个\",\"seq\":13,\"role\":\"LeadInvestigator\",\"entity_type\":\"case\",\"entity_id\":\"SYN-W102-UI-001\",\"prev\":\"3db1a20e0832db82e18bbc468f50afa33e1dc042845c4ee5da48b7cb7806b97e\"}"
+   }
+  },
+  "previewText": "当次可追溯下载包\n\n仅生成一次 PDF 或 DOCX，连同 report.json、audit.json、manifest.json 下载为固定 ZIP。不是 .mcase、服务端原件保留、全证据备份或签名认证。丢失后不能按审计哈希取回原文件。\n\n使用当前已保存报告，不包含尚未保存的编辑。历史确认不是本次事实认证；模板编排不是 LLM。\n\n明确选择本次输出\n单一文件格式\n请选择\nPDF\nDOCX\n本次渲染语言\n请选择\n中文\nEnglish\n中英双语\n读取当前已保存快照（不生成）\n\n报告 RPT-fed4483300944b529989 · v1 · Draft · 原存语言 bilingual\n\n00f9f73e670ae7d6eff2eff873db0b8cb0313e410b2f7d8581dc495baaaacf1f\n\n摘要对应服务端 MCIS-PY-JSON-1 原字节；不把浏览器重序列化称为同一摘要。\n\n我已核对已保存快照与格式/语言，理解仅本地下载、服务器不保留原件\n生成可追溯下载包（仅一次）",
+  "previewLine": "报告 RPT-fed4483300944b529989 · v1 · Draft · 原存语言 bilingual",
+  "previewDigest": "00f9f73e670ae7d6eff2eff873db0b8cb0313e410b2f7d8581dc495baaaacf1f",
+  "suggested": "report-output.zip",
+  "zipBytes": 59995,
+  "zipSha": "7fa1d98a7641354daf59bc7a7301e7aaf1747f2ba6dd930d37f3b1c10e232670",
+  "uiMessage": "ZIP结构、成员摘要和本次请求绑定已校验；已请求浏览器下载，请自行确认完整文件落盘并保管。整体 SHA-256：7fa1d98a7641354daf59bc7a7301e7aaf1747f2ba6dd930d37f3b1c10e232670。不是真实性或完整审计链证明。",
+  "postNet": [
+   {
+    "t": "2026-12-11T00:46:30.584Z",
+    "phase": "S2: open restored report; preview DOCX/中文; generate ONE Chinese DOCX ZIP; save and inspect downloaded bytes",
+    "method": "POST",
+    "path": "/api/v1/cases/SYN-W102-UI-001/reports/RPT-fed4483300944b529989/output-bundle",
+    "status": 200,
+    "headers": {
+     "content-type": "application/zip",
+     "content-disposition": "attachment; filename=\"report-output.zip\"",
+     "cache-control": "no-store",
+     "x-sha256": "7fa1d98a7641354daf59bc7a7301e7aaf1747f2ba6dd930d37f3b1c10e232670",
+     "content-length": "59995"
+    }
+   }
+  ],
+  "zipMembers": [
+   "report.docx",
+   "report.json",
+   "audit.json",
+   "manifest.json"
+  ],
+  "bundleManifest": {
+   "canonicalization": "MCIS-PY-JSON-1",
+   "caseId": "SYN-W102-UI-001",
+   "format": "MCIS-REPORT-OUTPUT-BUNDLE",
+   "identityMode": "local-role-header-unverified",
+   "language": "zh",
+   "members": [
+    {
+     "byteLength": 39270,
+     "mediaType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+     "name": "report.docx",
+     "sha256": "5218c18d99ab3204b1bfb23ce346100564d0131e0f2ed982edf1b688c116ae67"
+    },
+    {
+     "byteLength": 17696,
+     "mediaType": "application/json",
+     "name": "report.json",
+     "sha256": "00f9f73e670ae7d6eff2eff873db0b8cb0313e410b2f7d8581dc495baaaacf1f"
+    },
+    {
+     "byteLength": 1771,
+     "mediaType": "application/json",
+     "name": "audit.json",
+     "sha256": "c488581eb66c0b3c9b0f8500bd7b969884aa4d52686df2a1baaf8ced7ce98bd4"
+    }
+   ],
+   "outputFormat": "docx",
+   "reportId": "RPT-fed4483300944b529989",
+   "retention": "client-download-only",
+   "sourceScope": "stored-report-document-not-source-originals",
+   "version": 1
+  },
+  "docxBytes": 39270,
+  "docxSha": "5218c18d99ab3204b1bfb23ce346100564d0131e0f2ed982edf1b688c116ae67",
+  "reportJsonSha": "00f9f73e670ae7d6eff2eff873db0b8cb0313e410b2f7d8581dc495baaaacf1f",
+  "bundleAudit": {
+   "seq": 14,
+   "action": "report.export",
+   "reason": {
+    "bundleFormat": "MCIS-REPORT-OUTPUT-BUNDLE",
+    "bundleVersion": 1,
+    "documentSha256": "5218c18d99ab3204b1bfb23ce346100564d0131e0f2ed982edf1b688c116ae67",
+    "format": "docx",
+    "lang": "zh",
+    "reportDocumentSha256": "00f9f73e670ae7d6eff2eff873db0b8cb0313e410b2f7d8581dc495baaaacf1f"
+   },
+   "lineSha256": "94775882c02d82468e6475b5864d452e6b653a29eff3482d0197c31e5e31c9cf",
+   "lineSha256Field": "94775882c02d82468e6475b5864d452e6b653a29eff3482d0197c31e5e31c9cf"
+  },
+  "docxTextChars": 1664,
+  "docxTextHead": "IMO 事故调查规则格式 / IMO Casualty Investigation CodeDRAFT 草稿虚构示例 / FictionalSYN-W102-UI-001 | RPT-fed4483300944b529989 | v1不作责任认定 / This report does not apportion blame or liability1. 概要 [Draft / 草稿]案件字段：SYN-W102-UI-001；事件类型=Collision；事故时间 UTC=2026-01-01T08:30:00Z。证据台账已登记 2 项证据。 [EV-001] [EV-002]2. 船舶资料与事实经过 [Draft / 草稿]含缺数据项 / Contains missing data案件位置字段：纬度=31.2；经度=121.5。船舶字段：Synthetic Vessel A (fictio",
+  "docxCjkChars": 334,
+  "pythonDocx": {
+   "rc": 0,
+   "out": "37 1",
+   "err": ""
+  },
+  "dbAfterGen": {
+   "cases": 1,
+   "reports": 1,
+   "reportVersion": {
+    "RPT-fed4483300944b529989": 1
+   },
+   "reportDocSha": {
+    "RPT-fed4483300944b529989": "2ee3bad95a270e93566d4d289d9702f69b95132952e3d3dad9634ca2a29c5d35"
+   },
+   "reportAuditSnapshots": [
+    {
+     "key": "RA-e7934a2f45b44ed6af78c8150c8e10d2",
+     "auditSeq": 6,
+     "reportId": "RPT-fed4483300944b529989"
+    },
+    {
+     "key": "RA-0f2ec4fc1afb456e9b4a9f40bef68433",
+     "auditSeq": 7,
+     "reportId": "RPT-fed4483300944b529989"
+    },
+    {
+     "key": "RA-88c3451f131c4352a804e744bba54923",
+     "auditSeq": 14,
+     "reportId": "RPT-fed4483300944b529989"
+    }
+   ],
+   "reportAudit": 3,
+   "audit": [
+    [
+     1,
+     "2026-12-10T11:23:20Z",
+     "case.create",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     2,
+     "2026-12-10T11:23:21Z",
+     "vessel.create",
+     "vessel",
+     "SYN-V1"
+    ],
+    [
+     3,
+     "2026-12-10T11:23:25Z",
+     "custody.register",
+     "evidence",
+     "EV-001"
+    ],
+    [
+     4,
+     "2026-12-10T11:23:25Z",
+     "custody.register",
+     "evidence",
+     "EV-002"
+    ],
+    [
+     5,
+     "2026-12-10T11:23:25Z",
+     "track.import",
+     "track-import",
+     "7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f"
+    ],
+    [
+     6,
+     "2026-12-10T13:57:09Z",
+     "report.generate",
+     "report",
+     "RPT-fed4483300944b529989"
+    ],
+    [
+     7,
+     "2026-12-10T13:57:11Z",
+     "report.export",
+     "report",
+     "RPT-fed4483300944b529989"
+    ],
+    [
+     8,
+     "2026-12-10T13:57:11Z",
+     "package.export",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     9,
+     "2026-12-10T13:57:13Z",
+     "package.import",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     10,
+     "2026-12-10T13:57:19Z",
+     "custody.access",
+     "evidence",
+     "EV-001"
+    ],
+    [
+     11,
+     "2026-12-10T13:57:19Z",
+     "custody.access",
+     "evidence",
+     "EV-002"
+    ],
+    [
+     12,
+     "2026-12-10T14:39:12Z",
+     "package.export",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     13,
+     "2026-12-11T00:46:25Z",
+     "package.import",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     14,
+     "2026-12-11T00:46:30Z",
+     "report.export",
+     "report",
+     "RPT-fed4483300944b529989"
+    ]
+   ],
+   "auditLineSha": {
+    "1": "1bb4afa7e3b00fb3554aaf6d5bec67ae5506dd51b1135e47e5ccbda8d7c06fba",
+    "2": "e3e09c33f88e095bffe43533a0f09aed168ba72bd3df722dafc55e0be6fb9488",
+    "3": "b44b6ee4941582b2247348490d47b5f81fe366c542c24ebac76ddd8161624cf9",
+    "4": "74ad9ac99268f7c9559d9c62f0be7e0fa5a8e05401ba99b3c513cc83198a6d1c",
+    "5": "0663ee96238ea4831ed3469702d74ef050c23d3bb6a34aa77a134d738389103e",
+    "6": "35535ca9be7dd8c0f67e5edf4b447e57f3d9bfe4801d25f62611debeb829de5b",
+    "7": "98c563841ea0c15dd1eb3ededbf10489a8d710f6a1f14990157ebe30eb6846c8",
+    "8": "0855a519031f2f8fcc016e321b75f0aad188abb0d25272450e6839a0fa5e04cd",
+    "9": "91e2d5febf9fea389fc8a7c9322bf5e9695deeed42e149150a6a37be39f10894",
+    "10": "40903c982edd1ce3fa693b450b49a597d41148381dab4fa5cd022c7473b89676",
+    "11": "4f9a0b204209230dddf78a8a76d2ef58ccba0a09af5e65e7c019f11d01876782",
+    "12": "3db1a20e0832db82e18bbc468f50afa33e1dc042845c4ee5da48b7cb7806b97e",
+    "13": "dc3cec2c473e3f81e0c6d26d3112f3090a49079f5ef6726f43d70ba15c06daba",
+    "14": "94775882c02d82468e6475b5864d452e6b653a29eff3482d0197c31e5e31c9cf"
+   },
+   "auditLines": {
+    "1": "{\"utc\":\"2026-12-10T11:23:20Z\",\"operator\":\"首席调查官\",\"action\":\"case.create\",\"category\":\"Case\",\"command\":\"创建案件 SYN-W102-UI-001\",\"before\":\"\",\"after\":\"Synthetic W10.2 first track UI recheck\",\"seq\":1,\"role\":\"LeadInvestigator\",\"entity_type\":\"case\",\"entity_id\":\"SYN-W102-UI-001\",\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\"}",
+    "2": "{\"utc\":\"2026-12-10T11:23:21Z\",\"operator\":\"首席调查官\",\"action\":\"vessel.create\",\"category\":\"Case\",\"command\":\"新增船舶静态参数\",\"before\":\"\",\"after\":\"{'caseId': 'SYN-W102-UI-001', 'vesselId': 'SYN-V1', 'name': 'Synthetic Vessel A (fictional)'}\",\"seq\":2,\"role\":\"LeadInvestigator\",\"entity_type\":\"vessel\",\"entity_id\":\"SYN-V1\",\"prev\":\"1bb4afa7e3b00fb3554aaf6d5bec67ae5506dd51b1135e47e5ccbda8d7c06fba\"}",
+    "3": "{\"utc\":\"2026-12-10T11:23:25Z\",\"operator\":\"首席调查官\",\"action\":\"custody.register\",\"category\":\"Custody\",\"command\":\"登记证据 EV-001\",\"before\":\"\",\"after\":\"ff2bee0a8a89893968d1aa74595d7403c88d5bfd768ef8184e231afd6919acfc\",\"seq\":3,\"role\":\"LeadInvestigator\",\"entity_type\":\"evidence\",\"entity_id\":\"EV-001\",\"prev\":\"e3e09c33f88e095bffe43533a0f09aed168ba72bd3df722dafc55e0be6fb9488\"}",
+    "4": "{\"utc\":\"2026-12-10T11:23:25Z\",\"operator\":\"首席调查官\",\"action\":\"custody.register\",\"category\":\"Custody\",\"command\":\"登记证据 EV-002\",\"before\":\"\",\"after\":\"611174c943af5f0b58fea7fdf3009bc024921f9ea1b8a9cc19f74e36433a15a7\",\"seq\":4,\"role\":\"LeadInvestigator\",\"entity_type\":\"evidence\",\"entity_id\":\"EV-002\",\"prev\":\"b44b6ee4941582b2247348490d47b5f81fe366c542c24ebac76ddd8161624cf9\"}",
+    "5": "{\"utc\":\"2026-12-10T11:23:25Z\",\"operator\":\"首席调查官\",\"action\":\"track.import\",\"category\":\"Case\",\"command\":\"人工确认单船首次航迹输入\",\"before\":\"\",\"after\":\"{'caseId': 'SYN-W102-UI-001', 'vesselId': 'SYN-V1', 'previewDigest': '7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f', 'sourceSha256': 'ff2bee0a8a89893968d1aa74595d7403c88d5bfd768ef8184e231afd6919acfc', 'pointCount': 3, 'sourceEvidenceId': 'EV-001', 'reportEvidenceId': 'EV-002', 'committedUtc': '2026-12-10T11:23:25Z'}\",\"seq\":5,\"role\":\"LeadInvestigator\",\"entity_type\":\"track-import\",\"entity_id\":\"7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f\",\"prev\":\"74ad9ac99268f7c9559d9c62f0be7e0fa5a8e05401ba99b3c513cc83198a6d1c\"}",
+    "6": "{\"utc\":\"2026-12-10T13:57:09Z\",\"operator\":\"首席调查官\",\"action\":\"report.generate\",\"category\":\"Report\",\"command\":\"report.generate RPT-fed4483300944b529989\",\"before\":\"\",\"after\":\"{'reportId': 'RPT-fed4483300944b529989', 'familyId': 'RPT-fed4483300944b529989', 'parentReportId': None, 'caseId': 'SYN-W102-UI-001', 'templateId': 'imo-cic', 'lang': 'bilingual', 'version': 1, 'status': 'Draft', 'isFictionalDemo': True, 'realDataStatus': 'fictional', 'createdBy': '首席调查官', 'createdUtc': '2026-12-10T13:57:09Z', 'sections': [{'sectionId': 'summary', 'titleZh': '概要', 'titleEn': 'Sum…\",\"seq\":6,\"role\":\"LeadInvestigator\",\"entity_type\":\"report\",\"entity_id\":\"RPT-fed4483300944b529989\",\"prev\":\"0663ee96238ea4831ed3469702d74ef050c23d3bb6a34aa77a134d738389103e\",\"reason\":\"\",\"snapshot_ref\":\"report-snapshot:RA-e7934a2f45b44ed6af78c8150c8e10d2\"}",
+    "7": "{\"utc\":\"2026-12-10T13:57:11Z\",\"operator\":\"首席调查官\",\"action\":\"report.export\",\"category\":\"Report\",\"command\":\"report.export RPT-fed4483300944b529989\",\"before\":\"{'status': 'Draft'}\",\"after\":\"{'format': 'pdf', 'lang': 'zh', 'sha256': '921c401927cca5f396d63ec0fd9a1d47b4da6d3aca7aaff7b5636d11518f2f7d'}\",\"seq\":7,\"role\":\"LeadInvestigator\",\"entity_type\":\"report\",\"entity_id\":\"RPT-fed4483300944b529989\",\"prev\":\"35535ca9be7dd8c0f67e5edf4b447e57f3d9bfe4801d25f62611debeb829de5b\",\"reason\":\"\",\"snapshot_ref\":\"report-snapshot:RA-0f2ec4fc1afb456e9b4a9f40bef68433\"}",
+    "8": "{\"utc\":\"2026-12-10T13:57:11Z\",\"operator\":\"首席调查官\",\"action\":\"package.export\",\"category\":\"Package\",\"command\":\"导出案件包 SYN-W102-UI-001.mcase\",\"before\":\"\",\"after\":\"MCIS-Service-0.1.0\",\"seq\":8,\"role\":\"LeadInvestigator\",\"entity_type\":\"case\",\"entity_id\":\"SYN-W102-UI-001\",\"prev\":\"98c563841ea0c15dd1eb3ededbf10489a8d710f6a1f14990157ebe30eb6846c8\"}",
+    "9": "{\"utc\":\"2026-12-10T13:57:13Z\",\"operator\":\"首席调查官\",\"action\":\"package.import\",\"category\":\"Package\",\"command\":\"导入案件包 SYN-W102-UI-001\",\"before\":\"\",\"after\":\"MCIS-Service-0.1.0；文件 29 个；额外 0 个\",\"seq\":9,\"role\":\"LeadInvestigator\",\"entity_type\":\"case\",\"entity_id\":\"SYN-W102-UI-001\",\"prev\":\"0855a519031f2f8fcc016e321b75f0aad188abb0d25272450e6839a0fa5e04cd\"}",
+    "10": "{\"utc\":\"2026-12-10T13:57:19Z\",\"operator\":\"首席调查官\",\"action\":\"custody.access\",\"category\":\"Custody\",\"command\":\"访问证据 EV-001\",\"before\":\"\",\"after\":\"读取航迹归档原件（非活跃回执）\",\"seq\":10,\"role\":\"LeadInvestigator\",\"entity_type\":\"evidence\",\"entity_id\":\"EV-001\",\"prev\":\"91e2d5febf9fea389fc8a7c9322bf5e9695deeed42e149150a6a37be39f10894\"}",
+    "11": "{\"utc\":\"2026-12-10T13:57:19Z\",\"operator\":\"首席调查官\",\"action\":\"custody.access\",\"category\":\"Custody\",\"command\":\"访问证据 EV-002\",\"before\":\"\",\"after\":\"读取航迹归档原件（非活跃回执）\",\"seq\":11,\"role\":\"LeadInvestigator\",\"entity_type\":\"evidence\",\"entity_id\":\"EV-002\",\"prev\":\"40903c982edd1ce3fa693b450b49a597d41148381dab4fa5cd022c7473b89676\"}",
+    "12": "{\"utc\":\"2026-12-10T14:39:12Z\",\"operator\":\"首席调查官\",\"action\":\"package.export\",\"category\":\"Package\",\"command\":\"导出案件包 SYN-W102-UI-001.mcase\",\"before\":\"\",\"after\":\"MCIS-Service-0.1.0\",\"seq\":12,\"role\":\"LeadInvestigator\",\"entity_type\":\"case\",\"entity_id\":\"SYN-W102-UI-001\",\"prev\":\"4f9a0b204209230dddf78a8a76d2ef58ccba0a09af5e65e7c019f11d01876782\"}",
+    "13": "{\"utc\":\"2026-12-11T00:46:25Z\",\"operator\":\"首席调查官\",\"action\":\"package.import\",\"category\":\"Package\",\"command\":\"导入案件包 SYN-W102-UI-001\",\"before\":\"\",\"after\":\"MCIS-Service-0.1.0；文件 30 个；额外 0 个\",\"seq\":13,\"role\":\"LeadInvestigator\",\"entity_type\":\"case\",\"entity_id\":\"SYN-W102-UI-001\",\"prev\":\"3db1a20e0832db82e18bbc468f50afa33e1dc042845c4ee5da48b7cb7806b97e\"}",
+    "14": "{\"utc\":\"2026-12-11T00:46:30Z\",\"operator\":\"首席调查官\",\"action\":\"report.export\",\"category\":\"Report\",\"command\":\"report.export RPT-fed4483300944b529989\",\"before\":\"{'status': 'Draft'}\",\"after\":\"{'format': 'docx', 'lang': 'zh', 'sha256': '5218c18d99ab3204b1bfb23ce346100564d0131e0f2ed982edf1b688c116ae67'}\",\"seq\":14,\"role\":\"LeadInvestigator\",\"entity_type\":\"report\",\"entity_id\":\"RPT-fed4483300944b529989\",\"prev\":\"dc3cec2c473e3f81e0c6d26d3112f3090a49079f5ef6726f43d70ba15c06daba\",\"reason\":\"{\\\"bundleFormat\\\":\\\"MCIS-REPORT-OUTPUT-BUNDLE\\\",\\\"bundleVersion\\\":1,\\\"documentSha256\\\":\\\"5218c18d99ab3204b1bfb23ce346100564d0131e0f2ed982edf1b688c116ae67\\\",\\\"format\\\":\\\"docx\\\",\\\"lang\\\":\\\"zh\\\",\\\"reportDocumentSha256\\\":\\\"00f9f73e670ae7d6eff2eff873db0b8cb0313e410b2f7d8581dc495baaaacf1f\\\"}\",\"snapshot_ref\":\"report-snapshot:RA-88c3451f131c4352a804e744bba54923\"}"
+   }
+  },
+  "newAuditAtGen": [
+   [
+    14,
+    "2026-12-11T00:46:30Z",
+    "report.export",
+    "report",
+    "RPT-fed4483300944b529989"
+   ]
+  ],
+  "reportAuditSeqsAfterGen": [
+   6,
+   7,
+   14
+  ],
+  "reopenReportOption": "IMO 格式 · 中英双语 · v1 · Draft · RPT-fed4483300944b529989",
+  "auditListReopen": [
+   {
+    "seq": 6,
+    "summary": "#6 · 2026-12-10T13:57:09Z 首席调查官 · report.generate · 报告",
+    "text": "#6 · 2026-12-10T13:57:09Z 首席调查官 · report.generate · 报告\n\nreport.generate · RPT-fed4483300944b529989\n\n原值\nnull\n新值\n{\n  \"caseId\": \"SYN-W102-UI-001\",\n  \"createdBy\": \"首席调查官\",\n  \"createdUtc\": \"2026-12-10T13:57:09Z\",\n  \"disclaimerEn\": \"This report does not apportion blame or liability\",\n  \"disclaimerZh\": \"不作责任认定\",\n  \"familyId\": \"RPT-fed4483300944b529989\",\n  \"isFictionalDemo\": true,\n  \"lang\": \"bilingual\",\n  \"parentReportId\": null,\n  \"realDataStatus\": \"fictional\",\n  \"reportHref\": \"#/report?case=SYN-W102-UI-001&report=RPT-fed4483300944b529989\",\n  \"reportId\": \"RPT-fed4483300944b529989\",\n  \"sections\": [\n    {\n      \"dataSources\": [\n        \"case\",\n        \"vessels\",\n        \"evidence\"\n      ],\n      \"generatedText\": {\n        \"textEn\": \"Case fields: SYN-W102-UI-001; event type=Collision; incident time UTC=2026-01-01T08:30:00Z.\\nThe evidence register contains 2 registered items.\",\n        \"textZh\": \"案件字段：SYN-W102-UI-001；事件类型=Collision；事故时间 UTC=2026-01-01T08:30:00Z。\\n证据台账已登记 2 项证据。\"\n      },\n      \"missing\": false,\n      \"reviewedAt\": null,\n      \"reviewedBy\": null,\n      \"reviews\": [],\n      \"sectionId\": \"summary\",\n      \"sentences\": [\n        {\n          \"citations\": [],\n          \"generatedText\": {\n            \"textEn\": \"Case fields: SYN-W102-UI-001; event type=Collision; incident time UTC=2026-01-01T08:30:00Z.\",\n            \"textZh\": \"案件字段：SYN-W102-UI-001；事件类型=Collision；事故时间 UTC=2026-01-01T08:30:00Z。\"\n          },\n          \"missing\": false,\n          \"reviewedAt\": null,\n          \"reviewedBy\": null,\n          \"reviews\": [],\n          \"sentenceId\": \"summary-case-fields\",\n          \"source\": \"Generated\",\n          \"sourceStatus\": \"CaseFields\",\n          \"status\": \"Draft\",\n          \"textEn\": \"Case fields: SYN-W102-UI-001; event type=Collision; incident time UTC=2026-01-01T08:30:00Z.\",\n          \"textZh\": \"案件字段：SYN-W102-UI-001；事件类型=Collision；事故时间 UTC=2026-01-01T08:30:00Z。\"\n        },\n        {\n          \"citations\": [\n            {\n              \"href\": \"#/evidence?id=EV-001&case=SYN-W102-UI-001\",\n              \"id\": \"EV-001\",\n              \"kind\": \"evidence\",\n              \"needsReview\": false,\n              \"registration\": \"registered\",\n              \"sourceRef\": \"evidence/EV-001\",\n              \"unregistered\": false\n            },\n            {\n              \"href\": \"#/evidence?id=EV-002&case=SYN-W102-UI-001\",\n              \"id\": \"EV-002\",\n              \"kind\": \"evidence\",\n              \"needsReview\": false,\n              \"registration\": \"registered\",\n              \"sourceRef\": \"evidence/EV-002\",\n              \"unregistered\": false\n            }\n          ],\n          \"generatedText\": {\n            \"textEn\": \"The evidence register contains 2 registered items.\",\n            \"textZh\": \"证据台账已登记 2 项证据。\"\n          },\n          \"missing\": false,\n          \"reviewedAt\": null,\n          \"reviewedBy\": null,\n          \"reviews\": [],\n          \"sentenceId\": \"summary-evidence-count\",\n          \"source\": \"Generated\",\n          \"sourceStatus\": \"Registered\",\n          \"status\": \"Draft\",\n          \"textEn\": \"The evidence register contains 2 registered items.\",\n          \"textZh\": \"证据台账已登记 2 项证据。\"\n        }\n      ],\n      \"source\": \"Generated\",\n      \"status\": \"Draft\",\n      \"textEn\": \"Case fields: SYN-W102-UI-001; event type=Collision; incident time UTC=2026-01-01T08:30:00Z.\\nThe evidence register contains 2 registered items.\",\n      \"textZh\": \"案件字段：SYN-W102-UI-001；事件类型=Collision；事故时间 UTC=2026-01-01T08:30:00Z。\\n证据台账已登记 2 项证据。\",\n      \"titleEn\": \"Summary\",\n      \"titleZh\": \"概要\"\n    },\n    {\n      \"dataSources\": [\n        \"case\",\n        \"vessels\",\n        \"evidence\",\n        \"interview-crosscheck\"\n      ],\n      \"generatedText\": {\n        \"textEn\": \"Case location fields: latitude=31.2; longitude=121.5.\\nVessel fields: name=Synthetic Vessel A (fictional); IMO=Missing data; flag=Missing data; type=Missing data.\\nEvidence register EV-001: custody status=Unverified; source title (original language): \\\"synthetic-w102-3pt.csv\\\".\\nEvidence register EV-002: custody status=Unverified; source title (original language): \\\"航迹输入记录 synthetic-w102-3pt.csv\\\".\",\n        \"textZh\": \"案件位置字段：纬度=31.2；经度=121.5。\\n船舶字段：Synthetic Vessel A (fictional)；IMO=缺数据；船旗=缺数据；类型=缺数据。\\n证据台账 EV-001 登记标题“synthetic-w102-3pt.csv”，保管链状态=Unverified。\\n证据台账 EV-002 登记标题“航迹输入记录 synthetic-w102-3pt.csv”，保管链状态=Unverified。\"\n      },\n      \"missing\": true,\n      \"reviewedAt\": null,\n      \"reviewedBy\": null,\n      \"reviews\": [],\n      \"sectionId\": \"facts\",\n      \"sentences\": [\n        {\n          \"citations\": [],\n          \"generatedText\": {\n            \"textEn\": \"Case location fields: latitude=31.2; longitude=121.5.\",\n            \"textZh\": \"案件位置字段：纬度=31.2；经度=121.5。\"\n          },\n          \"missing\": false,\n          \"reviewedAt\": null,\n          \"reviewedBy\": null,\n          \"reviews\": [],\n          \"sentenceId\": \"facts-case-position\",\n          \"source\": \"Generated\",\n          \"sourceStatus\": \"CaseFields\",\n          \"status\": \"Draft\",\n          \"textEn\": \"Case location fields: latitude=31.2; longitude=121.5.\",\n          \"textZh\": \"案件位置字段：纬度=31.2；经度=121.5。\"\n        },\n        {\n          \"citations\": [],\n          \"generatedText\": {\n            \"textEn\": \"Vessel fields: name=Synthetic Vessel A (fictional); IMO=Missing data; flag=Missing data; type=Missing data.\",\n            \"textZh\": \"船舶字段：Synthetic Vessel A (fictional)；IMO=缺数据；船旗=缺数据；类型=缺数据。\"\n          },\n          \"missing\": true,\n          \"reviewedAt\": null,\n          \"reviewedBy\": null,\n          \"reviews\": [],\n          \"sentenceId\": \"facts-vessel-SYN-V1\",\n          \"source\": \"Generated\",\n          \"sourceStatus\": \"CaseFields\",\n          \"status\": \"Draft\",\n          \"textEn\": \"Vessel fields: name=Synthetic Vessel A (fictional); IMO=Missing data; flag=Missing data; type=Missing data.\",\n          \"textZh\": \"船舶字段：Synthetic Vessel A (fictional)；IMO=缺数据；船旗=缺数据；类型=缺数据。\"\n        },\n        {\n          \"citations\": [\n            {\n              \"href\": \"#/evidence?id=EV-001&case=SYN-W102-UI-001\",\n              \"id\": \"EV-001\",\n              \"kind\": \"evidence\",\n              \"needsReview\": false,\n              \"registration\": \"registered\",\n              \"sourceRef\": \"evidence/EV-001\",\n              \"unregistered\": false\n            }\n          ],\n          \"generatedText\": {\n            \"textEn\": \"Evidence register EV-001: custody status=Unverified; source title (original language): \\\"synthetic-w102-3pt.csv\\\".\",\n            \"textZh\": \"证据台账 EV-001 登记标题“synthetic-w102-3pt.csv”，保管链状态=Unverified。\"\n          },\n          \"missing\": false,\n          \"reviewedAt\": null,\n          \"reviewedBy\": null,\n          \"reviews\": [],\n          \"sentenceId\": \"facts-evidence-EV-001\",\n          \"source\": \"Generated\",\n          \"sourceStatus\": \"Unverified\",\n          \"status\": \"Draft\",\n          \"textEn\": \"Evidence register EV-001: custody status=Unverified; source title (original language): \\\"synthetic-w102-3pt.csv\\\".\",\n          \"textZh\": \"证据台账 EV-001 登记标题“synthetic-w102-3pt.csv”，保管链状态=Unverified。\"\n        },\n        {\n          \"citations\": [\n            {\n              \"href\": \"#/evidence?id=EV-002&case=SYN-W102-UI-001\",\n              \"id\": \"EV-002\",\n              \"kind\": \"evidence\",\n              \"needsReview\": false,\n              \"registration\": \"registered\",\n              \"sourceRef\": \"evidence/EV-002\",\n              \"unregistered\": false\n            }\n          ],\n          \"generatedText\": {\n            \"textEn\": \"Evidence register EV-002: custody status=Unverified; source title (original language): \\\"航迹输入记录 synthetic-w102-3pt.csv\\\".\",\n            \"textZh\": \"证据台账 EV-002 登记标题“航迹输入记录 synthetic-w102-3pt.csv”，保管链状态=Unverified。\"\n          },\n          \"missing\": false,\n          \"reviewedAt\": null,\n          \"reviewedBy\": null,\n          \"reviews\": [],\n          \"sentenceId\": \"facts-evidence-EV-002\",\n          \"source\": \"Generated\",\n          \"sourceStatus\": \"Unverified\",\n          \"status\": \"Draft\",\n          \"textEn\": \"Evidence register EV-002: custody status=Unverified; source title (original language): \\\"航迹输入记录 synthetic-w102-3pt.csv\\\".\",\n          \"textZh\": \"证据台账 EV-002 登记标题“航迹输入记录 synthetic-w102-3pt.csv”，保管链状态=Unverified。\"\n        }\n      ],\n      \"source\": \"Generated\",\n      \"status\": \"Draft\",\n      \"textEn\": \"Case location fields: latitude=31.2; longitude=121.5.\\nVessel fields: name=Synthetic Vessel A (fictional); IMO=Missing data; flag=Missing data; type=Missing data.\\nEvidence register EV-001: custody status=Unverified; source title (original language): \\\"synthetic-w102-3pt.csv\\\".\\nEvidence register EV-002: custody status=Unverified; source title (original language): \\\"航迹输入记录 synthetic-w102-3pt.csv\\\".\",\n      \"textZh\": \"案件位置字段：纬度=31.2；经度=121.5。\\n船舶字段：Synthetic Vessel A (fictional)；IMO=缺数据；船旗=缺数据；类型=缺数据。\\n证据台账 EV-001 登记标题“synthetic-w102-3pt.csv”，保管链状态=Unverified。\\n证据台账 EV-002 登记标题“航迹输入记录 synthetic-w102-3pt.csv”，保管链状态=Unverified。\",\n      \"titleEn\": \"Ship particulars and factual narrative\",\n      \"titleZh\": \"船舶资料与事实经过\"\n    },\n    {\n      \"dataSources\": [\n        \"colreg-check\",\n        \"interview-crosscheck\",\n        \"whatif\",\n        \"systemic\",\n        \"evidence\"\n      ],\n      \"generatedText\": {\n        \"textEn\": \"Missing data: COLREG checks have not been provided.\\nMissing data: W14 what-if comparison table has not been provided\\nMissing data: W15 systemic analysis has not been provided\",\n        \"textZh\": \"缺数据：COLREG 核查项未提供。\\n缺数据：W14 推演对比表未提供\\n缺数据：W15 系统分析未提供\"\n      },\n      \"missing\": true,\n      \"reviewedAt\": null,\n      \"reviewedBy\": null,\n      \"reviews\": [],\n      \"sectionId\": \"analysis\",\n      \"sentences\": [\n        {\n          \"citations\": [],\n          \"generatedText\": {\n            \"textEn\": \"Missing data: COLREG checks have not been provided.\",\n            \"textZh\": \"缺数据：COLREG 核查项未提供。\"\n          },\n          \"missing\": true,\n          \"reviewedAt\": null,\n          \"reviewedBy\": null,\n          \"reviews\": [],\n          \"sentenceId\": \"analysis-colreg-missing\",\n          \"source\": \"Generated\",\n          \"sourceStatus\": \"Missing\",\n          \"status\": \"Draft\",\n          \"textEn\": \"Missing data: COLREG checks have not been provided.\",\n          \"textZh\": \"缺数据：COLREG 核查项未提供。\"\n        },\n        {\n          \"citations\": [\n            {\n              \"href\": \"#/analysis?case=SYN-W102-UI-001\",\n              \"id\": \"W14\",\n              \"kind\": \"whatif\",\n              \"needsReview\": false,\n              \"registration\": \"missing\",\n              \"sourceRef\": \"W14\",\n              \"unregistered\": false\n            }\n          ],\n          \"generatedText\": {\n            \"textEn\": \"Missing data: W14 what-if comparison table has not been provided\",\n            \"textZh\": \"缺数据：W14 推演对比表未提供\"\n          },\n          \"missing\": true,\n          \"reviewedAt\": null,\n          \"reviewedBy\": null,\n          \"reviews\": [],\n          \"sentenceId\": \"analysis-whatif-missing\",\n          \"source\": \"Generated\",\n          \"sourceStatus\": \"Missing\",\n          \"status\": \"Draft\",\n          \"textEn\": \"Missing data: W14 what-if comparison table has not been provided\",\n          \"textZh\": \"缺数据：W14 推演对比表未提供\"\n        },\n        {\n          \"citations\": [\n            {\n              \"href\": \"#/systemic?case=SYN-W102-UI-001\",\n              \"id\": \"W15\",\n              \"kind\": \"systemic\",\n              \"needsReview\": false,\n              \"registration\": \"missing\",\n              \"sourceRef\": \"W15\",\n              \"unregistered\": false\n            }\n          ],\n          \"generatedText\": {\n            \"textEn\": \"Missing data: W15 systemic analysis has not been provided\",\n            \"textZh\": \"缺数据：W15 系统分析未提供\"\n          },\n          \"missing\": true,\n          \"reviewedAt\": null,\n          \"reviewedBy\": null,\n          \"reviews\": [],\n          \"sentenceId\": \"analysis-systemic-missing\",\n          \"source\": \"Generated\",\n          \"sourceStatus\": \"Missing\",\n          \"status\": \"Draft\",\n          \"textEn\": \"Missing data: W15 systemic analysis has not been provided\",\n          \"textZh\": \"缺数据：W15 系统分析未提供\"\n        }\n      ],\n      \"source\": \"Generated\",\n      \"status\": \"Draft\",\n      \"textEn\": \"Missing data: COLREG checks have not been provided.\\nMissing data: W14 what-if comparison table has not been provided\\nMissing data: W15 systemic analysis has not been provided\",\n      \"textZh\": \"缺数据：COLREG 核查项未提供。\\n缺数据：W14 推演对比表未提供\\n缺数据：W15 系统分析未提供\",\n      \"titleEn\": \"Analysis of causal factors\",\n      \"titleZh\": \"原因分析\"\n    },\n    {\n      \"dataSources\": [\n        \"colreg-check\",\n        \"interview-crosscheck\",\n        \"whatif\",\n        \"systemic\"\n      ],\n      \"generatedText\": {\n        \"textEn\": \"Missing data: no confirmed or modified COLREG findings or confirmed interview crosschecks are available.\",\n        \"textZh\": \"缺数据：尚无已人工确认或修改的规则核查、或已确认的询问比对结论。\"\n      },\n      \"missing\": true,\n      \"reviewedAt\": null,\n      \"reviewedBy\": null,\n      \"reviews\": [],\n      \"sectionId\": \"conclusions\",\n      \"sentences\": [\n        {\n          \"citations\": [],\n          \"generatedText\": {\n            \"textEn\": \"Missing data: no confirmed or modified COLREG findings or confirmed interview crosschecks are available.\",\n            \"textZh\": \"缺数据：尚无已人工确认或修改的规则核查、或已确认的询问比对结论。\"\n          },\n          \"missing\": true,\n          \"reviewedAt\": null,\n          \"reviewedBy\": null,\n          \"reviews\": [],\n          \"sentenceId\": \"conclusions-reviewed-missing\",\n          \"source\": \"Generated\",\n          \"sourceStatus\": \"Missing\",\n          \"status\": \"Draft\",\n          \"textEn\": \"Missing data: no confirmed or modified COLREG findings or confirmed interview crosschecks are available.\",\n          \"textZh\": \"缺数据：尚无已人工确认或修改的规则核查、或已确认的询问比对结论。\"\n        }\n      ],\n      \"source\": \"Generated\",\n      \"status\": \"Draft\",\n      \"textEn\": \"Missing data: no confirmed or modified COLREG findings or confirmed interview crosschecks are available.\",\n      \"textZh\": \"缺数据：尚无已人工确认或修改的规则核查、或已确认的询问比对结论。\",\n      \"titleEn\": \"Findings and conclusions\",\n      \"titleZh\": \"调查发现与结论\"\n    },\n    {\n      \"dataSources\": [\n        \"recommendation\",\n        \"consultation\"\n      ],\n      \"generatedText\": {\n        \"textEn\": \"Missing data: records of action taken have not been provided.\",\n        \"textZh\": \"缺数据：已采取措施记录未提供。\"\n      },\n      \"missing\": true,\n      \"reviewedAt\": null,\n      \"reviewedBy\": null,\n      \"reviews\": [],\n      \"sectionId\": \"actions\",\n      \"sentences\": [\n        {\n          \"citations\": [],\n          \"generatedText\": {\n            \"textEn\": \"Missing data: records of action taken have not been provided.\",\n            \"textZh\": \"缺数据：已采取措施记录未提供。\"\n          },\n          \"missing\": true,\n          \"reviewedAt\": null,\n          \"reviewedBy\": null,\n          \"reviews\": [],\n          \"sentenceId\": \"actions-missing\",\n          \"source\": \"Generated\",\n          \"sourceStatus\": \"Missing\",\n          \"status\": \"Draft\",\n          \"textEn\": \"Missing data: records of action taken have not been provided.\",\n          \"textZh\": \"缺数据：已采取措施记录未提供。\"\n        }\n      ],\n      \"source\": \"Generated\",\n      \"status\": \"Draft\",\n      \"textEn\": \"Missing data: records of action taken have not been provided.\",\n      \"textZh\": \"缺数据：已采取措施记录未提供。\",\n      \"titleEn\": \"Safety action taken\",\n      \"titleZh\": \"已采取的安全措施\"\n    },\n    {\n      \"dataSources\": [\n        \"recommendation\",\n        \"consultation\",\n        \"evidence\"\n      ],\n      \"generatedText\": {\n        \"textEn\": \"Missing data: safety recommendations have not been provided.\",\n        \"textZh\": \"缺数据：安全建议未提供。\"\n      },\n      \"missing\": true,\n      \"reviewedAt\": null,\n      \"reviewedBy\": null,\n      \"reviews\": [],\n      \"sectionId\": \"recommendations\",\n      \"sentences\": [\n        {\n          \"citations\": [],\n          \"generatedText\": {\n            \"textEn\": \"Missing data: safety recommendations have not been provided.\",\n            \"textZh\": \"缺数据：安全建议未提供。\"\n          },\n          \"missing\": true,\n          \"reviewedAt\": null,\n          \"reviewedBy\": null,\n          \"reviews\": [],\n          \"sentenceId\": \"recommendations-missing\",\n          \"source\": \"Generated\",\n          \"sourceStatus\": \"Missing\",\n          \"status\": \"Draft\",\n          \"textEn\": \"Missing data: safety recommendations have not been provided.\",\n          \"textZh\": \"缺数据：安全建议未提供。\"\n        }\n      ],\n      \"source\": \"Generated\",\n      \"status\": \"Draft\",\n      \"textEn\": \"Missing data: safety recommendations have not been provided.\",\n      \"textZh\": \"缺数据：安全建议未提供。\",\n      \"titleEn\": \"Safety recommendations\",\n      \"titleZh\": \"安全建议\"\n    },\n    {\n      \"dataSources\": [\n        \"evidence\",\n        \"glossary\",\n        \"gisis\"\n      ],\n      \"generatedText\": {\n        \"textEn\": \"Reference register EV-001: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \\\"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\\\".\\nReference register EV-002: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \\\"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\\\".\",\n        \"textZh\": \"引用登记 EV-001：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。\\n引用登记 EV-002：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。\"\n      },\n      \"missing\": false,\n      \"reviewedAt\": null,\n      \"reviewedBy\": null,\n      \"reviews\": [],\n      \"sectionId\": \"appendix\",\n      \"sentences\": [\n        {\n          \"citations\": [\n            {\n              \"href\": \"#/evidence?id=EV-001&case=SYN-W102-UI-001\",\n              \"id\": \"EV-001\",\n              \"kind\": \"evidence\",\n              \"needsReview\": false,\n              \"registration\": \"registered\",\n              \"sourceRef\": \"evidence/EV-001\",\n              \"unregistered\": false\n            }\n          ],\n          \"generatedText\": {\n            \"textEn\": \"Reference register EV-001: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \\\"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\\\".\",\n            \"textZh\": \"引用登记 EV-001：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。\"\n          },\n          \"missing\": false,\n          \"reviewedAt\": null,\n          \"reviewedBy\": null,\n          \"reviews\": [],\n          \"sentenceId\": \"appendix-evidence-EV-001\",\n          \"source\": \"Generated\",\n          \"sourceStatus\": \"Unverified\",\n          \"status\": \"Draft\",\n          \"textEn\": \"Reference register EV-001: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \\\"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\\\".\",\n          \"textZh\": \"引用登记 EV-001：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。\"\n        },\n        {\n          \"citations\": [\n            {\n              \"href\": \"#/evidence?id=EV-002&case=SYN-W102-UI-001\",\n              \"id\": \"EV-002\",\n              \"kind\": \"evidence\",\n              \"needsReview\": false,\n              \"registration\": \"registered\",\n              \"sourceRef\": \"evidence/EV-002\",\n              \"unregistered\": false\n            }\n          ],\n          \"generatedText\": {\n            \"textEn\": \"Reference register EV-002: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \\\"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\\\".\",\n            \"textZh\": \"引用登记 EV-002：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。\"\n          },\n          \"missing\": false,\n          \"reviewedAt\": null,\n          \"reviewedBy\": null,\n          \"reviews\": [],\n          \"sentenceId\": \"appendix-evidence-EV-002\",\n          \"source\": \"Generated\",\n          \"sourceStatus\": \"Unverified\",\n          \"status\": \"Draft\",\n          \"textEn\": \"Reference register EV-002: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \\\"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\\\".\",\n          \"textZh\": \"引用登记 EV-002：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。\"\n        }\n      ],\n      \"source\": \"Generated\",\n      \"status\": \"Draft\",\n      \"textEn\": \"Reference register EV-001: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \\\"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\\\".\\nReference register EV-002: extraction UTC=2026-12-10T11:23:25Z; custody status=Unverified; source label (original language): \\\"Synthetic three-point track prepared for UI acceptance (fictional, not AIS)\\\".\",\n      \"textZh\": \"引用登记 EV-001：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。\\n引用登记 EV-002：来源=Synthetic three-point track prepared for UI acceptance (fictional, not AIS)；提取时间 UTC=2026-12-10T11:23:25Z；状态=Unverified。\",\n      \"titleEn\": \"Appendices and sources\",\n      \"titleZh\": \"附录与来源\"\n    }\n  ],\n  \"status\": \"Draft\",\n  \"templateId\": \"imo-cic\",\n  \"version\": 1\n}"
+   },
+   {
+    "seq": 7,
+    "summary": "#7 · 2026-12-10T13:57:11Z 首席调查官 · report.export · 报告",
+    "text": "#7 · 2026-12-10T13:57:11Z 首席调查官 · report.export · 报告\n\nreport.export · RPT-fed4483300944b529989\n\n原值\n{\n  \"status\": \"Draft\"\n}\n新值\n{\n  \"format\": \"pdf\",\n  \"lang\": \"zh\",\n  \"sha256\": \"921c401927cca5f396d63ec0fd9a1d47b4da6d3aca7aaff7b5636d11518f2f7d\"\n}"
+   },
+   {
+    "seq": 14,
+    "summary": "#14 · 2026-12-11T00:46:30Z 首席调查官 · report.export · 报告",
+    "text": "#14 · 2026-12-11T00:46:30Z 首席调查官 · report.export · 报告\n\nreport.export · RPT-fed4483300944b529989\n\n理由全文：{\"bundleFormat\":\"MCIS-REPORT-OUTPUT-BUNDLE\",\"bundleVersion\":1,\"documentSha256\":\"5218c18d99ab3204b1bfb23ce346100564d0131e0f2ed982edf1b688c116ae67\",\"format\":\"docx\",\"lang\":\"zh\",\"reportDocumentSha256\":\"00f9f73e670ae7d6eff2eff873db0b8cb0313e410b2f7d8581dc495baaaacf1f\"}\n原值\n{\n  \"status\": \"Draft\"\n}\n新值\n{\n  \"format\": \"docx\",\n  \"lang\": \"zh\",\n  \"sha256\": \"5218c18d99ab3204b1bfb23ce346100564d0131e0f2ed982edf1b688c116ae67\"\n}"
+   }
+  ],
+  "reopenAuditGetSeqs": [
+   6,
+   7,
+   14
+  ],
+  "dbReopen": {
+   "cases": 1,
+   "reports": 1,
+   "reportVersion": {
+    "RPT-fed4483300944b529989": 1
+   },
+   "reportDocSha": {
+    "RPT-fed4483300944b529989": "2ee3bad95a270e93566d4d289d9702f69b95132952e3d3dad9634ca2a29c5d35"
+   },
+   "reportAuditSnapshots": [
+    {
+     "key": "RA-e7934a2f45b44ed6af78c8150c8e10d2",
+     "auditSeq": 6,
+     "reportId": "RPT-fed4483300944b529989"
+    },
+    {
+     "key": "RA-0f2ec4fc1afb456e9b4a9f40bef68433",
+     "auditSeq": 7,
+     "reportId": "RPT-fed4483300944b529989"
+    },
+    {
+     "key": "RA-88c3451f131c4352a804e744bba54923",
+     "auditSeq": 14,
+     "reportId": "RPT-fed4483300944b529989"
+    }
+   ],
+   "reportAudit": 3,
+   "audit": [
+    [
+     1,
+     "2026-12-10T11:23:20Z",
+     "case.create",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     2,
+     "2026-12-10T11:23:21Z",
+     "vessel.create",
+     "vessel",
+     "SYN-V1"
+    ],
+    [
+     3,
+     "2026-12-10T11:23:25Z",
+     "custody.register",
+     "evidence",
+     "EV-001"
+    ],
+    [
+     4,
+     "2026-12-10T11:23:25Z",
+     "custody.register",
+     "evidence",
+     "EV-002"
+    ],
+    [
+     5,
+     "2026-12-10T11:23:25Z",
+     "track.import",
+     "track-import",
+     "7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f"
+    ],
+    [
+     6,
+     "2026-12-10T13:57:09Z",
+     "report.generate",
+     "report",
+     "RPT-fed4483300944b529989"
+    ],
+    [
+     7,
+     "2026-12-10T13:57:11Z",
+     "report.export",
+     "report",
+     "RPT-fed4483300944b529989"
+    ],
+    [
+     8,
+     "2026-12-10T13:57:11Z",
+     "package.export",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     9,
+     "2026-12-10T13:57:13Z",
+     "package.import",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     10,
+     "2026-12-10T13:57:19Z",
+     "custody.access",
+     "evidence",
+     "EV-001"
+    ],
+    [
+     11,
+     "2026-12-10T13:57:19Z",
+     "custody.access",
+     "evidence",
+     "EV-002"
+    ],
+    [
+     12,
+     "2026-12-10T14:39:12Z",
+     "package.export",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     13,
+     "2026-12-11T00:46:25Z",
+     "package.import",
+     "case",
+     "SYN-W102-UI-001"
+    ],
+    [
+     14,
+     "2026-12-11T00:46:30Z",
+     "report.export",
+     "report",
+     "RPT-fed4483300944b529989"
+    ]
+   ],
+   "auditLineSha": {
+    "1": "1bb4afa7e3b00fb3554aaf6d5bec67ae5506dd51b1135e47e5ccbda8d7c06fba",
+    "2": "e3e09c33f88e095bffe43533a0f09aed168ba72bd3df722dafc55e0be6fb9488",
+    "3": "b44b6ee4941582b2247348490d47b5f81fe366c542c24ebac76ddd8161624cf9",
+    "4": "74ad9ac99268f7c9559d9c62f0be7e0fa5a8e05401ba99b3c513cc83198a6d1c",
+    "5": "0663ee96238ea4831ed3469702d74ef050c23d3bb6a34aa77a134d738389103e",
+    "6": "35535ca9be7dd8c0f67e5edf4b447e57f3d9bfe4801d25f62611debeb829de5b",
+    "7": "98c563841ea0c15dd1eb3ededbf10489a8d710f6a1f14990157ebe30eb6846c8",
+    "8": "0855a519031f2f8fcc016e321b75f0aad188abb0d25272450e6839a0fa5e04cd",
+    "9": "91e2d5febf9fea389fc8a7c9322bf5e9695deeed42e149150a6a37be39f10894",
+    "10": "40903c982edd1ce3fa693b450b49a597d41148381dab4fa5cd022c7473b89676",
+    "11": "4f9a0b204209230dddf78a8a76d2ef58ccba0a09af5e65e7c019f11d01876782",
+    "12": "3db1a20e0832db82e18bbc468f50afa33e1dc042845c4ee5da48b7cb7806b97e",
+    "13": "dc3cec2c473e3f81e0c6d26d3112f3090a49079f5ef6726f43d70ba15c06daba",
+    "14": "94775882c02d82468e6475b5864d452e6b653a29eff3482d0197c31e5e31c9cf"
+   },
+   "auditLines": {
+    "1": "{\"utc\":\"2026-12-10T11:23:20Z\",\"operator\":\"首席调查官\",\"action\":\"case.create\",\"category\":\"Case\",\"command\":\"创建案件 SYN-W102-UI-001\",\"before\":\"\",\"after\":\"Synthetic W10.2 first track UI recheck\",\"seq\":1,\"role\":\"LeadInvestigator\",\"entity_type\":\"case\",\"entity_id\":\"SYN-W102-UI-001\",\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\"}",
+    "2": "{\"utc\":\"2026-12-10T11:23:21Z\",\"operator\":\"首席调查官\",\"action\":\"vessel.create\",\"category\":\"Case\",\"command\":\"新增船舶静态参数\",\"before\":\"\",\"after\":\"{'caseId': 'SYN-W102-UI-001', 'vesselId': 'SYN-V1', 'name': 'Synthetic Vessel A (fictional)'}\",\"seq\":2,\"role\":\"LeadInvestigator\",\"entity_type\":\"vessel\",\"entity_id\":\"SYN-V1\",\"prev\":\"1bb4afa7e3b00fb3554aaf6d5bec67ae5506dd51b1135e47e5ccbda8d7c06fba\"}",
+    "3": "{\"utc\":\"2026-12-10T11:23:25Z\",\"operator\":\"首席调查官\",\"action\":\"custody.register\",\"category\":\"Custody\",\"command\":\"登记证据 EV-001\",\"before\":\"\",\"after\":\"ff2bee0a8a89893968d1aa74595d7403c88d5bfd768ef8184e231afd6919acfc\",\"seq\":3,\"role\":\"LeadInvestigator\",\"entity_type\":\"evidence\",\"entity_id\":\"EV-001\",\"prev\":\"e3e09c33f88e095bffe43533a0f09aed168ba72bd3df722dafc55e0be6fb9488\"}",
+    "4": "{\"utc\":\"2026-12-10T11:23:25Z\",\"operator\":\"首席调查官\",\"action\":\"custody.register\",\"category\":\"Custody\",\"command\":\"登记证据 EV-002\",\"before\":\"\",\"after\":\"611174c943af5f0b58fea7fdf3009bc024921f9ea1b8a9cc19f74e36433a15a7\",\"seq\":4,\"role\":\"LeadInvestigator\",\"entity_type\":\"evidence\",\"entity_id\":\"EV-002\",\"prev\":\"b44b6ee4941582b2247348490d47b5f81fe366c542c24ebac76ddd8161624cf9\"}",
+    "5": "{\"utc\":\"2026-12-10T11:23:25Z\",\"operator\":\"首席调查官\",\"action\":\"track.import\",\"category\":\"Case\",\"command\":\"人工确认单船首次航迹输入\",\"before\":\"\",\"after\":\"{'caseId': 'SYN-W102-UI-001', 'vesselId': 'SYN-V1', 'previewDigest': '7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f', 'sourceSha256': 'ff2bee0a8a89893968d1aa74595d7403c88d5bfd768ef8184e231afd6919acfc', 'pointCount': 3, 'sourceEvidenceId': 'EV-001', 'reportEvidenceId': 'EV-002', 'committedUtc': '2026-12-10T11:23:25Z'}\",\"seq\":5,\"role\":\"LeadInvestigator\",\"entity_type\":\"track-import\",\"entity_id\":\"7c887b22f8e1724645bf58f3ecb869c7debaad16168c9fe43647e57d4450519f\",\"prev\":\"74ad9ac99268f7c9559d9c62f0be7e0fa5a8e05401ba99b3c513cc83198a6d1c\"}",
+    "6": "{\"utc\":\"2026-12-10T13:57:09Z\",\"operator\":\"首席调查官\",\"action\":\"report.generate\",\"category\":\"Report\",\"command\":\"report.generate RPT-fed4483300944b529989\",\"before\":\"\",\"after\":\"{'reportId': 'RPT-fed4483300944b529989', 'familyId': 'RPT-fed4483300944b529989', 'parentReportId': None, 'caseId': 'SYN-W102-UI-001', 'templateId': 'imo-cic', 'lang': 'bilingual', 'version': 1, 'status': 'Draft', 'isFictionalDemo': True, 'realDataStatus': 'fictional', 'createdBy': '首席调查官', 'createdUtc': '2026-12-10T13:57:09Z', 'sections': [{'sectionId': 'summary', 'titleZh': '概要', 'titleEn': 'Sum…\",\"seq\":6,\"role\":\"LeadInvestigator\",\"entity_type\":\"report\",\"entity_id\":\"RPT-fed4483300944b529989\",\"prev\":\"0663ee96238ea4831ed3469702d74ef050c23d3bb6a34aa77a134d738389103e\",\"reason\":\"\",\"snapshot_ref\":\"report-snapshot:RA-e7934a2f45b44ed6af78c8150c8e10d2\"}",
+    "7": "{\"utc\":\"2026-12-10T13:57:11Z\",\"operator\":\"首席调查官\",\"action\":\"report.export\",\"category\":\"Report\",\"command\":\"report.export RPT-fed4483300944b529989\",\"before\":\"{'status': 'Draft'}\",\"after\":\"{'format': 'pdf', 'lang': 'zh', 'sha256': '921c401927cca5f396d63ec0fd9a1d47b4da6d3aca7aaff7b5636d11518f2f7d'}\",\"seq\":7,\"role\":\"LeadInvestigator\",\"entity_type\":\"report\",\"entity_id\":\"RPT-fed4483300944b529989\",\"prev\":\"35535ca9be7dd8c0f67e5edf4b447e57f3d9bfe4801d25f62611debeb829de5b\",\"reason\":\"\",\"snapshot_ref\":\"report-snapshot:RA-0f2ec4fc1afb456e9b4a9f40bef68433\"}",
+    "8": "{\"utc\":\"2026-12-10T13:57:11Z\",\"operator\":\"首席调查官\",\"action\":\"package.export\",\"category\":\"Package\",\"command\":\"导出案件包 SYN-W102-UI-001.mcase\",\"before\":\"\",\"after\":\"MCIS-Service-0.1.0\",\"seq\":8,\"role\":\"LeadInvestigator\",\"entity_type\":\"case\",\"entity_id\":\"SYN-W102-UI-001\",\"prev\":\"98c563841ea0c15dd1eb3ededbf10489a8d710f6a1f14990157ebe30eb6846c8\"}",
+    "9": "{\"utc\":\"2026-12-10T13:57:13Z\",\"operator\":\"首席调查官\",\"action\":\"package.import\",\"category\":\"Package\",\"command\":\"导入案件包 SYN-W102-UI-001\",\"before\":\"\",\"after\":\"MCIS-Service-0.1.0；文件 29 个；额外 0 个\",\"seq\":9,\"role\":\"LeadInvestigator\",\"entity_type\":\"case\",\"entity_id\":\"SYN-W102-UI-001\",\"prev\":\"0855a519031f2f8fcc016e321b75f0aad188abb0d25272450e6839a0fa5e04cd\"}",
+    "10": "{\"utc\":\"2026-12-10T13:57:19Z\",\"operator\":\"首席调查官\",\"action\":\"custody.access\",\"category\":\"Custody\",\"command\":\"访问证据 EV-001\",\"before\":\"\",\"after\":\"读取航迹归档原件（非活跃回执）\",\"seq\":10,\"role\":\"LeadInvestigator\",\"entity_type\":\"evidence\",\"entity_id\":\"EV-001\",\"prev\":\"91e2d5febf9fea389fc8a7c9322bf5e9695deeed42e149150a6a37be39f10894\"}",
+    "11": "{\"utc\":\"2026-12-10T13:57:19Z\",\"operator\":\"首席调查官\",\"action\":\"custody.access\",\"category\":\"Custody\",\"command\":\"访问证据 EV-002\",\"before\":\"\",\"after\":\"读取航迹归档原件（非活跃回执）\",\"seq\":11,\"role\":\"LeadInvestigator\",\"entity_type\":\"evidence\",\"entity_id\":\"EV-002\",\"prev\":\"40903c982edd1ce3fa693b450b49a597d41148381dab4fa5cd022c7473b89676\"}",
+    "12": "{\"utc\":\"2026-12-10T14:39:12Z\",\"operator\":\"首席调查官\",\"action\":\"package.export\",\"category\":\"Package\",\"command\":\"导出案件包 SYN-W102-UI-001.mcase\",\"before\":\"\",\"after\":\"MCIS-Service-0.1.0\",\"seq\":12,\"role\":\"LeadInvestigator\",\"entity_type\":\"case\",\"entity_id\":\"SYN-W102-UI-001\",\"prev\":\"4f9a0b204209230dddf78a8a76d2ef58ccba0a09af5e65e7c019f11d01876782\"}",
+    "13": "{\"utc\":\"2026-12-11T00:46:25Z\",\"operator\":\"首席调查官\",\"action\":\"package.import\",\"category\":\"Package\",\"command\":\"导入案件包 SYN-W102-UI-001\",\"before\":\"\",\"after\":\"MCIS-Service-0.1.0；文件 30 个；额外 0 个\",\"seq\":13,\"role\":\"LeadInvestigator\",\"entity_type\":\"case\",\"entity_id\":\"SYN-W102-UI-001\",\"prev\":\"3db1a20e0832db82e18bbc468f50afa33e1dc042845c4ee5da48b7cb7806b97e\"}",
+    "14": "{\"utc\":\"2026-12-11T00:46:30Z\",\"operator\":\"首席调查官\",\"action\":\"report.export\",\"category\":\"Report\",\"command\":\"report.export RPT-fed4483300944b529989\",\"before\":\"{'status': 'Draft'}\",\"after\":\"{'format': 'docx', 'lang': 'zh', 'sha256': '5218c18d99ab3204b1bfb23ce346100564d0131e0f2ed982edf1b688c116ae67'}\",\"seq\":14,\"role\":\"LeadInvestigator\",\"entity_type\":\"report\",\"entity_id\":\"RPT-fed4483300944b529989\",\"prev\":\"dc3cec2c473e3f81e0c6d26d3112f3090a49079f5ef6726f43d70ba15c06daba\",\"reason\":\"{\\\"bundleFormat\\\":\\\"MCIS-REPORT-OUTPUT-BUNDLE\\\",\\\"bundleVersion\\\":1,\\\"documentSha256\\\":\\\"5218c18d99ab3204b1bfb23ce346100564d0131e0f2ed982edf1b688c116ae67\\\",\\\"format\\\":\\\"docx\\\",\\\"lang\\\":\\\"zh\\\",\\\"reportDocumentSha256\\\":\\\"00f9f73e670ae7d6eff2eff873db0b8cb0313e410b2f7d8581dc495baaaacf1f\\\"}\",\"snapshot_ref\":\"report-snapshot:RA-88c3451f131c4352a804e744bba54923\"}"
+   }
+  }
+ },
+ "exitCode": 0,
+ "screenshots": {
+  "01-empty-lobby.png": "1d265278e7667ab278201a70afcdad03558b867c13f12e9fbe5d2676c5df265c",
+  "02-import-preview.png": "5401d6d4a84661feb3ada1dc6d5fa401ca7ac7d27b290f33dc8c6f94e4b8df82",
+  "03-import-receipt.png": "c59965c96cc73dbb0d6478a18be69e981fe76ed2099be99d5958126cb96eaf81",
+  "04-report-before-generate.png": "4fe1593a2d90d5378a38cf5a08073171f89ba84fc420dbd773df3b2729665003",
+  "05-docx-zh-preview.png": "98d4341068dec306197bb15ae0391cef3f8253aedb806287803ca3698aea12dc",
+  "06-docx-zh-generated.png": "45368236a7aeba4d405393a238bca868f55be1e4e9282470c85572ccbb9e9c89",
+  "07-reopen-report-audit-list.png": "931adf4da55aa36422d95625e7d302b2cab639949b4a8ce3d4fca309422f7c27"
+ }
+}
