@@ -3,10 +3,11 @@ import os
 from pathlib import Path
 import sys
 
-# 子命令 → scripts/ 下的脚本，参数和脚本相同。前三条是原证据链；后面几条是判图种、型线图整船、读布置图、按位置找图元、装配、按用途定级、交付说明、图纸预览、自检
+# 子命令 → scripts/ 下的脚本，参数和脚本相同。前三条是原证据链；后面几条是判图种、型线图整船、读布置图、按位置找图元、装配、按用途定级、交付说明、图纸预览、自检、报身份
 COMMANDS = {"plan": "plan_drawings.py", "reconstruct": "research_workflow.py", "workflow": "agent_workflow.py",
             "route": "route_drawings.py", "hull": "lines_plan.py", "arrangement-read": "arrangement_read.py",
-            "arrangement-find": "arrangement_find.py", "arrangement": "arrangement.py", "grade": "grade_by_use.py", "note": "delivery_note.py", "preview": "preview.py", "selftest": "selftest.py"}
+            "arrangement-find": "arrangement_find.py", "arrangement": "arrangement.py", "grade": "grade_by_use.py", "note": "delivery_note.py", "preview": "preview.py",
+            "selftest": "selftest.py", "identity": "identity.py"}
 ORIGINAL = ("preflight", "plan", "reconstruct", "workflow", "seal", "run", "verify")     # 原来的七个子命令：帮助里的次序不变
 
 

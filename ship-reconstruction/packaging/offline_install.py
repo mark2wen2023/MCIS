@@ -9,19 +9,23 @@
   1 完整性  包里每个文件和 SHA256SUMS 比；dist/ 里的轮包，名字和指纹要和 PACKAGE.json 记的一样；给了 --expect-fingerprint 时，
             还要和从另外的渠道拿到的“包指纹”对得上（见 verify_package.py）
   2 平台    已锁定的 macOS arm64 或 Linux x86_64 CPython 3.13
-  3 安装    建全新环境，从包内的 wheelhouse 离线安装（逐个核对指纹、pip check、预检）
+  3 安装    建全新环境，从包内的 wheelhouse 离线安装（逐个核对指纹、pip check、预检）；装上去的是哪一份候选（源码提交、包指纹、轮包指纹）记在
+            环境旁边的 <环境目录>.install-identity.json，装好的工具用 `ship-reconstruction identity` 报出来
   4 自检    只用合成图，每一步和已知答案比
-  5 登记    在指定的项目里给智能体写登记入口——自检通过以后才登记；每个宿主里同名的技能谁生效，一并列出
+  5 登记    在指定的项目里给智能体写登记入口——自检通过以后才登记；每个宿主里同名的技能按文件系统上的登记谁排在前面，一并列出
 
 日志：每一步的说明、命令、标准输出、标准错误都写进日志文件（缺省是环境目录旁边的 <环境目录>.install.log）。装不上、自检不过，都看它。
 装不上时已经建出来的目录和日志都保留；重试要换一个新的环境路径。不需要联网，不改动这个包以外的任何已有安装；
 登记只写新文件，那个位置上已经有内容不同的文件就不动它。
 
-登记给谁（--agents，缺省 codex,claude,zcode）：codex 写 .agents/skills，claude 写 .claude/skills，zcode 写 .zcode/skills。
-hermes、qoder 只认用户目录里的技能目录（~/.hermes/skills、~/.qoder/skills），要登记给它们得再加 --user-scope——这会写进用户目录。
-用户目录里已经装着同名的技能时它优先，项目里这一份在那个宿主里不生效：安装程序会指出来（退出码 3），不覆盖那一份。
+登记给谁（--agents，缺省 codex,claude,zcode）：每个宿主读哪几个技能目录、同名的技能谁排在前面，按各家的文档写在 register_agent.py 的开头
+（codex、zcode 读项目里的 .agents/skills、.zcode/skills；claude 读 .claude/skills，用户级的排在项目级的前面；hermes 读 .hermes/skills、.agents/skills，
+项目级的要在项目被信任过以后才读；qoder-ide 和 qoder-cli 都读 .qoder/skills，两级谁在前正好相反；qoder 是 qoder-cli 的别名）。
+缺省都写在项目里；要写进用户目录得再加 --user-scope。
+登记写在文件系统上，不等于宿主加载了它：信任、策略、配置文件、启用状态这里都核不了，所以只说“按文件系统上的登记谁排在前面”。
+排在前面的不是这一次的登记（或者像 codex、zcode 两级并存、文档没写明先后的），退出码 3，已有的不同内容不覆盖。
 
-退出码：0 装好、自检全过、登记的都生效；2 参数写错或安装包不对（什么都还没建）；3 登记没有完成或被遮住（环境已经装好）；
+退出码：0 装好、自检全过、登记的都排在前面；2 参数写错或安装包不对（什么都还没建）；3 登记没有完成，或者排在前面的不是这一次的登记（环境已经装好）；
         其他是自检、安装那一步自己的退出码。"""
 import argparse
 import importlib.util
@@ -39,8 +43,8 @@ sys.path.insert(0, str(HERE))
 import verify_package as VP                                       # noqa: E402 —— 和安装程序放在包根目录的同一个目录里
 
 PLATFORMS = {("darwin", "arm64"): "macos-arm64-cp313", ("linux", "x86_64"): "linux-amd64-cp313"}
-HOSTS = ("codex", "claude", "zcode", "hermes", "qoder")
-USER_ONLY = ("hermes", "qoder")                                   # 只认用户目录里的技能目录的宿主
+HOSTS = ("codex", "claude", "zcode", "hermes", "qoder-ide", "qoder-cli")
+ALIASES = {"qoder": "qoder-cli"}                                   # 以前的写法
 
 
 class Stop(Exception):
@@ -95,9 +99,11 @@ def check_args(a):
     venv = a.venv.absolute()
     out = (a.selftest_out or venv.with_name(venv.name + "-selftest")).absolute()
     project = a.agent_project.resolve() if a.agent_project else None
-    agents = [x.strip() for x in a.agents.split(",") if x.strip()] if a.agents else list(HOSTS[:3])
+    agents = [ALIASES.get(x.strip(), x.strip()) for x in a.agents.split(",") if x.strip()] if a.agents else list(HOSTS[:3])
     if venv.exists():
         said.append(f"环境目录已经存在，要换一个新的：{venv}")
+    if identity_path(venv).exists():
+        said.append(f"身份记录已经存在，要换一个新的环境路径：{identity_path(venv)}")
     ancestor = existing_ancestor(venv)
     if not ancestor.is_dir():
         said.append(f"环境目录放的地方不是一个目录：{ancestor}")
@@ -121,8 +127,6 @@ def check_args(a):
         said.append(f"--agents 里有不认识的宿主：{'、'.join(bad)}（认识的是 {'、'.join(HOSTS)}）")
     if not a.agent_project and (a.agents or a.agent_skills_dir or a.user_scope):
         said.append("--agents、--agent-skills-dir、--user-scope 要和 --agent-project 一起给")
-    if any(x in USER_ONLY for x in agents) and not a.user_scope:
-        said.append(f"{'、'.join(x for x in agents if x in USER_ONLY)} 只认用户目录里的技能目录：要登记给它，再加 --user-scope（这会写进用户目录）")
     if said:
         raise Stop(2, "参数不对，什么都还没做：\n- " + "\n- ".join(said))
     log = Path(a.log).absolute() if a.log else venv.with_name(venv.name + ".install.log")
@@ -166,23 +170,49 @@ def install(root, venv, key, log):
     return launcher, Path(where.strip())
 
 
-def selftest(launcher, out, log):
+def identity_path(venv):
+    """装上去的是哪一份候选，记在环境旁边（和 <环境目录>.install.log 并排）；装好的工具 `ship-reconstruction identity` 读的就是它。"""
+    return Path(venv).with_name(Path(venv).name + ".install-identity.json")
+
+
+def write_identity(path, info, launcher):
+    """装好以后马上写，只写一次（这个文件已经存在时，参数那一步就停了）。源码提交、包指纹、轮包指纹取自核对过的安装包，不是谁自己报的。"""
+    data = dict(schema="skill-install-identity/1", installed_at=time.strftime("%Y-%m-%dT%H:%M:%S%z"), launcher=str(launcher),
+                package={k: info[k] for k in ("version", "source_commit", "fingerprint", "fingerprint_checked", "wheel", "wheel_sha256")})
+    with Path(path).open("x", encoding="utf-8") as stream:
+        stream.write(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
+    return data
+
+
+def note_selftest(path, said):
+    """把自检的结果补记进身份记录：过了、没过（退出码多少）、没有跑，都照实记。"""
+    path = Path(path)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["selftest"] = said
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def selftest(launcher, out, log, record=None):
     """第 4 步：自检。没有全过时按退出码说原因——不都是“和已知答案不一致”。"""
     print(f"4/5 自检（只用合成图）→ {out} …", flush=True)
     code, report = log.run([launcher, "selftest", "--out", out])
     print(report.strip(), flush=True)
     if not code:
+        if record is not None:
+            note_selftest(record, dict(exit=0, report=str(out / "selftest.json")))
         return
+    if record is not None:
+        note_selftest(record, dict(exit=code, report=str(out / "selftest.json")))
     why = {10: "有核对和已知答案不一致", 4: "预检没过", 1: "自检中途出错", 2: "自检的参数不对"}.get(code, "自检没有全部通过")
     where = f"{out / 'selftest.md'} 里结果为“不一致”的行" if code == 10 else f"{out / 'selftest.md'} 的末尾和 {out / 'logs' / 'error.log'}"
     raise Stop(code, f"自检没有全部和已知答案一致（退出码 {code}）：{why}。看 {where}")
 
 
 def register(root, launcher, project, agents, skills_dirs, user_scope, log):
-    """第 5 步：登记。一个宿主没登记上不影响别的；已有的不同内容不覆盖。返回 (每个宿主的结果, 每个宿主里谁生效)。"""
+    """第 5 步：登记。一个宿主没登记上不影响别的；已有的不同内容不覆盖。返回 (每个宿主的结果, 每个宿主里按文件系统上的登记谁排在前面)。"""
     RA = load_register(root)
     done = []
-    for host, where in [(h, dict(client=h, scope="user" if user_scope and h in USER_ONLY else "project")) for h in agents] + \
+    for host, where in [(h, dict(client=h, scope="user" if user_scope else "project")) for h in agents] + \
                       [(f"目录 {d}", dict(skills_dir=d)) for d in skills_dirs]:
         try:
             spec = RA.register(project, launcher, **where)
@@ -196,7 +226,7 @@ def register(root, launcher, project, agents, skills_dirs, user_scope, log):
     try:
         found = RA.survey(project, text=RA.entry(launcher)[1])
     except (RuntimeError, OSError, subprocess.SubprocessError, ValueError) as exc:
-        log.note(f"查“谁生效”没有做成：{exc}")
+        log.note(f"查“谁排在前面”没有做成：{exc}")
     return done, found
 
 
@@ -216,9 +246,9 @@ def main(argv=None):
     p.add_argument("--venv", type=Path, required=True, help="新的环境目录（还不能存在）")
     p.add_argument("--expect-fingerprint", help="从另外的渠道拿到的包指纹（SHA256SUMS 文件自己的 SHA-256），或者放着它的文件")
     p.add_argument("--agent-project", type=Path, help="顺带在这个项目里给智能体登记（自检通过以后才登记；项目必须已经存在）")
-    p.add_argument("--agents", default=None, metavar="宿主,宿主", help=f"登记给谁，缺省 codex,claude,zcode；hermes、qoder 要再加 --user-scope（认识的是 {'、'.join(HOSTS)}）")
+    p.add_argument("--agents", default=None, metavar="宿主,宿主", help=f"登记给谁，缺省 codex,claude,zcode（认识的是 {'、'.join(HOSTS)}；qoder 是 qoder-cli 的别名）")
     p.add_argument("--agent-skills-dir", action="append", default=[], metavar="相对目录", help="再多登记到自己指定的目录（相对项目根，可给多个），例如 .zcode/skills；要和 --agent-project 一起给")
-    p.add_argument("--user-scope", action="store_true", help="同意把 hermes、qoder 的登记入口写进用户目录（它们只认那里的技能目录）")
+    p.add_argument("--user-scope", action="store_true", help="把登记入口写进用户目录（缺省写在项目里；codex、claude、qoder-cli 是用户级的排在前面）")
     p.add_argument("--no-selftest", action="store_true", help="装完不跑自检（这时不能同时登记）")
     p.add_argument("--selftest-out", type=Path, help="自检的输出目录（还不能存在）；不给就是环境目录旁边的 <环境目录>-selftest")
     p.add_argument("--log", type=Path, help="日志文件；不给就是环境目录旁边的 <环境目录>.install.log")
@@ -235,25 +265,31 @@ def main(argv=None):
         print("1/5 核对安装包：包里的文件都和清单一致，轮包和 PACKAGE.json 记的一样" + ("，包指纹和外面给的对得上" if info["fingerprint_checked"] else "") + "。", flush=True)
         print(f"2/5 平台：{key}，没问题。", flush=True)
         launcher, manual = install(root, venv, key, log)
-        result.update(launcher=str(launcher), manual=str(manual / "SKILL.md"))
+        result.update(launcher=str(launcher), manual=str(manual / "SKILL.md"), identity_file=str(identity_path(venv)))
+        write_identity(identity_path(venv), info, launcher)            # 装上去的是哪一份候选：记在环境旁边，装好的工具报身份时用
+        log.note(f"身份记录：{identity_path(venv)}")
         if a.no_selftest:
             result["selftest"] = "没有跑（--no-selftest）"
+            note_selftest(identity_path(venv), "没有跑（--no-selftest）")
             print("4/5 自检：没有跑（--no-selftest）。", flush=True)
         else:
-            selftest(launcher, out, log)
+            selftest(launcher, out, log, identity_path(venv))
             result.update(selftest=str(out / "selftest.json"), selftest_exit=0)
         if project is not None:
             print(f"5/5 在项目里登记：{project} …", flush=True)
             log.note(f"在项目里登记：{project}")
             done, found = register(root, launcher, project, agents, a.agent_skills_dir, a.user_scope, log)
             for row in found:
-                print(f"  {row['host']:<7} {row['said']}" + (f"：{row['effective']}" if row["effective"] else ""), flush=True)
-            result.update(agent_project=str(project), registration=done, discovery=[{k: r[k] for k in ("host", "ours", "scope", "where", "said")} for r in found])
-            if [r for r in done if r["status"] != "written"] or [r for r in found if r["host"] in agents and not r["ours"]]:
+                print(f"  {row['host']:<10} {row['said']}" + (f"：{row['first_found']}" if row["first_found"] else ""), flush=True)
+            result.update(agent_project=str(project), registration=done,
+                          registration_order=[{k: r[k] for k in ("host", "ours", "undetermined", "scope", "where", "said")} | dict(level="filesystem", runtime_verified=False)
+                                              for r in found])
+            if [r for r in done if r["status"] != "written"] or [r for r in found if r["host"] in agents and r["ours"] is not True]:
                 result.update(status="installed_not_registered", exit=3)
-                log.note("环境装好了，登记没有全部完成", show=True)
+                log.note("环境装好了，登记没有全部完成，或者排在前面的不是这一次的登记", show=True)
                 print(json.dumps(result, ensure_ascii=False, indent=1))
-                print("环境装好了，可是登记没有全部完成或被遮住（上面逐个宿主写了原因；已有的不同内容不会被覆盖，用户目录里的同名技能优先）。"
+                print("环境装好了，可是登记没有全部完成，或者按文件系统上的登记排在前面的不是这一次的登记（上面逐个宿主写了原因；已有的不同内容不会被覆盖）。"
+                      "宿主实际加载了没有这里核不了：在宿主里确认它加载的入口以后，用 register_agent.py --check --loaded 宿主=入口路径 比对内容和指纹。"
                       "补登记：python3.13 ship-reconstruction/packaging/register_agent.py --project <项目> --launcher <启动命令> --client <宿主>", file=sys.stderr)
                 log.file.close()
                 return 3

@@ -29,9 +29,11 @@ P = "ship_reconstruction_skill/"
 OLD = {"plan": "plan_drawings.py", "reconstruct": "research_workflow.py", "workflow": "agent_workflow.py"}
 NEW = {"route": "route_drawings.py", "hull": "lines_plan.py", "arrangement-read": "arrangement_read.py", "arrangement-find": "arrangement_find.py",
        "arrangement": "arrangement.py", "grade": "grade_by_use.py", "note": "delivery_note.py", "selftest": "selftest.py"}
+LATE = {"preview": "preview.py", "identity": "identity.py"}                 # 后来加的子命令（自检里没有单列这一步）
 INDEPENDENT = ("preflight", "seal", "run", "verify")
 SELFTEST_STEPS = set(INDEPENDENT) | {"plan", "workflow_unapproved", *(sub for sub in NEW if sub != "selftest"), "unknown_subcommand",
                                      "grade-hull-only", "note-hull-only", "hull-scale-conflict", "note-no-model", "hull-scale-given"}
+ALL = {"codex": True, "claude": True, "zcode": True, "hermes": True, "qoder-ide": True, "qoder-cli": True}
 
 
 def module(name, path):
@@ -46,7 +48,7 @@ EP = module("launcher", SKILL / "entrypoint.py")
 
 class LauncherTests(unittest.TestCase):
     def test_every_subcommand_goes_to_its_script_with_the_rest_of_the_arguments(self):
-        for sub, script in {**OLD, **NEW}.items():
+        for sub, script in {**OLD, **NEW, **LATE}.items():
             with self.subTest(sub=sub):
                 self.assertEqual(EP.target([sub, "a.dxf", "--out", "o"]), (script, ["a.dxf", "--out", "o"]))
         for sub in INDEPENDENT:                                          # 原证据链的独立入口：子命令原样带过去
@@ -67,13 +69,13 @@ class LauncherTests(unittest.TestCase):
             self.assertEqual(EP.main(), 0)
         line = buf.getvalue().splitlines()[0]
         self.assertTrue(line.startswith("ship-reconstruction {preflight,plan,reconstruct,workflow,seal,run,verify,route,"), line)
-        for sub in NEW:
+        for sub in (*NEW, *LATE):
             self.assertIn(sub, line)
 
     def test_every_mapped_script_and_its_library_exist(self):
-        for script in {*OLD.values(), *NEW.values(), "independent_cli.py"}:
+        for script in {*OLD.values(), *NEW.values(), *LATE.values(), "independent_cli.py"}:
             self.assertTrue((SKILL / "scripts" / script).is_file(), script)
-        for lib in ("arrangelib", "linesplan"):
+        for lib in ("arrangelib", "linesplan", "core"):
             self.assertTrue((SKILL / "scripts" / lib / "__init__.py").is_file(), lib)
 
 
@@ -106,10 +108,15 @@ class RegisterAgentTests(unittest.TestCase):
         (self.manual / "SKILL.md").write_text("---\n" + self.HEAD + "---\n\n# 手册\n", encoding="utf-8")
         self.launchers(status="ready")
 
-    def launchers(self, status):
-        for name, body in (("ship-reconstruction", f"echo '{{\"status\": \"{status}\"}}'"), ("python", f"echo {self.manual}")):
+    def launchers(self, status, identity=None):
+        """假的启动命令：预检答 ready；identity 给了就答这段 JSON（没给时答的和预检一样——不是身份，登记入口里如实写“没有 identity 命令”）。"""
+        if identity is not None:
+            body = f"if [ \"$1\" = identity ]; then echo '{json.dumps(identity)}'; else echo '{{\"status\": \"{status}\"}}'; fi"
+        else:
+            body = f"echo '{{\"status\": \"{status}\"}}'"
+        for name, text in (("ship-reconstruction", body), ("python", f"echo {self.manual}")):
             f = self.root / name
-            f.write_text("#!/bin/sh\n" + body + "\n", encoding="utf-8")
+            f.write_text("#!/bin/sh\n" + text + "\n", encoding="utf-8")
             f.chmod(f.stat().st_mode | stat.S_IXUSR)
 
     def test_the_registered_entry_copies_the_manual_description_points_to_the_manual_and_lists_the_new_paths(self):
@@ -120,10 +127,12 @@ class RegisterAgentTests(unittest.TestCase):
         self.assertTrue(text.startswith("---\n" + self.HEAD + "---\n"), "说明要和安装里的手册一字不差")     # 以前各写一套，对不上
         self.assertIn(str(self.manual / "SKILL.md"), text)
         self.assertIn(str(self.root / "ship-reconstruction"), text)
-        for sub in (*OLD, *NEW, *INDEPENDENT):
+        for sub in (*OLD, *NEW, *LATE, *INDEPENDENT):
             self.assertIn(sub, text)
         self.assertIn("不要直接跑默认的 `reconstruct`", text)
         self.assertIn("不可自填审批，不可自行封存", text)
+        self.assertIn("这个安装没有 identity 命令，身份没有记录", text)                  # 报不出身份就写报不出，不编
+        self.assertIn("登记在文件系统上不等于宿主加载了它", text)
         RA.register(project, self.root / "ship-reconstruction", "codex")      # 同样的内容再登记一次不报错
         RA.register(project, self.root / "ship-reconstruction", "claude")
         self.assertTrue((project / ".claude" / "skills" / "ship-reconstruction" / "SKILL.md").is_file())
@@ -131,6 +140,21 @@ class RegisterAgentTests(unittest.TestCase):
         with self.assertRaises(FileExistsError):                          # 已有的不同内容不覆盖
             RA.register(project, self.root / "ship-reconstruction", "codex")
         self.assertEqual(spec.read_text(encoding="utf-8"), "别的登记")
+
+    def test_the_registered_entry_names_the_identity_of_this_installation(self):
+        """装好的工具报得出的身份（版本、源码提交、包指纹、轮包指纹、手册和脚本的指纹、安装时的自检）写进登记入口：验收时拿它对“加载的、运行的、装的是不是同一份”。"""
+        digest = lambda c: c * 64                                                     # noqa: E731
+        identity = dict(schema="skill-identity/1", skill_version="1.0.0-test", manual_sha256=digest("m"), scripts_sha256=digest("s"),
+                        install=dict(package=dict(source_commit="abc123", fingerprint=digest("f"), wheel_sha256=digest("w")), selftest=dict(exit=0)))
+        self.launchers("ready", identity)
+        text = RA.register(self.root / "project", self.root / "ship-reconstruction", "codex").read_text(encoding="utf-8")
+        for piece in ("版本 1.0.0-test", "源码提交 abc123", "包指纹 " + digest("f"), "轮包指纹 " + digest("w"), "手册指纹 " + digest("m"),
+                      "脚本指纹 " + digest("s"), "安装时自检退出码 0", "ship-reconstruction identity"):
+            self.assertIn(piece, text)
+        bare = RA.identity_text(dict(schema="skill-identity/1", install=None))       # 不是经安装程序装的：源码提交、包指纹都如实写没有记录
+        self.assertEqual(bare, "版本没有记录；源码提交没有记录；包指纹没有记录；轮包指纹没有记录；手册指纹没有记录；脚本指纹没有记录；自检没有记录")
+        self.assertIn("自检没有跑", RA.identity_text(dict(schema="skill-identity/1", install=dict(selftest="没有跑（--no-selftest）"))))
+        self.assertIn("安装时自检退出码 10", RA.identity_text(dict(schema="skill-identity/1", install=dict(selftest=dict(exit=10)))))
 
     def test_an_installed_manual_without_a_description_is_not_registered(self):
         (self.manual / "SKILL.md").write_text("# 没有开头的说明\n", encoding="utf-8")
@@ -168,37 +192,72 @@ class RegisterAgentTests(unittest.TestCase):
             RA.register(project, self.root / "ship-reconstruction", "cursor")
         self.assertEqual(sorted(x.name for x in project.rglob("SKILL.md")), ["SKILL.md", "SKILL.md"])
 
-    def test_each_host_is_registered_where_it_looks_and_a_user_level_skill_shadows_the_project_one(self):
-        """五个宿主各登记到它找技能的目录；hermes、qoder 只认用户级；查“谁生效”时用户级的另一份遮住项目里这一份要如实说。"""
+    def test_each_host_is_registered_where_it_looks_and_only_documented_precedence_is_claimed(self):
+        """六个宿主各登记到它找技能的目录（缺省写在项目里，--scope user 写进用户目录）。谁排在前面只按各家的文档说：claude、zcode、qoder-cli 用户级在前，
+        hermes、qoder-ide 项目级在前；codex 文档没写明——两处各有一份、只有一部分是这次安装的，就说说不清，不猜。
+        每一行都写明宿主实际加载了没有核不了（文件系统上的登记不等于宿主加载了它）。"""
         project, home, launcher = self.root / "project", self.root / "home", self.root / "ship-reconstruction"
         reg = lambda client, **kw: RA.register(project, launcher, client, home=home, **kw)          # noqa: E731
-        self.assertEqual(reg("codex"), project / ".agents" / "skills" / "ship-reconstruction" / "SKILL.md")
-        self.assertEqual(reg("claude"), project / ".claude" / "skills" / "ship-reconstruction" / "SKILL.md")
-        self.assertEqual(reg("zcode"), project / ".zcode" / "skills" / "ship-reconstruction" / "SKILL.md")
-        self.assertFalse((project / ".agents" / "skills" / "ship-reconstruction").exists() is False)   # codex 的那一份 zcode 也读得到
-        for host in ("hermes", "qoder"):
-            with self.assertRaisesRegex(ValueError, "只认用户级"):
-                reg(host)
-        self.assertEqual(reg("hermes", scope="user"), home / ".hermes" / "skills" / "ship-reconstruction" / "SKILL.md")
-        self.assertEqual(reg("qoder", scope="user"), home / ".qoder" / "skills" / "ship-reconstruction" / "SKILL.md")
+        at = lambda base, where: base / where / "skills" / "ship-reconstruction" / "SKILL.md"        # noqa: E731
+        (project / ".git").mkdir(parents=True)                                                                  # hermes 拿有 .git 的最近一层目录当项目根
+        self.assertEqual(reg("codex"), at(project, ".agents"))
+        self.assertEqual(reg("claude"), at(project, ".claude"))
+        self.assertEqual(reg("zcode"), at(project, ".zcode"))
+        self.assertEqual(reg("hermes"), at(project, ".hermes"))
+        self.assertEqual(reg("qoder-ide"), at(project, ".qoder"))
+        self.assertEqual(reg("qoder"), at(project, ".qoder"))                                          # qoder 是 qoder-cli 的别名：同一个目录
+        self.assertEqual(reg("claude", scope="user"), at(home, ".claude"))
+        self.assertEqual(reg("hermes", scope="user"), at(home, ".hermes"))
+        self.assertEqual(reg("qoder", scope="user"), at(home, ".qoder"))
         self.assertFalse(home.joinpath(".hermes/skills/ship-reconstruction/SKILL.md").read_text(encoding="utf-8").startswith("x"))   # 内容是登记入口，不是占位
         text = RA.entry(launcher)[1]
         rows = {r["host"]: r for r in RA.survey(project, home, text)}
-        self.assertEqual({h: rows[h]["ours"] for h in RA.HOSTS}, dict(codex=True, claude=True, zcode=True, hermes=True, qoder=True))
-        self.assertIn("信任过", rows["claude"]["said"])
-        self.assertIn("没有核实", rows["qoder"]["said"])
-        self.assertEqual(rows["zcode"]["effective"], str(project / ".zcode" / "skills" / "ship-reconstruction" / "SKILL.md"))
-        other = home / ".zcode" / "skills" / "ship-reconstruction" / "SKILL.md"             # 用户级已经装着另一份同名的技能
-        other.parent.mkdir(parents=True)
-        other.write_text("别的安装的登记", encoding="utf-8")
-        rows = {r["host"]: r for r in RA.survey(project, home, text)}
-        self.assertFalse(rows["zcode"]["ours"])
-        self.assertEqual((rows["zcode"]["scope"], rows["zcode"]["where"]), ("user", "~/.zcode/skills"))
-        self.assertIn("不是本次安装的", rows["zcode"]["said"])
-        self.assertIn("不生效", rows["zcode"]["said"])
-        self.assertTrue(rows["codex"]["ours"])                                            # 同一个 .agents/skills，codex 没有被遮住
+        self.assertEqual({h: rows[h]["ours"] for h in RA.HOSTS}, ALL)
+        self.assertEqual({h: rows[h]["precedence_documented"] for h in RA.HOSTS},
+                         dict(codex=False, zcode=True, claude=True, hermes=True, **{"qoder-ide": True, "qoder-cli": True}))
+        self.assertTrue(all(r["runtime_verified"] is False and "宿主实际加载了没有，这里核不了" in r["said"] for r in rows.values()))
+        self.assertIn("hermes skills trust", rows["hermes"]["said"])
+        self.assertIn("/skills reload", rows["qoder-cli"]["said"])
+        self.assertIn("重启 IDE", rows["qoder-ide"]["said"])
+        self.assertEqual({h: (rows[h]["scope"], rows[h]["where"]) for h in ("claude", "qoder-cli", "hermes", "qoder-ide")},
+                         {"claude": ("user", "~/.claude/skills"), "qoder-cli": ("user", "~/.qoder/skills"), "hermes": ("project", ".hermes/skills"), "qoder-ide": ("project", ".qoder/skills")})
+        for host in ALL:                                                                               # 找到的每一份都带指纹
+            self.assertEqual(len(rows[host]["found"][0]["sha256"]), 64, host)
+        self.assertEqual([p[2] for p in RA.places("qoder-ide", project, home)], [".qoder/skills", "~/.qoder/skills"])
+        self.assertEqual([p[2] for p in RA.places("qoder-cli", project, home)], ["~/.qoder/skills", ".qoder/skills"])
+        self.assertEqual(RA.canonical("qoder"), "qoder-cli")
 
-    def test_checking_reports_who_wins_without_writing_and_fails_when_the_new_entry_is_shadowed(self):
+    def test_a_same_name_skill_that_the_docs_put_first_is_reported_and_hosts_with_no_documented_order_say_so(self):
+        project, home, launcher = self.root / "project", self.root / "home", self.root / "ship-reconstruction"
+        (project / ".git").mkdir(parents=True)
+        for host in ("codex", "claude", "zcode", "hermes", "qoder-ide", "qoder"):
+            RA.register(project, launcher, host, home=home)
+        text = RA.entry(launcher)[1]
+        other = lambda where: home.joinpath(where, "skills", "ship-reconstruction", "SKILL.md")          # noqa: E731
+        for where in (".claude", ".zcode", ".agents", ".qoder"):                                     # 用户目录里已经装着别的同名技能
+            other(where).parent.mkdir(parents=True)
+            other(where).write_text(f"别的安装的登记（{where}）", encoding="utf-8")
+        rows = {r["host"]: r for r in RA.survey(project, home, text)}
+        self.assertEqual((rows["claude"]["ours"], rows["claude"]["scope"], rows["claude"]["where"], rows["claude"]["undetermined"]), (False, "user", "~/.claude/skills", False))
+        self.assertIn("不是本次安装的", rows["claude"]["said"])
+        self.assertIn("项目里登记的那一份排在它后面", rows["claude"]["said"])
+        self.assertEqual((rows["qoder-cli"]["ours"], rows["qoder-cli"]["where"]), (False, "~/.qoder/skills"))
+        self.assertEqual((rows["hermes"]["ours"], rows["hermes"]["where"]), (True, ".hermes/skills"))     # 文档：项目级在前
+        self.assertEqual((rows["qoder-ide"]["ours"], rows["qoder-ide"]["where"]), (True, ".qoder/skills"))
+        self.assertEqual((rows["zcode"]["ours"], rows["zcode"]["scope"], rows["zcode"]["where"]), (False, "user", "~/.zcode/skills"))   # 自带的指南：用户级优先
+        self.assertIn("项目里登记的那一份排在它后面", rows["zcode"]["said"])
+        host = "codex"                                                                               # 文档没写明先后：说不清，不猜
+        self.assertIsNone(rows[host]["ours"], host)
+        self.assertTrue(rows[host]["undetermined"], host)
+        self.assertIn("说不清", rows[host]["said"], host)
+        self.assertNotIn("生效", rows[host]["said"], host)
+        self.assertEqual(set(f["scope"] for f in rows[host]["found"]), {"project", "user"})
+        self.assertEqual([other(w).read_text(encoding="utf-8") for w in (".claude", ".zcode", ".agents", ".qoder")],
+                         [f"别的安装的登记（{w}）" for w in (".claude", ".zcode", ".agents", ".qoder")])   # 别人的登记不动
+        plain = {r["host"]: r for r in RA.survey(project, home)}                                       # 没说是哪一次的登记：只报找到什么
+        self.assertTrue(all(r["ours"] is False for r in plain.values()))
+
+    def test_checking_reports_who_comes_first_without_writing_and_fails_when_the_new_entry_is_not_the_one_first(self):
         project, home, launcher = self.root / "project", self.root / "home2", self.root / "ship-reconstruction"
         env = {**os.environ, "HOME": str(home)}
         cmd = [sys.executable, str(SKILL / "packaging" / "register_agent.py"), "--launcher", str(launcher)]
@@ -206,28 +265,89 @@ class RegisterAgentTests(unittest.TestCase):
         self.assertEqual((p.returncode, self.root.joinpath("no-such-project").exists()), (2, False), p.stdout + p.stderr)      # 项目目录不存在：参数写错，不悄悄建出来
         self.assertIn("项目目录不存在", p.stderr)
         project.mkdir()
+        (project / ".git").mkdir(parents=True)
         cmd += ["--project", str(project)]
         p = subprocess.run(cmd + ["--check"], env=env, capture_output=True, text=True)
         self.assertEqual(p.returncode, 3, p.stdout + p.stderr)                                  # 只查不写
-        self.assertEqual(sorted(x.name for x in project.iterdir()), [])
+        self.assertEqual([x.name for x in project.iterdir()], [".git"])
         self.assertIn("没有同名的技能", p.stdout)
         p = subprocess.run(cmd + ["--client", "zcode"], env=env, capture_output=True, text=True)
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-        self.assertIn("zcode   生效的是本次安装的（项目级 .zcode/skills）", p.stdout)
+        self.assertIn("zcode     按文件系统上的登记，排在前面的是本次安装的（项目级 .zcode/skills）", p.stdout)
+        self.assertNotIn("生效", p.stdout)                                                        # 文件系统上的登记不叫“生效”
+        self.assertIn("宿主实际加载了没有，这里核不了", p.stdout)
+        mine = project / ".zcode" / "skills" / "ship-reconstruction" / "SKILL.md"
+        p = subprocess.run(cmd + ["--client", "zcode", "--check", "--loaded", f"zcode={mine}", "--host-version", "zcode=1.2.3:work", "--json"], env=env, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        data = json.loads(p.stdout)
+        row = next(r for r in data["rows"] if r["host"] == "zcode")
+        self.assertEqual((data["level"], data["runtime_verified"], data["loaded_reported"]), ("filesystem", False, ["zcode"]))
+        self.assertEqual((row["loaded"]["ours"], row["loaded"]["sha256"]), (True, hashlib.sha256(mine.read_bytes()).hexdigest()))
+        self.assertEqual(row["host_version"], ["1.2.3", "work"])
+        p = subprocess.run(cmd + ["--client", "zcode", "--check", "--host-version", "zcode=1.2.3"], env=env, capture_output=True, text=True)
+        self.assertIn("zcode     ［版本 1.2.3］", p.stdout)
         other = home / ".zcode" / "skills" / "ship-reconstruction" / "SKILL.md"
         other.parent.mkdir(parents=True)
         other.write_text("别的安装的登记", encoding="utf-8")
         p = subprocess.run(cmd + ["--client", "zcode", "--check"], env=env, capture_output=True, text=True)
-        self.assertEqual(p.returncode, 3, p.stdout + p.stderr)
+        self.assertEqual(p.returncode, 3, p.stdout + p.stderr)                                  # 用户级的另一份排在前面：这一份没有被确认
         self.assertIn("不是本次安装的", p.stdout)
+        self.assertIn("项目里登记的那一份排在它后面", p.stdout)
         self.assertEqual(other.read_text(encoding="utf-8"), "别的安装的登记")                   # 别人的登记不动
+        p = subprocess.run(cmd + ["--client", "claude", "--check", "--loaded", f"claude={other}"], env=env, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 3, p.stdout + p.stderr)                                  # 宿主报告加载的入口不是这一份
+        self.assertIn("和本次安装的登记不同", p.stdout)
+        p = subprocess.run(cmd + ["--client", "claude", "--check", "--loaded", "claude=/no/such/SKILL.md"], env=env, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        self.assertIn("宿主报告加载的入口文件不存在", p.stderr)
+        p = subprocess.run(cmd + ["--check", "--loaded", "cursor=/x/SKILL.md"], env=env, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        self.assertIn("要写成 宿主=值", p.stderr)
         p = subprocess.run(cmd, env=env, capture_output=True, text=True)                        # 不指定宿主：登记给读项目级目录的那三个
-        self.assertEqual(p.returncode, 3, p.stdout + p.stderr)                                 # zcode 被用户级的另一份遮住
+        self.assertEqual(p.returncode, 3, p.stdout + p.stderr)                                 # zcode 被用户级的另一份排在前面：没有确认
+        self.assertIn("不是本次安装的", p.stdout)
         self.assertEqual(sorted(str(x.relative_to(project)) for x in project.rglob("SKILL.md")),
                          [".agents/skills/ship-reconstruction/SKILL.md", ".claude/skills/ship-reconstruction/SKILL.md", ".zcode/skills/ship-reconstruction/SKILL.md"])
-        p = subprocess.run(cmd + ["--client", "hermes"], env=env, capture_output=True, text=True)
-        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
-        self.assertIn("只认用户级", p.stderr)
+        self.assertFalse(home.joinpath(".agents", ".claude").exists())                          # 没让写用户目录就不写
+        other_agents = home / ".agents" / "skills" / "ship-reconstruction" / "SKILL.md"
+        other_agents.parent.mkdir(parents=True)
+        other_agents.write_text("别的安装的登记", encoding="utf-8")
+        p = subprocess.run(cmd + ["--client", "codex", "--check"], env=env, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 3, p.stdout + p.stderr)                                  # codex 文档没写明两级谁在前：说不清就是没确认
+        self.assertIn("codex     几处各有一份同名的技能", p.stdout)
+        self.assertIn("说不清", p.stdout)
+        p = subprocess.run(cmd + ["--client", "hermes"], env=env, capture_output=True, text=True)   # hermes 缺省也写在项目里（项目被信任过以后才读，这里核不了）
+        self.assertEqual((p.returncode, (project / ".hermes" / "skills" / "ship-reconstruction" / "SKILL.md").is_file()), (0, True), p.stdout + p.stderr)
+        self.assertIn("hermes skills trust", p.stdout)
+        plain = self.root / "plain-project"                                                     # 不是 git 仓库的目录：hermes 不把它当项目根
+        plain.mkdir()
+        p = subprocess.run(cmd[:4] + ["--project", str(plain), "--client", "hermes", "--host-version", "hermes=0.9"], env=env, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 3, p.stdout + p.stderr)                                  # 写是写了，可 hermes 读不到：没有确认
+        self.assertTrue((plain / ".hermes" / "skills" / "ship-reconstruction" / "SKILL.md").is_file())
+        self.assertIn("往上没有 .git，hermes 不把它当项目根", p.stdout)
+        self.assertIn("hermes    ［版本 0.9］", p.stdout)
+        self.assertFalse(home.joinpath(".hermes").exists())
+
+
+class IdentityTests(unittest.TestCase):
+    def test_the_tool_reports_its_own_version_fingerprints_and_whether_an_install_record_exists(self):
+        import identity as ID
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        record = ID.record_path(Path(temp.name) / "env")
+        self.assertEqual(record.name, "env.install-identity.json")
+        got = ID.identity(record)                                                   # 不是经安装程序装的（源码目录里直接跑）：如实写没有
+        self.assertEqual((got["schema"], got["skill_version"], got["install"]), ("skill-identity/1", (SKILL / "VERSION").read_text(encoding="utf-8").strip(), None))
+        self.assertEqual(got["manual_sha256"], hashlib.sha256((SKILL / "SKILL.md").read_bytes()).hexdigest())
+        self.assertEqual(got["entrypoint_sha256"], hashlib.sha256((SKILL / "entrypoint.py").read_bytes()).hexdigest())
+        self.assertEqual(len(got["scripts_sha256"]), 64)
+        record.write_text(json.dumps(dict(schema="skill-install-identity/1", package=dict(source_commit="abc123", fingerprint="f" * 64))), encoding="utf-8")
+        self.assertEqual(ID.identity(record)["install"]["package"], dict(source_commit="abc123", fingerprint="f" * 64))
+        record.write_text("{ 坏了的记录", encoding="utf-8")
+        self.assertIsNone(ID.identity(record)["install"])                           # 记录读不了：当没有，不编
+        self.assertEqual(EP.target(["identity"]), ("identity.py", []))
+        p = subprocess.run([sys.executable, str(SKILL / "entrypoint.py"), "identity"], capture_output=True, text=True)
+        self.assertEqual((p.returncode, json.loads(p.stdout)["schema"], json.loads(p.stdout)["install"]), (0, "skill-identity/1", None), p.stderr)
 
 
 class SelftestTests(unittest.TestCase):

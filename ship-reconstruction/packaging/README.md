@@ -32,18 +32,18 @@ ship-reconstruction selftest --out <新目录>          # 源码目录里：pyth
 
 ## 登记给智能体
 
-在项目里写一份入口 `SKILL.md`，只指向本机的启动命令和安装里的手册：说明（name、description、when_to_use）从安装里的 `SKILL.md` 原样抄过来，不另写一套；正文列出全部子命令，并提醒先按手册选路径。已有的不同内容不会被覆盖。
+在项目里写一份入口 `SKILL.md`，只指向本机的启动命令和安装里的手册：说明（name、description、when_to_use）从安装里的 `SKILL.md` 原样抄过来，不另写一套；正文列出全部子命令，并提醒先按手册选路径。已有的不同内容不会被覆盖。入口里写着这次安装的身份（版本、源码提交、包指纹、轮包指纹、手册和脚本的指纹、安装时的自检），`ship-reconstruction identity` 随时再报一遍——验收对账时拿它核“宿主加载的入口、实际运行的工具、安装的候选是不是同一份”。
 
 ```sh
-python3.13 packaging/register_agent.py --project "$PROJECT" --launcher "$NEW_VENV/bin/ship-reconstruction" --client codex      # 或 --client claude、zcode、hermes、qoder
-python3.13 packaging/register_agent.py --project "$PROJECT" --launcher "$NEW_VENV/bin/ship-reconstruction" --skills-dir .zcode/skills   # 别的宿主：自己指定目录
-python3.13 packaging/register_agent.py --project "$PROJECT" --launcher "$NEW_VENV/bin/ship-reconstruction" --client hermes --scope user   # 只认用户目录的宿主
-python3.13 packaging/register_agent.py --project "$PROJECT" --launcher "$NEW_VENV/bin/ship-reconstruction" --check                        # 只查：每个宿主里同名的技能谁生效
+python3.13 packaging/register_agent.py --project "$PROJECT" --launcher "$NEW_VENV/bin/ship-reconstruction" --client codex      # 或 --client claude、zcode、hermes、qoder-ide、qoder-cli（qoder 是 qoder-cli 的别名）；可以给多个
+python3.13 packaging/register_agent.py --project "$PROJECT" --launcher "$NEW_VENV/bin/ship-reconstruction" --client claude --scope user   # 写进用户目录（缺省写在项目里）
+python3.13 packaging/register_agent.py --project "$PROJECT" --launcher "$NEW_VENV/bin/ship-reconstruction" --skills-dir .cursor/skills    # 别的宿主：自己指定目录
+python3.13 packaging/register_agent.py --project "$PROJECT" --launcher "$NEW_VENV/bin/ship-reconstruction" --check                        # 只查：每个宿主里同名的技能按文件系统上的登记谁排在前面
+python3.13 packaging/register_agent.py --project "$PROJECT" --launcher "$NEW_VENV/bin/ship-reconstruction" --check --host-version claude=2.1.257 --loaded claude=<宿主报告加载的 SKILL.md> --json
 ```
 
-`codex` 登记到项目的 `.agents/skills/`，`claude` 到 `.claude/skills/`，`zcode` 到 `.zcode/skills/`（它也读 `.agents/skills`）；`hermes`、`qoder` 只认用户目录里的技能目录（`--scope user`）。
-`--skills-dir` 给相对项目根的目录。同名技能先找到的生效（用户级优先）：登记和 `--check` 都会逐个宿主说清楚谁生效、这一份是不是本次安装的，被遮住时退出码 3，不覆盖别人的。
-离线安装包的 `install.py --agent-project [--agents …] [--agent-skills-dir …] [--user-scope]` 一次做完（自检通过以后才登记）。
+登记写在文件系统上，不等于宿主加载了它。信任、策略、配置文件、启用状态这里都核不了：登记和 `--check` 只按各家的文档说“同名的技能谁排在前面”（哪个宿主读哪几个目录、依据哪份文档，见[离线安装说明](offline-install-guide.md)的“宿主读哪里、依据什么”），每一行都写明宿主实际加载了没有核不了；文档没写明先后的宿主（codex）两处各有一份时只说“说不清”。排在前面的不是这一次的登记、或者说不清的，退出码 3，不覆盖别人的。`--host-version 宿主=版本[:配置文件]` 只是记下宿主的版本；`--loaded 宿主=路径` 把宿主自己报告加载的入口交给它比内容和指纹（宿主报告过什么是调用方给的，这里只比，不替宿主证明）。
+`--skills-dir` 给相对项目根的目录。离线安装包的 `install.py --agent-project [--agents …] [--agent-skills-dir …] [--user-scope]` 一次做完（自检通过以后才登记）。
 
 ## 内网安装与验收
 

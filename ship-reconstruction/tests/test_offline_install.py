@@ -120,12 +120,19 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(result["package"]["fingerprint"], VP.fingerprint(self.pkg.root))
         self.assertTrue(result["package"]["fingerprint_checked"])
         self.assertEqual([(r["host"], r["status"]) for r in result["registration"]], [("codex", "written"), ("claude", "written"), ("zcode", "written")])
-        self.assertEqual({r["host"]: r["ours"] for r in result["discovery"]}, dict(codex=True, claude=True, zcode=True, hermes=False, qoder=False))
+        self.assertEqual({r["host"]: r["ours"] for r in result["registration_order"]}, dict(codex=True, claude=True, zcode=True, hermes=False, **{"qoder-ide": False, "qoder-cli": False}))
+        self.assertTrue(all(r["runtime_verified"] is False and r["level"] == "filesystem" for r in result["registration_order"]))   # 文件系统上的登记，不叫“发现”“生效”
+        self.assertNotIn("discovery", result)
         for where in (".agents/skills", ".claude/skills", ".zcode/skills"):
             self.assertIn(str(self.pkg.manual / "SKILL.md"), (self.project / where / "ship-reconstruction" / "SKILL.md").read_text(encoding="utf-8"))
-        self.assertFalse(self.home.joinpath(".hermes").exists())
+        self.assertFalse(self.home.joinpath(".hermes", ".qoder").exists())
         self.assertEqual(result["selftest_exit"], 0)
         self.assertTrue(Path(result["log"]).is_file())
+        record = json.loads(Path(result["identity_file"]).read_text(encoding="utf-8"))          # 装上去的是哪一份候选：记在环境旁边
+        self.assertEqual(result["identity_file"], str(self.venv) + ".install-identity.json")
+        self.assertEqual((record["schema"], record["package"]["source_commit"], record["package"]["version"], record["package"]["fingerprint"],
+                          record["package"]["fingerprint_checked"], record["package"]["wheel_sha256"], record["selftest"]["exit"]),
+                         ("skill-install-identity/1", "abc123", "9.9rc1+test", VP.fingerprint(self.pkg.root), True, sha(self.pkg.wheel), 0))
         log = Path(result["log"]).read_text(encoding="utf-8")
         self.assertIn("install_wheel.py", log)
         self.assertIn("Requirement already satisfied", log)
@@ -152,8 +159,7 @@ class InstallerTests(unittest.TestCase):
                  (["--agent-project", str(self.project), "--no-selftest"], "自检通过以后才给智能体登记"),
                  (["--agent-skills-dir", ".zcode/skills"], "要和 --agent-project 一起给"),
                  (["--agent-project", str(self.project), "--agent-skills-dir", "../skills"], "要写成相对项目根的目录"),   # 以前报成“登记冲突”
-                 (["--agent-project", str(self.project), "--agents", "cursor"], "不认识的宿主"),
-                 (["--agent-project", str(self.project), "--agents", "hermes"], "--user-scope"))
+                 (["--agent-project", str(self.project), "--agents", "cursor"], "不认识的宿主"))
         for extra, said in cases:
             with self.subTest(extra=extra):
                 code, result, text, err = self.run_main(*extra)
@@ -161,6 +167,30 @@ class InstallerTests(unittest.TestCase):
                 self.assertIn(said, err)
                 self.assertFalse(self.venv.exists())
                 self.assertEqual(sorted(p.name for p in self.project.iterdir()), [])     # 项目里什么都没写
+        (self.base / "envs").mkdir(exist_ok=True)
+        (self.base / "envs" / "ship.install-identity.json").write_text("{}", encoding="utf-8")
+        code, result, text, err = self.run_main()                                                  # 身份记录已经在了：不能装第二次、盖掉原来那一份的身份
+        self.assertEqual((code, result["status"]), (2, "stopped"), err)
+        self.assertIn("身份记录已经存在", err)
+        self.assertFalse(self.venv.exists())
+
+    def test_the_install_record_says_which_candidate_was_installed_and_how_the_selftest_went(self):
+        """身份记录取自核对过的安装包（不是谁自己报的）：自检没过、没有跑、没装上，各记各的。"""
+        record = self.base / "envs" / "ship.install-identity.json"
+        self.steps.update(selftest=10)
+        code, result, text, err = self.run_main()
+        self.assertEqual(code, 10, text + err)
+        data = json.loads(record.read_text(encoding="utf-8"))
+        self.assertEqual((data["schema"], data["package"]["source_commit"], data["package"]["version"], data["package"]["wheel_sha256"], data["selftest"]["exit"]),
+                         ("skill-install-identity/1", "abc123", "9.9rc1+test", sha(self.pkg.wheel), 10))
+        self.assertFalse(data["package"]["fingerprint_checked"])
+        code, result, text, err = self.run_main("--no-selftest", "--venv", str(self.base / "envs" / "ship2"))
+        self.assertEqual(result["status"], "ok", text + err)
+        self.assertEqual(json.loads((self.base / "envs" / "ship2.install-identity.json").read_text(encoding="utf-8"))["selftest"], "没有跑（--no-selftest）")
+        self.steps.update(install=1)
+        code, result, text, err = self.run_main("--venv", str(self.base / "envs" / "ship3"))
+        self.assertEqual(result["status"], "stopped", text + err)
+        self.assertFalse((self.base / "envs" / "ship3.install-identity.json").exists())              # 没装上就没有身份可记
 
     def test_a_venv_that_cannot_be_created_is_a_usage_error_not_a_traceback(self):
         locked = self.base / "locked"
@@ -244,29 +274,69 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual({r["host"]: r["status"] for r in result["registration"]}, dict(codex="written", claude="kept_other", zcode="written"))
         self.assertEqual(other.read_text(encoding="utf-8"), "别的安装的登记")
         self.assertTrue((self.project / ".agents" / "skills" / "ship-reconstruction" / "SKILL.md").is_file())
-        self.assertEqual({r["host"]: r["ours"] for r in result["discovery"]}, dict(codex=True, claude=False, zcode=True, hermes=False, qoder=False))
+        self.assertEqual({r["host"]: r["ours"] for r in result["registration_order"]}, dict(codex=True, claude=False, zcode=True, hermes=False, **{"qoder-ide": False, "qoder-cli": False}))
         self.assertTrue(self.venv.is_dir())                                                  # 环境是装好了的
 
-    def test_a_user_level_skill_of_the_same_name_is_reported_as_the_one_that_wins(self):
-        """ZCode 的规则是用户级的同名技能优先：项目里登记的这一份不生效。安装程序要说清楚，不动那一份，退出码 3。"""
-        other = self.home / ".zcode" / "skills" / "ship-reconstruction" / "SKILL.md"
+    def test_a_same_name_skill_that_the_docs_put_first_is_reported_and_nothing_is_overwritten(self):
+        """claude 的文档写的是用户级排在项目级的前面：用户目录里已经装着同名的另一份时，项目里这一份排在它后面。安装程序照实说、不动那一份，退出码 3。"""
+        other = self.home / ".claude" / "skills" / "ship-reconstruction" / "SKILL.md"
         other.parent.mkdir(parents=True)
         other.write_text("用户已经装着的冻结版", encoding="utf-8")
         code, result, text, err = self.run_main("--agent-project", str(self.project))
         self.assertEqual((code, result["status"]), (3, "installed_not_registered"), text + err)
-        row = next(r for r in result["discovery"] if r["host"] == "zcode")
-        self.assertEqual((row["ours"], row["scope"], row["where"]), (False, "user", "~/.zcode/skills"))
+        row = next(r for r in result["registration_order"] if r["host"] == "claude")
+        self.assertEqual((row["ours"], row["scope"], row["where"]), (False, "user", "~/.claude/skills"))
         self.assertIn("不是本次安装的", row["said"])
+        self.assertIn("宿主实际加载了没有，这里核不了", row["said"])
         self.assertEqual(other.read_text(encoding="utf-8"), "用户已经装着的冻结版")
-        self.assertTrue((self.project / ".zcode" / "skills" / "ship-reconstruction" / "SKILL.md").is_file())
-        self.assertIn("zcode", text)
+        self.assertTrue((self.project / ".claude" / "skills" / "ship-reconstruction" / "SKILL.md").is_file())
+        self.assertIn("claude", text)
+        self.assertIn("宿主实际加载了没有这里核不了", err)
 
-    def test_hermes_and_qoder_are_registered_into_the_home_directory_only_when_asked_for(self):
-        code, result, text, err = self.run_main("--agent-project", str(self.project), "--agents", "codex,hermes", "--user-scope")
+    def test_a_host_whose_docs_do_not_say_which_level_comes_first_is_not_guessed(self):
+        """codex 的文档没写明两级谁在前：项目里这一份照写；用户目录里另有一份时只说“说不清”，退出码 3（没有确认），不写成谁“生效”。"""
+        other = self.home / ".agents" / "skills" / "ship-reconstruction" / "SKILL.md"
+        other.parent.mkdir(parents=True)
+        other.write_text("用户已经装着的冻结版", encoding="utf-8")
+        code, result, text, err = self.run_main("--agent-project", str(self.project))
+        self.assertEqual((code, result["status"]), (3, "installed_not_registered"), text + err)
+        row = next(r for r in result["registration_order"] if r["host"] == "codex")
+        self.assertIsNone(row["ours"])
+        self.assertTrue(row["undetermined"])
+        self.assertIn("说不清", row["said"])
+        self.assertNotIn("生效", text)
+        self.assertEqual(other.read_text(encoding="utf-8"), "用户已经装着的冻结版")
+        self.assertTrue((self.project / ".agents" / "skills" / "ship-reconstruction" / "SKILL.md").is_file())
+
+    def test_user_scope_writes_into_the_home_directory_only_when_asked_for(self):
+        code, result, text, err = self.run_main("--agent-project", str(self.project), "--agents", "codex,hermes,qoder", "--user-scope")
         self.assertEqual((code, result["status"]), (0, "ok"), text + err)
-        self.assertEqual({r["host"]: r["status"] for r in result["registration"]}, dict(codex="written", hermes="written"))
-        self.assertTrue((self.home / ".hermes" / "skills" / "ship-reconstruction" / "SKILL.md").is_file())
-        self.assertFalse((self.project / ".hermes").exists())
+        self.assertEqual({r["host"]: r["status"] for r in result["registration"]}, dict(codex="written", hermes="written", **{"qoder-cli": "written"}))
+        self.assertEqual({r["host"]: r["path"] for r in result["registration"]},
+                         dict(codex=str(self.home / ".agents" / "skills" / "ship-reconstruction" / "SKILL.md"), hermes=str(self.home / ".hermes" / "skills" / "ship-reconstruction" / "SKILL.md"),
+                              **{"qoder-cli": str(self.home / ".qoder" / "skills" / "ship-reconstruction" / "SKILL.md")}))
+        for where in (".hermes", ".qoder", ".agents"):
+            self.assertFalse((self.project / where).exists(), where)
+
+    def test_every_host_is_registered_in_the_project_by_default(self):
+        """六个宿主缺省都写在项目里（qoder 是 qoder-cli 的别名）；登记写在文件系统上，宿主加载了没有这里核不了。
+        hermes 只把有 .git 的目录当项目根：不在 git 仓库里的项目，写给它的登记读不到，安装程序照实说（退出码 3）。"""
+        (self.project / ".git").mkdir()
+        code, result, text, err = self.run_main("--agent-project", str(self.project), "--agents", "hermes,qoder-ide,qoder")
+        self.assertEqual((code, result["status"]), (0, "ok"), text + err)
+        self.assertEqual({r["host"]: r["status"] for r in result["registration"]}, dict(hermes="written", **{"qoder-ide": "written", "qoder-cli": "written"}))
+        for where in (".hermes", ".qoder"):
+            self.assertTrue((self.project / where / "skills" / "ship-reconstruction" / "SKILL.md").is_file(), where)
+        self.assertFalse(self.home.joinpath(".hermes", ".qoder").exists())
+        self.assertEqual({r["host"]: r["ours"] for r in result["registration_order"]},
+                         dict(codex=False, claude=False, zcode=False, hermes=True, **{"qoder-ide": True, "qoder-cli": True}))
+        self.assertTrue(all(r["runtime_verified"] is False for r in result["registration_order"]))
+        lonely = self.base / "plain-project"
+        lonely.mkdir()
+        code, result, text, err = self.run_main("--agent-project", str(lonely), "--agents", "hermes", "--venv", str(self.base / "envs" / "ship2"))
+        self.assertEqual((code, result["status"]), (3, "installed_not_registered"), text + err)
+        self.assertEqual(result["registration"][0]["status"], "written")
+        self.assertIn("往上没有 .git，hermes 不把它当项目根", text)
 
     def test_a_registration_whose_installation_is_not_ready_is_reported_per_host(self):
         self.steps.update(ready=False)
