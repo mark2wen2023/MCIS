@@ -547,6 +547,8 @@ def run(hull_path, plan_path, out, drawing_pairs, geometry_tol=0.15, overlap=0.6
               views=rec["views"], geometry_checked=checked,
               geometry_mismatched={r["id"]: dict(view=r["geometry_check"]["view"], failed=r["geometry_check"]["failed"], max_distance_m=r["geometry_check"]["max_distance_m"])
                                    for r in rows if r["geometry_check"] and r["geometry_check"]["status"] == "mismatch"}), out / "assembly-report.json")
+    rec["evidence"] = {"assembly-index.json": fingerprint(out / "assembly-index.json"),
+                       "assembly-report.json": fingerprint(out / "assembly-report.json")}   # 证据文件绑到这一次运行，定级按指纹核对
     return ("partial" if weak or issues else "complete"), rec
 
 

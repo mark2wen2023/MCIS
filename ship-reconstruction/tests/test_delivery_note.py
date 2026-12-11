@@ -2,6 +2,7 @@
 夹具是自检在一套很小的合成图上留下的输出（只用现场生成的合成图）。"""
 import hashlib
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -149,6 +150,22 @@ class DeliveryNoteTests(unittest.TestCase):
         p, out = self.note("blocked", "--hull", empty)
         self.assertEqual(p.returncode, 4)
         self.assertIn("receipt.json", json.loads(p.stdout)["reason"])
+        self.assertFalse(out.exists())
+
+    def test_the_grading_must_refer_to_exactly_these_files(self):
+        """T28（Issue #108）：定级结果和交付的文件要是一套。换了质量报告，就不写这份说明（退出码 4）。"""
+        good, _ = self.note("same", "--hull", self.work / "hull", "--grade", self.work / "grade")
+        self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+        self.assertIn("定级结果记的证据指纹逐份对过", self.page("same"))
+        basis = json.loads((self.root / "same" / "说明依据.json").read_text(encoding="utf-8"))
+        self.assertIs(basis["identity"]["checked"], True)
+        self.assertIn("hull.glb", {r["file"] for r in basis["identity"]["files"]})
+        other = self.root / "hull-swapped"
+        shutil.copytree(self.work / "hull", other)
+        (other / "quality.json").write_text((self.work / "hull" / "quality.json").read_text(encoding="utf-8").replace("0.", "1."), encoding="utf-8")
+        p, out = self.note("swapped", "--hull", other, "--grade", self.work / "grade")
+        self.assertEqual(p.returncode, 4)
+        self.assertIn("quality.json", json.loads(p.stdout)["reason"])
         self.assertFalse(out.exists())
 
     def test_nothing_given_or_an_existing_output_directory_is_a_usage_error(self):

@@ -3,11 +3,16 @@
 
 三类各过各的门禁：视觉展示看网格和共用基准，科学几何看船壳自量的数字、弱项和读图时图跟船壳对不对得上，
 结构功能看结构件的来源、板厚、互核，和两项这个 Skill 现在拿不出的东西（独立验收记录、工程批准）；
-每道门槛超了只翻自己那一项；文件和回执记的指纹对不上是阻塞；假设逐条列进清单；连跑两遍输出逐字节一样。"""
+每道门槛超了只翻自己那一项；文件和回执记的指纹对不上是阻塞；假设逐条列进清单；连跑两遍输出逐字节一样。
+
+异常证据（T28，独立验收 Issue #108 的八类）一概不放行：NaN/Infinity 的 JSON、负的或不成数的误差、布尔/小数冒充整数计数、
+残缺的坐标契约、和另一次运行混着来的 quality.json、声称封闭可网格本身对不上的 hull.glb、没有网格证据的实体构件、
+和这一套对不上的读图目录——该卡的卡（门禁项不过），证据对不上号的阻塞（退出码 4）。"""
 import contextlib
 import hashlib
 import io
 import json
+import struct
 import sys
 import tempfile
 import unittest
@@ -43,9 +48,44 @@ def digest(b):
     return hashlib.sha256(b).hexdigest()
 
 
+def glb_bytes(meshes):
+    """现场搭一个最小的 GLB（一个命名网格一份顶点/三角形），够定级工具解析就行。"""
+    js = dict(asset=dict(version="2.0"), scene=0, scenes=[dict(nodes=list(range(len(meshes))))],
+              nodes=[dict(mesh=i, name=n) for i, (n, _, _) in enumerate(meshes)], meshes=[],
+              accessors=[], bufferViews=[], buffers=[])
+    buf = bytearray()
+
+    def view(b):
+        js["bufferViews"].append(dict(buffer=0, byteOffset=len(buf), byteLength=len(b)))
+        buf.extend(b)
+        return len(js["bufferViews"]) - 1
+
+    for i, (name, verts, faces) in enumerate(meshes):
+        pv = view(b"".join(struct.pack("<3f", *v) for v in verts))
+        js["accessors"].append(dict(bufferView=pv, componentType=5126, count=len(verts), type="VEC3",
+                                    min=[min(v[k] for v in verts) for k in range(3)], max=[max(v[k] for v in verts) for k in range(3)]))
+        iv = view(b"".join(struct.pack("<3I", *f) for f in faces))
+        js["accessors"].append(dict(bufferView=iv, componentType=5125, count=3 * len(faces), type="SCALAR"))
+        js["meshes"].append(dict(primitives=[dict(attributes=dict(POSITION=2 * i), indices=2 * i + 1)]))
+    js["buffers"].append(dict(byteLength=len(buf)))
+    j = json.dumps(js).encode("utf-8")
+    body = [struct.pack("<I4s", len(j) + (-len(j) % 4), b"JSON"), j, b" " * (-len(j) % 4),
+            struct.pack("<I4s", len(buf) + (-len(buf) % 4), b"BIN\x00"), bytes(buf), b"\0" * (-len(buf) % 4)]
+    return struct.pack("<4sII", b"glTF", 2, 12 + sum(map(len, body))) + b"".join(body)
+
+
+# 一个四面体：封闭、无自交、绕向一致、一整块——夹具里“回执说的”和“网格本身”要一致；一块三角形/两个四面体是坏的
+TETRA_V, TETRA_F = [(0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)], [(0, 1, 2), (0, 2, 3), (0, 3, 1), (1, 3, 2)]
+CLOSED_GLB = glb_bytes([("hull", TETRA_V, TETRA_F)])
+OPEN_GLB = glb_bytes([("hull", TETRA_V[:3], [(0, 1, 2)])])
+TWO_SHELL_GLB = glb_bytes([("hull", TETRA_V, TETRA_F), ("x", [(p[0] + 5.0, p[1], p[2]) for p in TETRA_V], TETRA_F)])
+
+
 def put(path, obj):
     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    Path(path).write_text(json.dumps(obj, ensure_ascii=False), encoding="utf-8")
+    text = json.dumps(obj, ensure_ascii=False)
+    Path(path).write_text(text, encoding="utf-8")
+    return digest(text.encode("utf-8"))
 
 
 def load(path):
@@ -66,15 +106,16 @@ def changed(base, **over):
     return q
 
 
-def hull_run(root, name="hull", status="partial", weak=("stern_flat: 测试",), assumptions=("测试：梁拱的分布是假设",), quality=None, glb=b"hull-bytes",
+def hull_run(root, name="hull", status="partial", weak=("stern_flat: 测试",), assumptions=("测试：梁拱的分布是假设",), quality=None, glb=CLOSED_GLB,
              coordinates=None, **receipt):
     d = root / name
     d.mkdir(parents=True)
     (d / "hull.glb").write_bytes(glb)
-    put(d / "quality.json", GOOD if quality is None else quality)
+    q_sha = put(d / "quality.json", GOOD if quality is None else quality)
     rec = dict(schema="test", status=status, engineering_approved=False, formal_calculation_authorized=False, weak=list(weak), assumptions=list(assumptions),
                source=dict(file="lines.dxf", sha256="0" * 64), summary=dict(size_m=dict(length=58.8, breadth=11.0, height=4.4)),
-               asset=dict(file="hull.glb", sha256=digest(glb), coordinates=CONTRACT if coordinates is None else coordinates))
+               asset=dict(file="hull.glb", sha256=digest(glb), coordinates=CONTRACT if coordinates is None else coordinates),
+               evidence={"quality.json": q_sha})
     rec.update(receipt)
     put(d / "receipt.json", rec)
     return d
@@ -90,20 +131,25 @@ def member(cid, cls, status="traced", assumed_fields=None, built=True, check="ok
 
 
 def assembly_run(root, hull, name="assembly", components=(), drawings=None, unresolved=(), assumptions=(), weak=("components_not_all_traced: 测试",),
-                 status="partial", readback_ok=True, glb=b"assembly-bytes", size=(58.8, 11.0, 4.4), hull_sha=None, coordinates=None, **receipt):
+                 status="partial", readback_ok=True, glb=None, size=(58.8, 11.0, 4.4), hull_sha=None, coordinates=None, **receipt):
     d = root / name
     d.mkdir(parents=True)
+    installed = [f"{x['class']}__{x['id']}" for x in components if x.get("class") != "compartment" and x.get("mesh")]
+    glb = glb_bytes([("hull", TETRA_V, TETRA_F)] + [(n, [(p[0] + 5.0 + 5.0 * i, p[1], p[2]) for p in TETRA_V], TETRA_F)
+                                                    for i, n in enumerate(installed)]) if glb is None else glb
     (d / "assembly.glb").write_bytes(glb)
+    i_sha = put(d / "assembly-index.json", list(components))
+    r_sha = put(d / "assembly-report.json", dict(components=[]))
     rec = dict(schema="arrangement/1", status=status, engineering_approved=False, formal_calculation_authorized=False,
                hull=dict(file="hull.glb", sha256=hull_sha or load(hull / "receipt.json")["asset"]["sha256"], size_m=list(size),
                          coordinates=CONTRACT if coordinates is None else coordinates),
                plan=dict(file="plan.json", sha256="1" * 64), drawings={"ga": dict(file="ga.dxf", sha256="2" * 64)} if drawings is None else drawings,
-               asset=dict(file="assembly.glb", sha256=digest(glb), nodes=len(components) + 1, readback_ok=readback_ok, extras=dict(coordinates=CONTRACT)),
-               assumptions=list(assumptions), weak=list(weak), unresolved_notes=list(unresolved))
+               asset=dict(file="assembly.glb", sha256=digest(glb), nodes=len(components) + 1, installed=installed, readback_ok=readback_ok,
+                          extras=dict(coordinates=CONTRACT)),
+               assumptions=list(assumptions), weak=list(weak), unresolved_notes=list(unresolved),
+               evidence={"assembly-index.json": i_sha, "assembly-report.json": r_sha})
     rec.update(receipt)
     put(d / "receipt.json", rec)
-    put(d / "assembly-index.json", list(components))
-    put(d / "assembly-report.json", dict(components=[]))
     return d
 
 
@@ -232,7 +278,7 @@ class HullOnly(Base):
                 self.assertEqual(line["passed"], dict(display=False, scientific=False, structure=None))
 
     def test_a_hull_without_a_coordinate_contract_is_not_delivered(self):
-        bare = hull_run(self.root, asset=dict(file="hull.glb", sha256=digest(b"hull-bytes"), coordinates=None))
+        bare = hull_run(self.root, asset=dict(file="hull.glb", sha256=digest(CLOSED_GLB), coordinates=None))
         code, line, out = grade(self.root, bare)
         self.assertEqual((code, line["level"]), (10, "none"))
         self.assertEqual(failed(out, "display"), ["hull_has_contract"])
@@ -371,7 +417,8 @@ class WithAssembly(Base):
             with self.subTest(i=i):
                 code, line, out = grade(self.root, hull, asm, [read], where=f"out{i}")
                 self.assertIn("reads_on_same_basis", failed(out, "structure"))
-                self.assertEqual(line["passed"]["scientific"], True)
+                self.assertEqual(line["passed"]["scientific"], False)                         # T28：给了读图目录，它说的就得是这一套船壳、这一套图
+                self.assertIn("reads_on_same_basis", failed(out, "scientific"))
 
     def test_a_drawing_that_disagrees_with_the_hull_fails_scientific_geometry(self):
         hull = hull_run(self.root)
@@ -445,9 +492,113 @@ class WithAssembly(Base):
         self.assertEqual(set(listed), {"hull/receipt.json", "hull/hull.glb", "hull/quality.json", "assembly/receipt.json", "assembly/assembly.glb",
                                        "assembly/assembly-report.json", "assembly/assembly-index.json", "read_1/receipt.json",
                                        "grading.json", "assumptions.json", "grading.md"})
-        self.assertEqual(listed["hull/hull.glb"], digest(b"hull-bytes"))
+        self.assertEqual(listed["hull/hull.glb"], digest(CLOSED_GLB))
         self.assertEqual(listed["grading.md"], digest((self.root / "out" / "grading.md").read_bytes()))
         self.assertNotIn(str(self.root), "\n".join(lines))                                    # 清单里不带本机路径
+
+
+class MalformedEvidence(Base):
+    """T28（独立验收 Issue #108）：异常证据一概不放行。该卡的卡（门禁项不过），证据和模型对不上号的阻塞（退出码 4）。"""
+
+    def blocked(self, hull, assembly=None, reads=(), where="out"):
+        code, line, out = grade(self.root, hull, assembly, reads, where=where)
+        self.assertEqual((code, line["status"]), (4, "blocked"))
+        self.assertTrue(load(out / "grading.json")["error"]["message"])
+        return load(out / "grading.json")["error"]["message"]
+
+    def test_json_with_nan_or_infinity_is_rejected(self):
+        for i, q in enumerate((changed(GOOD, **{"留一法.平均毫米": float("nan")}), changed(GOOD, **{"排水体积.A级.差百分比": float("inf")}))):
+            with self.subTest(i=i):
+                hull = hull_run(self.root, name=f"h{i}", quality=q)
+                message = self.blocked(hull, where=f"out{i}")
+                self.assertIn("NaN/Infinity", message)
+
+    def test_negative_or_nonfinite_error_magnitudes_do_not_pass(self):
+        names = {"型值表_对网格.平均毫米": "table_vs_mesh_mean", "型值表_对网格.最大毫米": "table_vs_mesh_max", "留一法.平均毫米": "loo_mean"}
+        for i, (path, name) in enumerate(names.items()):
+            with self.subTest(path=path):
+                hull = hull_run(self.root, name=f"h{i}", quality=changed(GOOD, **{path: -5.0}))
+                code, line, out = grade(self.root, hull, where=f"out{i}")
+                self.assertEqual((code, line["level"]), (10, "display"))
+                self.assertEqual(line["passed"]["display"], True)
+                self.assertEqual(failed(out, "scientific"), [name])
+                items = {x["name"]: x for x in load(out / "grading.json")["classes"]["scientific"]}
+                self.assertIn("不是非负", items[name]["note"])
+
+    def test_booleans_and_fractions_do_not_pass_as_integer_counters(self):
+        cases = {"网格与拓扑.self_intersection_pairs": False, "网格与拓扑.components": 1.0, "网格与拓扑.topology.boundary_edges": False,
+                 "网格与拓扑.topology.degenerate_faces": 0.5}
+        for i, (path, v) in enumerate(cases.items()):
+            with self.subTest(path=path):
+                hull = hull_run(self.root, name=f"h{i}", quality=changed(GOOD, **{path: v}))
+                code, line, out = grade(self.root, hull, where=f"out{i}")
+                self.assertEqual((code, line["level"]), (10, "none"), path)              # 布尔/小数冒充计数：不当作“封闭、干净”
+                self.assertTrue({"hull_mesh_closed", "hull_mesh_clean"} & set(failed(out, "display")), path)
+
+    def test_incomplete_coordinate_contracts_are_not_delivered(self):
+        bare = (("缺旋转", dict(CONTRACT, reference_to_storage_rotation=None)), ("缺原点", dict(CONTRACT, origin_in_reference_m=None)),
+                ("单位毫米", dict(CONTRACT, unit="mm")), ("原点两个数", dict(CONTRACT, origin_in_reference_m=[0.0, 0.0])),
+                ("旋转不是数", dict(CONTRACT, reference_to_storage_rotation=[[1, "x", 0], [0, 0, 1], [0, -1, 0]])))
+        for i, (what, c) in enumerate(bare):
+            with self.subTest(what=what):
+                hull = hull_run(self.root, name=f"h{i}", coordinates=c)
+                code, line, out = grade(self.root, hull, where=f"out{i}")
+                self.assertEqual((code, line["level"]), (10, "none"), what)
+                self.assertEqual(failed(out, "display"), ["hull_has_contract"], what)
+
+    def test_quality_evidence_must_be_bound_to_this_run(self):
+        a = hull_run(self.root, name="a")
+        b = hull_run(self.root, name="b", quality=changed(GOOD, **{"型值表_对网格.平均毫米": 0.4}))
+        swapped = hull_run(self.root, name="swapped")
+        (swapped / "quality.json").write_bytes((b / "quality.json").read_bytes())       # 拿另一次运行的 quality.json 冒充
+        message = self.blocked(swapped)
+        self.assertIn("quality.json", message)
+        for i, kw in enumerate((dict(evidence={}), dict(evidence={"quality.json": "0" * 64}))):
+            with self.subTest(i=i):
+                self.assertIn("quality.json", self.blocked(hull_run(self.root, name=f"h{i}", **kw), where=f"out{i}"))
+
+    def test_the_mesh_file_is_remeasured_independently_of_quality_json(self):
+        for i, glb in enumerate((OPEN_GLB, TWO_SHELL_GLB)):
+            with self.subTest(i=i):
+                hull = hull_run(self.root, name=f"h{i}", glb=glb)                        # 回执、证据指纹都按这份文件如实记了
+                message = self.blocked(hull, where=f"out{i}")
+                self.assertIn("独立重测", message)
+
+    def test_mesh_bearing_components_must_come_with_mesh_evidence(self):
+        no_mesh = member("DECK1", "deck")
+        del no_mesh["mesh"]                                                              # 装上的板类构件没有网格证据
+        bool_pairs = member("TOP1", "plate")
+        bool_pairs["mesh"] = dict(closed_verified=True, self_intersection_pairs=False, pieces=1)     # 布尔冒充自交对数 0
+        two_pieces = member("BH1", "bulkhead")
+        two_pieces["mesh"] = dict(closed_verified=True, self_intersection_pairs=0, pieces=2)         # 不是一整块
+        compartment = member("HOLD1", "compartment")                                     # 舱室只算体积：没有网格不算坏
+        for i, comps in enumerate(((no_mesh,), (bool_pairs,), (two_pieces, compartment))):
+            with self.subTest(i=i):
+                hull = hull_run(self.root, name=f"h{i}")
+                asm = assembly_run(self.root, hull, name=f"a{i}", components=comps, weak=())
+                code, line, out = grade(self.root, hull, asm, where=f"out{i}")
+                self.assertEqual(line["passed"]["display"], False)
+                self.assertEqual(failed(out, "display"), ["components_mesh_closed"])
+
+    def test_installed_components_claims_are_checked_against_the_assembly_file(self):
+        hull = hull_run(self.root, name="h")
+        asm = assembly_run(self.root, hull, components=(member("DECK1", "deck"),), weak=(), glb=CLOSED_GLB,
+                           asset=dict(file="assembly.glb", sha256=digest(CLOSED_GLB), nodes=1, installed=["deck__DECK1"], readback_ok=True))
+        message = self.blocked(hull, asm)
+        self.assertIn("deck__DECK1", message)
+
+    def test_displacement_figures_that_are_not_numbers_fail(self):
+        """图上没写吨位（差百分比 None）是“没比”，不罚；写了可不成数的（字符串、布尔）是证据坏，要卡。"""
+        hull = hull_run(self.root, name="none", quality=changed(GOOD, **{"排水体积.A级.差百分比": None}))
+        code, line, out = grade(self.root, hull, where="out-none")
+        self.assertEqual(line["passed"]["scientific"], True)
+        for i, v in enumerate(("百分之一", True)):
+            with self.subTest(i=i):
+                hull = hull_run(self.root, name=f"h{i}", quality=changed(GOOD, **{"排水体积.A级.差百分比": v}))
+                code, line, out = grade(self.root, hull, where=f"out{i}")
+                self.assertEqual(line["passed"]["scientific"], False)
+                self.assertEqual(line["passed"]["display"], True)
+                self.assertIn("displacement_vs_drawing", failed(out, "scientific"))
 
 
 class EndToEnd(Fixtures, Base):

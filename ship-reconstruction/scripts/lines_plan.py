@@ -242,6 +242,7 @@ def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None):
         rec["assumptions"].append("首端缩成一个点（尖首），用顶点收口。")
     rec["units"] = dict(units_per_m=ue["units_per_m"], basis=ue["basis"], agree=ue["agree"],
                         evidence=[dict(source=e["source"], raw=e["raw"], units_per_m=e["units_per_m"]) for e in ue["evidence"]])
+    rec["evidence"] = {"quality.json": fingerprint(out / "quality.json")}     # 证据文件绑到这一次运行：定级/交付说明按指纹核对，防止混用别的运行的证据
     if rec["asset"] is None:
         t = q["型值表_对网格"]
         blocked.append("mesh_not_verified: 搭出来的网格没有通过封闭核验（" + not_closed + "），没有导出 GLB。"

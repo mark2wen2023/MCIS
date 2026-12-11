@@ -20,8 +20,8 @@
 | 入口 | 回执文件 | 状态 |
 |---|---|---|
 | `route_drawings.py`、`lines_plan.py`、`arrangement_read.py`、`arrangement.py` | `receipt.json`（在 `--out` 目录里） | `complete`（0）、`partial`（10）、`blocked`（4）、`failed`（1） |
-| `grade_by_use.py` | `grading.json`（在 `--out` 目录里；另有 `grading.md`、`assumptions.json`、`SHA256SUMS`） | `complete`（0：`--require` 要的那一类过了）、`partial`（10：没过）、`blocked`（4）、`failed`（1） |
-| `delivery_note.py` | `交付说明.md`（在 `--out` 目录里；另有 `说明依据.json`、`SHA256SUMS`） | `complete`（0）、`blocked`（4：要读的文件缺了或读不了） |
+| `grade_by_use.py` | `grading.json`（在 `--out` 目录里；另有 `grading.md`、`assumptions.json`、`SHA256SUMS`） | `complete`（0：`--require` 要的那一类过了）、`partial`（10：没过）、`blocked`（4：读不了；文件、证据和回执对不上号；`hull.glb` 独立重测和自报的对不上；JSON 里有 NaN/Infinity）、`failed`（1） |
+| `delivery_note.py` | `交付说明.md`（在 `--out` 目录里；另有 `说明依据.json`、`SHA256SUMS`） | `complete`（0）、`blocked`（4：要读的文件缺了或读不了、不是合法的 JSON，或定级结果和交付的文件对不上号） |
 | `selftest.py`（安装后 `ship-reconstruction selftest`） | `selftest.json`、`selftest.md`（在 `--out` 目录里） | `complete`（0：每一步都和已知答案一致）、`partial`（10：有不一致的）、`blocked`（4：预检没过）、`failed`（1） |
 | `arrangement_find.py` | 不写文件：JSON 打印在标准输出里（`status`、`exit`、`view`、`lines`、`texts`、`cites`、`empty`） | `complete`（0）、`partial`（10：有的项没找到，看 `empty`）、`blocked`（4）、`failed`（1） |
 | 安装后的 `ship-reconstruction reconstruct …`（仓库里 `research_workflow.py`；`ship-reconstruction workflow` 即 `agent_workflow.py`） | `receipt.json` | 不带 `--review` 的自动路径：`partial`（10）、`needs_confirmation`（4：没有成果、要人审核，读 `review-needed.json`）、`blocked`（4）、`failed`（1）。带 `--review`：`complete`、`partial`、`blocked`、`failed`，成果明细在 `execution/result.json` |
@@ -88,10 +88,10 @@ python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> [--opts '<JS
 
 | 命令 | 做什么 | 出来的范围 |
 |---|---|---|
-| `python scripts/grade_by_use.py --hull <型线图路径的运行目录> [--assembly <布置表路径的运行目录>] [--read <读布置图的运行目录> …] --out <新目录> [--require display\|scientific\|structure\|none]` | 只读各条路径已经写出的文件：视觉展示、科学几何、结构功能三类各过一道门禁，核装配和船壳是不是同一个船壳、同一套坐标，把研究模型的假设逐条列成清单；船壳、装配各报各级，整套取最低的那级 | **定级，不是模型**：`grading.json`、`grading.md`（三类各过没过、每一项的实测和门槛、能交付到哪一级）、`assumptions.json`、`SHA256SUMS` |
-| `python scripts/delivery_note.py --out <新目录> [--route <分流目录>] [--hull <型线图路径的运行目录>] [--read <读布置图的运行目录> …] [--assembly <布置表路径的运行目录>] [--grade <定级目录>] [--run <原证据链分步运行的输出目录>]` | 把各条路径的回执和定级结果读回来，写成给评审人先看的一页：出了什么、依据是什么、哪里弱、哪里要人看；每一类假设、弱项最多列 8 条，其余的指出在哪个文件里 | **交付说明**：`交付说明.md`、`说明依据.json`（读了哪些文件、各自的指纹）、`SHA256SUMS`。没有给定级目录时，这一页不说能交付到哪一级 |
+| `python scripts/grade_by_use.py --hull <型线图路径的运行目录> [--assembly <布置表路径的运行目录>] [--read <读布置图的运行目录> …] --out <新目录> [--require display\|scientific\|structure\|none]` | 只读各条路径已经写出的文件：视觉展示、科学几何、结构功能三类各过一道门禁，核装配和船壳是不是同一个船壳、同一套坐标，把研究模型的假设逐条列成清单；船壳、装配各报各级，整套取最低的那级。证据先对得上号才定级：回执把 `quality.json`／装配证据绑到这一次运行（`evidence` 里的指纹）、船壳的网格拓扑从 `hull.glb` 字节独立重测（自报和重测对不上是阻塞）、JSON 里不收 NaN/Infinity、误差得是非负的有限数、计数得是真整数 | **定级，不是模型**：`grading.json`、`grading.md`（三类各过没过、每一项的实测和门槛、能交付到哪一级）、`assumptions.json`、`SHA256SUMS` |
+| `python scripts/delivery_note.py --out <新目录> [--route <分流目录>] [--hull <型线图路径的运行目录>] [--read <读布置图的运行目录> …] [--assembly <布置表路径的运行目录>] [--grade <定级目录>] [--run <原证据链分步运行的输出目录>]` | 把各条路径的回执和定级结果读回来，写成给评审人先看的一页：出了什么、依据是什么、哪里弱、哪里要人看；每一类假设、弱项最多列 8 条，其余的指出在哪个文件里。给了定级目录时先核身份：定级结果记的证据指纹逐份对上交付的这些文件，对不上不写（退出码 4） | **交付说明**：`交付说明.md`、`说明依据.json`（读了哪些文件、各自的指纹；`identity` 记核对过的证据指纹）、`SHA256SUMS`。没有给定级目录时，这一页不说能交付到哪一级 |
 
-**范围：确定性，不重新量几何。** 科学几何的数字是流程自量的，不是独立验收；结构功能那一道现在过不了（缺独立验收记录和工程批准）。门槛是研发侧的交付分级门槛。做法和已知限制见 [按用途分级交付](use-classes.md)。要人看图、判断、确认的事见 [人工审核指引](review-guide.md)。
+**范围：确定性。** 科学几何的数字是流程自量的，不是独立验收；网格的封闭、干净、一整块由定级工具从模型文件字节独立重测；结构功能那一道现在过不了（缺独立验收记录和工程批准）。门槛是研发侧的交付分级门槛。做法和已知限制见 [按用途分级交付](use-classes.md)。要人看图、判断、确认的事见 [人工审核指引](review-guide.md)。
 
 ## 库模块（不直接调用）
 

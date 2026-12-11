@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """交付说明：把各条路径已经写出的回执和定级结果读回来，写成给评审人先看的一页——出了什么、依据是什么、哪里弱、哪里要人看。
 只读文件，不重新量几何，不改任何模型；每一个数都是从文件里读回来的（读了哪些文件、各自的指纹记在 说明依据.json），读不到的写“没给”。
+给了定级目录时，定级结果里记的证据指纹要逐份对上交给评审人的这些运行目录里的文件——对不上（换了文件、混了别的运行的证据）就不写这份说明。
 
   python scripts/delivery_note.py --out <新目录> [--route <分流目录>] [--hull <型线图路径的运行目录>] [--read <读布置图的运行目录> …]
                                   [--assembly <布置表路径的运行目录>] [--grade <定级目录>] [--run <原证据链分步运行的输出目录>]
@@ -8,7 +9,8 @@
 先定级（grade_by_use.py），再写这份说明：给了定级目录时，这一页的结论和定级一致。
 只给船壳定级（没有装配）时结构功能不评：这一页写“没评”，不写成没过，更不写成都过了。
 输出：交付说明.md、说明依据.json、SHA256SUMS。
-退出码：0 写出来了；2 参数写错（一份成果都没给、输出目录已存在）；4 要读的文件缺了或读不了（原因打在标准输出和标准错误里）。"""
+退出码：0 写出来了；2 参数写错（一份成果都没给、输出目录已存在）；4 要读的文件缺了或读不了、不是合法的 JSON（含 NaN/Infinity），
+       或者定级结果和要交付的文件对不上号（原因打在标准输出和标准错误里）。"""
 import argparse
 import hashlib
 import json
@@ -88,17 +90,31 @@ def listed(title, items, where, text=lambda x: x):
 class Note:
     def __init__(self):
         self.basis = []          # 读了哪些文件、各自的指纹
+        self.identity = []       # 定级结果记的证据指纹和交付的文件对上号了的，逐份记在这里
 
     def json(self, folder, name, role):
         path = Path(folder) / name
         if not path.is_file():
             raise Problem(f"{role}的目录里找不到 {name}")
         try:
-            value = json.loads(path.read_text(encoding="utf-8"))
+            value = json.loads(path.read_text(encoding="utf-8"), parse_constant=G._no_nan)
         except ValueError as exc:
             raise Problem(f"{role}的 {name} 不是合法的 JSON") from exc
         self.basis.append(dict(role=role, file=name, sha256=sha256(path)))
         return value
+
+    def same_set(self, folder, evidence, what):
+        """定级结果里记的证据指纹，逐份对上交付的这一份运行目录里的文件：对不上就不写这份说明。"""
+        if not isinstance(evidence, dict) or not evidence:
+            raise Problem(f"定级结果里没有记{what}的证据指纹：定级和交付说明说的得是同一套文件")
+        for name in sorted(evidence):
+            path = Path(folder) / name
+            if not path.is_file():
+                raise Problem(f"{what}的运行目录里没有 {name}：定级结果说的不是这一份")
+            if sha256(path) != evidence[name]:
+                raise Problem(f"{what}的 {name} 和定级时不一样（定级 {str(evidence[name])[:12]}，现在 {sha256(path)[:12]}）："
+                              "定级结果和要交付的文件不是同一套，不能写成交付说明")
+            self.identity.append(dict(role=what, file=name, sha256=evidence[name]))
 
 
 def verdict(cls, failed):
@@ -123,6 +139,23 @@ def build(a):
     reads = [n.json(d, "receipt.json", "读布置图") for d in a.read]
     route = n.json(a.route, "routing.json", "分流") if a.route else None
     run = n.json(a.run, "result.json", "原证据链") if a.run else None
+    if g:                                                                                     # 定级结果说的就是手上这份：证据逐份按指纹对
+        ev = (g.get("evidence") or {})
+        if a.hull:
+            n.same_set(a.hull, ev.get("hull"), "船壳")
+        if a.assembly:
+            n.same_set(a.assembly, ev.get("assembly"), "装配")
+        ev_reads = ev.get("reads") or []
+        if len(ev_reads) == len(a.read):
+            for i, d in enumerate(a.read, 1):
+                n.same_set(d, ev_reads[i - 1], f"读布置图（第 {i} 份）" if i > 1 else "读布置图")
+    for i, r in enumerate(reads, 1):                                                          # 交付的读图回执说了用船壳/读图，就得是这一套
+        said = (r.get("hull") or {}).get("sha256")
+        if hull and (hull.get("asset") or {}).get("sha256") and said is not None and said != hull["asset"]["sha256"]:
+            raise Problem(f"第 {i} 份读图回执用的船壳（{str(said)[:12]}）不是交付的这个（{str(hull['asset']['sha256'])[:12]}）：不是同一套，不写这份说明")
+        shas = {v.get("sha256") for v in ((asm or {}).get("drawings") or {}).values() if isinstance(v, dict)}
+        if shas and (r.get("drawing") or {}).get("sha256") not in shas:
+            raise Problem(f"第 {i} 份读图回执读的图（{(r.get('drawing') or {}).get('file')}）不是装配时打开的那一套：不是同一套")
     graded = (g or {}).get("assets") or {}
     classes = (g or {}).get("classes") or {}
     failed = failed_items(classes)
@@ -166,6 +199,8 @@ def build(a):
         L.append("")
 
     L += ["## 依据是什么", ""]
+    if n.identity:
+        L.append(f"- 定级结果记的证据指纹逐份对过（{len(n.identity)} 个文件）：定级说的就是交付的这一套文件，核对记录在 `说明依据.json` 的 `identity`。")
     drawing = (g or {}).get("hull_drawing") or (hull or {}).get("source")
     if drawing:
         L.append(f"- 船壳所依据的图纸：`{cell(drawing.get('file'))}`，指纹 `{short(drawing.get('sha256'))}`。")
@@ -276,8 +311,10 @@ def main(argv=None):
         return 4
     out.mkdir(parents=True)
     (out / "交付说明.md").write_text(text, encoding="utf-8")
-    basis = dict(schema="ship-reconstruction-delivery-note-basis/1", files=note.basis, research_only=True, engineering_approved=False, formal_calculation_authorized=False)
-    (out / "说明依据.json").write_text(json.dumps(basis, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    basis = dict(schema="ship-reconstruction-delivery-note-basis/1", files=note.basis,
+                 identity=dict(checked=bool(note.identity), files=note.identity),
+                 research_only=True, engineering_approved=False, formal_calculation_authorized=False)
+    (out / "说明依据.json").write_text(json.dumps(basis, ensure_ascii=False, indent=1, allow_nan=False) + "\n", encoding="utf-8")
     (out / "SHA256SUMS").write_text("".join(f"{sha256(f)}  {f.name}\n" for f in sorted(out.iterdir())), encoding="utf-8")
     print(json.dumps(dict(output="交付说明.md", status="complete", exit=0, files=len(note.basis)), ensure_ascii=False))
     return 0

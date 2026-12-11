@@ -2,7 +2,8 @@
 """按用途定级（研究模型交付前用）：一个研究模型能交给谁用——视觉展示、科学几何、结构功能，三类各有一道门禁，
 逐项量、逐项记，过就是过、不过就是不过；三类用的是不是同一个船壳、同一套坐标、同一批图纸，也在这里核。
 
-只读别的工具已经写出的文件，自己不重新量几何、不改任何模型：
+只读别的工具已经写出的文件，不改任何模型；证据要和模型对得上号才读：回执把证据文件绑到这一次运行（evidence 里的指纹），
+模型文件的网格拓扑由这个工具从文件字节独立重测一遍，和运行自己写的质量报告对不上就阻塞：
   python scripts/grade_by_use.py --hull <型线图路径的运行目录> [--assembly <布置表路径的运行目录>] [--read <读布置图的运行目录> …]
                             --out <新目录> [--require display|scientific|structure|none] [--gates '<JSON>']
 
@@ -25,14 +26,20 @@
   assumptions.json  研究模型的假设清单：船壳的假设和弱项、读图的弱项、每个构件的来源状态和假设项、说不清拦谁的说明
   SHA256SUMS        读了哪些文件、它们的指纹，和输出文件自己的指纹
 
-退出码：0 定级做完了，--require 要的那一类过了（缺省要求科学几何）；10 定级做完了，要的那一类没过；4 输入读不了（缺文件，或者文件和回执记的指纹对不上）；
+退出码：0 定级做完了，--require 要的那一类过了（缺省要求科学几何）；10 定级做完了，要的那一类没过；4 输入读不了（缺文件；文件和回执记的指纹对不上；
+       回执没有把证据文件绑到这一次运行；模型文件从字节独立重测的网格和运行自报的对不上；JSON 里有 NaN/Infinity）；
        2 命令行参数写错；1 失败（异常）。"""
 import argparse
 import hashlib
 import json
+import math
+import struct
 import sys
 import traceback
+from collections import defaultdict
 from pathlib import Path
+
+from core.mesh_validation import validate_mesh
 
 EXIT = dict(complete=0, partial=10, blocked=4, failed=1)
 CLASS_NAME = dict(display="视觉展示", scientific="科学几何", structure="结构功能")
@@ -81,9 +88,22 @@ def load(d, name, what):
     if not p.is_file():
         raise ValueError(f"{what}的运行目录里没有 {name}")
     try:
-        return json.loads(p.read_text(encoding="utf-8"))
+        return json.loads(p.read_text(encoding="utf-8"), parse_constant=_no_nan)
     except ValueError as exc:
         raise ValueError(f"{what}的 {name} 不是合法的 JSON：{exc}") from exc
+
+
+def _no_nan(literal):
+    raise ValueError(f"JSON 里有 {literal}：证据文件必须是合乎标准的 JSON，不写 NaN/Infinity")
+
+
+def is_count(v):
+    """一个“多少个”的计数：真整数。布尔、小数都不算——True==1、False==0、1.0==1，不能冒充计数。"""
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def is_number(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
 
 def item(name, passed, actual, limit, note=""):
@@ -91,7 +111,134 @@ def item(name, passed, actual, limit, note=""):
 
 
 def within(x, limit):
-    return isinstance(x, (int, float)) and not isinstance(x, bool) and x <= limit
+    """一项误差在门槛以内：数要是非负的有限数（负的“误差”是证据坏了，不是精度高）。"""
+    return is_number(x) and 0 <= x <= limit
+
+
+# 一份完整的坐标契约应有的字段（和 coordinate_contract.contract 写出的一样）
+CONTRACT_KEYS = ("version", "reference_frame", "storage", "unit", "origin_in_reference_m", "reference_to_storage_rotation")
+
+
+def contract_problem(c):
+    """坐标契约缺什么、坏什么：完整返回 None。只查结构和数，不查它和哪条坐标约定对应。"""
+    if not isinstance(c, dict):
+        return "没有坐标契约"
+    missing = [k for k in CONTRACT_KEYS if c.get(k) is None]
+    if missing:
+        return "缺 " + "、".join(missing)
+    for k in ("version", "reference_frame", "storage"):
+        if not isinstance(c[k], str) or not c[k]:
+            return f"{k} 不是一个名字"
+    if c["unit"] != "m":
+        return f"单位是 {c['unit']!r}，不是 m"
+    o = c["origin_in_reference_m"]
+    if not (isinstance(o, list) and len(o) == 3 and all(is_number(x) for x in o)):
+        return "origin_in_reference_m 不是三个数"
+    r = c["reference_to_storage_rotation"]
+    if not (isinstance(r, list) and len(r) == 3 and all(isinstance(row, list) and len(row) == 3 and all(is_number(x) for x in row) for row in r)):
+        return "reference_to_storage_rotation 不是 3×3 的数"
+    return None
+
+
+# ---- 从模型文件的字节里独立读网格（GLB 2.0：JSON 块 + BIN 块；只取顶点和三角形，拓扑与节点变换无关） ----
+_GLTF_COMPONENT = {5120: ("b", 1), 5121: ("B", 1), 5122: ("h", 2), 5123: ("H", 2), 5125: ("i", 4), 5126: ("f", 4)}
+_GLTF_NCOMP = dict(SCALAR=1, VEC2=2, VEC3=3, VEC4=4, MAT2=4, MAT3=9, MAT4=16)
+
+
+def glb_parts(path):
+    """GLB 的 (glTF JSON, BIN 字节)。BIN 可能没有（数据全在 JSON 里的写法）；JSON 必须有。"""
+    data = Path(path).read_bytes()
+    if len(data) < 12 or data[:4] != b"glTF":
+        raise ValueError(f"{path.name} 不是 GLB 文件（magic 不对）")
+    version, total = struct.unpack_from("<II", data, 4)
+    if version != 2 or total != len(data):
+        raise ValueError(f"{path.name} 不是有效的 GLB 2.0（版本 {version}，长度字段 {total}，文件 {len(data)}）")
+    js, blob, at = None, None, 12
+    while at + 8 <= len(data):
+        n, typ = struct.unpack_from("<I4s", data, at)
+        at += 8
+        if n > len(data) - at:
+            raise ValueError(f"{path.name} 的 GLB 分块越界（说 {n} 字节，剩 {len(data) - at}）")
+        chunk = data[at:at + n]
+        if typ == b"JSON":
+            try:
+                js = json.loads(chunk.decode("utf-8"), parse_constant=_no_nan)
+            except (UnicodeDecodeError, ValueError) as exc:
+                raise ValueError(f"{path.name} 的 GLB JSON 块解不开：{exc}") from exc
+        elif typ == b"BIN\x00":
+            blob = chunk
+        at += n
+    if js is None:
+        raise ValueError(f"{path.name} 的 GLB 里没有 JSON 块")
+    return js, blob
+
+
+def _read_accessor(js, blob, path, index):
+    acc = (js.get("accessors") or [])[index] if isinstance(index, int) and 0 <= index < len(js.get("accessors") or []) else None
+    if acc is None:
+        raise ValueError(f"{path.name} 的 GLB 里没有第 {index} 个 accessor")
+    try:
+        fmt, csize = _GLTF_COMPONENT[acc["componentType"]]
+        ncomp = _GLTF_NCOMP[acc["type"]]
+        view = js["bufferViews"][acc["bufferView"]]
+    except (KeyError, TypeError) as exc:
+        raise ValueError(f"{path.name} 的 GLB accessor 写得不完整：{exc}") from exc
+    if view.get("buffer", 0) != 0:
+        raise ValueError(f"{path.name} 的 GLB 用了内嵌以外的 buffer，读不了")
+    base = view.get("byteOffset", 0) + acc.get("byteOffset", 0)
+    stride = view.get("byteStride") or ncomp * csize
+    need = base + (acc["count"] - 1) * stride + ncomp * csize
+    if acc["count"] < 0 or need > len(blob):
+        raise ValueError(f"{path.name} 的 GLB accessor 越界（要读到 {need}，BIN 块 {len(blob)} 字节）")
+    return [list(struct.unpack_from(f"<{ncomp}{fmt}", blob, base + i * stride)) for i in range(acc["count"])]
+
+
+def mesh_facts(path):
+    """从模型文件字节里独立重测网格拓扑，口径和运行自己量的一致（core/mesh_validation）：
+    无效面、退化面、重复面、边界边、非流形边、绕向不一致边、连通块数。这不是对质量报告的复述，是重新数一遍。"""
+    js, blob = glb_parts(path)
+    if blob is None:
+        raise ValueError(f"{path.name} 的 GLB 里没有 BIN 块，顶点读不了")
+    vertices, faces = [], []
+    for mesh in js.get("meshes") or []:
+        for prim in mesh.get("primitives") or []:
+            attrs = prim.get("attributes") or {}
+            if "POSITION" not in attrs:
+                raise ValueError(f"{path.name} 的 GLB 里有不带顶点的网格")
+            pos = _read_accessor(js, blob, path, attrs["POSITION"])
+            if not pos or any(len(row) != 3 for row in pos):
+                raise ValueError(f"{path.name} 的 GLB 顶点不是三维坐标")
+            base = len(vertices)
+            vertices.extend(pos)
+            if prim.get("indices") is None:
+                faces += [[base + i, base + i + 1, base + i + 2] for i in range(0, len(pos) - 2, 3)]
+            else:
+                ix = [v[0] for v in _read_accessor(js, blob, path, prim["indices"])]
+                faces += [[base + ix[i], base + ix[i + 1], base + ix[i + 2]] for i in range(0, len(ix) - 2, 3)]
+    if not faces:
+        raise ValueError(f"{path.name} 的 GLB 里没有三角形")
+    try:
+        check = validate_mesh(vertices, faces)
+    except ValueError as exc:
+        raise ValueError(f"{path.name} 的网格重测不了：{exc}") from exc
+    parent = list(range(len(faces)))                                    # 连通块：按共享边的面合并
+
+    def find(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    shared = defaultdict(list)
+    for t, f in enumerate(faces):
+        if all(isinstance(j, int) and 0 <= j < len(vertices) for j in f):
+            for p, q in zip(f, (*f[1:], f[0])):
+                shared[tuple(sorted((p, q)))].append(t)
+    for ts in shared.values():
+        for other in ts[1:]:
+            parent[find(ts[0])] = find(other)
+    return dict(vertices=len(vertices), triangles=len(faces), components=len({find(t) for t in range(len(faces))}),
+                **{k: len(check[k]) for k in ("invalid_faces", "degenerate_faces", "duplicate_faces", "boundary_edges", "nonmanifold_edges", "inconsistent_winding_edges")})
 
 
 def weak_kinds(weak):
@@ -99,7 +246,8 @@ def weak_kinds(weak):
 
 
 class Run:
-    """一个出了模型文件的运行目录：回执、模型文件，以及文件和回执记的指纹对不对得上。"""
+    """一个出了模型文件的运行目录：回执、模型文件，以及文件和回执记的指纹对不对得上；
+    证据文件（质量报告、装配清单）也要由回执绑到这一次运行——回执没记指纹的证据不收，防止把别的运行的东西混进来定级。"""
 
     def __init__(self, d, what, glb, names):
         self.dir, self.what = Path(d), what
@@ -118,6 +266,12 @@ class Run:
             raise ValueError(f"{what}的 {glb} 和回执记的指纹对不上（回执 {str(said)[:12]}，文件 {self.sha[:12]}）："
                              "文件在运行以后改过，或者回执不是这一次的；不对的成果不能定级")
         self.files = {n: sha256(self.dir / n) for n in ("receipt.json", glb, *names)}
+        evidence = self.rec.get("evidence")
+        for n in names:
+            said = evidence.get(n) if isinstance(evidence, dict) else None
+            if said != self.files[n]:
+                raise ValueError(f"{what}的回执没有把 {n} 绑到这一次运行（回执记的指纹 {str(said)[:12]}，文件算出来 {self.files[n][:12]}）："
+                                 "这份证据不是这一次运行写的那一份——旧版的回执、手工拼的回执，或者文件在运行以后换过，都不能定级")
 
     def load(self, name):
         return load(self.dir, name, self.what)
@@ -128,6 +282,16 @@ class Hull(Run):
         super().__init__(d, "型线图路径", "hull.glb", ("quality.json",))
         self.q = self.load("quality.json")
         self.contract = (self.rec.get("asset") or {}).get("coordinates")
+        self.facts = mesh_facts(self.file)                             # 从 hull.glb 字节独立重测的网格拓扑
+        m = self.q.get("网格与拓扑") or {}
+        if m.get("closed_verified") is True:                           # 运行自己说封闭、干净、一整块：重测必须也说一样
+            bad = {k: v for k, v in self.facts.items() if k in ("invalid_faces", "degenerate_faces", "duplicate_faces", "boundary_edges",
+                                                                "nonmanifold_edges", "inconsistent_winding_edges", "components") and v not in (0, 1)}
+            if bad:
+                raise ValueError("船壳的 hull.glb 独立重测（从模型文件字节重新数的网格拓扑）和 quality.json 说的对不上："
+                                 f"quality.json 说封闭、干净、一整块，重测出来 {'、'.join(f'{k}={v}' for k, v in sorted(bad.items()))}。"
+                                 "模型文件和它的质量证据不是同一份东西，不能定级")
+
 
 
 class Assembly(Run):
@@ -137,6 +301,13 @@ class Assembly(Run):
         if not isinstance(self.index, list):
             raise ValueError("布置表路径的 assembly-index.json 应是一个列表")
         self.contract = (self.rec.get("hull") or {}).get("coordinates")
+        glb, _ = glb_parts(self.file)                                  # 回执说装上了的构件，装配文件里要有它们
+        named = {i.get("name") for coll in ("meshes", "nodes") for i in (glb.get(coll) or []) if isinstance(i, dict)}
+        installed = (self.rec.get("asset") or {}).get("installed")
+        missing = [n for n in (installed or []) if n not in named] if isinstance(installed, list) else []
+        if missing:
+            raise ValueError(f"布置表路径的回执说装上了 {len(installed)} 个构件，可 assembly.glb 里找不到 "
+                             f"{len(missing)} 个（{'、'.join(str(n) for n in missing[:10])}）：装配文件和它的回执不是同一份东西，不能定级")
 
 
 class Read:
@@ -184,27 +355,43 @@ def assumptions(hull, reads, asm):
 def gate_display(hull):
     m = hull.q.get("网格与拓扑") or {}
     top = m.get("topology") or {}
-    closed = m.get("closed_verified") is True and m.get("self_intersection_pairs") == 0 and m.get("components") == 1
-    bad = {k: top.get(k) for k in BAD_MESH if top.get(k) != 0}
+    f = hull.facts
+    closed = (m.get("closed_verified") is True and is_count(m.get("self_intersection_pairs")) and m.get("self_intersection_pairs") == 0
+              and is_count(m.get("components")) and m.get("components") == 1
+              and f["boundary_edges"] == 0 and f["nonmanifold_edges"] == 0 and f["inconsistent_winding_edges"] == 0 and f["components"] == 1)
+    bad = {k: top.get(k) for k in BAD_MESH if not (is_count(top.get(k)) and top.get(k) == 0)}          # 布尔、小数不算 0
+    bad.update({k: f[k] for k in ("invalid_faces", "degenerate_faces", "boundary_edges", "nonmanifold_edges", "inconsistent_winding_edges") if f[k]})
+    problem = contract_problem(hull.contract)
     items = [item("hull_mesh_closed", closed,
-                  dict(closed_verified=m.get("closed_verified"), self_intersection_pairs=m.get("self_intersection_pairs"), components=m.get("components")),
-                  "封闭已核、自交 0 对、一整块", "型线图路径自己量的网格与拓扑；没核上也算不过"),
-             item("hull_mesh_clean", not bad, bad or "都是 0", "都是 0", "坏面、退化面、边界边、非流形边、绕向不一致的边"),
-             item("hull_has_contract", isinstance(hull.contract, dict) and hull.contract.get("unit") == "m",
-                  (hull.contract or {}).get("unit"), "m", "船壳带着坐标契约（坐标轴、原点、单位）")]
+                  dict(closed_verified=m.get("closed_verified"), self_intersection_pairs=m.get("self_intersection_pairs"), components=m.get("components"),
+                       重测_边界边=f["boundary_edges"], 重测_非流形边=f["nonmanifold_edges"], 重测_绕向不一致边=f["inconsistent_winding_edges"], 重测_连通块=f["components"]),
+                  "封闭已核、自交 0 对、一整块", "型线图路径自己量的网格与拓扑，加上定级工具从 hull.glb 字节独立重测的；两边都要过，没核上也算不过"),
+             item("hull_mesh_clean", not bad, bad or "都是 0", "都是 0", "坏面、退化面、边界边、非流形边、绕向不一致的边；自报的计数和独立重测的都算"),
+             item("hull_has_contract", problem is None, problem or "完整（单位 m）", "完整",
+                  "船壳带着完整的坐标契约：版本、坐标系、存储方式、单位 m、原点（三个数）、3×3 旋转；缺一样都不能交付")]
     return items
 
 
 def gate_assembly_display(asm):
-    meshes = [x for x in asm.index if x.get("built") and x.get("installed") and x.get("mesh")]
-    open_ = [x.get("id") for x in meshes if not (x["mesh"].get("closed_verified") is True and x["mesh"].get("self_intersection_pairs") == 0)]
+    """装上的实体构件（舱室只算体积，不算网格）个个要带着自己的网格证据：封闭已核、自交 0 对、一整块。
+    自交对数、块数得是真整数——布尔、小数不冒充；没有网格证据的实体构件算没过，不当作“只算体积”。"""
+    expected = [x for x in asm.index if x.get("built") and x.get("installed") and x.get("class") != "compartment"]
+    open_ = []
+    for x in expected:
+        msh = x.get("mesh")
+        ok = isinstance(msh, dict) and msh.get("closed_verified") is True and not msh.get("verification_error") \
+            and is_count(msh.get("self_intersection_pairs")) and msh.get("self_intersection_pairs") == 0 \
+            and is_count(msh.get("pieces")) and msh.get("pieces") == 1
+        if not ok:
+            open_.append(x.get("id"))
     return [item("assembly_readback", (asm.rec.get("asset") or {}).get("readback_ok") is True, (asm.rec.get("asset") or {}).get("readback_ok"), True,
                  "装配文件读得回：各个节点和搭出来的一样"),
-            item("components_mesh_closed", not open_, f"{len(meshes) - len(open_)}/{len(meshes)}", "个个封闭、无自交", "装上的构件里出了网格的那些")]
+            item("components_mesh_closed", not open_, f"{len(expected) - len(open_)}/{len(expected)}", "个个封闭、无自交、一整块",
+                 "装上的实体构件（舱室只算体积，不算网格）；个个要有自己的网格证据，没有证据的算没过")]
 
 
-def gate_assembly_scientific(asm, reads):
-    """装配这一部分的“和图纸证据一致”：装上的构件个个来自图纸、个个互核过；给了读图目录时，读图时图和船壳对得上。"""
+def gate_assembly_scientific(hull, asm, reads):
+    """装配这一部分的“和图纸证据一致”：装上的构件个个来自图纸、个个互核过；给了读图目录时，读图目录说的得是这一套船壳、这一套图。"""
     live = [x for x in asm.index if x.get("built") and x.get("installed")]
     assumed = [x.get("id") for x in live if source(x).get("status") not in ("traced", "partial")]
     unchecked = [x.get("id") for x in live if (x.get("geometry_check") or {}).get("status") != "ok"]
@@ -212,6 +399,11 @@ def gate_assembly_scientific(asm, reads):
                   "装上的构件个个来自图纸（句柄核对无误，或个别数是假设）；纯假设的、句柄没核上的构件不能放进这一级"),
              item("components_cross_checked", bool(live) and not unchecked, dict(count=len(unchecked), ids=unchecked[:20]) if unchecked else f"{len(live)} 个都互核过", [],
                   "装上的构件个个和图纸互核过（打开图纸、量图元的落点）")]
+    if reads:                                       # 给了读图目录：它说的就得是定级的这个船壳、装配打开的那套图；对不上就是混了别的运行的证据
+        shas = {v.get("sha256") for v in (asm.rec.get("drawings") or {}).values() if isinstance(v, dict)}
+        off = [r.drawing.get("file") for r in reads if r.hull_sha != hull.sha or r.drawing.get("sha256") not in shas]
+        items.append(item("reads_on_same_basis", not off, off or f"{len(reads)} 个读图目录都在", "给了就要在",
+                          "给了读图目录时，个个用的船壳就是定级的这个（按指纹）、读的图就是装配时打开的那一张：对不上说明混了别的运行的证据"))
     if reads:                                       # 给了读图目录：读图时图和船壳对不上，装配就不算“和图纸证据一致”
         off_hull = [r.drawing.get("file") for r in reads if set(weak_kinds(r.rec.get("weak"))) & set(HULL_DISAGREE)]
         items.append(item("reads_agree_with_hull", not off_hull, off_hull or f"{len(reads)} 个读图目录都对得上", [],
@@ -224,7 +416,7 @@ def shared_basis(hull, asm):
     h = asm.rec.get("hull") or {}
     s = (hull.rec.get("summary") or {}).get("size_m") or {}
     mine, theirs = [s.get("length"), s.get("breadth"), s.get("height")], h.get("size_m") or []
-    same_size = len(theirs) == 3 and all(isinstance(a, (int, float)) and isinstance(b, (int, float)) and abs(a - b) <= 1e-3 for a, b in zip(theirs, mine))
+    same_size = len(theirs) == 3 and all(is_number(a) and is_number(b) and abs(a - b) <= 1e-3 for a, b in zip(theirs, mine))
     items = [item("same_hull", h.get("sha256") == hull.sha, str(h.get("sha256"))[:12], hull.sha[:12], "装配用的船壳就是要定级的这个 hull.glb"),
              item("same_coordinates", isinstance(hull.contract, dict) and hull.contract == h.get("coordinates"),
                   "同一套坐标契约" if hull.contract == h.get("coordinates") else "两边的坐标契约不一样", "同一套坐标契约",
@@ -235,23 +427,54 @@ def shared_basis(hull, asm):
     return items, evidence
 
 
+def measured(q, section, key):
+    """质量报告里一项本该是“非负有限数”的误差：返回（状态, 值）。状态 ok / missing_section / missing / malformed。
+    没写参考数据（整节没有、这一项没写）和写了可不成数（NaN/Infinity/负数/布尔/别的类型）分开说，两种都不过。"""
+    sec = q.get(section)
+    if not isinstance(sec, dict):
+        return "missing_section", None
+    if key not in sec:
+        return "missing", None
+    v = sec.get(key)
+    return ("ok", v) if is_number(v) and v >= 0 else ("malformed", v)
+
+
+def measured_item(name, q, section, key, limit, base_note):
+    status, v = measured(q, section, key)
+    note = base_note + {"missing_section": "；quality.json 里没有这一节：没有可比的数，不能算过",
+                        "missing": "；quality.json 里没写这个数，不能算过",
+                        "malformed": "；给的数不是非负的有限数（NaN/Infinity、负数、布尔、别的类型都不行），不能算过",
+                        "ok": ""}[status]
+    return item(name, status == "ok" and within(v, limit), v, limit, note)
+
+
 def gate_scientific(hull, g):
-    t = hull.q.get("型值表_对网格") or {}
     b = hull.q.get("横剖线图剖面") or {}
     l = hull.q.get("留一法") or {}
     c = hull.q.get("图线落在模型上") or {}
-    disp = {k: v.get("差百分比") for k, v in (hull.q.get("排水体积") or {}).items() if isinstance(v, dict)}
-    worst = max((abs(x) for x in disp.values() if isinstance(x, (int, float))), default=None)
+    values, malformed = [], []                        # 排水体积：图上没写是“没比”（过），写了可不成数是证据坏（不过）
+    if isinstance(hull.q.get("排水体积"), dict):
+        for k, v in hull.q["排水体积"].items():
+            if not isinstance(v, dict):
+                malformed.append(k)
+                continue
+            x = v.get("差百分比")
+            if x is None:
+                continue
+            values.append(abs(x)) if is_number(x) else malformed.append(k)
+    worst = max(values, default=None)
     kinds = weak_kinds(hull.rec.get("weak"))
     blocking = [k for k in kinds if k not in g["allowed_weak"]]
     items = [
-        item("table_vs_mesh_mean", within(t.get("平均毫米"), g["table_mean_mm"]), t.get("平均毫米"), g["table_mean_mm"], "毫米；型值表印着的数对模型，平均"),
-        item("table_vs_mesh_max", within(t.get("最大毫米"), g["table_max_mm"]), t.get("最大毫米"), g["table_max_mm"], "毫米；同上，最大"),
-        item("body_sections_mean", within(b.get("平均毫米"), g["section_mean_mm"]), b.get("平均毫米"), g["section_mean_mm"],
-             "毫米；横剖线图里画了的剖面对模型，平均（没有画了的剖面可比也算不过）"),
-        item("loo_mean", within(l.get("平均毫米"), g["loo_mean_mm"]), l.get("平均毫米"), g["loo_mean_mm"], "毫米；留一法的平均：去掉一个剖面、拿其余的拼出它，对画的那条"),
-        item("displacement_vs_drawing", worst is None or worst <= g["displacement_pct"], None if worst is None else round(worst, 4), g["displacement_pct"],
-             "图上没写排水量，没比" if worst is None else "%；各载重情况的排水体积对图上写的数，取最差的一个"),
+        measured_item("table_vs_mesh_mean", hull.q, "型值表_对网格", "平均毫米", g["table_mean_mm"], "毫米；型值表印着的数对模型，平均"),
+        measured_item("table_vs_mesh_max", hull.q, "型值表_对网格", "最大毫米", g["table_max_mm"], "毫米；同上，最大"),
+        measured_item("body_sections_mean", hull.q, "横剖线图剖面", "平均毫米", g["section_mean_mm"],
+                      "毫米；横剖线图里画了的剖面对模型，平均（没有画了的剖面可比也算不过）"),
+        measured_item("loo_mean", hull.q, "留一法", "平均毫米", g["loo_mean_mm"], "毫米；留一法的平均：去掉一个剖面、拿其余的拼出它，对画的那条"),
+        item("displacement_vs_drawing", not malformed and (worst is None or worst <= g["displacement_pct"]),
+             dict(count=len(malformed), ids=malformed[:20]) if malformed else None if worst is None else round(worst, 4), g["displacement_pct"],
+             "图上写了排水量，可质量报告里这些载重情况的差百分比不成数（NaN/Infinity、布尔、别的类型都不行），不能装作没写" if malformed
+             else "图上没写排水量，没比" if worst is None else "%；各载重情况的排水体积对图上写的数，取最差的一个"),
         item("no_blocking_weak", not blocking, blocking, [], "弱项里只能有允许带着假设的那几种；没见过的弱项也算卡"),
     ]
     report = dict(body_sections_max_mm=b.get("最大毫米"), body_sections_within_10mm=b.get("不到10毫米的剖面"), body_sections_drawn=b.get("剖面条数"),
@@ -310,7 +533,7 @@ def grade(hull, asm, reads, gates):
         disp_a = gate_assembly_display(asm)
         basis, basis_evidence = shared_basis(hull, asm)
         basis_passed = all(x["passed"] for x in basis)
-        sci_a = gate_assembly_scientific(asm, reads)
+        sci_a = gate_assembly_scientific(hull, asm, reads)
         sci_passed = hull_level == "scientific" and all(x["passed"] for x in sci_a)
         st = gate_structure(hull, asm, reads, sci_passed, basis_passed)
         asm_level = "none" if hull_level == "none" or not all(x["passed"] for x in disp_a + basis) else \
@@ -328,14 +551,15 @@ def grade(hull, asm, reads, gates):
                                       installed_not_traced=sum(1 for c in live if c["status"] != "traced"),
                                       unresolved_notes=len(inv["assembly"]["unresolved_notes"]) if inv["assembly"] else 0),
                assets=dict(hull=dict(file=hull.file.name, sha256=hull.sha, coordinates=hull.contract, size_m=(hull.rec.get("summary") or {}).get("size_m"),
-                                     level=hull_level, level_name=LEVEL_NAME[hull_level]),
+                                     level=hull_level, level_name=LEVEL_NAME[hull_level], mesh_recheck=hull.facts),
                             assembly=None if asm is None else dict(file=asm.file.name, sha256=asm.sha, coordinates=asm.contract,
                                                                   nodes=(asm.rec.get("asset") or {}).get("nodes"), level=asm_level, level_name=LEVEL_NAME[asm_level])),
                evidence=dict(hull=hull.files, assembly=asm.files if asm is not None else None, reads=[r.files for r in reads]),
                hull_drawing=hull.rec.get("source"),
                engineering_approved=False, formal_calculation_authorized=False,
                notice="研究模型。所有输出的 engineering_approved、formal_calculation_authorized 都是 false；科学几何的数字是流程自己量自己的，"
-                      "不是独立验收；假设逐条在 assumptions.json 里。")
+                      "不是独立验收；网格的封闭、干净、一整块由定级工具从模型文件字节独立重测过（assets.hull.mesh_recheck）；"
+                      "假设逐条在 assumptions.json 里。")
     return res, inv
 
 
@@ -440,7 +664,7 @@ def main(argv=None):
         res, inv = grade(hull, asm, reads, gates)
     except (OSError, ValueError, KeyError, TypeError) as exc:              # 输入的问题：留下回执
         rec = dict(schema=GATES["schema"], status="blocked", error=dict(type=type(exc).__name__, message=str(exc)))
-        (out / "grading.json").write_text(json.dumps(rec, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        (out / "grading.json").write_text(json.dumps(rec, ensure_ascii=False, indent=1, allow_nan=False) + "\n", encoding="utf-8")
         print(json.dumps(dict(status="blocked", exit=EXIT["blocked"], error=rec["error"]), ensure_ascii=False))
         return EXIT["blocked"]
     except Exception:                                                      # noqa: BLE001 —— 失败也留下现场
@@ -450,7 +674,7 @@ def main(argv=None):
     status = "complete" if a.require == "none" or res["passed"][a.require] else "partial"
     res["status"], res["exit"] = status, EXIT[status]
     for name, obj in (("grading.json", res), ("assumptions.json", inv)):
-        (out / name).write_text(json.dumps(obj, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        (out / name).write_text(json.dumps(obj, ensure_ascii=False, indent=1, allow_nan=False) + "\n", encoding="utf-8")
     (out / "grading.md").write_text(md(res), encoding="utf-8")
     sums = [f"{dig}  {role}/{name}" for role in ("hull", "assembly") for name, dig in (res["evidence"][role] or {}).items()]
     sums += [f"{dig}  read_{i}/{name}" for i, files in enumerate(res["evidence"]["reads"], 1) for name, dig in files.items()]
