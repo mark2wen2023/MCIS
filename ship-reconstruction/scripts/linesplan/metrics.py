@@ -78,7 +78,7 @@ def cell_semantics(acc, M, tol_mm=5.0, acc_bl=None):
     B_ok, B_bad, S_ok, S_bad, unknown = [], [], [], [], []
     for ri, st in sorted(ot.station_of_row.items()):
         for c in ot.columns:
-            if c.role in (STATION, UNKNOWN):
+            if c.role in (STATION, "x", UNKNOWN):           # 纵向坐标列（x）不是型值
                 continue
             raw = t.value(ri, c.index).strip()
             x = st * M.spacing

@@ -13,13 +13,19 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from core.table_semantics import axis_kind, metres, read_label, read_number, station_positions   # 表头、数字的语义：和历史链（s2lib/tables.py）共用同一处解释
 from .dxfio import Text, cluster
 
 NUM = re.compile(r"^[+-]?\d+(?:\.\d+)?$")
 
 
+def number(s):
+    """格子里的文字是不是一个数：是就返回数值，不是返回 None（隔着空白的两个数字不拼成一个数，见 core/table_semantics.read_number）。"""
+    return read_number(s)[0]
+
+
 def is_number(s):
-    return bool(NUM.match(s.replace(" ", "")))
+    return number(s) is not None
 
 
 @dataclass
@@ -349,15 +355,15 @@ def _is_group_title(s):
     return bool(P_GROUP.fullmatch(s.replace(" ", "")))
 
 # 列的含义
-STATION, BL, DECK_Y, BOTTOM, DECK_Z, UNKNOWN = "station", "bl", "deck_y", "bottom", "deck_z", "unknown"
+STATION, X, BL, DECK_Y, BOTTOM, DECK_Z, UNKNOWN = "station", "x", "bl", "deck_y", "bottom", "deck_z", "unknown"
 
 
 @dataclass
 class Column:
     index: int
     label: str
-    role: str = UNKNOWN            # station / bl / wl / deck_y / bottom / buttock / deck_z / unknown
-    param: float = None            # 水线的高度、纵剖线的半宽
+    role: str = UNKNOWN            # station / x（每站的纵向坐标，不当站号、不当型值用）/ bl / wl / deck_y / bottom / buttock / deck_z / unknown
+    param: float = None            # 水线的高度、纵剖线的半宽；x 列是它的单位（m、mm……）
     block: str = None              # half（半宽值）/ height（高度值）
     how: str = ""                  # 这个含义是怎么来的：表头文字 / 表头跨格 / 等差递推 / 未定
 
@@ -373,6 +379,13 @@ class OffsetTable:
         self.cells = {}             # (站号, 含义, 参数) -> (数值 或 None, 原文, 行号, 列号)
         self.resolution = 1.0       # 数字的末一位（毫米表是 1，写成米的表是 0.001）：认曲线时留出取整的余量
         self.notes = []
+        self.station_axis = None    # 站号列的表头读成了什么（station / station_x / blank……），见 core/table_semantics.read_label
+        self.station_x_unit = None  # 纵向坐标的单位（表里写了“纵向位置(m)”时是 m）
+        self.station_x_of_row = {}  # {行号: 这一站的纵向位置（米）}：表里另有一列/一行的纵向坐标时才有
+        self.station_x_handles = [] # 纵向坐标那一列表头的图元句柄（证据）
+        self.rejected_axes = []     # 没有当站号列用的候选列，各带表头和原因
+        self.duplicates = []        # 几列是同一个含义、各格的数又一致的：(含义, 参数, 列号)
+        self.conflicts = []         # 几列是同一个含义、同一格的数却不一样的：逐格列出，这些格没有取数
 
     # ---- 读法 ----
     def get(self, station, role, param=None):
@@ -382,17 +395,32 @@ class OffsetTable:
         return sorted(self.station_of_row.values())
 
     def fill_cells(self):
-        """逐格取数（含义定了的列才取）：(站号, 含义, 参数) -> (数值或 None, 原文, 行号, 列号)。数还是图上的原数。"""
-        self.cells = {}
-        for ri, st in self.station_of_row.items():
+        """逐格取数（含义定了的列才取）：(站号, 含义, 参数) -> (数值或 None, 原文, 行号, 列号)。数还是图上的原数。
+        几列是同一个含义（重复的表头）时，不让后一列盖住前一列：各格印的数一样、或者只有一列印了数，就用那个数，记进 duplicates；
+        同一格各列印的数不一样就是冲突——这一格不取数（值是 None，原文写各列印的数），记进 conflicts。"""
+        self.cells, self.duplicates, self.conflicts = {}, [], []
+        got = {}
+        for ri, st in self.station_of_row.items():          # 先行后列：cells 的先后次序和以前一样
             for c in self.columns:
-                if c.role in (STATION, UNKNOWN):
+                if c.role in (STATION, X, UNKNOWN):
                     continue
                 raw = self.t.value(ri, c.index)
-                v = float(raw) if is_number(raw) else None
-                self.cells[(st, c.role, c.param)] = (v, raw, ri, c.index)
-                if v is not None and "." in raw:                  # 数字写到小数点后第几位
-                    self.resolution = min(self.resolution, 10.0 ** -len(raw.replace(" ", "").split(".", 1)[1]))
+                got.setdefault((st, c.role, c.param), []).append((number(raw), raw, ri, c.index))
+        for key, items in got.items():
+            st, role, param = key
+            printed = [it for it in items if it[0] is not None]
+            if len({it[0] for it in printed}) > 1:
+                self.conflicts.append(dict(station=st, role=role, param=param, columns=[it[3] + 1 for it in printed],
+                                           values=[it[0] for it in printed], raw=[it[1] for it in printed]))
+                first = printed[0]
+                self.cells[key] = (None, "|".join(it[1] for it in printed), first[2], first[3])
+                continue
+            if len(items) > 1:
+                self.duplicates.append(dict(role=role, param=param, columns=[it[3] + 1 for it in items]))
+            cell = printed[0] if printed else next((it for it in items if it[1].strip()), items[0])
+            self.cells[key] = cell
+            if cell[0] is not None and "." in cell[1]:      # 数字写到小数点后第几位
+                self.resolution = min(self.resolution, 10.0 ** -len(cell[1].replace(" ", "").split(".", 1)[1]))
 
     def summary(self):
         cells = [(ri, ci) for ri in self.station_of_row for ci in range(self.t.n_cols) if ci != self.station_col]
@@ -403,7 +431,17 @@ class OffsetTable:
                     含义未定的列=[c.index + 1 for c in self.columns if c.role == UNKNOWN])
 
 
+def _param_mm(r):
+    """表头里带单位的水线高度、纵剖半宽（“WL1 0.750m”）换成毫米计：表头数字一律按毫米记（“300WL”的 300），和别的列一个单位。"""
+    return metres(r["value"], r["unit"]) * 1000.0 if r["value"] is not None and r["unit"] else r["id"]
+
+
 def _role_of(label, block):
+    r = read_label(label)
+    if len(r["numbers"]) >= 2:                             # 文字里有两个以上的数：不去掉空白再套下面的写法（“WL1 750”不是 1750 号水线），只按共用的表头语义读
+        if r["kind"] in ("wl", "buttock") and r["id"] is not None:
+            return r["kind"], _param_mm(r)
+        return UNKNOWN, None
     s = label.replace(" ", "")
     if P_BL.match(s):
         return "bl", None
@@ -418,7 +456,20 @@ def _role_of(label, block):
         if m:
             return "buttock", float(m.group(1))
     if P_DECK.search(s):
+        if block is None:                                   # 跨格的分块没认出来，可表头自己说了是半宽还是高度（“甲板边线高度”）
+            k = read_label(label)["kind"]
+            if k in ("deck_y", "deck_z"):
+                return k, None
         return ("deck_z" if block == "height" else "deck_y"), None
+    # 上面的写法都对不上时，看共用的表头语义（core/table_semantics.py）：编号和带单位的高度写在一起的（“WL 1 0.750m”）、
+    # 写法各异的基线、船底、甲板
+    k = r["kind"]
+    if k in ("wl", "buttock") and r["id"] is not None:
+        return k, _param_mm(r)
+    if k == "deck":                                       # 只说了是甲板边线，没说半宽还是高度：和上面一样先当半宽
+        return "deck_y", None
+    if k in ("bl", "bottom", "deck_y", "deck_z"):
+        return k, None
     return UNKNOWN, None
 
 
@@ -470,8 +521,8 @@ def _without_through(segs, pos, along, across, ct):
 
 
 def _known(ot):
-    """表头认得出含义的列数（不算站号列和认不出的列）。"""
-    return sum(1 for c in ot.columns if c.role not in (STATION, UNKNOWN))
+    """表头认得出含义的列数（不算站号列、纵向坐标列和认不出的列）。"""
+    return sum(1 for c in ot.columns if c.role not in (STATION, X, UNKNOWN))
 
 
 def _sensible(ot):
@@ -479,14 +530,23 @@ def _sensible(ot):
     转置着画的表按平常的方向读时，某一列的数（同一个项目沿各站变化）碰巧沿行单调递增，也会被当成站号列；
     这时认得出含义的列很少，不该就这样定下来。"""
     known = _known(ot)
-    return bool(ot.station_of_row) and known >= 3 and 2 * known >= len(ot.columns)
+    return bool(ot.station_of_row) and known >= 3 and 2 * known >= sum(1 for c in ot.columns if c.role != X)   # 纵向坐标列不是型值，不算在“占多数”的分母里
+
+
+def _spans(ot):
+    """站号列的数字占这张表全部行的比例：真正的站号轴贯穿这张表的大多数行（表头只占几行）；另一个方向上碰巧单调的一列只占几行。
+    不拿“去掉表头以后的行”当分母——站号列定错时，它上面的行都会被当成表头，比例就成了 1。读不出站号列是 0。"""
+    return len(ot.station_of_row) / ot.t.n_rows if ot.t.n_rows > 0 and ot.station_of_row else 0.0
 
 
 def read_offset_table(tables):
     """从找到的表里读型值表，返回 (型值表, 读法)。每张表先按平常的方向读（站号沿一列），要读得出站号列、表头也认得出来才算；
     认不出时、或有线条围着的表读不出站号列时，再按行列互换读（见 transposed），同样要求表头认得出来，而且比平常的方向读认出的列多
     （不是数字列碰巧单调递增）。没有线条的表，行列互换的那一张是找表时另找的。
-    都不行时返回头一张读得出站号列的按平常方向读的结果（哪怕它的表头认不出）；一张都读不出站号列时返回第一张的结果。读法不是行列互换时是空串。"""
+    都不行时返回头一张读得出站号列的按平常方向读的结果（哪怕它的表头认不出）；平常的方向都读不出站号列时，才退而用行列互换的那一张——
+    也得读得出站号列、而且数字贯穿至少一半的数据行（表头认不出时根因在表头，交回去的中间识别结果和候选解释模板得是读得出站号的那一张；
+    站号文字不是数字时，另一个方向碰巧单调的几格不算站号列，还是如实报没有站号列）。一张都读不出站号列时返回第一张的结果。
+    读法不是行列互换时是空串。"""
     first = plain = None
     for t in tables[:4]:
         ot = parse_offset_table(t)
@@ -500,10 +560,12 @@ def read_offset_table(tables):
             ot2 = parse_offset_table(transposed(t))
             if _sensible(ot2) and _known(ot2) > _known(ot):
                 return _note_layout(ot2, ot2.t), "transposed"
+            if plain is None and _spans(ot2) >= 0.5:
+                plain = ot2
     chosen = plain or first
     if chosen is not None:
         _note_layout(chosen, chosen.t)
-    return chosen, ""
+    return chosen, ("transposed" if chosen is not None and chosen.t.transposed else "")
 
 
 def _note_layout(ot, t):
@@ -519,39 +581,43 @@ def parse_offset_table(table: Table, log=None):
     """把一张 Table 解释成型值表：找站号列、表头行，给每一列定含义。解释不了的地方如实记在 notes 里。"""
     ot = OffsetTable(table)
     nr, nc = table.n_rows, table.n_cols
-    # 1) 站号列：按文字找——这一列的数字文字沿 y 单调、而且最多
-    best = None
+    # 1) 站号列：按文字找——这一列的数字文字沿 y 单调、而且最多。数字一样多的有几列时看表头（core/table_semantics.py）：
+    #    写着站号的优先，其次是没有表头或只写了数字的；写着纵向坐标的（“纵向位置(m)”）不当站号——它是每站的纵向位置，记下来当证据；
+    #    表头写着水线、甲板……的列不是站号列。都不写表头时照旧：两头有 0 的那一列优先（站号从 0 号站排起）
+    fy = lambda t: table.f(t.x, t.y)[1]                 # 行的先后按找表坐标架里的 y，不按图纸 y
+    cands = []
     for ci in range(nc):
-        fy = lambda t: table.f(t.x, t.y)[1]                 # 行的先后按找表坐标架里的 y，不按图纸 y
         ts = sorted((t for (ri, c), v in table.texts.items() if c == ci for t in v), key=fy)
         nums = [t for t in ts if is_number(t.text)]
         if len(nums) < 3:
             continue
         for sign in (1, -1):
-            seq = [float(t.text) for t in nums[::sign]]
+            seq = [number(t.text) for t in nums[::sign]]
             if all(b > a for a, b in zip(seq, seq[1:])):
-                # 数字一样多时取两头有 0 的那一列（站号从 0 号站排起；按行列互换读的表里站号排在最上面一行，不是第一列）
-                if best is None or len(nums) > len(best[1]) or (len(nums) == len(best[1]) and (seq[0] == 0 or seq[-1] == 0)
-                                                                and float(best[1][0].text) != 0 and float(best[1][-1].text) != 0):
-                    best = (ci, nums)
+                rows_ = {table.cell(t.x, t.y)[0] for t in nums}
+                label = " ".join(t.text for (ri, c), v in table.texts.items() if c == ci and ri not in rows_ for t in v).strip()
+                cands.append(dict(col=ci, nums=nums, zero=seq[0] == 0 or seq[-1] == 0, label=label, kind=read_label(label)["kind"]))
+    best = min(cands, key=lambda c: (-len(c["nums"]), _AXIS_RANK.get(c["kind"], 3), 0 if c["zero"] else 1, c["col"])) if cands else None
     if best is None:
         ot.notes.append("没有找到“沿行单调递增的数字列”，无法确定站号列。")
         return ot
-    ot.station_col = best[0]
+    ot.station_col, ot.station_axis = best["col"], best["kind"]
+    ot.rejected_axes = [dict(column=c["col"] + 1, header=c["label"] or None, kind=c["kind"], numbers=len(c["nums"]), why=_not_station(best, c))
+                        for c in cands if c is not best]
     stacked = {}                                   # 同一格里挤了几个站号 → 行线不全
-    for t in best[1]:
+    for t in best["nums"]:
         stacked.setdefault(table.cell(t.x, t.y), []).append(t)
     multi = [k for k, v in table.texts.items() if len(v) > 1 and all(is_number(t.text) for t in v)]
     if any(len(v) > 1 for v in stacked.values()) or multi:      # 站号挤在一格，或别的格子里挤了两个数字，都说明行线不全
-        hdr = [y for y in table.rows[1:-1] if all(table.f(t.x, t.y)[1] < y for t in best[1])]   # 比所有站号文字都高的行线（表头和数据区的分界）保留
+        hdr = [y for y in table.rows[1:-1] if all(table.f(t.x, t.y)[1] < y for t in best["nums"])]   # 比所有站号文字都高的行线（表头和数据区的分界）保留
         y0 = max(hdr) if hdr else None
         rows_txt = [t for ts in table.texts.values() for t in ts if is_number(t.text) and (y0 is None or table.f(t.x, t.y)[1] < y0)]       # 只取表头线以下（数据区）的数字
-        ys_s = sorted(fy(t) for t in best[1])
+        ys_s = sorted(fy(t) for t in best["nums"])
         spacing = float(min(np.diff(ys_s))) if len(ys_s) > 1 else 0.05 * (table.rows[-1] - table.rows[0])
         table.rebuild_rows_from_texts(rows_txt, keep=hdr, tol=0.3 * spacing)
         ot.notes.append(f"表格的行线不全（有的格里挤了两个站号）：已按站号文字的行重建行界，共 {table.n_rows} 行。")
         nr = table.n_rows
-    ot.station_of_row = {table.cell(t.x, t.y)[0]: float(t.text) for t in best[1]}
+    ot.station_of_row = {table.cell(t.x, t.y)[0]: number(t.text) for t in best["nums"]}
     # 2) 表头行：站号行以外、含文字的行
     ot.header_rows = [ri for ri in range(nr) if ri not in ot.station_of_row and any(k[0] == ri for k in table.texts)]
     # 3) 跨格的表头（“半宽值 / 高度值”）：定每个跨格的范围。没有画列线的表看不出它跨了几列，不从这里定（见 _infer_blocks）
@@ -570,7 +636,12 @@ def parse_offset_table(table: Table, log=None):
         label = " ".join(table.value(ri, ci) for ri in ot.header_rows if (ri, ci) not in spanning and not _is_group_title(table.value(ri, ci))).strip()
         col = Column(ci, label)
         if ci == ot.station_col:
-            col.role, col.how = STATION, "单调递增的数字列"
+            col.role, col.how = STATION, "单调递增的数字列" + (f"（表头：{label}）" if label else "")
+            ot.columns.append(col); continue
+        read = read_label(label)
+        if read["kind"] == "station_x":                     # 纵向坐标（“纵向位置(m)”）：每站的纵向位置，不当站号、不当型值（见 _station_x）
+            col.role, col.param = X, read["free_unit"] or read["unit"]
+            col.how = "表头文字（纵向坐标" + (f"，单位 {col.param}" if col.param else "，没写单位") + "）"
             ot.columns.append(col); continue
         if any(a <= ci <= b for a, b in half_spans):
             col.block = "half"
@@ -615,6 +686,8 @@ def parse_offset_table(table: Table, log=None):
                 ot.columns[i].how = "表头没写，按水线等差递推（推到一级水线）"
     # 5) 逐格取数
     ot.fill_cells()
+    _station_x(ot)
+    _note_duplicates(ot)
     if any(c.role == UNKNOWN for c in ot.columns):
         ot.notes.append("这些列的含义没有定下来：" + "、".join(f"第 {c.index + 1} 列“{c.label or '（无文字）'}”" for c in ot.columns if c.role == UNKNOWN))
     if not half_spans and not height_spans and not inferred:
@@ -623,6 +696,79 @@ def parse_offset_table(table: Table, log=None):
     if nh or nv:
         ot.notes.append(f"有 {nh + nv} 根线从表外横穿表格（两头都伸到表框以外，这个位置上又没有别的格线）：不是表格自己的线，没有当格线用。")
     return ot
+
+
+_AXIS_RANK = {"station": 0, "corner": 0, "number": 1, "quantity": 1, "blank": 1, "unknown": 1, "numbers": 1, "station_x": 2}
+_NAMES = {"wl": "水线", "buttock": "纵剖线", "deck_y": "甲板边线半宽", "deck_z": "甲板边线高度", "bl": "平底边线", "bottom": "船底"}
+
+
+def _not_station(best, c):
+    """一列单调递增的数字没有当站号列用的原因（写进 table-evidence.json）。"""
+    what = {"station_x": "表头是纵向坐标：它是每站的纵向位置，不当站号用", "wl": "表头是水线", "buttock": "表头是纵剖线",
+            "bl": "表头是基线", "bottom": "表头是船底", "deck": "表头是甲板边线", "deck_y": "表头是甲板边线", "deck_z": "表头是甲板边线",
+            "half": "表头是分块标题“半宽值”", "height": "表头是分块标题“高度值”"}.get(c["kind"])
+    if what is None:
+        what = ("数字一样多，取表头写着站号的那一列" if _AXIS_RANK.get(best["kind"], 3) < _AXIS_RANK.get(c["kind"], 3)
+                else "数字一样多，取两头有 0 的那一列" if best["zero"] and not c["zero"] else "数字一样多，取靠前的那一列")
+    return (f"数字少 {len(best['nums']) - len(c['nums'])} 个；" if len(c["nums"]) < len(best["nums"]) else "") + what
+
+
+def _station_x(ot):
+    """纵向坐标：表里另有一列（转置读时是另一行）写着每站的纵向位置、表头是“纵向位置(m)”“X(mm)”这类，就把它读成米，记在 station_x_of_row。
+    站号这一列自己的表头就是纵向坐标时（表里只有纵向位置、没有站号）：位置 = 表里的数 × 表头的单位，没写单位就不知道是多少米。
+    格子里的数自己带了单位（“2500mm”）的以格子为准。"""
+    ot.station_x_unit, ot.station_x_of_row, ot.station_x_handles = None, {}, []
+    t, cols = ot.t, [c for c in ot.columns if c.role == X]
+    if len(cols) > 1:
+        ot.notes.append(f"有 {len(cols)} 列的表头都是纵向坐标（第 {'、'.join(str(c.index + 1) for c in cols)} 列）：说不清哪一列是，都没有用。")
+        return
+    if cols:
+        c = cols[0]
+        ot.station_x_unit = c.param
+        ot.station_x_handles = [tx.handle for (ri, ci), v in t.texts.items() if ci == c.index and ri in ot.header_rows for tx in v]
+        for ri in ot.station_of_row:
+            raw = t.value(ri, c.index)
+            unit = read_label(raw)["unit"] or c.param
+            ot.station_x_of_row[ri] = metres(number(raw), unit)
+        how = f"表里第 {c.index + 1} 列是每站的纵向位置（{c.param or '没写单位'}），不当站号用"
+    elif ot.station_axis == "station_x":
+        head = read_label(" ".join(t.value(ri, ot.station_col) for ri in ot.header_rows).strip())
+        ot.station_x_unit = head["free_unit"] or head["unit"]
+        ot.station_x_of_row = {ri: metres(st, ot.station_x_unit) for ri, st in ot.station_of_row.items()}
+        how = "站号这一列的表头是纵向坐标：表里的数是每站的纵向位置，不是站号"
+    else:
+        return
+    if not any(v is not None for v in ot.station_x_of_row.values()):
+        ot.station_x_of_row = {}
+        how += "；没写单位，不知道是多少米"
+    ot.notes.append(how + "。")
+
+
+def station_positions_of(ot):
+    """型值表里的纵向位置和站号对不对得上（core/table_semantics.station_positions），连同它的单位和表头的图元句柄。
+    表里没有纵向坐标、或者都没写单位时返回 None。"""
+    rows = [ri for ri in ot.station_x_of_row if ot.station_x_of_row[ri] is not None]
+    if not rows:
+        return None
+    pos = station_positions([ot.station_of_row[ri] for ri in rows], [ot.station_x_of_row[ri] for ri in rows])
+    pos.update(unit=ot.station_x_unit, handles=list(ot.station_x_handles))
+    return pos
+
+
+def _note_duplicates(ot):
+    """重复的表头怎么处理的，写进 notes：数一致的合成了一列；数矛盾的格子没有取数。"""
+    groups = {}
+    for d in ot.duplicates:
+        groups.setdefault((d["role"], d["param"], tuple(d["columns"])), []).append(d)
+    for (role, param, cols), ds in groups.items():
+        ot.notes.append(f"第 {'、'.join(map(str, cols))} 列都是“{_NAMES.get(role, role)}{' ' + format(param, 'g') if param is not None else ''}”、各格的数一致：合成了一列（{len(ds)} 格）。")
+    groups = {}
+    for c in ot.conflicts:
+        groups.setdefault((c["role"], c["param"], tuple(c["columns"])), []).append(c)
+    for (role, param, cols), cs in groups.items():
+        c = cs[0]
+        ot.notes.append(f"第 {'、'.join(map(str, cols))} 列都是“{_NAMES.get(role, role)}{' ' + format(param, 'g') if param is not None else ''}”、同一格的数却不一样："
+                        f"这 {len(cs)} 格没有取数，不让后一列盖住前一列（例如 {c['station']:g} 号站：{' 和 '.join(c['raw'])}）。")
 
 
 def _infer_blocks(columns):
@@ -648,7 +794,7 @@ ROLE_WORDS = {"station": (STATION, None), "bl": ("bl", None), "bottom": ("bottom
 
 
 def _role_word(word):
-    """候选解释里一列的含义写法：“bl”“wl 300”“buttock 500”“deck half”“高度 甲板边线”。返回 (含义, 参数) 或 None。"""
+    """候选解释里一列的含义写法：“bl”“wl 300”“buttock 500”“deck half”“高度 甲板边线”“x m”（每站的纵向坐标，不当站号、不当型值）。返回 (含义, 参数) 或 None。"""
     w = str(word).strip()
     if w in ROLE_WORDS:
         return ROLE_WORDS[w]
@@ -657,6 +803,9 @@ def _role_word(word):
     m = re.match(r"^(wl|水线|buttock|纵剖|剖)\s*([+-]?\d+(?:\.\d+)?)$", w)
     if m:
         return ("wl" if m.group(1) in ("wl", "水线") else "buttock"), float(m.group(2))
+    m = re.match(r"^(x|纵向位置|纵向坐标)\s*(mm|cm|dm|m|毫米|厘米|分米|米)?$", w)
+    if m:
+        return X, {"毫米": "mm", "厘米": "cm", "分米": "dm", "米": "m"}.get(m.group(2), m.group(2))
     if w in ("deck half", "半宽 甲板边线", "甲板边线半宽"):
         return "deck_y", None
     if w in ("deck height", "高度 甲板边线", "甲板边线高度"):
@@ -711,7 +860,7 @@ def apply_interpretation(ot, spec):
         nums = sorted((tx for (ri, c), v in t.texts.items() if c == ot.station_col for tx in v if is_number(tx.text)), key=fy)
         if len(nums) < 3:
             raise ValueError(f"指定的第 {station_col} 列里的数字文字不足 3 个，当不了站号列；站号值请用 stations 逐行给")
-        ot.station_of_row = {t.cell(tx.x, tx.y)[0]: float(tx.text) for tx in nums}
+        ot.station_of_row = {t.cell(tx.x, tx.y)[0]: number(tx.text) for tx in nums}
     else:
         raise ValueError("候选解释要写明站号：station_column（站号列）或 stations（逐行的站号值）至少给一个")
     # 2) 表头行（站号行以外、含文字的行）
@@ -738,7 +887,7 @@ def apply_interpretation(ot, spec):
                 role = _role_word(cols_spec[str(ci + 1)])
                 if role is None:
                     raise ValueError(f'第 {ci + 1} 列的含义写法不认识：{cols_spec[str(ci + 1)]!r}（可写 "bl"、"wl 300"、"buttock 500"、'
-                                     '"bottom"、"deck half"、"deck height"、"deck_z"、"unknown"）')
+                                     '"bottom"、"deck half"、"deck height"、"deck_z"、"unknown"、"x m"（每站的纵向坐标）")')
                 col.role, col.param = role
                 if col.role not in (STATION, UNKNOWN):
                     col.how = "调用方给的候选解释（表头文字没有认出）"
@@ -766,6 +915,8 @@ def apply_interpretation(ot, spec):
         ot.cells = {k: (None if v[0] is None else v[0] * scale, v[1], v[2], v[3]) for k, v in ot.cells.items()}
         ot.resolution *= scale                            # 数换了倍数，它的取整分辨率跟着换：它是后面认曲线时的容差
         ot.notes.append(f"表里的数字按调用方给的倍数 {scale:g} 换算成图纸单位（cell_scale）。")
+    _station_x(ot)
+    _note_duplicates(ot)
     unknown = [c.index + 1 for c in ot.columns if c.role == UNKNOWN and str(c.index + 1) not in cols_spec]
     ot.notes.append("这张表按调用方（智能体）给的候选解释读：站号列、每行的站号、各列的含义"
                     + (f"、数字倍数 {scale:g}" if scale != 1.0 else "")

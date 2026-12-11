@@ -54,7 +54,7 @@ python scripts/route_drawings.py <原图（文件或目录）> --out <新目录>
 python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> [--opts '<JSON>'] [--dx 0.1] [--oda <转换器>] [--bigfont <编码>] [--units-per-m 每米图纸单位]
 ```
 
-一张图里同时有完整型值表和三个视图时，自动找型值表、定三个视图的坐标架、给曲线认身份、搭出封闭的整船船壳，并量质量。出来的是 `hull.glb`、`receipt.json`、`identification.json`、`quality.json`、`table-vs-model.csv` 等。图按比例缩着画、说明文字里又不写单位时它不猜比例：阻塞（退出码 4，`scale_conflict`），话里写两头的数各是多少，由人核对以后用 `--units-per-m` 给；网格没有通过封闭核验时不出模型（`mesh_not_verified`，退出码 4），不报成“部分”。型值表的表头认不出、站号不是数字时如实阻塞，并把中间识别结果写进 `table-evidence.json`（`--table-evidence-only` 可随时只导出它）；调用方（智能体）可以用 `--table-interpretation` 提候选解释（每列是什么、站号是哪列哪行），每一条都由流程拿图纸曲线、剖面、尺寸、单位证据核验（回执的 `table_interpretation_check`），核不住的记弱项 `table_interpretation_unverified`。
+一张图里同时有完整型值表和三个视图时，自动找型值表、定三个视图的坐标架、给曲线认身份、搭出封闭的整船船壳，并量质量。出来的是 `hull.glb`、`receipt.json`、`identification.json`、`quality.json`、`table-vs-model.csv` 等。图按比例缩着画、说明文字里又不写单位时它不猜比例：阻塞（退出码 4，`scale_conflict`），话里写两头的数各是多少，由人核对以后用 `--units-per-m` 给；网格没有通过封闭核验时不出模型（`mesh_not_verified`，退出码 4），不报成“部分”。型值表的表头认不出、站号不是数字时如实阻塞，并把中间识别结果写进 `table-evidence.json`（`--table-evidence-only` 可随时只导出它）；调用方（智能体）可以用 `--table-interpretation` 提候选解释（每列是什么、站号是哪列哪行），每一条都由流程拿图纸曲线、剖面、尺寸、单位证据核验（回执的 `table_interpretation_check`），核不住的记弱项 `table_interpretation_unverified`。表头文字只在一处解释（`core/table_semantics.py`，历史链 S2 读表也从这里取）：站号和纵向位置并存时纵向位置不当站号（逐站核它和站号成不成等距，并当比例的证据），水线表头把编号和带单位的高度写在一起（`WL1 0.750m`）时读成高度，重复的表头不让后一列盖住前一列；认不出的写法照旧走候选解释。运行目录里的 `offset-observations.json` 是核过的型值表换成的标准化数据（米、逐格带原文和图元句柄），其中 `waterlines` 是历史链 `reconstruct`／`geometry.build_shell` 用的行格式——两条路径共用这一份。
 **范围：整船船壳，不含构件、舱室。** 做法、质量数字的口径、已知限制见 [型线图整船路径](lines-plan.md)。独立于 S2–S6。
 
 ### 3. 布置图 → 候选 → 布置表 → 装配：`scripts/arrangement_read.py`、`scripts/arrangement_find.py`、`scripts/arrangement.py`
@@ -99,6 +99,7 @@ python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> [--opts '<JS
 | 模块 | 作用 |
 |---|---|
 | `linesplan/`（`dxfio`、`table`、`lines`、`hull`、`metrics`、`report`） | 型线图路径：读 DXF、找表读表、认视图和曲线、拼剖面和船壳、量质量、写报告 |
+| `core/table_semantics.py` | 图纸语义中间层：表头文字、站号、格子里的数各是什么意思，只在这一个地方解释；整船路径和历史链 S2 都从这里取。隔着空白的两个数字不拼成一个数，站号和纵向位置分开，读不出的写明原因 |
 | `arrangelib/`（`extract`、`find`、`hullq`、`build`、`evidence`、`crosscheck`） | 布置表路径：读布置图、按位置找图元、问船壳（顶面高度、半宽、甲板边缘线、剖面）、搭构件、核来源和拦挡、图元落点互核 |
 | `core/`、`s2lib/`、`geometry.py`、`surface_core.py`、`waterline_grid.py`、`curve_patch.py`、`design_shell.py` | 原证据链：图纸解析、曲线配准、半宽曲面、水密性检查、局部片体、设计排水实体分层网格 |
 | `parts.py`、`mda.py`、`installation_constraints.py`、`local_controls.py`、`projection_survey.py`、`evidence_axes.py`、`evidence_graph.py`、`agent_workflow.py` | 原证据链：构件与舱室、合成装配准入、安装文字判法、局部配准、投影调查、图解比例尺和肋位证据、可恢复的研究任务 |

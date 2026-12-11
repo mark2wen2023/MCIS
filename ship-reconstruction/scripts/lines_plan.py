@@ -13,6 +13,8 @@
   plot-lines.json       给出图用的站线、水线、甲板边线、设计水线
   section-sources.json  每个站号的剖面点和每个点的来源
   table-vs-model.csv    型值表每个数与模型上的数逐格对照
+  offset-observations.json  核过的型值表换成标准化的数（米）：每格的站号、纵向位置、高度或半宽、原文、图元句柄、来源；
+                        其中 waterlines 一段是历史链（cad_input.extract → geometry.build_shell）用的行格式。不是成果文件
 
 图纸的比例：优先用图上带单位的文字（站距、船宽、船长），其次标题栏的“比例 1:N”（要和型值表的数对图上曲线的比例核得上）；
 都没有时才只凭 DXF 头的单位（按模型空间 1:1 画理解，列为弱项 scale_from_header_only），而且先要和型值表的数对图上曲线的比例核得上——
@@ -52,13 +54,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cad_input import convert                                   # noqa: E402
 from coordinate_contract import contract, export_mesh           # noqa: E402
 from core.drawing_parser import fingerprint                     # noqa: E402
+from core.table_semantics import read_label                      # noqa: E402
 from geometry import hydro, quality                             # noqa: E402
 from linesplan.dxfio import Drawing                             # noqa: E402
 from linesplan.hull import COARSE_REL, Model, SectionGap, build          # noqa: E402
 from linesplan.lines import _witnesses, analyze, provisional_units, scale_conflict_text, strength, strong, unit_evidence   # noqa: E402
 from linesplan.metrics import MeshAccess, table_check           # noqa: E402
 from linesplan.report import ModelAccess, drawing_lines, dump, measure   # noqa: E402
-from linesplan.table import INTERPRETATION_SCHEMA, UNKNOWN, _sensible, apply_interpretation, find_tables, is_number, parse_offset_table, read_offset_table, transposed   # noqa: E402
+from linesplan.table import INTERPRETATION_SCHEMA, UNKNOWN, X, _sensible, apply_interpretation, find_tables, is_number, parse_offset_table, read_offset_table, station_positions_of, transposed   # noqa: E402
 
 DEFAULT_OPTS = {"bilge_keel": True, "dense": True, "ring_n": 128, "use_body": True, "stern": True, "camber": "law"}
 EXIT = {"complete": 0, "partial": 10, "blocked": 4, "failed": 1}
@@ -87,7 +90,16 @@ def _role_word(c):
     """一列（含义, 参数）在候选解释里的写法：“bl”“wl 300”“buttock 500”“bottom”“deck half”“deck height”“unknown”。"""
     if c.role in ("wl", "buttock") and c.param is not None:
         return f"{c.role} {c.param:g}"
+    if c.role == X:
+        return "x " + c.param if c.param else "x"
     return ROLE_WORD.get((c.role, None), "unknown")
+
+
+def _reading(label):
+    """一段表头文字按共用的表头语义（core/table_semantics.py）读出来是什么：编号、带单位的数、依据、否决的读法。写进 table-evidence.json。"""
+    r = read_label(label)
+    return dict(含义=r["kind"], 编号=r["id"], 带单位的数=r["value"], 单位=r["unit"], 括号里的单位=r["free_unit"], 怎么读的=r["how"],
+                文字里的数=[q[:2] for q in r["numbers"]], 否决的读法=r["rejected"])
 
 
 def table_evidence_of(t, index=1):
@@ -103,6 +115,11 @@ def table_evidence_of(t, index=1):
         columns.append(dict(列=c.index + 1, 表头文字=c.label or None, 数字格数=len(nums), 数字自上而下=nums,
                             自动认出的含义=None if c.role == "station" else c.role, 参数=c.param, 怎么认的=c.how or None))
     station_rows = {str(nr - ri): st for ri, st in ot.station_of_row.items()}
+    pos = station_positions_of(ot)
+    same = {}
+    for d in ot.duplicates:
+        same.setdefault((d["role"], d["param"], tuple(d["columns"])), 0)
+        same[(d["role"], d["param"], tuple(d["columns"]))] += 1
     template = dict(schema=INTERPRETATION_SCHEMA, table=index, **({"transposed": True} if t.transposed else {}))
     if ot.station_col is not None and len(ot.station_of_row) >= 3 and all(is_number(t.value(ri, ot.station_col)) for ri in ot.station_of_row):
         template["station_column"] = ot.station_col + 1
@@ -117,10 +134,18 @@ def table_evidence_of(t, index=1):
                 放大预览="python scripts/preview.py <图> --out <新目录> --window x0 y0 x1 y1（图纸坐标范围，四周各放宽一列、一行的宽度）",
                 行号列号怎么数="行号从上往下数（第 1 行最上面），列号自左向右（第 1 列最左边）",
                 表格文字=rows, 斜线格=sorted(f"行{nr - ri}列{ci + 1}" for ri, ci in t.slashes), 各列=columns,
+                每格句柄=[[t.handles(ri, ci) for ci in range(nc)] for ri in reversed(range(nr))],
+                表头读法={str(c.index + 1): _reading(c.label) for c in ot.columns},
+                没当站号列用的=ot.rejected_axes,
+                纵向坐标=(dict(单位=pos["unit"], **{k: pos[k] for k in ("n", "ok", "reason", "spacing_m", "origin_m", "max_dev_mm")},
+                              各站={str(nr - ri): [ot.station_of_row.get(ri), ot.station_x_of_row[ri]] for ri in ot.station_x_of_row}) if ot.station_x_of_row else None),
+                重复而数一致的列=[dict(含义=k[0], 参数=k[1], 列=list(k[2]), 格数=n) for k, n in same.items()],
+                重复而数矛盾的格=ot.conflicts,
                 自动读法=dict(站号列=None if ot.station_col is None else ot.station_col + 1, 站号行数=len(ot.station_of_row),
                               表头行=[nr - r for r in ot.header_rows], 说明=list(ot.notes)),
                 候选解释怎么写="照“候选解释模板”填：各列的含义写 bl（平底边线半宽）、wl 高度（水线，高度按表头的数）、buttock 半宽（纵剖线，按表头的数）、"
-                              "bottom（船底高度）、deck half（甲板边线半宽）、deck height（甲板边线高度）、unknown；站号列写 station_column，"
+                              "bottom（船底高度）、deck half（甲板边线半宽）、deck height（甲板边线高度）、x m（每站的纵向坐标，不当站号、不当型值）、unknown；"
+                              "站号列写 station_column，"
                               "站号文字不是数字时改用 stations（行号 → 站号）；表里的数不是十进的米制时给 cell_scale。用 --table-interpretation 交给流程核验",
                 候选解释模板=template)
 
@@ -169,7 +194,7 @@ def interpretation_check(q, lp, ue):
                   witness_tolerance_table_units=tol,
                   columns=[dict(column=c.index + 1, header=c.label or None, role=c.role, param=c.param,
                                 numeric_cells=sum(1 for (st, r, p), v in lp.ot.cells.items() if r == c.role and p == c.param and v[0] is not None),
-                                witness_curves=len(wit.get((c.role, c.param), [])) if c.role not in ("station", "unknown") else None)
+                                witness_curves=len(wit.get((c.role, c.param), [])) if c.role not in ("station", "unknown", "x") else None)
                            for c in lp.ot.columns])
     status = "verified" if all(c["passed"] is not False for c in checks.values()) else "not_verified"
     return dict(status=status, schema="offset-interpretation-check/1",
@@ -220,8 +245,7 @@ def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None, interpretation=
 
     if not tabs:
         blocked.append("no_offset_table: 图上没有找到“行线＋列线”围成的表")
-        table_evidence()
-        return stop()
+        return stop()                         # 没有表就没有中间识别结果可交：不写空的 table-evidence.json
     if evidence_only:
         table_evidence()
         blocked.append("table_evidence_only: 只导出了型值表的中间识别结果（table-evidence.json，--table-evidence-only），没有建模")
@@ -269,6 +293,13 @@ def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None, interpretation=
         blocked.append(("scale_conflict: " + scale_conflict_text(ue["conflict"])) if ue.get("problem") == "scale_conflict"
                        else "no_unit_evidence: 拿不出“图纸单位是多少米”的证据")
         return stop(table_summary=ot.summary(), units=ue, notes=lp.notes)
+    pos = station_positions_of(ot)                         # 型值表里印的纵向位置（“纵向位置(m)”那一列）和站号对不对得上
+    if pos:
+        rec["station_positions"] = {k: pos[k] for k in ("n", "ok", "reason", "spacing_m", "origin_m", "max_dev_mm", "unit")}
+        if pos["ok"] is False:                             # 搭法按等站距（位置 = 站号 × 站距）：表里的位置不成等距就对不上，不建模
+            blocked.append("station_positions_nonuniform: " + pos["reason"] + "。现在的搭法按等站距（位置 = 站号 × 站距），和表里印的纵向位置对不上，没有建模。"
+                           "这一列要不是每站的纵向位置，用 --table-interpretation 把它写成 unknown")
+            return stop(table_summary=ot.summary(), notes=lp.notes + list(ot.notes))
     M = Model(lp, d, ue["units_per_m"], opts)
     if any(k not in M.R for k in (("plan", "deck_y", None), ("prof", "deck_z", None))):
         blocked.append("no_deck_edge: " + ("半宽水线图里" if ("plan", "deck_y", None) not in M.R else "") + ("纵剖面图里" if ("prof", "deck_z", None) not in M.R else "")
@@ -313,6 +344,10 @@ def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None, interpretation=
     draft0 = min(M.drafts.values()) if M.drafts else (max(M.wls) if M.wls else None)
     dump(rep, out / "identification.json")
     dump(q, out / "quality.json")
+    obs = observations(ot, lp, M, src, rec, ue, q, fingerprint(out / "quality.json"))   # 核过的型值表 → 标准化的数（历史链和新整船工具共用的一份数据）
+    dump(obs, out / "offset-observations.json")
+    rec["standardized"] = dict(file="offset-observations.json", sha256=fingerprint(out / "offset-observations.json"), schema=obs["schema"],
+                               rows=len(obs["rows"]), waterlines=len(obs["waterlines"]))
     dump(drawing_lines(rings, M.wls, draft0, res["N"], [float(x) for x in M.S * M.spacing]), out / "plot-lines.json")
     dump({f"{s:g}": [[round(p[0], 5), round(p[1], 5), p[2]] for p in (M.section_points(float(x)) or [])] for s, x in zip(M.S, M.S * M.spacing)},
          out / "section-sources.json")
@@ -390,6 +425,28 @@ def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None, interpretation=
                                         "模型只在这种读法下成立，不能当作和图纸一致。")
     if unknown_cols:
         weak.append(unknown_columns_text(unknown_cols, []))
+    if pos and pos["ok"]:                                  # 纵向位置成等距：站距要和图上站线格（按采用的比例）一致；原点不在 0 号站时说明模型的坐标原点
+        lattice_m = abs(lp.lattice.d) / ue["units_per_m"]
+        if abs(pos["spacing_m"] / lattice_m - 1) >= 0.02:
+            weak.append(f"station_positions_mismatch: 型值表印的站距是每站 {pos['spacing_m']:g} 米（“纵向位置”那一列），图上站线格按采用的比例是每站 {lattice_m:g} 米，"
+                        "两者不一致；模型用的是图上站线格的站距。请核对型值表的纵向位置和图纸的比例")
+        if abs(pos["origin_m"]) > pos["tolerance_m"]:
+            fixed_notes.append(f"型值表纵向位置的原点不在 0 号站：按表，0 号站在 {pos['origin_m']:g} 米；模型的纵向坐标以 0 号站为原点（x = 站号 × 站距），"
+                               f"和表里印的纵向位置差 {pos['origin_m']:g} 米")
+    if ot.conflicts:                                       # 重复的表头、数却矛盾：这些格没有取数，模型没有用它们
+        groups = {}
+        for c in ot.conflicts:
+            groups.setdefault((c["role"], c["param"], tuple(c["columns"])), []).append(c)
+        said = "；".join(f"第 {'、'.join(map(str, k[2]))} 列都是“{name_of(k[0], k[1])}”，{len(cs)} 格（例如 {cs[0]['station']:g} 号站 {' 和 '.join(cs[0]['raw'])}）"
+                        for k, cs in groups.items())
+        weak.append(f"table_fields_conflict: 型值表里有 {len(ot.conflicts)} 格重复的表头、数却互相矛盾——{said}。这些格没有取数（不让后一列盖住前一列），"
+                    "模型没有用它们；看 table-evidence.json 的“重复而数矛盾的格”和图，哪一列是对的用 --table-interpretation 写明")
+    if ot.duplicates:
+        same = {}
+        for d in ot.duplicates:
+            same.setdefault((d["role"], d["param"], tuple(d["columns"])), 0)
+            same[(d["role"], d["param"], tuple(d["columns"]))] += 1
+        fixed_notes.append("重复的表头、各格的数一致，合成了一列：" + "；".join(f"第 {'、'.join(map(str, k[2]))} 列都是“{name_of(k[0], k[1])}”（{n} 格）" for k, n in same.items()))
     rec.update(assumptions=[n for n in (M.notes + lp.notes)] + fixed_notes + interpretation_notes + ([camber_note] if camber_note else []), weak=weak)
     rec["summary"] = dict(
         table_vs_mesh=dict(mean_mm=q["型值表_对网格"]["平均毫米"], max_mm=q["型值表_对网格"]["最大毫米"], cells=q["型值表_对网格"]["比了的格数"]),
@@ -421,6 +478,60 @@ def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None, interpretation=
         rec["blocked"] = blocked
         return "blocked", rec, dict(q=q, rep=rep)
     return ("partial" if weak else "complete"), rec, dict(q=q, rep=rep)
+
+
+ROLE_NAME = {"wl": "水线半宽", "buttock": "纵剖线高度", "bl": "平底边线半宽", "bottom": "船底高度", "deck_y": "甲板边线半宽", "deck_z": "甲板边线高度"}
+
+
+def name_of(role, param):
+    return ROLE_NAME.get(role, role) + (f" {param:g}" if param is not None else "")
+
+
+def observations(ot, lp, M, src, rec, ue, q, quality_sha):
+    """标准化型值：整船路径核过的型值表（图纸单位、表头数字）换成米，逐格带上原文、图元句柄、行列表头的句柄和来源。
+    rows 是每一格（各列含义都在）；waterlines 是历史链（cad_input.extract → geometry.build_shell）用的行格式，键名相同：
+    站的纵向位置 x_m、水线高度 z_m、半宽 breadth_m（米），只有图上印了的数才算数（provenance 是 drawing），
+    空格、斜线、按图上的线补的格、矛盾的格一律 breadth_m = None、provenance = unknown——派生的数不混进印着的数里。不是成果文件。"""
+    t, u = ot.t, M._u
+    rows, waterlines = [], []
+    heads = lambda ci: [h for ri in ot.header_rows for h in t.handles(ri, ci)]
+    bottom = {st: M.table.get((st, "bottom", None)) or 0.0 for st in M.S}      # 船底高度处处相同（平底船）时，平底边线也是一条等高的“水线”
+    flat = len(set(bottom.values())) == 1
+    for (st, role, param), (v, raw, ri, ci) in ot.cells.items():
+        value = None if v is None else v * u
+        kind = ("inferred_from_lines" if raw in ("同上", "同左") else "unreadable" if v is None and "|" not in raw and raw.strip() not in ("", "/")
+                else "conflict" if v is None and "|" in raw else "drawing" if v is not None else "slash" if raw.strip() == "/" else "blank")
+        hs = t.handles(ri, ci)
+        row = dict(station=float(st), x_m=float(st * M.spacing), role=role, role_name=ROLE_NAME[role],
+                   label_m=float(M._m(param)) if role in ("wl", "buttock") and param is not None else None,
+                   cell=[t.n_rows - ri, ci + 1], raw=raw or None, value_m=value, provenance=kind, handles=hs,
+                   row_header=t.handles(ri, ot.station_col), column_header=heads(ci),
+                   **({"inferred_m": value} if kind == "inferred_from_lines" else {}))
+        rows.append(row)
+        if role in ("bl", "wl", "deck_y"):
+            row["height_m"] = M._m(param) if role == "wl" else float(bottom[st]) if role == "bl" else M.table.get((st, "deck_z", None))
+        if role == "wl" or (role == "bl" and flat):                 # waterlines 只收等高的：各条水线，和平底船的平底边线；甲板边线的高度沿船长变，放在 rows 里
+            printed = kind == "drawing"
+            waterlines.append(dict(x_m=row["x_m"], z_m=row["height_m"], breadth_m=value if printed else None,
+                                   raw=(raw or None) if printed else None, handle=hs[0] if printed and hs else None,
+                                   row_header=(row["row_header"] or [None])[0], column_header=(row["column_header"] or [None])[0],
+                                   provenance="drawing" if printed else "unknown", **({"role": "bl"} if role == "bl" else {})))
+    tv = q["型值表_对网格"]
+    return dict(schema="offset-observations/1", skill_version=version(), engineering_approved=False, formal_calculation_authorized=False,
+                source=dict(file=src.name, sha256=rec["source"]["sha256"]), dxf_sha256=rec["dxf"]["sha256"],
+                units=dict(per_metre_drawing_units=ue["units_per_m"], basis=ue["basis"], table_number_to_m=u,
+                           station_spacing_m=M.spacing, coordinate_frame="x 以 0 号站为原点、向船首；表里的纵向位置原点不同时见 station_positions"),
+                stations=[dict(station=float(s), x_m=float(s * M.spacing)) for s in M.S], station_positions=rec.get("station_positions"),
+                verification=dict(file="quality.json", sha256=quality_sha,
+                                  table_vs_mesh=dict(mean_mm=tv["平均毫米"], max_mm=tv["最大毫米"], cells=tv["比了的格数"], cells_without_model=tv["模型上没有对应的格数"]),
+                                  table_interpretation=(rec.get("table_interpretation_check") or {}).get("status")),
+                provenance_kinds=dict(drawing="图上印了的数", blank="空格", slash="斜线（这个位置没有点）", inferred_from_lines="空格，按图上认出的线核过、按同上或同左补的（派生，见 inferred_m）",
+                                      conflict="重复的表头、数互相矛盾，没有取数", unreadable="有文字，读不出数"),
+                not_in_waterlines=dict(deck_edge="甲板边线的高度沿船长变化，不是等高的一层：在 rows 里（role 是 deck_y、deck_z）",
+                                       **({} if flat else {"bl": "船底高度各站不同，平底边线不在同一个高度上：在 rows 里（role 是 bl）"}),
+                                       buttock="纵剖线给的是某个半宽处的高度，不是 (站, 高度) → 半宽：在 rows 里（role 是 buttock）"),
+                note="型值表的数按单位证据换成米；对不对以 quality.json 的“型值表对网格”为准。不是成果文件。",
+                rows=rows, waterlines=waterlines)
 
 
 def mesh_problem(qa):

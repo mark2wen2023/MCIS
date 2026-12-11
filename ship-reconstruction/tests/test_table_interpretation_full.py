@@ -22,7 +22,16 @@ from linesplan.table import _sensible, find_tables, parse_offset_table, read_off
 from test_table_interpretation import run_cli                         # noqa: E402
 
 FAST = []                                     # 缺省的圈数：圈数少了网格粗，正确的解释也会到不了交付门槛（核验如实判它没核住）
-STYLES = dict(plain={}, rot90=dict(rot=90), tilt37=dict(rot=37), transposed=dict(table_transposed=True), borderless=dict(table_lines=False))
+STYLES = dict(plain={}, rot90=dict(rot=90), tilt37=dict(rot=37), transposed=dict(table_transposed=True), borderless=dict(table_lines=False), words={})
+OTHER_WORDS = {"BL": "底宽", "主甲板边线": "舷宽", "船底": "龙骨", "甲板边线": "舷高", "半宽值": "宽", "高度值": "高"}
+
+
+def other_words(s):
+    """意思还在、说法换了的说法（T27 真实宿主实证用的那一张）：人读得懂，工具的词表里没有（认出了就把这一组换掉——考的是词表外的说法）。"""
+    s = s.strip()
+    if s in OTHER_WORDS:
+        return OTHER_WORDS[s]
+    return "水位" + s[:-2] if s.endswith("WL") else "纵线" + s[:-1] if s.endswith("剖") else None
 
 
 def original_table(src):
@@ -35,10 +44,11 @@ def original_table(src):
     raise AssertionError("原表自动读不出来，测试的前提不成立")
 
 
-def scramble_headers(src, dst, table, ot):
-    """只把表头那一块格子的文字换成生词（位置精确到格子，图上别处同名的标注不动）。"""
+def scramble_headers(src, dst, table, ot, reword=None):
+    """只把表头那一块格子的文字换成生词（位置精确到格子，图上别处同名的标注不动）。不给 reword 时换成 H01、H02…；给了就按它换。"""
     cells = sorted(k for k in table.texts if k[0] in ot.header_rows)
-    spots = [(tx.x, tx.y, f"H{i + 1:02d}") for i, k in enumerate(cells) for tx in table.texts[k]]
+    spots = [(tx.x, tx.y, f"H{i + 1:02d}" if reword is None else reword(tx.text)) for i, k in enumerate(cells) for tx in table.texts[k]]
+    spots = [spot for spot in spots if spot[2]]
     doc = ezdxf.readfile(src)
     n = 0
     for e in doc.modelspace():
@@ -54,14 +64,14 @@ def scramble_headers(src, dst, table, ot):
 
 
 class FullSizeDrawings(unittest.TestCase):
-    def recover(self, style):
+    def recover(self, style, reword=None):
         src, _ = build(CASES["boxy"], STYLES[style], out=self.root / f"gen-{style}", name="boxy")
         code, line, base = run_cli(src, self.root / f"base-{style}", FAST)
         self.assertIn(base["status"], ("partial", "complete"), base.get("blocked"))
         want = (self.root / f"base-{style}" / "hull.glb").read_bytes()
         table, ot = original_table(src)
         odd = self.root / f"odd-{style}.dxf"
-        self.assertGreaterEqual(scramble_headers(src, odd, table, ot), 10)
+        self.assertGreaterEqual(scramble_headers(src, odd, table, ot, reword), 10)
         code, line, auto = run_cli(odd, self.root / f"auto-{style}", FAST)                # 自动读法：出不了原表的模型
         hull = self.root / f"auto-{style}" / "hull.glb"
         self.assertTrue(auto["status"] == "blocked" or not hull.is_file() or hull.read_bytes() != want, style)
@@ -103,6 +113,10 @@ class FullSizeDrawings(unittest.TestCase):
 
     def test_borderless_table(self):
         self.recover("borderless")
+
+    def test_headers_in_words_a_person_understands_but_the_tool_does_not(self):
+        """表头换成意思还在的说法：自动读法读不出，回执点明根因并交回中间识别结果；填对候选解释后模型和原表逐字节相同。"""
+        self.recover("words", reword=other_words)
 
     def test_a_wrong_waterline_height_is_not_verified(self):
         """含义给错但套得上表（一条水线说高 1.5 倍）：模型出得来，核验判它没核住，带着没过的数字。"""

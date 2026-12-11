@@ -64,6 +64,9 @@ VARIANTS = [
     ("boxy_transposed", "boxy", dict(table_transposed=True)),                      # 型值表转置着画：站号沿一行、项目沿一列
     ("boxy_en", "boxy", dict(headers="en")),                                       # 表头、说明文字用英文
     ("boxy_borderless", "boxy", dict(table_lines=False)),                          # 型值表不画行线、列线
+    ("boxy_table_x", "boxy", dict(table_x=True)),                                   # 型值表多一列“纵向位置(m)”：站号和纵向坐标并存，纵向坐标不当站号（Issue #109）
+    ("boxy_wl_compound", "boxy", dict(wl_headers="compound")),                      # 水线表头把编号和带单位的高度写在一起：“WL1 0.500m”
+    ("boxy_tr_x_compound", "boxy", dict(table_transposed=True, table_x=True, wl_headers="compound")),   # 转置、纵向位置、复合表头三样叠加
     ("boxy_text_small", "boxy", dict(text_m=0.2)),                                 # 字高只有平常的一半多：字和站距、线长的比例都变了
     ("boxy_text_big", "boxy", dict(text_m=0.6)),                                   # 字高比平常大七成
     ("boxy_text_narrow", "boxy", dict(text_style="narrow")),                       # 窄体（宽度因子 0.6）加 20 度倾斜的字样

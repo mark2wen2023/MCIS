@@ -22,7 +22,7 @@ python -I $SKILL/benchmarks/lines-plan/synth_lines_plan.py --case boxy --out $OU
 python -I $SKILL/scripts/lines_plan.py $OUT/one/boxy.dxf --out $OUT/one/run
 python -I $SKILL/benchmarks/lines-plan/score.py $OUT/one/run $OUT/one/boxy.truth.json --dxf $OUT/one/boxy.dxf
 
-# 全套（44 个变体，单独跑约 1.4 小时；--out 必须是不存在的新目录）；只跑几个用 --only a,b；改了评分器可以只重新评分
+# 全套（47 个变体，单独跑约 1.5 小时；--out 必须是不存在的新目录）；只跑几个用 --only a,b；改了评分器可以只重新评分
 python -I $SKILL/benchmarks/lines-plan/run_suite.py --out $OUT/suite
 python -I $SKILL/benchmarks/lines-plan/run_suite.py --out $OUT/suite --skip-run
 
@@ -43,6 +43,7 @@ python -I -m unittest discover -s $SKILL/tests -p "test_lines_plan*.py"
 - 评分器的底噪见 `selfcheck_score.py` 的结果：真值自己织的网格上，各圈剖面误差 0.3 毫米量级。
 - 变体里有两类专门考“图上写得少”的画法：`blank="above"`（型值表留空＝与上一行相同）、`slash=False`（没有的格留空，不画斜线，是一种含糊的画法）；`deck_center=True` 在纵剖面图里画甲板中线，考梁拱的分布能不能从图上取。
 - 考表的画法的四个变体：`boxy_rot37`（整张图斜着画 37 度，扫描件常见）、`boxy_transposed`（型值表转置着画：站号沿一行、项目沿一列）、`boxy_en`（表头和说明文字用英文）、`boxy_borderless`（型值表不画行线、列线）。
+- 考型值表语义的三个变体（T26，Issue #109）：`boxy_table_x`（型值表多一列“纵向位置(m)”：站号和纵向坐标并存，纵向坐标不当站号，逐站核它和站号成不成等距）、`boxy_wl_compound`（水线表头把编号和带单位的高度写在一起：“WL1 0.500m”）、`boxy_tr_x_compound`（表转置着画，再叠上前两样）。三个的读出的线、剖面、质量数字和 `hull.glb` 都要与 `boxy` 相同。
 - 考文字写法的五个变体（T15）：`boxy_text_small`、`boxy_text_big`（字高只有平常的一半多、大七成：字和站距、线长的比例都变了）、`boxy_text_narrow`（窄体加 20 度倾斜的字样）、`boxy_mtext`（说明文字和表格里都用多行文字写）、`boxy_cell_left`（表格里的文字左下对齐，平常是居中）。读出来的线、剖面、质量数字都要与平常写法的同一张图相同；`boxy_mtext` 查出过一处读不了的（尺度单位只数单行文字的字高），已修。
 - 考“图上给的依据少”的三个变体：`boxy_no_bilge`（没有舭部半径的标注和圆弧，半径只能从画了的剖面量）、`boxy_body_few`（只画 5 个站的剖面：0、4、10、16、20）、`boxy_noise` / `round_noise`（曲线上带随机画图误差）。
 

@@ -161,6 +161,8 @@ python -m unittest discover -s tests
 
 型值表的表头写法没见过、站号文字不是数字时，这条路径**如实阻塞**，不猜各列的含义——也不要靠往关键词表里加词、或凭结果反推去“修”。这时用候选解释接口：先看运行目录里的 `table-evidence.json`（随时可以用 `--table-evidence-only` 只导出它），里面有表格文字、每列的数字、自动认出的含义和一份照着填的模板；由**你**提出候选解释——每列是什么（`bl`、`wl 300`、`buttock 500`、`bottom`、`deck half`、`deck height`）、站号是哪列哪行、数字的倍数——用 `--table-interpretation` 交给流程。每一条候选解释都由流程拿图纸曲线、剖面、尺寸、单位证据核验，记录在回执的 `table_interpretation_check` 里：核住了（`verified`）模型照常定级，假设里照记“含义来自调用方，要人看图确认”；没核住（`not_verified`）记弱项 `table_interpretation_unverified`，带着没过的数字——读 `table-vs-model.csv` 看哪几格差得多，提出修正后的候选再试；几种都核不住就如实向人报告卡在哪几列，提出最少的人工确认需求。不替人确认表头的意思，不把没核住的说成核住了。
 
+读表有两条路径：自动读得出就直接建模；读不出或读得可疑时走候选解释接口。自动读法认得这些（表头文字只在一处解释，历史链 S2 读表也从这里取）：站号和纵向位置并存时纵向位置不当站号，逐站核它和站号成不成等距（不成等距阻塞 `station_positions_nonuniform`），并当比例的一条带单位的证据（和图上站线格对不上记弱项 `station_positions_mismatch`）；水线表头把编号和带单位的高度写在一起（`WL1 0.750m`）时读成高度；重复的表头数一致就合并、数矛盾就不取数（弱项 `table_fields_conflict`）。核过的型值表导出成标准化数据 `offset-observations.json`（米、逐格带原文和图元句柄；`waterlines` 是历史链 `reconstruct`／`geometry.build_shell` 用的行格式）。认不出的写法、读法的实测和已知限制见[型线图整船路径](references/lines-plan.md)的“自动读法认得什么、不认得什么”。
+
 ### 读布置图（研究级，候选）
 
 拿到总布置图、基本结构图这一类图纸（DXF）时，运行 `python scripts/arrangement_read.py <图纸.dxf> --out <新目录> [--name 图名] [--hull 船壳.glb] [--bulkhead-thickness 米]`，读出肋位表、各视图的坐标架、高度线、横向边界线、舱室名（每项带着图元句柄），并出一张候选布置表（横舱壁、舱室）。先读 receipt.json 的 status、weak，再看 candidates.json。读出来的都是候选，要人看过再并入布置表（`--plan`）。partial（10）时，weak 里列着的肋位（图上没有刻度线、位置是推的）和拿俯视图对船壳取的比例（`scale_assumed_from_hull`）都要当假设处理；没读到肋位表（`frames_not_read`）时，这张图上的东西不能换算成船体坐标；blocked（4）时读原因，failed（1）时读 error.log。这条路径独立于 S2–S6，没有并入 s6.py，也不改变它们的任何行为。做法、weak 各项的意思、已核实的范围和已知限制见[布置表 → 装配](references/arrangement.md)里“读布置图”一节。没有肋位刻度尺、刻度尺两头没有 BL 或 CL 的图（典型剖面结构图一类）读不出坐标架，不要凭结果推断；要用它时，由人读定视图的坐标架写进布置表的 `views`，`source` 里写明是人工读的。
@@ -231,9 +233,9 @@ RC2 使用行主序 4×4 矩阵。单位换算由单位声明单独描述。单�
 
 阻塞（退出码 4）时不要停下来等人，也不要换一条路绕过去，按下面七步自己走一遍。每一步都落在文件上，走通了就接着建模、定级、交付；走不通就如实报告。
 
-1. **拿到具体的失败原因和中间结果。** 读 `receipt.json` 的 `blocked`（每一句写着是哪一项、差多少）和 `weak`。型值表读不通时运行目录里有 `table-evidence.json`：表格文字（行号自上而下、列号自左向右）、每列的数字、自动认出的含义、一份照着填的候选解释模板、这张表在图纸坐标里的位置。阻塞原因里带着 `table_columns_unknown`，说明表里有数字的含义没定下来、模型没用这些列——那多半是根因。没有这个文件时用 `--table-evidence-only` 只导出它。
+1. **拿到具体的失败原因和中间结果。** 读 `receipt.json` 的 `blocked`（每一句写着是哪一项、差多少）和 `weak`。型值表读不通时运行目录里有 `table-evidence.json`：表格文字（行号自上而下、列号自左向右）、每列的数字、自动认出的含义、一份照着填的候选解释模板、这张表在图纸坐标里的位置。阻塞原因里带着 `table_columns_unknown`，说明表里有数字的含义没定下来、模型没用这些列——那多半是根因；`table_fields_conflict` 是重复的表头数互相矛盾，`station_positions_nonuniform` 是纵向位置和站号不成等距。文件里还有每列表头的读法（`表头读法`：编号、带单位的数、否决了的读法）、没当站号列用的候选和原因（`没当站号列用的`）、各站的纵向位置（`纵向坐标`）、重复而矛盾的格、每格的图元句柄（`每格句柄`）。没有这个文件时用 `--table-evidence-only` 只导出它。
 2. **看原始的东西，不看结论。** `table-evidence.json` 里的数字矩阵和表头原文；`identification.json` 里认出身份的线（带图元句柄）。需要看图时出预览：`python scripts/preview.py <图> --out <新目录> [--window x0 y0 x1 y1]`（安装后 `ship-reconstruction preview …`）出 `preview.png` 和 `preview.json`——先看全图，再按表格的图纸坐标范围放大看表头。预览里英文、数字直接画出来，中文是蓝框加编号，内容在 `preview.json` 的 `texts` 里。预览只用来看，不用来量尺寸。
-3. **提出替代的语义解释。** 根据表头文字的意思、每列数字的变化规律（平底边线、各条水线的半宽由下往上变大、甲板边线、船底高度、纵剖高度）和图上看到的位置，判断每一列是什么、站号是哪列哪行、方向朝哪、数字是不是别的单位。拿不准的可以先按最像的来，多提几个候选。
+3. **提出替代的语义解释。** 根据表头文字的意思、每列数字的变化规律（平底边线、各条水线的半宽由下往上变大、甲板边线、船底高度、纵剖高度）和图上看到的位置，判断每一列是什么、站号是哪列哪行、方向朝哪、数字是不是别的单位。分清四样：站号是没有量纲的编号，纵向位置是带单位的坐标（候选解释里写 `x m`，不当站号）；水线编号和水线高度（`WL1 0.750m` 是编号 1、高度 0.75 米，`wl 750`）；隔着空白的几个数字是不是一个数；重复的表头以哪一列为准（另一列写 `unknown`）。拿不准的可以先按最像的来，多提几个候选。
 4. **让确定性工具核验。** 把候选解释写成 `offset-interpretation/1`，用 `--table-interpretation` 重跑（新的输出目录）。读回执的 `table_interpretation_check`：`verified` 是核住了；`not_verified` 带着没过的数字（型值表对网格、画了的剖面对模型、留一法、带单位的尺寸文字）；`table_interpretation_rejected` 是解释套不上表（哪一项不对写在话里）。工具说没核住就是没核住，不要绕过它。
 5. **用核验通过的读法重新建模。** 核住了的那次运行的 `hull.glb` 才是要交付的模型。没核住的模型只在这种读法下成立，不能当作和图纸一致。
 6. **检查质量并修正。** 定级（`grade_by_use.py`），读 `table-vs-model.csv`（逐格列着表里的数和模型上的数）和 `quality.json`。差得多的格子集中在哪一列、哪几个站号，是判断哪一项给错的线索。一次改一处，回到第 4 步重跑。
@@ -276,7 +278,7 @@ RC2 使用行主序 4×4 矩阵。单位换算由单位声明单独描述。单�
 
 | 改了什么 | 必须重跑 |
 |---|---|
-| 型线图路径的读图或拼船壳代码 | 合成套件 `python benchmarks/lines-plan/run_suite.py --out <新目录>`（44 个变体，与 `benchmarks/lines-plan/baseline/` 逐项比）；再对真实型线图重跑一遍逐项对照。两个都不过就不提交 |
+| 型线图路径的读图或拼船壳代码 | 合成套件 `python benchmarks/lines-plan/run_suite.py --out <新目录>`（47 个变体，与 `benchmarks/lines-plan/baseline/` 逐项比）；再对真实型线图重跑一遍逐项对照。两个都不过就不提交 |
 | 布置表路径（读图、找图元、搭构件、核来源） | `python -m unittest discover -s tests -p 'test_arrangement*.py'` |
 | 判图种、分流 | `python -m unittest discover -s tests -p 'test_route_drawings.py'` |
 | 任何脚本 | 全部单测 `python -m unittest discover -s tests`；冻结基准 `python benchmarks/check.py --out <安装目录以外的新目录>`（它退出码 4 在冻结基线上就有，回归时看 `operational-metrics.json` 的数字与基线是否逐数相同） |

@@ -7,6 +7,7 @@ import re
 
 import numpy as np
 
+from core.table_semantics import FIELD_KINDS, axis_kind, metres, read_label, read_number
 from .cad import norm
 
 NUM = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)"
@@ -17,10 +18,12 @@ UNIT = r"(mm|cm|毫米|厘米|m|米)"
 
 
 def station(s):
+    """这一格的文字能不能当站号轴上的一个刻度：站号（“ST 5”）、光一个数，或者带单位的纵向位置（“2500mm”“2.5m”）。"""
     s = norm(s)
     return bool(
         re.fullmatch(STA, s)
         or re.fullmatch(NUM, s)
+        or read_label(s)["kind"] == "quantity"
         or re.fullmatch(r"(?:ap|fp|艏垂线|艉垂线|首垂线|尾垂线)(?:[+-]\d+(?:\.\d+)?)?", s)
         or re.fullmatch(r"(?:\d+\+?)?\d+[/⁄]\d+", s)
         or re.fullmatch(r"(?:st|sta|station|站)(?:\d+\+?)?\d+[/⁄]\d+", s)
@@ -28,11 +31,15 @@ def station(s):
 
 
 def field(s):
+    """这一格的文字是不是型值表的项目名：是下面几种写法之一，或者共用的表头语义（core/table_semantics.py）认得出来
+    （“WL1 0.750m”“甲板边线高度”这些编号和量写在一起的）。"""
     n = norm(s)
+    r = read_label(s)
     return bool(
         re.fullmatch(WL, n)
         or n in ("bl", "baseline", "基线", "船底", "keel", "甲板", "deck")
         or re.search(r"甲板边|deckedge|折角|chine|\d剖|buttock", n)
+        or (r["kind"] in FIELD_KINDS and (r["id"] is not None or r["kind"] not in ("wl", "buttock")))
     )
 
 
@@ -64,14 +71,24 @@ def metre(v, unit):
 
 
 def axis_value(label, axis, unit, spacing):
+    """表头（或站号格）的文字说的是哪一个高度、哪一个纵向位置（米）。
+    先看共用的表头语义：表头里写明了单位的以它为准（“WL1 0.750m”是 0.750 米——以前去掉空白后读成 10.75 米）；
+    两个数都没写单位、分不清哪个是编号哪个是高度的，不读（None）。别的写法照旧：编号按表的单位，站号按站距。"""
     s = norm(label)
+    r = read_label(label)
     if axis == "field":
+        if r["kind"] in ("wl", "buttock") and r["value"] is not None:
+            return metres(r["value"], r["unit"])
+        if r["kind"] in ("wl", "buttock") and r["id"] is None:
+            return None
         if s in ("bl", "baseline", "基线"):
             return 0.0
         m = re.fullmatch(WL, s)
         if m:
             return metre(float(m[1] or m[3]), m[2] or m[4] or unit)
     else:
+        if r["kind"] == "station_x" and r["value"] is not None:
+            return metres(r["value"], r["unit"])
         m = re.fullmatch(STA, s)
         if m and m[2]:
             return metre(float(m[1]), m[2])
@@ -87,7 +104,10 @@ def first(grid, r, c):
 
 
 def interpret(grid, nr, nc, *, merged=None, parents=None):
-    options = []
+    """从格子文字里找出型值表：哪一行（列）是站号轴、哪几列（行）是项目、各格的数。
+    站号轴有几条并列时看它们的表头（core/table_semantics.py）：写着站号的是站号；写着纵向坐标的（“纵向位置(m)”）是每站的纵向位置，
+    记在 station_x_m 里，不当站号；表头写着水线、甲板……的列不是站号轴。表里只有纵向坐标、没有站号时，拿纵向坐标当站号轴。"""
+    options, coordinates = [], []
     for transpose in (False, True):
         g = {(c, r): items for (r, c), items in grid.items()} if transpose else grid
         rows, cols = (nc, nr) if transpose else (nr, nc)
@@ -106,7 +126,14 @@ def interpret(grid, nr, nc, *, merged=None, parents=None):
                         rs.append(r)
                     if len(rs) < 2:
                         continue
-                    options.append((len(rs) * len(fs), transpose, header, sc, fs, rs))
+                    what = axis_kind(first(g, header, sc))
+                    if what == "coordinate":
+                        coordinates.append((len(rs) * len(fs), transpose, header, sc, fs, rs))
+                    elif what != "field":
+                        options.append((len(rs) * len(fs), transpose, header, sc, fs, rs))
+    axis_is_x = False
+    if not options and coordinates:
+        options, axis_is_x = coordinates, True
     if not options:
         return []
     best = max(o[0] for o in options)
@@ -114,6 +141,7 @@ def interpret(grid, nr, nc, *, merged=None, parents=None):
     if len(opts) != 1:
         return []
     _, tr, head, sc, fields, rows = opts[0]
+    xs = _station_x({(c, r): items for (r, c), items in grid.items()} if tr else grid, tr, head, sc, rows, coordinates, axis_is_x)
 
     def rc(r, c):
         return (c, r) if tr else (r, c)
@@ -126,7 +154,7 @@ def interpret(grid, nr, nc, *, merged=None, parents=None):
             hdr = grid[rc(head, c)][0]
             vs = grid.get(orig, [])
             raw = [t["text"] for t in vs]
-            nums = [float(norm(t)) for t in raw if re.fullmatch(NUM, norm(t))]
+            nums = [v for v in (read_number(t)[0] for t in raw) if v is not None]     # 隔着空白的两个数字不拼成一个数
             value = None
             if merged and orig in merged:
                 status = "merged_unknown"
@@ -140,8 +168,7 @@ def interpret(grid, nr, nc, *, merged=None, parents=None):
                 value = nums[0]
                 status = "duplicate" if len(raw) > 1 else "zero" if value == 0 else "numeric"
             parent = parents(rc(head, c), tr, 1 if rows[0] > head else -1) if parents else None
-            out.append(
-                dict(
+            cell = dict(
                     station_label=sr["text"].strip(),
                     field_label=hdr["text"].strip(),
                     group=parent["text"].strip() if parent else None,
@@ -155,9 +182,26 @@ def interpret(grid, nr, nc, *, merged=None, parents=None):
                     field_header=hdr,
                     group_header=parent,
                     grid_index=list(orig),
-                )
             )
+            if xs is not None:
+                cell["station_x_m"] = xs.get(r)         # 这一站的纵向位置（米）：表里另有一条纵向坐标轴时才有
+            out.append(cell)
     return out
+
+
+def _station_x(g, tr, head, sc, rows, coordinates, axis_is_x):
+    """和站号轴平行的那一条纵向坐标轴（表头“纵向位置(m)”）：{行: 纵向位置（米）}；没有、或者有几条说不清时返回 None。
+    格子里的数自己带了单位（“2500mm”）的以格子为准，否则用表头写的单位；都没写就不是多少米（None）。"""
+    axes = [sc] if axis_is_x else [col for n_, t_, h_, col, f_, rs_ in coordinates if (t_, h_, len(rs_)) == (tr, head, len(rows)) and col != sc]
+    if len(axes) != 1:
+        return None
+    unit = read_label(first(g, head, axes[0]))["free_unit"]
+    xs = {}
+    for r in rows:
+        text = first(g, r, axes[0])
+        q = read_label(text)                             # 格子里自己带了单位的（“2500mm”）以格子为准
+        xs[r] = metres(q["value"] if q["value"] is not None else read_number(text)[0], q["unit"] or unit)
+    return xs
 
 
 def coalesce(vals, tol):
@@ -423,6 +467,7 @@ def extract(data, inventory, spacing):
             unit_evidence=hits,
             unit_status="printed" if unit else "conflict" if hits else "unknown",
         )
+        table.update(_same_field(table["cells"]))
         for c in table["cells"]:
             c.update(
                 unit=unit,
@@ -430,7 +475,41 @@ def extract(data, inventory, spacing):
                 level_m=axis_value(c["field_label"], "field", unit, None),
                 station_m=axis_value(c["station_label"], "station", None, spacing),
             )
+            if c["station_m"] is None and c.get("station_x_m") is not None:
+                c["station_m"] = c["station_x_m"]            # 表里的纵向位置就是这一站的纵向坐标
     return tables
+
+
+def _same_field(cells):
+    """几列表头说的是同一条水线、同一条纵剖线（“300WL”和“WL300”，或者重复的表头）：各站印的数一样就是同一列写了两遍，
+    留一格、去掉多余的；数不一样就是矛盾——这几格都不取数（status 记 conflict，原来的数留在 values 里），不让后一列盖住前一列。
+    是不是同一条，看表头读出来的种类和编号（core/table_semantics.py）。返回 dict(merged_fields=[…], conflicting_fields=[…])；
+    没有重复的表头时这两项不写——表上没有的东西不往历史链的结果里添空的字段。"""
+    groups = defaultdict(list)
+    for c in cells:
+        r = read_label(c["field_label"])
+        if r["kind"] in ("wl", "buttock") and r["id"] is not None:
+            groups[(c["row_header"]["instance"], r["kind"], r["id"])].append(c)
+    merged, conflicting, drop = [], [], set()
+    for cs in groups.values():
+        if len(cs) < 2:
+            continue
+        labels, values = [c["field_label"] for c in cs], [c["value"] for c in cs]
+        if len({v for v in values if v is not None}) <= 1:
+            drop.update(id(c) for c in cs[1:])
+            merged.append(dict(station=cs[0]["station_label"], fields=labels, value=next((v for v in values if v is not None), None)))
+        else:
+            for c in cs:
+                c.update(values=values, status="conflict", value=None, value_m=None)
+            conflicting.append(dict(station=cs[0]["station_label"], fields=labels, values=values))
+    if drop:
+        cells[:] = [c for c in cells if id(c) not in drop]
+    extra = {}
+    if merged:
+        extra["merged_fields"] = merged
+    if conflicting:
+        extra["conflicting_fields"] = conflicting
+    return extra
 
 
 def text_tables(data, layout, used):

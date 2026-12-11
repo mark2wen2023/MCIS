@@ -18,7 +18,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .dxfio import cluster
-from .table import STATION, UNKNOWN, frame_fn, frames_of, is_number
+from .table import STATION, UNKNOWN, frame_fn, frames_of, is_number, station_positions_of
 
 MATCH_TOL = 0.006          # “认出来了”的门槛：残差（相对这一列的最大值）不到 0.6%
 MATCH_MARGIN = 1.8         # 第二像的残差至少是最像的 1.8 倍，才算认得有把握
@@ -756,7 +756,7 @@ def fill_blanks(lp, rest):
     for ri in sorted(ot.station_of_row):
         st = ot.station_of_row[ri]
         for c in ot.columns:
-            if c.role in (STATION, UNKNOWN):
+            if c.role in (STATION, "x", UNKNOWN):           # 纵向坐标列（x）不是型值
                 continue
             cell = ot.cells.get((st, c.role, c.param))
             if cell is None or cell[0] is not None or cell[1].strip():
@@ -1152,6 +1152,9 @@ def provisional_units(d, ot):
         for name, val, unit, h in _label_pairs_in_frames(d):
             if name == "站距" and unit and val:
                 vals.append(abs(best[1].d) / (val * TO_M[unit]))
+        pos = station_positions_of(ot)                      # 型值表里另写着每站的纵向位置（“纵向位置(m)”）时，它也给出站距
+        if pos and pos["ok"] and pos["spacing_m"]:
+            vals.append(abs(best[1].d) / abs(pos["spacing_m"]))
     if vals:
         return float(np.median(vals))
     ins = d.doc.header.get("$INSUNITS")
@@ -1228,6 +1231,11 @@ def unit_evidence(d, lp, given=None):
                            units_per_m=hit[0], handle=h))
         else:
             ev.append(dict(source=f"图上文字“{name}”", raw=f"{val:g}（没写单位，不能单独定单位）", units_per_m=None, handle=h))
+    pos = station_positions_of(lp.ot)                      # 型值表里的纵向位置（“纵向位置(m)”那一列）：每站的米数对站线格的间距
+    if pos and pos["ok"]:
+        ev.append(dict(source="图上文字“纵向位置” 对 站线格每站", handle=(pos["handles"] or [None])[0],
+                       raw=f"型值表 {pos['n']} 个站的纵向位置：每站 {pos['spacing_m']:g} 米（{pos['unit']}）；站线格每站 {abs(lp.lattice.d):.2f} 图纸单位",
+                       units_per_m=abs(lp.lattice.d) / abs(pos["spacing_m"])))
     pairs = [(float(dm["text"]), dm["measurement"]) for dm in d.dims if dm["text"] and is_number(dm["text"]) and dm["measurement"]]
     if pairs:
         r = np.array([a / b for a, b in pairs if b])

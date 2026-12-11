@@ -8,6 +8,7 @@ from pathlib import Path
 
 from core.drawing_parser import fingerprint, parse_drawing
 from core.oriented_table import extract_oriented_table
+from core.table_semantics import metres, read_label
 from core.oriented_offsets import offsets_for_review
 
 AXES = "x-forward,y-port,z-up"
@@ -94,6 +95,18 @@ def declarations(entities):
                 re.search(unit_pattern,t) or any(w in t for w in ("origin","原点","forward","向艏","向首","port","向左舷","向上","对称","symmetr"))]}
 
 
+def label_metres(text, family):
+    """表头文字说的是哪个高度（family="height"）或哪个纵向位置（"station"），单位米。两种写法：项目名后面跟一个带单位的数
+    （“WL 0.75m”“ST 2.5m”），或者编号和带单位的量写在一起（“WL1 0.750m”“ST 2 2.500m”）——后者由共用的表头语义读
+    （core/table_semantics.py：隔着空白的两个数字不拼成一个数）。没有带单位的数返回 None。"""
+    m = LABEL[family].fullmatch(text.strip())
+    if m and m.group(2):
+        return float(m.group(1)) * (0.001 if m.group(2).lower()=="mm" else 1.)
+    r = read_label(text)
+    kind = "wl" if family == "height" else "station_x"
+    return metres(r["value"], r["unit"]) if r["kind"] == kind and r["value"] is not None else None
+
+
 def discover(parsed):
     entities = [e for e in parsed["entities"] if e["layout"] == "Model"]
     declared = declarations(entities)
@@ -104,9 +117,8 @@ def discover(parsed):
             label = e.get("text")
             if not isinstance(label, str):
                 continue
-            m = pattern.fullmatch(label.strip())
-            if m and m.group(2):
-                value = float(m.group(1)) * (0.001 if m.group(2).lower()=="mm" else 1.)
+            value = label_metres(label, family)
+            if value is not None:
                 values[label.strip()] = value
         if len(values) < 2 or len(set(values.values())) != len(values):
             return None
