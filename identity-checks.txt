@@ -1,0 +1,17 @@
+# identity checks (2026-12-11 22:41:40 CST)
+HEAD: 78a56faccc476f0e96321888e78952d895e509bd
+branch: candidate/w16-gisis-prep-94d5e38
+--- git diff --stat 94d5e38 HEAD
+ tests_acceptance/w16-gisis-prep-94d5e38/run.py    | 393 ++++++++++++++++++++++
+ tests_acceptance/w16-gisis-prep-94d5e38/server.py |   8 +
+ 2 files changed, 401 insertions(+)
+--- git diff --name-status 94d5e38 HEAD -- . ':!tests_acceptance' (product files)
+(empty = product identical)
+--- git status --porcelain --untracked-files=all
+?? service/.venv
+--- harness sha256
+3ab80d2926106ab631dcc403cf4dc07a4276788dbbacb03a0b312d982c2c884c  tests_acceptance/w16-gisis-prep-94d5e38/run.py
+e3a4191bf2cb7cf8288b6a162806afaa7e3b835b325b1bc80653641dd6302817  tests_acceptance/w16-gisis-prep-94d5e38/server.py
+--- dependency symlinks
+lrwxrwxrwx 1 box box 49 Dec 11 22:37 service/.venv -> /workspace/mcis-w11-lobby-edit-cand/service/.venv
+lrwxrwxrwx 1 box box 52 Dec 11 22:37 web/node_modules -> /workspace/mcis-w11-lobby-edit-cand/web/node_modules

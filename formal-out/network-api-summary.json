@@ -1,0 +1,712 @@
+[
+ {
+  "t": "2026-12-11T14:40:55.121Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:40:55.122Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:40:55.233Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:40:55.233Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:40:55.283Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:40:55.283Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:40:55.953Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/access-policy",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:40:55.954Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:40:55.954Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:40:55.954Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/custody:verify-chain",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:40:55.954Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/timeline",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:40:55.955Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/conflicts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:40:55.955Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:40:55.955Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:40:55.955Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/access-policy",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:40:55.955Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:40:55.955Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:40:55.955Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/custody:verify-chain",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:40:55.955Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/timeline",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:40:55.955Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/conflicts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:40:55.956Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:40:56.060Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/cpa?stepSec=15",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:40:56.139Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/cpa?stepSec=15",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:40:56.188Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence/EV-001/custody",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:40:56.965Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-11T14:40:56.966Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=CASE-2026-DEMO-LILY-MARY",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-11T14:40:56.967Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/reports",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-11T14:40:56.967Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:40:56.967Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=CASE-2026-DEMO-LILY-MARY",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:40:56.967Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/reports",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:40:57.015Z",
+  "phase": "S1:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/gisis",
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "content-length": "10748"
+  },
+  "responseBytes": 10748,
+  "responseSha256": "642e3d77defb099121fe3a87b7aea09a7c3ff029292ce247ae674b6d11aea353"
+ },
+ {
+  "t": "2026-12-11T14:40:58.799Z",
+  "phase": "S2:",
+  "method": "POST",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/gisis:validate",
+  "status": 422,
+  "requestBody": {
+   "values": {},
+   "export": true,
+   "format": "json"
+  },
+  "headers": {
+   "content-type": "application/json",
+   "content-length": "11124"
+  },
+  "responseBytes": 11124,
+  "responseSha256": "72ad7a594233a05357dd61a9b00027e013be96fa385b64f4451bddeb5dc23889"
+ },
+ {
+  "t": "2026-12-11T14:41:01.779Z",
+  "phase": "S3:",
+  "method": "POST",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/gisis:validate",
+  "status": 200,
+  "requestBody": {
+   "values": {
+    "vessels.vessel_lily.imoNumber": "9900100",
+    "vessels.vessel_mary.imoNumber": "9900203",
+    "locationCategory": "Open sea",
+    "investigatingState": "示例调查国（虚构）"
+   },
+   "export": true,
+   "format": "json"
+  },
+  "headers": {
+   "content-type": "application/json",
+   "content-disposition": "attachment; filename=\"gisis-CASE-2026-DEMO-LILY-MARY.json\"",
+   "x-sha256": "5807aa240af1d085cc0febb21360b23152143a597ff5448469c1b6953faa5c76"
+  },
+  "responseBytes": 0,
+  "responseSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ {
+  "t": "2026-12-11T14:41:02.779Z",
+  "phase": "S4:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/gisis/export?format=json",
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "content-disposition": "attachment; filename=\"gisis-CASE-2026-DEMO-LILY-MARY.json\"",
+   "x-sha256": "1437a85bdb9193795669bfd8fda3e0781e9406be516d626c8415cbf81c647071"
+  },
+  "responseBytes": 0,
+  "responseSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ {
+  "t": "2026-12-11T14:41:02.819Z",
+  "phase": "S4:",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-11T14:41:02.819Z",
+  "phase": "S4:",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=CASE-2026-DEMO-LILY-MARY",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-11T14:41:02.820Z",
+  "phase": "S4:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/reports",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-11T14:41:02.820Z",
+  "phase": "S4:",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:02.820Z",
+  "phase": "S4:",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=CASE-2026-DEMO-LILY-MARY",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:02.820Z",
+  "phase": "S4:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/reports",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:02.943Z",
+  "phase": "S4:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/gisis",
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "content-length": "10748"
+  },
+  "responseBytes": 10748,
+  "responseSha256": "642e3d77defb099121fe3a87b7aea09a7c3ff029292ce247ae674b6d11aea353"
+ },
+ {
+  "t": "2026-12-11T14:41:03.643Z",
+  "phase": "S4:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/gisis/export?format=csv",
+  "status": 200,
+  "headers": {
+   "content-type": "text/csv; charset=utf-8",
+   "content-disposition": "attachment; filename=\"gisis-CASE-2026-DEMO-LILY-MARY.csv\"",
+   "x-sha256": "f90d354dbec551abb842062f0731df355f7398315601ed91fb7bc12b3898aaf7"
+  },
+  "responseBytes": 0,
+  "responseSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ {
+  "t": "2026-12-11T14:41:03.660Z",
+  "phase": "S4:",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-11T14:41:03.660Z",
+  "phase": "S4:",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=CASE-2026-DEMO-LILY-MARY",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-11T14:41:03.661Z",
+  "phase": "S4:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/reports",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-11T14:41:03.661Z",
+  "phase": "S4:",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:03.661Z",
+  "phase": "S4:",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=CASE-2026-DEMO-LILY-MARY",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:03.661Z",
+  "phase": "S4:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/reports",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:03.678Z",
+  "phase": "S4:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/gisis",
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "content-length": "10748"
+  },
+  "responseBytes": 10748,
+  "responseSha256": "642e3d77defb099121fe3a87b7aea09a7c3ff029292ce247ae674b6d11aea353"
+ },
+ {
+  "t": "2026-12-11T14:41:05.148Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:05.149Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:05.174Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:05.175Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:05.214Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:05.214Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:05.808Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/access-policy",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:05.808Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:05.808Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:05.808Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/custody:verify-chain",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:05.808Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/timeline",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:05.809Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/conflicts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:05.809Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:05.809Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:05.809Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/access-policy",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:05.809Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:05.809Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:05.809Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/custody:verify-chain",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:05.810Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/timeline",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:05.810Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/conflicts",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:05.810Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/tracks",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:05.987Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/cpa?stepSec=15",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:05.990Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/cpa?stepSec=15",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:06.026Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence/EV-001/custody",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:06.864Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-11T14:41:06.865Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=CASE-2026-DEMO-LILY-MARY",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-11T14:41:06.866Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/reports",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-11T14:41:06.866Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:06.866Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=CASE-2026-DEMO-LILY-MARY",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:06.866Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/reports",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:06.883Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/gisis",
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "content-length": "10748"
+  },
+  "responseBytes": 10748,
+  "responseSha256": "642e3d77defb099121fe3a87b7aea09a7c3ff029292ce247ae674b6d11aea353"
+ },
+ {
+  "t": "2026-12-11T14:41:08.663Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/gisis/export?format=csv",
+  "status": 200,
+  "headers": {
+   "content-type": "text/csv; charset=utf-8",
+   "content-disposition": "attachment; filename=\"gisis-CASE-2026-DEMO-LILY-MARY.csv\"",
+   "x-sha256": "f90d354dbec551abb842062f0731df355f7398315601ed91fb7bc12b3898aaf7"
+  },
+  "responseBytes": 0,
+  "responseSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ {
+  "t": "2026-12-11T14:41:08.679Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-11T14:41:08.680Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=CASE-2026-DEMO-LILY-MARY",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-11T14:41:08.680Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/reports",
+  "status": null,
+  "failure": "net::ERR_ABORTED"
+ },
+ {
+  "t": "2026-12-11T14:41:08.680Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:08.680Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/report-templates?caseId=CASE-2026-DEMO-LILY-MARY",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:08.680Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/reports",
+  "status": 200
+ },
+ {
+  "t": "2026-12-11T14:41:08.695Z",
+  "phase": "S5:",
+  "method": "GET",
+  "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/gisis",
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "content-length": "10748"
+  },
+  "responseBytes": 10748,
+  "responseSha256": "642e3d77defb099121fe3a87b7aea09a7c3ff029292ce247ae674b6d11aea353"
+ }
+]

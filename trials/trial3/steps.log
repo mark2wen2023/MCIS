@@ -1,0 +1,51 @@
+# step log (times Asia/Shanghai)
+start 2026-12-11 22:40:27 (Asia/Shanghai)
+2026-12-11 22:40:28 (Asia/Shanghai) | S0: worktree identity and fresh data dir | browser-passed
+    [PASS] S0: product files in worktree identical to 94d5e38 (git diff, excluding tests_acceptance/)
+    [PASS] S0: git status only harness dir and ignored-by-rule dependency symlink
+    [PASS] S0: data dir does not exist before start (fresh DB, built-in synthetic seed only)
+2026-12-11 22:40:30 (Asia/Shanghai) | S1: open synthetic case GISIS prep page from the web UI; compare UI fields with service GET /gisis | browser-passed
+    [PASS] S1: page loaded GISIS fields via GET /gisis (service 200)
+    [PASS] S1: service GISIS doc is for the synthetic demo case (isFictionalDemo=true)
+    [PASS] S1: panel notice states local preparation, not submitted to IMO
+    [PASS] S1: UI shows the same 25 fields in the same order as the service
+    [PASS] S1: every UI field value / missing marker / required flag / source text equals the service GISIS doc
+    [PASS] S1: known fields (14) and missing/unconfirmed fields (11) both present and distinguishable
+    [PASS] S1: opening/reading the prep page wrote no audit row for this case
+2026-12-11 22:40:34 (Asia/Shanghai) | S2: UI 「校验并导出」 with unchanged (invalid) fields -> expect rejection and no download | browser-passed
+    [PASS] S2: 「校验并导出」 on unchanged fields -> POST gisis:validate returned 422
+    [PASS] S2: request body had export=true
+    [PASS] S2: rejected validation produced NO browser download
+    [PASS] S2: page shows validation-failure message
+    [PASS] S2: audit recorded report.gisis.export_rejected
+    [PASS] S2: no report.gisis.export audit row on rejection
+    [PASS] S2: rejection audit afterValue.validated=false
+2026-12-11 22:40:37 (Asia/Shanghai) | S3: correct fields in UI, 「校验并导出」 -> download validated JSON; reconcile SHA-256 with audit | browser-passed
+    [PASS] S3: 「校验并导出」 after correction -> POST gisis:validate 200
+    [PASS] S3: exactly one browser download
+    [PASS] S3: service response is an attachment (download)
+    [PASS] S3: downloaded bytes SHA-256 = response X-Sha256 header
+    [PASS] S3: validated JSON contains the corrected values entered in the UI
+    [PASS] S3: validated JSON is bound to this case
+    [PASS] S3: one audit report.gisis.export with validated=true, format=json
+    [PASS] S3: audit sha256 = recomputed SHA-256 of downloaded validated JSON
+    [PASS] S3: new audit rows are limited to this case
+2026-12-11 22:40:38 (Asia/Shanghai) | S4: ordinary JSON / CSV buttons (unvalidated export) -> download; reconcile; record absence of validated CSV control | browser-passed
+    [PASS] S4: ordinary JSON button produced exactly one browser download
+    [PASS] S4: ordinary JSON download SHA-256 = service GET response X-Sha256 header
+    [PASS] S4: ordinary JSON export audited as report.gisis.export validated=false format=json
+    [PASS] S4: ordinary JSON audit sha256 = recomputed SHA-256 of downloaded file
+    [PASS] S4: ordinary CSV button produced exactly one browser download
+    [PASS] S4: ordinary CSV download SHA-256 = service GET response X-Sha256 header
+    [PASS] S4: ordinary CSV export audited as report.gisis.export validated=false format=csv
+    [PASS] S4: ordinary CSV audit sha256 = recomputed SHA-256 of downloaded file
+    [PASS] S4: ordinary JSON export carries registered case values, not the temporary UI corrections
+    [PASS] S4: ordinary CSV rows all bound to this case
+2026-12-11 22:40:40 (Asia/Shanghai) | S5: new Chrome session reopens prep page; ordinary read vs export action; ordinary export GET audit | browser-passed
+    [PASS] S5: new Chrome session reopening the prep page (ordinary field read) wrote no audit row for this case
+    [PASS] S5: reopen issued only GET API requests
+    [PASS] S5: reopen read fields via GET /gisis 200
+    [PASS] S5: reopened page shows the original registered field values (temporary corrections were not written back)
+    [PASS] S5: ordinary export GET (CSV button) in new session DID write one report.gisis.export validated=false audit row
+    [PASS] S5: reopen CSV audit sha256 = recomputed SHA-256 of downloaded file
+end 2026-12-11 22:40:45 (Asia/Shanghai) | exit 0 | passed 43/43

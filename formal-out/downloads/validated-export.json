@@ -1,0 +1,544 @@
+{
+  "caseId": "CASE-2026-DEMO-LILY-MARY",
+  "isFictionalDemo": true,
+  "realDataStatus": "fictional",
+  "fields": [
+    {
+      "id": "vessels.vessel_lily.imoNumber",
+      "labelZh": "IMO 船舶识别号",
+      "labelEn": "IMO ship identification number",
+      "required": true,
+      "sourceRefs": [
+        "request.values.vessels.vessel_lily.imoNumber (Investigator temporary input; original sources: vessels.vessel_lily.imoNumber)"
+      ],
+      "rules": {
+        "type": "string",
+        "pattern": "^[0-9]{7}$",
+        "checksum": "imo"
+      },
+      "gisisRef": "附录2 1.1*",
+      "mappingStatus": "exact",
+      "mappingNote": "IMO 船舶识别号；保留格式与校验位校验",
+      "value": "9900100",
+      "missing": false,
+      "missingLabel": null,
+      "vesselId": "vessel_lily"
+    },
+    {
+      "id": "vessels.vessel_mary.imoNumber",
+      "labelZh": "IMO 船舶识别号",
+      "labelEn": "IMO ship identification number",
+      "required": true,
+      "sourceRefs": [
+        "request.values.vessels.vessel_mary.imoNumber (Investigator temporary input; original sources: vessels.vessel_mary.imoNumber)"
+      ],
+      "rules": {
+        "type": "string",
+        "pattern": "^[0-9]{7}$",
+        "checksum": "imo"
+      },
+      "gisisRef": "附录2 1.1*",
+      "mappingStatus": "exact",
+      "mappingNote": "IMO 船舶识别号；保留格式与校验位校验",
+      "value": "9900203",
+      "missing": false,
+      "missingLabel": null,
+      "vesselId": "vessel_mary"
+    },
+    {
+      "id": "vessels.vessel_lily.name",
+      "labelZh": "船名",
+      "labelEn": "Ship name",
+      "required": true,
+      "sourceRefs": [
+        "vessels.vessel_lily.name"
+      ],
+      "rules": {
+        "type": "string",
+        "minLength": 1
+      },
+      "gisisRef": "附录2 1.2*",
+      "mappingStatus": "exact",
+      "mappingNote": "取船舶资料中的船名",
+      "value": "Lily",
+      "missing": false,
+      "missingLabel": null,
+      "vesselId": "vessel_lily"
+    },
+    {
+      "id": "vessels.vessel_mary.name",
+      "labelZh": "船名",
+      "labelEn": "Ship name",
+      "required": true,
+      "sourceRefs": [
+        "vessels.vessel_mary.name"
+      ],
+      "rules": {
+        "type": "string",
+        "minLength": 1
+      },
+      "gisisRef": "附录2 1.2*",
+      "mappingStatus": "exact",
+      "mappingNote": "取船舶资料中的船名",
+      "value": "Mary",
+      "missing": false,
+      "missingLabel": null,
+      "vesselId": "vessel_mary"
+    },
+    {
+      "id": "vessels.vessel_lily.flagState",
+      "labelZh": "船旗国",
+      "labelEn": "Flag State",
+      "required": true,
+      "sourceRefs": [
+        "vessels.vessel_lily.flagState"
+      ],
+      "rules": {
+        "type": "string",
+        "minLength": 1
+      },
+      "gisisRef": "附录2 1.5*",
+      "mappingStatus": "exact",
+      "mappingNote": "GISIS 自动带出；本地取船舶资料",
+      "value": "船旗国 A（虚构）",
+      "missing": false,
+      "missingLabel": null,
+      "vesselId": "vessel_lily"
+    },
+    {
+      "id": "vessels.vessel_mary.flagState",
+      "labelZh": "船旗国",
+      "labelEn": "Flag State",
+      "required": true,
+      "sourceRefs": [
+        "vessels.vessel_mary.flagState"
+      ],
+      "rules": {
+        "type": "string",
+        "minLength": 1
+      },
+      "gisisRef": "附录2 1.5*",
+      "mappingStatus": "exact",
+      "mappingNote": "GISIS 自动带出；本地取船舶资料",
+      "value": "船旗国 B（虚构）",
+      "missing": false,
+      "missingLabel": null,
+      "vesselId": "vessel_mary"
+    },
+    {
+      "id": "vessels.vessel_lily.vesselType",
+      "labelZh": "船舶类型",
+      "labelEn": "Ship type",
+      "required": true,
+      "sourceRefs": [
+        "vessels.vessel_lily.vesselTypeCode"
+      ],
+      "rules": {
+        "type": "string",
+        "minLength": 1
+      },
+      "gisisRef": "附录2 1.6*",
+      "mappingStatus": "partial",
+      "mappingNote": "本地为船型代码，与 GISIS 船型下拉表的对照待核",
+      "value": "BulkCarrier",
+      "missing": false,
+      "missingLabel": null,
+      "vesselId": "vessel_lily"
+    },
+    {
+      "id": "vessels.vessel_mary.vesselType",
+      "labelZh": "船舶类型",
+      "labelEn": "Ship type",
+      "required": true,
+      "sourceRefs": [
+        "vessels.vessel_mary.vesselTypeCode"
+      ],
+      "rules": {
+        "type": "string",
+        "minLength": 1
+      },
+      "gisisRef": "附录2 1.6*",
+      "mappingStatus": "partial",
+      "mappingNote": "本地为船型代码，与 GISIS 船型下拉表的对照待核",
+      "value": "ContainerShip",
+      "missing": false,
+      "missingLabel": null,
+      "vesselId": "vessel_mary"
+    },
+    {
+      "id": "vessels.vessel_lily.grossTonnage",
+      "labelZh": "总吨",
+      "labelEn": "Gross tonnage",
+      "required": false,
+      "sourceRefs": [
+        "vessels.vessel_lily.grossTonnage"
+      ],
+      "rules": {
+        "type": "number",
+        "minimum": 1
+      },
+      "gisisRef": "附录2 1.7",
+      "mappingStatus": "exact",
+      "mappingNote": "总吨；不得用排水量代替",
+      "value": null,
+      "missing": true,
+      "missingLabel": "缺数据 / Missing data",
+      "vesselId": "vessel_lily"
+    },
+    {
+      "id": "vessels.vessel_mary.grossTonnage",
+      "labelZh": "总吨",
+      "labelEn": "Gross tonnage",
+      "required": false,
+      "sourceRefs": [
+        "vessels.vessel_mary.grossTonnage"
+      ],
+      "rules": {
+        "type": "number",
+        "minimum": 1
+      },
+      "gisisRef": "附录2 1.7",
+      "mappingStatus": "exact",
+      "mappingNote": "总吨；不得用排水量代替",
+      "value": null,
+      "missing": true,
+      "missingLabel": "缺数据 / Missing data",
+      "vesselId": "vessel_mary"
+    },
+    {
+      "id": "numberOfShips",
+      "labelZh": "涉事船舶数",
+      "labelEn": "Number of ships involved",
+      "required": true,
+      "sourceRefs": [
+        "vessels[]"
+      ],
+      "rules": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "gisisRef": "附录1·一般信息 .2*",
+      "mappingStatus": "exact",
+      "mappingNote": "取案件船舶登记数；没有船舶资料时为缺数据",
+      "value": 2,
+      "missing": false,
+      "missingLabel": null,
+      "vesselId": null
+    },
+    {
+      "id": "incidentTimeUtc",
+      "labelZh": "事故日期时间（UTC）",
+      "labelEn": "Occurrence date and time (UTC)",
+      "required": true,
+      "sourceRefs": [
+        "case.incidentTimeUtc"
+      ],
+      "rules": {
+        "type": "string",
+        "format": "utc"
+      },
+      "gisisRef": "附录1·一般事故数据 .2* / .3*",
+      "mappingStatus": "partial",
+      "mappingNote": "通函为分栏当地日期和时间，本地为单个 UTC 时间；当地时区来源待核",
+      "value": "2026-05-18T06:24:00Z",
+      "missing": false,
+      "missingLabel": null,
+      "vesselId": null
+    },
+    {
+      "id": "latitude",
+      "labelZh": "纬度",
+      "labelEn": "Latitude",
+      "required": true,
+      "sourceRefs": [
+        "case.incidentLocation.latDeg"
+      ],
+      "rules": {
+        "type": "number",
+        "minimum": -90,
+        "maximum": 90
+      },
+      "gisisRef": "附录1·一般事故数据 .4*",
+      "mappingStatus": "exact",
+      "mappingNote": "十进制度；GISIS 录入格式待核",
+      "value": 21.796667,
+      "missing": false,
+      "missingLabel": null,
+      "vesselId": null
+    },
+    {
+      "id": "longitude",
+      "labelZh": "经度",
+      "labelEn": "Longitude",
+      "required": true,
+      "sourceRefs": [
+        "case.incidentLocation.lonDeg"
+      ],
+      "rules": {
+        "type": "number",
+        "minimum": -180,
+        "maximum": 180
+      },
+      "gisisRef": "附录1·一般事故数据 .5*",
+      "mappingStatus": "exact",
+      "mappingNote": "十进制度；GISIS 录入格式待核",
+      "value": 113.7,
+      "missing": false,
+      "missingLabel": null,
+      "vesselId": null
+    },
+    {
+      "id": "locationCategory",
+      "labelZh": "事发水域类型",
+      "labelEn": "Location of initial casualty",
+      "required": true,
+      "sourceRefs": [
+        "request.values.locationCategory (Investigator temporary input; original sources: case.incidentLocation.locationCategory)"
+      ],
+      "rules": {
+        "type": "string",
+        "enum": [
+          "At berth",
+          "Anchorage",
+          "Port",
+          "Port approach",
+          "Inland waters",
+          "Canal",
+          "River",
+          "Archipelagos",
+          "Coastal waters",
+          "Open sea",
+          "Unknown",
+          "Strait/channel",
+          "Traffic separation scheme",
+          "Offshore installation"
+        ]
+      },
+      "gisisRef": "附录1·一般事故数据 .6*",
+      "mappingStatus": "exact",
+      "mappingNote": "Table 3 枚举；仅取案件显式字段，不从文字描述推断",
+      "value": "Open sea",
+      "missing": false,
+      "missingLabel": null,
+      "vesselId": null
+    },
+    {
+      "id": "eventType",
+      "labelZh": "事件类型",
+      "labelEn": "Occurrence type",
+      "required": true,
+      "sourceRefs": [
+        "case.accidentType"
+      ],
+      "rules": {
+        "type": "string",
+        "enum": [
+          "Collision",
+          "Contact",
+          "Grounding",
+          "Fire",
+          "Explosion",
+          "Capsizing",
+          "Sinking",
+          "Flooding",
+          "Loss of control",
+          "Other"
+        ]
+      },
+      "gisisRef": "附录1·一般事故数据 .7*；附录2 3.1（每船，非必填）",
+      "mappingStatus": "partial",
+      "mappingNote": "Table 4 为两级取值，本地只有一级；二级取值待核",
+      "value": "Collision",
+      "missing": false,
+      "missingLabel": null,
+      "vesselId": null
+    },
+    {
+      "id": "severity",
+      "labelZh": "事故严重程度",
+      "labelEn": "Casualty severity",
+      "required": true,
+      "sourceRefs": [
+        "case.accidentGrade"
+      ],
+      "rules": {
+        "type": "string",
+        "enum": [
+          "Very serious marine casualty",
+          "Marine casualty",
+          "Marine incident"
+        ]
+      },
+      "gisisRef": "附录1·一般事故数据 .8*；附录2 3.2*",
+      "mappingStatus": "partial",
+      "mappingNote": "Table 5 三档；本地等级与 Table 5 对应待核（Serious / LessSerious 不自动归档）；每船分别取值待核",
+      "value": "Very serious marine casualty",
+      "missing": false,
+      "missingLabel": null,
+      "vesselId": null
+    },
+    {
+      "id": "deaths",
+      "labelZh": "死亡人数",
+      "labelEn": "Fatalities",
+      "required": false,
+      "sourceRefs": [
+        "case.deaths"
+      ],
+      "rules": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "gisisRef": "附录2 4.1–4.3",
+      "mappingStatus": "partial",
+      "mappingNote": "通函合计死亡或失踪，按船员、旅客、其他分三栏；本地为死亡合计数",
+      "value": null,
+      "missing": true,
+      "missingLabel": "缺数据 / Missing data",
+      "vesselId": null
+    },
+    {
+      "id": "missingPersons",
+      "labelZh": "失踪人数",
+      "labelEn": "Missing persons",
+      "required": false,
+      "sourceRefs": [
+        "case.missingPersons"
+      ],
+      "rules": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "gisisRef": "附录2 4.1–4.3",
+      "mappingStatus": "partial",
+      "mappingNote": "通函合计死亡或失踪，按船员、旅客、其他分三栏；本地为失踪合计数",
+      "value": null,
+      "missing": true,
+      "missingLabel": "缺数据 / Missing data",
+      "vesselId": null
+    },
+    {
+      "id": "injuries",
+      "labelZh": "受伤人数",
+      "labelEn": "Injured persons",
+      "required": false,
+      "sourceRefs": [
+        "case.injuries"
+      ],
+      "rules": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "gisisRef": "附录2 4.4–4.6",
+      "mappingStatus": "partial",
+      "mappingNote": "通函只计重伤并分船员、旅客、其他三栏；本地受伤是否等同重伤待核",
+      "value": null,
+      "missing": true,
+      "missingLabel": "缺数据 / Missing data",
+      "vesselId": null
+    },
+    {
+      "id": "pollution",
+      "labelZh": "是否污染",
+      "labelEn": "Pollution occurred",
+      "required": false,
+      "sourceRefs": [
+        "case.pollution"
+      ],
+      "rules": {
+        "type": "boolean"
+      },
+      "gisisRef": "附录2 4.12–4.15",
+      "mappingStatus": "partial",
+      "mappingNote": "通函按污染物种类填类型和数量，无是否污染栏；本地布尔仅作摘要",
+      "value": null,
+      "missing": true,
+      "missingLabel": "缺数据 / Missing data",
+      "vesselId": null
+    },
+    {
+      "id": "pollutionDetails",
+      "labelZh": "污染说明",
+      "labelEn": "Pollution details",
+      "required": false,
+      "sourceRefs": [
+        "case.pollutionDetails"
+      ],
+      "rules": {
+        "type": "string",
+        "minLength": 1
+      },
+      "gisisRef": "附录2 4.11–4.15",
+      "mappingStatus": "partial",
+      "mappingNote": "自由文本，不能代替按污染物表填报",
+      "value": null,
+      "missing": true,
+      "missingLabel": "缺数据 / Missing data",
+      "vesselId": null
+    },
+    {
+      "id": "shipLoss",
+      "labelZh": "船舶灭失",
+      "labelEn": "Total loss of ship",
+      "required": false,
+      "sourceRefs": [
+        "case.shipLoss"
+      ],
+      "rules": {
+        "type": "boolean"
+      },
+      "gisisRef": "附录2 4.7",
+      "mappingStatus": "partial",
+      "mappingNote": "通函为是、否、不明三值，本地为布尔；缺值输出 null",
+      "value": null,
+      "missing": true,
+      "missingLabel": "缺数据 / Missing data",
+      "vesselId": null
+    },
+    {
+      "id": "investigatingState",
+      "labelZh": "调查国",
+      "labelEn": "Marine safety investigating State",
+      "required": true,
+      "sourceRefs": [
+        "request.values.investigatingState (Investigator temporary input; original sources: case.investigatingState)"
+      ],
+      "rules": {
+        "type": "string",
+        "minLength": 1
+      },
+      "gisisRef": "附录1·一般信息 .1*",
+      "mappingStatus": "partial",
+      "mappingNote": "Table 1 为 GISIS 国家名录，本地为自由文本；与名录的对照待核",
+      "value": "示例调查国（虚构）",
+      "missing": false,
+      "missingLabel": null,
+      "vesselId": null
+    },
+    {
+      "id": "reportStatus",
+      "labelZh": "报告状态",
+      "labelEn": "Report status",
+      "required": false,
+      "sourceRefs": [
+        "case.reportStatus"
+      ],
+      "rules": {
+        "type": "string",
+        "enum": [
+          "Draft",
+          "Preliminary",
+          "Final"
+        ]
+      },
+      "gisisRef": "—",
+      "mappingStatus": "none",
+      "mappingNote": "本地字段，通函无对应；标注草稿、初步、最终",
+      "value": null,
+      "missing": true,
+      "missingLabel": "缺数据 / Missing data",
+      "vesselId": null
+    }
+  ],
+  "notice": "GISIS 本地准备字段，未向 IMO 提交；虚构示例 / Fictional；不作责任认定 / This report does not apportion blame or liability"
+}

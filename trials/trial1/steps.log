@@ -1,0 +1,8 @@
+# step log (times Asia/Shanghai)
+start 2026-12-11 22:39:11 (Asia/Shanghai)
+2026-12-11 22:39:11 (Asia/Shanghai) | S0: worktree identity and fresh data dir | browser-passed
+    [PASS] S0: product files in worktree identical to 94d5e38 (git diff, excluding tests_acceptance/)
+    [PASS] S0: git status only harness dir and ignored-by-rule dependency symlink
+    [PASS] S0: data dir does not exist before start (fresh DB, built-in synthetic seed only)
+2026-12-11 22:39:14 (Asia/Shanghai) | S1: open synthetic case GISIS prep page from the web UI; compare UI fields with service GET /gisis | stopped | TimeoutError('Page.wait_for_url: Timeout 30000ms exceeded.\n=========================== logs ===========================\nwaiting for navigation until "load"\n============================================================')
+end 2026-12-11 22:39:47 (Asia/Shanghai) | exit 2 | passed 4/4
