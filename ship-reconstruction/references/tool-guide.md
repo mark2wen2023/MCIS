@@ -21,6 +21,7 @@
 |---|---|---|
 | `route_drawings.py`、`lines_plan.py`、`arrangement_read.py`、`arrangement.py` | `receipt.json`（在 `--out` 目录里） | `complete`（0）、`partial`（10）、`blocked`（4）、`failed`（1） |
 | `grade_by_use.py` | `grading.json`（在 `--out` 目录里；另有 `grading.md`、`assumptions.json`、`SHA256SUMS`） | `complete`（0：`--require` 要的那一类过了）、`partial`（10：没过）、`blocked`（4：读不了；文件、证据和回执对不上号；`hull.glb` 独立重测和自报的对不上；JSON 里有 NaN/Infinity）、`failed`（1） |
+| `preview.py` | `preview.png`、`preview.json`（在 `--out` 目录里） | `complete`（0）、`blocked`（4：图读不了）、`failed`（1） |
 | `delivery_note.py` | `交付说明.md`（在 `--out` 目录里；另有 `说明依据.json`、`SHA256SUMS`） | `complete`（0）、`blocked`（4：要读的文件缺了或读不了、不是合法的 JSON，或定级结果和交付的文件对不上号） |
 | `selftest.py`（安装后 `ship-reconstruction selftest`） | `selftest.json`、`selftest.md`（在 `--out` 目录里） | `complete`（0：每一步都和已知答案一致）、`partial`（10：有不一致的）、`blocked`（4：预检没过）、`failed`（1） |
 | `arrangement_find.py` | 不写文件：JSON 打印在标准输出里（`status`、`exit`、`view`、`lines`、`texts`、`cites`、`empty`） | `complete`（0）、`partial`（10：有的项没找到，看 `empty`）、`blocked`（4）、`failed`（1） |
@@ -110,6 +111,7 @@ python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> [--opts '<JS
 |---|---|
 | `python scripts/preflight.py` | 校验 CAD 读取、空间查询、网格拓扑、CGAL 自交和点到曲面距离在本机能不能真的执行；缺依赖时登记环境阻塞 |
 | `python scripts/install_env.py --venv <新目录> --wheelhouse <wheel 仓> [--lock 平台锁文件]` | 全新目录建独立环境，默认从本地 wheel 仓离线安装 |
+| `python scripts/preview.py <图纸.dxf\|.dwg> --out <新目录> [--width 2400] [--window x0 y0 x1 y1]`（安装后 `ship-reconstruction preview …`） | 图纸预览：把模型空间画成 `preview.png`，给智能体和人“看图”用——读表认不出来、要判断哪个视图是哪个、表在图的什么位置时先看这个。线、曲线、块引用里的内容、尺寸标注的线都画；英文和数字按点阵字画出来，中文是蓝框加编号，内容在 `preview.json` 的 `texts` 里；`--window` 按图纸坐标放大看一块。不依赖绘图库，只读图 | `preview.png`、`preview.json`（画的是哪张图、哪个窗口、每个文字的编号和位置）。只用来看，不用来量尺寸，不是成果 |
 | `python scripts/selftest.py --out <新目录>`（安装后 `ship-reconstruction selftest --out <新目录>`） | 自检：预检，用包里自带的合成样例走一遍原证据链，再用现场生成的合成图把判图种、整船船壳、读布置图、找图元、装配、按用途定级各走一遍，每一步和已知的答案比。装好以后跑一遍；约 10 秒 |
 | DWG 转换（各入口的 `--oda`，或本机 `dwg2dxf`） | 转换器打到标准输出、标准错误里的话，各自末尾 2000 个字符记在转换记录的 `converter_output` 里（一步式的 `cad/conversion.json`、型线图路径回执的 `dxf.conversion`）；转换失败时错误信息带着它的末尾。转换器、原件、转换件分别记指纹；本机的临时目录路径不外带 |
 | `python scripts/run_assertion_tests.py <文件>` | 跑一个“零参数断言”的测试文件，不加运行时依赖 |

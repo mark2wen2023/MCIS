@@ -65,6 +65,9 @@ class FullSizeDrawings(unittest.TestCase):
         code, line, auto = run_cli(odd, self.root / f"auto-{style}", FAST)                # 自动读法：出不了原表的模型
         hull = self.root / f"auto-{style}" / "hull.glb"
         self.assertTrue(auto["status"] == "blocked" or not hull.is_file() or hull.read_bytes() != want, style)
+        said = [b.split(":")[0] for b in auto.get("blocked") or []] + [w.split(":")[0] for w in auto.get("weak") or []]
+        self.assertIn("table_columns_unknown", said, (style, said))                     # 回执点明根因：有数字的含义没定下来
+        self.assertTrue((self.root / f"auto-{style}" / "table-evidence.json").is_file(), style)   # 中间识别结果自动交回
         code, line, rec = run_cli(odd, self.root / f"evidence-{style}", ["--table-evidence-only"])     # 中间识别结果 + 模板
         self.assertEqual((code, rec["status"]), (4, "blocked"), line)
         entries = json.loads((self.root / f"evidence-{style}" / "table-evidence.json").read_text(encoding="utf-8"))

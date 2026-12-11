@@ -56,7 +56,7 @@ python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> [--opts '<JS
 | 4 | blocked | 没有模型，原因在 `blocked`（见下面的清单）：图读不了、拿不出图纸比例、搭出来的网格没有通过封闭核验 |
 | 1 | failed | 搭网格或量度时出错；`blocked` 里有一句原因，`error` 和 `error.log` 里有现场 |
 
-`weak` 里可能出现的项：`weak_registration`（认出的线不够多）、`no_body_sections`、`body_sections_not_used`、`not_closed_verified`（写明是哪一项没过、多少，例如“自交 736 对”；没有通过核验时不出模型，见 `mesh_not_verified`）、`bilge_assumed`（有的位置没有可用的半径、也没有画了的剖面可依据，舭部按四分之一椭圆弧假设；写明位置）、`stern_flat`（没有船尾外飘的依据，船尾按 0 号站封平）、`no_camber`、`scale_from_header_only`（绝对比例只凭 DXF 头的单位）、`scale_given_by_caller`（比例是调用方用 `--units-per-m` 给的，不是从图上读出来的；已核过和图对得上，这个数对不对要人看图纸确认）、`scale_table_mismatch`（图上带单位的文字和型值表的数对图上曲线的比例不是十进的米制关系：型值表的数要是别的单位，半宽就差那个倍数）、`tumblehome_sections`（型值表里有站号的甲板边线比它下面的水线窄——剖面越往上越往里收。现在的搭法只搭得出越往上越宽或等宽的剖面，这些站号对不上型值表，网格多半也会自交：先从表里认出来报成弱项）、`coarse_table`（型值表的数取整太粗，相邻水线、纵剖线的数分不开）、`bigfont_text_undecoded`、`degenerate_bow_truncated`、`table_interpretation_unverified`（型值表按调用方给的候选解释读，可候选解释**没有通过图纸证据的核验**：哪一项差多少写在话里；这种模型只在这种读法下成立，科学几何过不了，见下面“候选解释接口”）。
+`weak` 里可能出现的项：`weak_registration`（认出的线不够多）、`no_body_sections`、`body_sections_not_used`、`not_closed_verified`（写明是哪一项没过、多少，例如“自交 736 对”；没有通过核验时不出模型，见 `mesh_not_verified`）、`bilge_assumed`（有的位置没有可用的半径、也没有画了的剖面可依据，舭部按四分之一椭圆弧假设；写明位置）、`stern_flat`（没有船尾外飘的依据，船尾按 0 号站封平）、`no_camber`、`scale_from_header_only`（绝对比例只凭 DXF 头的单位）、`scale_given_by_caller`（比例是调用方用 `--units-per-m` 给的，不是从图上读出来的；已核过和图对得上，这个数对不对要人看图纸确认）、`scale_table_mismatch`（图上带单位的文字和型值表的数对图上曲线的比例不是十进的米制关系：型值表的数要是别的单位，半宽就差那个倍数）、`tumblehome_sections`（型值表里有站号的甲板边线比它下面的水线窄——剖面越往上越往里收。现在的搭法只搭得出越往上越宽或等宽的剖面，这些站号对不上型值表，网格多半也会自交：先从表里认出来报成弱项）、`coarse_table`（型值表的数取整太粗，相邻水线、纵剖线的数分不开）、`bigfont_text_undecoded`、`degenerate_bow_truncated`、`table_interpretation_unverified`（型值表按调用方给的候选解释读，可候选解释**没有通过图纸证据的核验**：哪一项差多少写在话里；这种模型只在这种读法下成立，科学几何过不了，见下面“候选解释接口”）、`table_columns_unknown`（型值表里有数字、可含义没有定下来的列：表头的写法没认出，模型没有用这些列。阻塞的时候这一条追加在阻塞原因的后面，点明它多半是根因，`table-evidence.json` 也一并写出）。
 
 `blocked` 里可能出现的项（各有原因）：
 
@@ -87,7 +87,7 @@ python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> [--opts '<JS
 
 自动读法靠的是表格的几何和表头文字的关键词。表头写法没见过（“甲板半宽”“Deck at side”“B.H.”）、站号文字不是数字（“0号”“AP”“⑤”）、表里的数和图上曲线不是十进的米制关系时，它读不出各列的含义，会**如实阻塞**并把中间识别结果交回去。这时候不由工具去猜，也不靠往关键词表里加词：由**调用方（智能体）提出候选解释**，交给确定性工具核验。
 
-1. **拿中间识别结果**：`python scripts/lines_plan.py <图> --out <新目录> --table-evidence-only` 写出 `table-evidence.json`。阻塞在读表那几步时（`no_offset_table` 以外）也会自动写出。每张表一份：`表格文字`（**行号从上往下数、列号自左向右**，和图上阅读顺序一样）、每列的数字、自动认出的含义、`候选解释模板`。正着读不像型值表的表，转置着读的那一份也在（`转置: true`）。
+1. **拿中间识别结果**：`python scripts/lines_plan.py <图> --out <新目录> --table-evidence-only` 写出 `table-evidence.json`。阻塞在读表那几步时（`no_offset_table` 以外）、以及表里有含义没定下来的列时（回执里有 `table_columns_unknown`），也会自动写出。每张表一份：`表格文字`（**行号从上往下数、列号自左向右**，和图上阅读顺序一样）、每列的数字、自动认出的含义、`候选解释模板`。正着读不像型值表的表，转置着读的那一份也在（`转置: true`）。每张表带着它在图纸坐标里的位置（`图纸坐标范围`）：要看图就用 `scripts/preview.py` 出预览，按这个范围 `--window` 放大看表头。
 2. **提候选解释**：照模板填，`offset-interpretation/1` 的 JSON：
 
    | 键 | 写什么 |

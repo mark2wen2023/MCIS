@@ -58,7 +58,7 @@ from linesplan.hull import COARSE_REL, Model, SectionGap, build          # noqa:
 from linesplan.lines import _witnesses, analyze, provisional_units, scale_conflict_text, strength, strong, unit_evidence   # noqa: E402
 from linesplan.metrics import MeshAccess, table_check           # noqa: E402
 from linesplan.report import ModelAccess, drawing_lines, dump, measure   # noqa: E402
-from linesplan.table import INTERPRETATION_SCHEMA, _sensible, apply_interpretation, find_tables, is_number, parse_offset_table, read_offset_table, transposed   # noqa: E402
+from linesplan.table import INTERPRETATION_SCHEMA, UNKNOWN, _sensible, apply_interpretation, find_tables, is_number, parse_offset_table, read_offset_table, transposed   # noqa: E402
 
 DEFAULT_OPTS = {"bilge_keel": True, "dense": True, "ring_n": 128, "use_body": True, "stern": True, "camber": "law"}
 EXIT = {"complete": 0, "partial": 10, "blocked": 4, "failed": 1}
@@ -109,7 +109,12 @@ def table_evidence_of(t, index=1):
     else:
         template["stations"] = station_rows          # 站号不是（或不全是）格子里的数字文字：逐行给
     template["columns"] = {str(c.index + 1): _role_word(c) for c in ot.columns if c.role != "station"}
+    back = t.to(0)                                                   # 表坐标架 → 图纸坐标：这张表在图上的位置，给出放大预览的窗口用
+    corner = [back(x, y) for x in (t.cols[0], t.cols[-1]) for y in (t.rows[0], t.rows[-1])]
+    where = [float(min(c[0] for c in corner)), float(min(c[1] for c in corner)), float(max(c[0] for c in corner)), float(max(c[1] for c in corner))]
     return dict(表序号=index, 转置=bool(t.transposed), 行数=nr, 列数=nc, 无框表=bool(t.borderless), 找表时转的角度=float(t.frame or 0),
+                图纸坐标范围=[round(v, 3) for v in where],
+                放大预览="python scripts/preview.py <图> --out <新目录> --window x0 y0 x1 y1（图纸坐标范围，四周各放宽一列、一行的宽度）",
                 行号列号怎么数="行号从上往下数（第 1 行最上面），列号自左向右（第 1 列最左边）",
                 表格文字=rows, 斜线格=sorted(f"行{nr - ri}列{ci + 1}" for ri, ci in t.slashes), 各列=columns,
                 自动读法=dict(站号列=None if ot.station_col is None else ot.station_col + 1, 站号行数=len(ot.station_of_row),
@@ -181,9 +186,14 @@ def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None, interpretation=
     rec = dict(schema="lines-plan/1", skill_version=version(), engineering_approved=False, formal_calculation_authorized=False,
                source=dict(file=src.name, sha256=fingerprint(src)), opts=opts, dx_m=dx)
     blocked = []
+    unknown_cols = []                   # 有数字、可含义没定下来的列 [(列号, 表头)]：模型用不上这些列，要如实说
 
     def stop(**extra):
-        """阻塞：原因和已经查到的东西都写进回执。"""
+        """阻塞：原因和已经查到的东西都写进回执。表里有含义没定下来的列时，说清这多半是根因，并把中间识别结果交回去。"""
+        if unknown_cols:
+            if not (out / "table-evidence.json").exists():
+                table_evidence()
+            blocked.append(unknown_columns_text(unknown_cols, blocked))
         rec.update(blocked=list(blocked), assumptions=[n for n in extra.pop("notes", [])], **extra)
         return "blocked", rec, dict(blocked=list(blocked), **extra)
 
@@ -240,6 +250,8 @@ def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None, interpretation=
         ot, layout = read_offset_table(tabs)
     if layout:
         rec["table_layout"] = layout
+    unknown_cols = [(c.index + 1, c.label) for c in ot.columns
+                    if c.role == UNKNOWN and any(is_number(ot.t.value(ri, c.index)) for ri in ot.station_of_row)]
     if not ot.station_of_row:
         blocked.append("no_station_column: 找到的表里没有“沿行单调递增的数字列”，定不了站号列")
         table_evidence()
@@ -376,6 +388,8 @@ def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None, interpretation=
                         + "。换一个候选解释再试（读 table-evidence.json 和 table-vs-model.csv）；实在定不下来就如实阻塞，请人看图确认")
             interpretation_notes.append("型值表各列的含义来自调用方（智能体）给的候选解释，没有通过图纸证据的核验（见弱项 table_interpretation_unverified）："
                                         "模型只在这种读法下成立，不能当作和图纸一致。")
+    if unknown_cols:
+        weak.append(unknown_columns_text(unknown_cols, []))
     rec.update(assumptions=[n for n in (M.notes + lp.notes)] + fixed_notes + interpretation_notes + ([camber_note] if camber_note else []), weak=weak)
     rec["summary"] = dict(
         table_vs_mesh=dict(mean_mm=q["型值表_对网格"]["平均毫米"], max_mm=q["型值表_对网格"]["最大毫米"], cells=q["型值表_对网格"]["比了的格数"]),
@@ -441,6 +455,15 @@ def tumblehome(M, tol=5e-3):
         if deck is not None and below and max(below) > deck + tol:
             out.append(float(st))
     return out
+
+
+def unknown_columns_text(cols, blocked):
+    """型值表里有数字、可含义没定下来的列：说清是哪几列、表头写的什么、怎么办。blocked 是已有的阻塞原因（没有就是空列表）。"""
+    named = "、".join(f"第 {i} 列" + (f"（{label}）" if label else "") for i, label in cols[:12]) + ("等" if len(cols) > 12 else "")
+    why = f"——表头的写法没有认出，模型没有用这些列，上面那条阻塞（{blocked[-1].split(':')[0]}）多半由此而来" if blocked else \
+          "——表头的写法没有认出，模型没有用这些列，和图纸一致的程度因此要打折扣"
+    return (f"table_columns_unknown: 型值表有 {len(cols)} 列数字的含义没有定下来（{named}）{why}。"
+            "table-evidence.json 里有表格文字和照着填的候选解释模板：由调用方提出候选解释，用 --table-interpretation 交给流程核验")
 
 
 def interpretation_arg(text):
