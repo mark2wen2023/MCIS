@@ -341,9 +341,12 @@ def frame_candidates(Y, curves, ys_cand, ref, cols, S, s_fixed=None, res=1.0, sn
         resid = float(np.mean([m["resid"] for m in okm])) if okm else None
         return okm, shape, resid
 
-    def keep(y, sign, why, rows_, scales_, found):
+    def keep(y, sign, why, rows_, scales_, found, check=None):
         if trace is not None:
-            trace.append(dict(y=float(y), sign=sign, reason=why, n_scale_rows=len(rows_), scales=[float(s) for s, *_ in scales_], n_matched=found))
+            rec = dict(y=float(y), sign=sign, reason=why, n_scale_rows=len(rows_), scales=[float(s) for s, *_ in scales_], n_matched=found)
+            if check is not None:
+                rec["rows_check"] = check                            # 一对候选都没有留下时，三个必要条件各过了多少（见 _row_counts）
+            trace.append(rec)
 
     out = []
     for yc in ys_cand:
@@ -362,8 +365,10 @@ def frame_candidates(Y, curves, ys_cand, ref, cols, S, s_fixed=None, res=1.0, sn
                             rows.append((float(np.ptp(r) / np.median(r)), float(np.median(r)), int(m.sum())))
             else:
                 rows = _seed_from_every_column(V, has, curves, cols)            # 型值表里没有参照列（没有甲板边线那一列）：每一条线、每一列都给出比例的候选
-            if not rows:
-                keep(yc, sign, "基准线的这一侧有曲线，但没有一条整条落在这一侧、并且和型值表里印着数的一列对得上", rows, [], [])
+            check = _row_counts(V, has, cols) if (trace is not None and not rows and not good_ref.any()) else None
+            if check is not None and not check["whole_side"]:
+                # 这一面一条整条落在这一侧的曲线都没有：带单位的文字给出的比例再对，也没有线能按它认出来（和以前一样到此为止）
+                keep(yc, sign, "基准线的这一侧有曲线，但没有一条整条落在这一侧、并且和型值表里印着数的一列对得上；带单位的文字和站线格也没给出比例", rows, [], [], check)
                 continue
             rows.sort()
             scales = []                                             # 比例的候选：离散度小的线各自给出的比例，相近的（差不到 1%）并成一个
@@ -372,13 +377,18 @@ def frame_candidates(Y, curves, ys_cand, ref, cols, S, s_fixed=None, res=1.0, sn
                     scales.append((s_, spread_))                      # 离散度算不出（比例是 0 或 nan）的线不给出候选
             if not good_ref.any():                                     # 没有参照列：尺寸和单位的证据排在前面给出候选，至多试 SEED_CAP 个
                 scales = _merge_scales(_seed_from_units(snap), scales)[:SEED_CAP]
+                # 这一步排在“一对候选都没有”前面（T36）：带单位的文字和站线格是独立的比例来源，各条线自己对各列给不出比例时它照样给出候选。
+                # 给出的候选和原来一样要过下面的关——纵剖面图要和半宽水线图的比例相近，按比例认出的曲线不少于两条；比例本身不算配准成立
             if not scales:
-                keep(yc, sign, "各条线给出的比例离散都超过门槛，或者比例是 0、算不出；带单位的文字和站线格也没给出比例", rows, [], [])
+                why = ("基准线的这一侧有曲线，但没有一条整条落在这一侧、并且和型值表里印着数的一列对得上" if not rows
+                       else "各条线给出的比例离散都超过门槛，或者比例是 0、算不出") + "；带单位的文字和站线格也没给出比例"
+                keep(yc, sign, why, rows, [], [], check)
                 continue
+            tried = list(scales)                                     # 诊断：这一条基准线、这个方向考虑过的全部比例候选
             if s_fixed is not None:
                 scales = [(s_fixed, scales[0][1])] if any(abs(s_fixed / c - 1) <= 0.05 for c, *_ in scales) else []
                 if not scales:
-                    keep(yc, sign, "没有一条线、也没有带单位的文字给出的比例和半宽水线图定下的比例相近（两个视图没有共同的比例）", rows, [], [])
+                    keep(yc, sign, "没有一条线、也没有带单位的文字给出的比例和半宽水线图定下的比例相近（两个视图没有共同的比例）", rows, tried, [], check)
                     continue
             best = None
             found = []                                              # 诊断：每个候选比例各认出几条
@@ -406,9 +416,20 @@ def frame_candidates(Y, curves, ys_cand, ref, cols, S, s_fixed=None, res=1.0, sn
             if best is not None:
                 out.append(best)
             else:
-                keep(yc, sign, "按每个候选比例认，认出的曲线都不到两条", rows, scales, found)
+                keep(yc, sign, "按每个候选比例认，认出的曲线都不到两条", rows, scales, found, check)
     out.sort(key=lambda h: (-h["shape"], -h["n"], h["resid"]))
     return out
+
+
+def _row_counts(V, has, cols):
+    """诊断用：型值表里没有参照列、一对比例候选都没有留下时，_seed_from_every_column 的三个必要条件各过了多少——
+    整条落在基准线这一侧的曲线有几条；这样的曲线和某一列在三个以上的站上都有非零的数的有几对；配对里这一列各站的数不全相同的有几对；
+    另外记下拿来比的列有几列、其中在三个以上的站上印着非零的数的有几列。只数一遍已经算出来的东西，不参与任何判断。"""
+    side = [ci for ci in range(len(V)) if np.all(V[ci][has[ci]] >= -1e-6)]
+    nz = [np.isfinite(col) & (col != 0) for role, param, col, names in cols]
+    common = [(ci, j) for ci in side for j in range(len(cols)) if int((has[ci] & nz[j]).sum()) >= 3]
+    return dict(curves=len(V), whole_side=len(side), cols=len(cols), cols_with_3_nonzero=sum(int(c.sum()) >= 3 for c in nz),
+                pairs_ge3=len(common), pairs_varying=sum(1 for ci, j in common if np.ptp(cols[j][2][has[ci] & nz[j]]) > 0))
 
 
 def _seed_from_every_column(V, has, curves, cols):
@@ -514,6 +535,24 @@ def _line_handles(lp, y):
     return sorted({h for yy, x0, x1, h in lp.fd.hlines if h and abs(yy - y) <= 0.01 * lp.fd.scale})
 
 
+NO_ROWS_KIND = dict(no_side="基准线这一侧没有整条落在这一侧的曲线", no_obs="型值表里没有这个视图能对的观测（没有一列在三个以上的站上印着非零的数）",
+                    no_pairs="曲线和带数的列不在相同的三个站上重合", constant="对得上的列各站的数都相同")
+
+
+def _no_candidate_text(tr):
+    """诊断用：一个视图一条候选都没留下时，一对比例候选都没有的那些记录各是哪一类（见 _row_counts）。tr 是这个视图逐条的原因记录。"""
+    kinds = {}
+    for r in tr:
+        c = r.get("rows_check")
+        if c:
+            k = "no_side" if c["whole_side"] == 0 else "no_obs" if c["cols_with_3_nonzero"] == 0 else "no_pairs" if c["pairs_ge3"] == 0 else "constant"
+            kinds[k] = kinds.get(k, 0) + 1
+    said = "；".join(f"{NO_ROWS_KIND[k]}（{n} 条）" for k, n in kinds.items())
+    if "no_obs" in kinds:
+        said += "——这是证据不足，不是把线认错了"
+    return said
+
+
 def _step_text(i, st):
     """诊断用：一个站线格假设各走到哪一步（人话）。"""
     said = f"站线格假设 {i + 1}（对上 {len(st['stations'])} 个站" + ("，它的竖线就是型值表自己的列线" if st.get("lattice_in_table") else "") + "）"
@@ -522,6 +561,11 @@ def _step_text(i, st):
         said += f"（其中 {st['long_lines_in_table']} 条是表自己的行线）"
     if "curves" in st:
         said += f"，收进来的线 {len(st['curves'])} 条"
+    ue = st.get("unit_evidence") or {}
+    if ue.get("snap") is not None and not ue.get("from_this_lattice"):
+        said += "；单位证据不是这个站线格自己换的，用的是全局那一个站线格的"
+    if ue.get("plan_scale_within_5pct_of_a_seed") is not None and st.get("plan") and not any(ue["plan_scale_within_5pct_of_a_seed"]):
+        said += "；带单位的文字和站线格给出的比例，和半宽水线图的候选拟合出来的比例都不相近（相差超过 5%）"
     if "plan" in st:
         said += f"，半宽水线图的候选 {len(st['plan'])} 个"
     if "profile" in st:
@@ -533,13 +577,15 @@ def _step_text(i, st):
             tally = {}
             for r in tr:
                 tally[r["reason"]] = tally.get(r["reason"], 0) + 1
-            said += name + "逐条试过的原因：" + "；".join(f"{why}（{n} 次）" for why, n in tally.items())
+            why = _no_candidate_text(tr)
+            said += "。" + name + "没有留下候选" + ("，其中" + why if why else "") + "。逐条试过的原因：" + "；".join(f"{why_}（{n} 次）" for why_, n in tally.items())
     return said
 
 
 def registration_failure_text(traces):
     """配准失败时查到了哪一步（写成人话）：各个坐标架里站线格找到几个（是不是型值表自己的格线）、贯穿它的长横线几条、收进来的线几条、
     半宽水线图的候选几个、纵剖面图按共同的比例试了几次，停在哪一步、被拒绝的原因各有几次。各个坐标架结论相同时并成一句。
+    开头先说结论：图上只有型值表自己的格线；或者半宽水线图认出来了、纵剖面图却没有型值表里的数可对（证据不足）。
     数字来自各坐标架的 registration_trace；句柄、比例和逐条的原因在 registration.json 的 failure 里。"""
     if not traces:
         return "没有留下各阶段的记录。"
@@ -548,6 +594,11 @@ def registration_failure_text(traces):
         only_table = "图上只找到型值表自己的格线，没有收进任何船体曲线——这张图没有画出三个视图（或者视图不是用线、样条画的），配准无从谈起。"
     else:
         only_table = ""
+    reached = [t for tr in traces for st in tr["steps"] if st.get("plan") for t in st["profile"]]      # 半宽水线图有候选的站线格假设里，试过的纵剖面图
+    records = [r for t in reached for r in t.get("profile_trace", [])]
+    if reached and not any(t["profile"] for t in reached) and records and all(r.get("rows_check") and r["rows_check"]["whole_side"] and not r["rows_check"]["cols_with_3_nonzero"] for r in records):
+        only_table += ("半宽水线图有候选，纵剖面图却没有一条基准线被留下：整条落在基准线一侧的纵剖面曲线是有的，可是型值表里没有一列在三个以上的站上印着非零的数"
+                       "——型值表里没有纵剖面图能对的高度值（船底、各纵剖线、甲板边线）。这是证据不足，配准不成立，不出模型；不是把线认错了。")
     per_frame = [(tr["frame"], "；".join(_step_text(i, st) for i, st in enumerate(tr["steps"])) or "没有找到等间距的站线格（长竖线里套不上型值表的站号差），后面各步没有开始")
                  for tr in traces]
     if len({t for _, t in per_frame}) == 1:
@@ -1404,19 +1455,28 @@ def _analyze_in_frame(ot, d, frame, snap=None):
     deck_y, deck_z = lp.along(S, "deck_y"), lp.along(S, "deck_z")
     best = None
     steps = []                                                   # 诊断：每个站线格假设各走到了哪一步。配准失败时写进 registration.json（见 registration_evidence）
+    seed = _seed_lattice(d, ot)                                  # 诊断：全局的单位证据（传进来的 snap）是从哪个站线格换出来的
     for lat in lats:
         S0 = sorted(lat.matched)
         lo, hi = sorted((float(lat.x(S0[0])), float(lat.x(S0[-1]))))
         span = hi - lo
         grid_y = [y for y, x0, x1, h in fd.hlines if min(x1, hi + 0.05 * span) - max(x0, lo - 0.05 * span) >= 0.9 * (span * 1.1)]
         grid_y = [g["v"] for g in cluster(grid_y, 0.01 * fd.scale)]
+        # 单位证据按这个站线格自己的间距换（T36）：传进来的 snap 是从全局那一个站线格换的，型值表自己的列线被当成它时换得不对，
+        # 型值表的数又取得粗（各条线自己对各列给不出比例）时，这个站线格假设就因为没有可用的比例候选而被整个否掉。
+        # 这个站线格自己换不出来（没有带单位的站距、套上的站不到六成）时，仍用传进来的那一个。换法、门槛和以前一样（provisional_units）
+        own = provisional_units(d, ot, lat)
+        here = own if own is not None else snap
         step = dict(x0=float(lat.x0), step=float(lat.d), stations=sorted(lat.matched),
                     station_lines={f"{s:g}": _vline_handles(fd, x) for s, x in sorted(lat.matched.items())},
                     long_lines=[dict(y=float(y), handles=_line_handles(lp, y)) for y in grid_y],
                     # 诊断：套上的“站线格”是不是型值表自己的列线（只有表、没有画视图的图会这样）；贯穿它的长横线里有几条是表自己的行线。
                     # 这里的 1% 只用于这句诊断，不参与任何判断
                     lattice_in_table=bool([e for e in exclude if e[0] - 0.01 * lat.d <= lo and hi <= e[1] + 0.01 * lat.d]),
-                    long_lines_in_table=sum(1 for y in grid_y if any(e[2] <= y <= e[3] for e in exclude)))
+                    long_lines_in_table=sum(1 for y in grid_y if any(e[2] <= y <= e[3] for e in exclude)),
+                    # 诊断：这一步用的单位证据是自己换的还是全局的；全局那个站线格是不是这一个（不是的时候，它是不是型值表自己的格）
+                    unit_evidence=dict(snap=None if here is None else float(here), own=None if own is None else float(own), from_this_lattice=own is not None,
+                                       global_seed_lattice_is_this=_same_lattice(seed[1], lat) if seed is not None else None))
         steps.append(step)
         if not grid_y:
             step["stopped"] = "站线格找到了，但没有贯穿它的长横线：基准线的候选是空的"
@@ -1427,8 +1487,12 @@ def _analyze_in_frame(ot, d, frame, snap=None):
         Y = np.array([c.at_x(sx) for c in curves])
         plan_cols = [("bl", None, lp.along(S, "bl"))] + [("wl", z, lp.along(S, "wl", z)) for z in sorted({p for (st, r, p) in ot.cells if r == "wl" and p is not None})] + [("deck_y", None, deck_y)]
         step["plan_trace"] = []                                  # 诊断：每条候选基准线、每个方向为什么没有留下候选
-        ph = frame_candidates(Y, curves, grid_y, deck_y, plan_cols, S, res=ot.resolution, snap=snap, trace=step["plan_trace"])
+        ph = frame_candidates(Y, curves, grid_y, deck_y, plan_cols, S, res=ot.resolution, snap=here, trace=step["plan_trace"])
         step["plan"] = [_cand_record(c, curves) for c in ph]
+        if ph:
+            # 诊断：带单位的文字和站线格给出的比例（自己换的这一份）和留下的半宽水线图候选拟合出来的比例相不相容（相差不到 5% 才算相近）
+            step["unit_evidence"]["seeds"] = [float(s) for s, *_ in _seed_from_units(here)]
+            step["unit_evidence"]["plan_scale_within_5pct_of_a_seed"] = [bool(any(abs(c["s_t"] / s - 1) <= 0.05 for s in step["unit_evidence"]["seeds"])) for c in ph]
         if not ph:
             step["stopped"] = "半宽水线图没有候选：每条长横线、每个方向都试过，都没有留下候选（逐条的原因在 plan_trace）"
             continue
@@ -1443,7 +1507,7 @@ def _analyze_in_frame(ot, d, frame, snap=None):
             step["profile"].append(tried)
             # snap 和半宽水线图那一步一样传进来（T36）：型值表没有参照列、数又取得粗（分米整数）时，各条线自己给出的比例离散都过不了门槛，
             # 纵剖面图的比例候选只能来自带单位的文字和站线格。漏了它，这种图两个视图就对不上。共同的比例（s_fixed）这一条判断没有变
-            prh = frame_candidates(Y[rest], [curves[i] for i in rest], [y for y in grid_y if y != plan["y"]], deck_z, prof_cols, S, s_fixed=plan["s_t"], res=ot.resolution, snap=snap, trace=tried["profile_trace"])
+            prh = frame_candidates(Y[rest], [curves[i] for i in rest], [y for y in grid_y if y != plan["y"]], deck_z, prof_cols, S, s_fixed=plan["s_t"], res=ot.resolution, snap=here, trace=tried["profile_trace"])
             tried["profile"] = [_cand_record(c, [curves[i] for i in rest]) for c in prh]
             if not prh:
                 continue
@@ -1594,16 +1658,31 @@ def _label_pairs_in_frames(d):
     return best
 
 
-def provisional_units(d, ot):
-    """认视图之前就能拿到的“每米多少图纸单位”：图上写着单位的“站距”文字对站线格的间距（站线格只按站号找，不靠比例）；
-    没有这种文字时才退回 DXF 头的 $INSUNITS（按“模型空间 1:1 画”理解，只是惯例，图是按比例缩着画的时候就不对）。
-    拿不到返回 None——这只用来把回归出来的比例取整到十的整数次方。"""
+def _seed_lattice(d, ot):
+    """全局那一个站线格：各个坐标架里套上站号最多的头一个（provisional_units 不指定站线格时用它）。没有时是 None。"""
     stations = np.array(ot.stations())
     best = None                                               # 各坐标架里套上站号最多的那个站线格（图整体转过时，别的坐标架里表格的列线也会像一格站线）
     for frame in frames_of(d):
         lats = find_lattices(framed(d, frame), stations)
         if lats and (best is None or len(lats[0].matched) > len(best[1].matched)):
             best = (frame, lats[0])
+    return best
+
+
+def _same_lattice(a, b):
+    """两个站线格假设是不是同一个：按 find_lattices 里认“同一条起点线、同一个间距”的写法比（只用于诊断）。"""
+    key = lambda t: (round(t.x0 / (0.05 * t.d)), round(t.d / (0.05 * t.d)))
+    return bool(a is not None and b is not None and len(a.matched) == len(b.matched) and key(a) == key(b))
+
+
+def provisional_units(d, ot, lat=None):
+    """认视图之前就能拿到的“每米多少图纸单位”：图上写着单位的“站距”文字对站线格的间距（站线格只按站号找，不靠比例）；
+    没有这种文字时才退回 DXF 头的 $INSUNITS（按“模型空间 1:1 画”理解，只是惯例，图是按比例缩着画的时候就不对）。
+    拿不到返回 None——这只用来把回归出来的比例取整到十的整数次方。
+    lat：给了的时候按这一个站线格的间距换（配准时每个站线格假设各用自己换出来的，见 _analyze_in_frame）；不给时用 _seed_lattice 的全局那一个。
+    全局那一个有个毛病：型值表自己的列线等距、套上的站号不比视图的站线格少时，取到的是表自己的格（T36 查出），换出来的“每米多少图纸单位”不对。"""
+    stations = np.array(ot.stations())
+    best = (None, lat) if lat is not None else _seed_lattice(d, ot)
     vals = []
     if best is not None and len(best[1].matched) >= 0.6 * len(stations):
         for name, val, unit, h in _label_pairs_in_frames(d):

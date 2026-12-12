@@ -6,9 +6,11 @@
   ① 同一张合成图去掉甲板两列以后，配准的结果和带着这两列时逐项相同（坐标架、站线格、两个视图的基准线、比例、每条线的身份、横剖线图）；
   ② 高精度路径如实停在 no_deck_edge（缺的就是甲板边线本身），依据写进 registration.json，带着图元句柄；
   ③ 不把最高的水线当甲板边线，不从图上的线推数顶替型值：表里没有这两列就是没有；
-  ④ 有这两列的图不走这条路，一步不变。
+  ④ 有这两列的图不走这条路，一步不变；
+  ⑤ 型值表自己的列线被当成全局的站线格、单位证据换错时（等距站号、转置的表），配准照常成立（T36 第二阶段）。
 只用合成的小船型（随意取的圆整数），不读任何真实图纸。"""
 import contextlib
+import dataclasses
 import hashlib
 import io
 import json
@@ -25,7 +27,7 @@ sys.path.insert(0, str(SKILL / "benchmarks" / "lines-plan"))
 import lines_plan as cli                                                          # noqa: E402
 from linesplan import lines as L                                                  # noqa: E402
 from linesplan.dxfio import Drawing                                               # noqa: E402
-from linesplan.table import apply_interpretation, find_tables, parse_offset_table  # noqa: E402
+from linesplan.table import apply_interpretation, find_tables, parse_offset_table, read_offset_table  # noqa: E402
 from synth_lines_plan import CASES, build                                         # noqa: E402
 
 SCHEMA = "offset-interpretation/1"
@@ -198,6 +200,47 @@ class HighPrecisionPathBlocksHonestly(unittest.TestCase):
         self.assertTrue((out / "hull.glb").is_file(), "备用路径按同一份配准搭表域模型")
         self.assertIn("admission", rec, "放行依据照常写进回执")
         self.assertFalse(rec["engineering_approved"] or rec["formal_calculation_authorized"])
+
+    def test_table_grid_lines_winning_the_global_unit_lattice_do_not_break_registration(self):
+        """等距站号、转置的型值表：表自己的列线也是一格“站线”，套上的站号不比视图的站线格少、间距还小——全局的单位证据取到的是它，换出来的单位不对
+        （Issue #109 评论 7649800925 在独立验收方的图上查到的）。型值表的数又取整到分米、没有甲板两列时，各条线自己对各列给不出比例，
+        以前这张图停在 no_view_registration。现在每个站线格假设用自己换的单位证据（换法、门槛都没有变），配准成立，高精度路径照例如实停在 no_deck_edge；
+        诊断里记着全局那一个站线格不是这一个。独立的验收图不在研发侧，这里用的是公开套件的画法。"""
+        form = dataclasses.replace(CASES["boxy"], n=20, stations=[float(s) for s in range(21)])
+        src, _ = build(form, dict(table_deck=False, table_transposed=True, table_quantum=0.1), self.root, "transposed-dm")
+        d = Drawing(src)
+        ot, _ = read_offset_table(find_tables(d))
+        seed = L._seed_lattice(d, ot)
+        self.assertIsNotNone(seed)
+        self.assertFalse(abs(L.provisional_units(d, ot) / 1000.0 - 1) < 0.05, "全局的单位证据是从型值表自己的列线换的，不对")
+        lp = L.analyze(ot, d, snap=L.provisional_units(d, ot))
+        self.assertTrue(L.strong(lp), "三个视图要认得够硬")
+        self.assertFalse(L._same_lattice(seed[1], lp.lattice), "配准认定的站线格不是全局那一个")
+        self.assertAlmostEqual(L.provisional_units(d, ot, lp.lattice) / 1000.0, 1.0, places=9, msg="配准认定的站线格自己换出来的是对的")
+        step = next(st for st in lp.registration_trace["steps"] if abs(st["x0"] - lp.lattice.x0) < 1e-6 and abs(st["step"] - lp.lattice.d) < 1e-6)
+        ue = step["unit_evidence"]
+        self.assertEqual((ue["from_this_lattice"], ue["global_seed_lattice_is_this"]), (True, False))
+        self.assertLess(abs(step["plan"][0]["s_t"] / ue["seeds"][1] - 1), 1e-9, "半宽水线图的比例就是带单位的文字和站线格给出的那一个（分米表：每个数 100 个图纸单位）")
+        self.assertTrue(ue["plan_scale_within_5pct_of_a_seed"][0])
+        code, rec, out = self.run_cli(src, "cli")
+        self.assertEqual((code, rec["status"]), (cli.EXIT["blocked"], "blocked"))
+        self.assertEqual([b.split(":")[0] for b in rec["blocked"]], ["no_deck_edge"], rec["blocked"])
+        ev = strict_json(out / "registration.json")
+        self.assertTrue(ev["strength"]["strong"])
+        self.assertAlmostEqual(ev["reference"]["scale_and_unit_evidence"]["units_per_m"] / 1000.0, 1.0, places=9, msg="证据里的单位按配准认定的站线格写")
+
+    def test_a_table_with_deck_columns_and_a_transposed_grid_gives_the_same_model_as_a_plain_table(self):
+        """同一个船型、同样取整到分米的数、带着甲板两列：转置的表和正着画的表以前出的结果不一样（转置的那张单位证据取错了，网格核不过）。
+        现在两张图的模型逐字节相同。有参照列的认线路径没有动，变的只是比例取整时用的单位证据。"""
+        form = dataclasses.replace(CASES["boxy"], n=20, stations=[float(s) for s in range(21)])
+        got = {}
+        for tag, style in (("transposed", dict(table_transposed=True)), ("plain", {})):
+            src, _ = build(form, dict(table_quantum=0.1, **style), self.root, f"deck-dm-{tag}")
+            code, rec, out = self.run_cli(src, f"cli-{tag}")
+            self.assertEqual((code, rec["status"]), (cli.EXIT["partial"], "partial"), rec.get("blocked"))
+            self.assertTrue((out / "hull.glb").is_file(), "网格核得过才出模型")
+            got[tag] = hashlib.sha256((out / "hull.glb").read_bytes()).hexdigest()
+        self.assertEqual(got["transposed"], got["plain"])
 
     def test_missing_only_the_deck_height_column(self):
         src, _ = build(CASES["boxy"], {}, self.root, "deck-one")

@@ -4,7 +4,12 @@
 还是半宽水线图的候选都找不到和它比例相同的纵剖面基准线。现在 registration.json 的 failure 里逐个坐标架、逐个站线格假设记着：
 站线（句柄）、长横线（句柄）、收进来的线（句柄）、半宽水线图的候选（基准线、方向、比例、认出的线）、按共同比例试纵剖面图的每一次，
 以及每条候选基准线、每个方向被拒绝的原因。只记录已经算出来的候选，不改任何一条判断；配准成立的图，输出和以前一样。
-只有表、没画视图的图，型值表自己的格线会被当成“站线格”，诊断里要标出来。只用人工数据的合成图。"""
+只有表、没画视图的图，型值表自己的格线会被当成“站线格”，诊断里要标出来。只用人工数据的合成图。
+T36 第二阶段（Issue #109 评论 7648892662、7649054182、7649642302、7649800925）：
+  ⑤ 没有参照列时，带单位的文字和站线格给出的比例排在一对候选都没有的判断前面（以前在它后面，永远轮不到）；给出的候选照样要过“和半宽水线图的比例相近”
+     和“认出的曲线不少于两条”，比例本身不算配准成立；有参照列的那条路一步不变；
+  ⑥ 一对候选都没有时，记下三个必要条件各过了多少——整条落在这一侧的曲线、和某一列在三个以上的站上都有非零的数、列里各站的数不全相同；
+  ⑦ 型值表只有各条水线的半宽、没有任何高度值时，纵剖面图配不起来是证据不足，话里直说，不出模型。"""
 import contextlib
 import io
 import json
@@ -27,6 +32,8 @@ sys.path.insert(0, str(SKILL / "benchmarks" / "lines-plan"))
 import lines_plan as cli                                                          # noqa: E402
 from linesplan import lines as L                                                  # noqa: E402
 from synth_lines_plan import CASES, build                                         # noqa: E402
+from linesplan.dxfio import Drawing                                                # noqa: E402
+from linesplan.table import find_tables, parse_offset_table                          # noqa: E402
 
 
 def strict_json(path):
@@ -123,12 +130,14 @@ class RejectionReasons(unittest.TestCase):
     COLS = [("wl", 500.0, A), ("wl", 1000.0, B), ("wl", 1500.0, C)]
     REF = np.full(5, np.nan)                                      # 型值表里没有参照列（没有甲板边线那一列）
 
-    def go(self, Y, **kw):
+    def go(self, Y, cols=None, ref=None, **kw):
         tr = []
         Y = np.array(Y, float)
         curves = [SimpleNamespace(handle=f"H{i}", xmin=0.0, xmax=1000.0) for i in range(len(Y))]      # 认线时只用到句柄和前后的范围
-        out = L.frame_candidates(Y, curves, [0.0], self.REF, self.COLS, self.S, res=0.001, trace=tr, **kw)
+        out = L.frame_candidates(Y, curves, [0.0], self.REF if ref is None else ref, self.COLS if cols is None else cols, self.S, res=0.001, trace=tr, **kw)
         return out, tr
+
+    NO_HEIGHT = [("bottom", None, np.full(5, np.nan)), ("deck_z", None, np.full(5, np.nan))]      # 型值表里没有高度值：这两列一个数都没有
 
     def test_a_candidate_leaves_no_rejection_and_the_other_side_leaves_nothing(self):
         out, tr = self.go(np.array([self.A, self.B, self.C]) * 1000.0, snap=1000.0)
@@ -142,6 +151,7 @@ class RejectionReasons(unittest.TestCase):
         self.assertEqual(sorted((t["sign"], t["n_scale_rows"], t["scales"]) for t in tr), [(-1, 0, []), (1, 0, [])],
                          "基准线两侧都有曲线，可是每条都跨过基准线：两侧各记一条")
         self.assertTrue(all("没有一条整条落在这一侧" in t["reason"] for t in tr))
+        self.assertTrue(all(t["rows_check"]["whole_side"] == 0 for t in tr), "三个必要条件里第一条就没过：没有一条曲线整条落在这一侧")
 
     def test_spread_too_large_and_no_unit_evidence(self):
         Y = np.array([[2700.0, 3100.0, 3600.0, 3000.0, 2500.0], [2400.0, 2900.0, 3300.0, 2700.0, 2200.0], [2000.0, 2600.0, 3000.0, 2300.0, 1800.0]])
@@ -169,6 +179,107 @@ class RejectionReasons(unittest.TestCase):
         self.assertEqual(out, [])
         self.assertIn("认出的曲线都不到两条", tr[0]["reason"])
         self.assertEqual((tr[0]["scales"], tr[0]["n_matched"]), ([1000.0], [0]), "共同的比例定了以后只按它认一次")
+
+    def test_unit_seeds_come_before_the_empty_check_and_still_need_two_matched_curves(self):
+        """型值表里没有参照列、一对比例候选都没有（没有一列在三个以上的站上印着非零的数）：带单位的文字和站线格给出的比例照样拿去试。
+        以前在这一步之前就返回了，这些比例根本没有试过（T36 第二阶段）。试了也没有线认得出——表里没有数可对，照旧不留候选。"""
+        Y = np.array([self.A, self.B, self.C]) * 1000.0
+        out, tr = self.go(Y, cols=self.NO_HEIGHT, snap=1000.0)
+        self.assertEqual(out, [])
+        self.assertEqual(len(tr), 1)
+        self.assertEqual((tr[0]["scales"], tr[0]["n_matched"]), ([1000.0, 100.0, 10.0, 1.0], [0, 0, 0, 0]), "四个比例都试了，各认出 0 条")
+        self.assertIn("认出的曲线都不到两条", tr[0]["reason"])
+        self.assertEqual(tr[0]["rows_check"], dict(curves=3, whole_side=3, cols=1, cols_with_3_nonzero=0, pairs_ge3=0, pairs_varying=0))      # 两个空列并成一列
+        self.assertEqual((tr[0]["n_scale_rows"], tr[0]["rows_check"]["pairs_varying"]), (0, 0), "留下的候选对数就是第三个条件过了的对数")
+        out, tr = self.go(Y, cols=self.NO_HEIGHT, snap=1000.0, s_fixed=1000.0)
+        self.assertEqual((out, tr[0]["scales"], tr[0]["n_matched"]), ([], [1000.0], [0]), "共同的比例过了，按它认，一条线都对不上：不留候选")
+
+    def test_zero_rows_with_unit_seeds_that_do_not_match_the_plan(self):
+        """没有参照列、一对候选都没有，带单位的文字给出的比例又都和半宽水线图的比例不相近：记下试过哪些比例，原因是两个视图没有共同的比例。"""
+        out, tr = self.go(np.array([self.A, self.B, self.C]) * 1000.0, cols=self.NO_HEIGHT, snap=1000.0, s_fixed=730.0)
+        self.assertEqual(out, [])
+        self.assertIn("两个视图没有共同的比例", tr[0]["reason"])
+        self.assertEqual(tr[0]["scales"], [1000.0, 100.0, 10.0, 1.0], "比较过的比例要记下来")
+        self.assertEqual(tr[0]["n_matched"], [], "不相近，一个都没有拿去认")
+        self.assertTrue(tr[0]["rows_check"]["whole_side"] and not tr[0]["rows_check"]["cols_with_3_nonzero"])
+
+    def test_no_curve_wholly_on_that_side_stops_before_the_unit_seeds(self):
+        """基准线这一侧一条整条落在这一侧的曲线都没有：比例再对也没有线能按它认，和以前一样到此为止，不拿比例去试。"""
+        out, tr = self.go([[-100.0, 2900.0, 3000.0, 2800.0, 2600.0]], cols=self.NO_HEIGHT, snap=1000.0, s_fixed=1000.0)
+        self.assertEqual(out, [])
+        self.assertEqual((tr[0]["scales"], tr[0]["n_matched"]), ([], []))
+        self.assertEqual(tr[0]["rows_check"]["whole_side"], 0)
+
+    def test_with_a_reference_column_the_unit_seeds_are_not_consulted(self):
+        """有参照列的那条路一步不变：参照列只在两个站上有数（凑不满三个），一对候选都没有时就返回，带单位的文字不参与。"""
+        out, tr = self.go(np.array([self.A, self.B, self.C]) * 1000.0, cols=self.NO_HEIGHT, ref=np.array([np.nan, np.nan, 2.9, np.nan, np.nan]), snap=1000.0)
+        self.assertEqual(out, [])
+        self.assertEqual((tr[0]["scales"], tr[0]["n_matched"]), ([], []))
+        self.assertNotIn("rows_check", tr[0])
+        self.assertIn("没有一条整条落在这一侧", tr[0]["reason"])
+
+
+class TableWithoutAnyHeightValue(unittest.TestCase):
+    """型值表只有各条水线的半宽，没有任何高度值（船底、各纵剖线、甲板边线的高度一列都没有）：纵剖面图的曲线没有表里的数可对。
+    独立验收方的五份历史合成图就停在这里（Issue #109 评论 7649800925）。这是证据不足：照实阻塞、说清楚，不出模型，也不把比例本身当配准成立。"""
+
+    def test_profile_without_table_observations_is_insufficient_evidence(self):
+        root = Path(tempfile.mkdtemp(prefix="regfail-height-"))
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        src, _ = build(CASES["boxy"], dict(table_deck=False), root, "wl-only")
+        table = parse_offset_table(find_tables(Drawing(src))[0])
+        columns = {str(c.index + 1): ("unknown" if c.role in ("bottom", "buttock") else cli._role_word(c)) for c in table.columns}
+        interp = dict(schema="offset-interpretation/1", table=1, station_column=1, columns=columns)
+        out = root / "out"
+        with patch.object(sys, "argv", ["lines_plan.py", str(src), "--out", str(out), "--table-interpretation", json.dumps(interp)]), contextlib.redirect_stdout(io.StringIO()):
+            code = cli.main()
+        rec, ev = strict_json(out / "receipt.json"), strict_json(out / "registration.json")
+        self.assertEqual((code, rec["status"]), (cli.EXIT["blocked"], "blocked"))
+        self.assertIn("no_view_registration", [b.split(":")[0] for b in rec["blocked"]])
+        self.assertFalse((out / "hull.glb").exists(), "证据不足，不出模型")
+        text = next(b for b in rec["blocked"] if b.startswith("no_view_registration"))
+        self.assertTrue(text.endswith(ev["failure"]["text"]), "阻塞话的后半段就是 failure 里的人话")
+        self.assertIn("半宽水线图有候选，纵剖面图却没有一条基准线被留下", text[:200], "结论写在最前面")
+        self.assertIn("型值表里没有纵剖面图能对的高度值", text)
+        self.assertIn("这是证据不足", text)
+        records = [r for tr in ev["failure"]["frames"] for st in tr["steps"] if st.get("plan") for t in st["profile"] for r in t["profile_trace"]]
+        self.assertTrue(records)
+        for r in records:
+            c = r["rows_check"]
+            self.assertTrue(c["whole_side"] and c["cols_with_3_nonzero"] == 0 and c["pairs_ge3"] == 0, "曲线是有的，表里没有一列在三个以上的站上印着非零的数")
+            self.assertEqual(r["n_scale_rows"], 0)
+            if "两个视图没有共同的比例" in r["reason"]:                    # 这个半宽水线图的候选（多半是碰巧留下的）比例和带单位的文字给出的都不相近
+                self.assertEqual(r["n_matched"], [])
+            else:
+                self.assertEqual(r["n_matched"], [0] * len(r["scales"]), "拿去认的比例，一条线都对不上")
+                self.assertIn("认出的曲线都不到两条", r["reason"])
+            self.assertTrue(all(n < 2 for n in r["n_matched"]), "比例本身不算配准成立：认出的曲线不到两条就不留候选")
+        self.assertTrue(any(r["n_matched"] for r in records), "半宽水线图真正的那个候选，纵剖面图是按共同的比例认过、认不出")
+
+    def test_the_step_records_whose_unit_evidence_it_used(self):
+        """每个站线格假设记着：单位证据是不是自己换的、全局那一个站线格是不是它、留下的半宽水线图候选的比例和带单位的文字给出的比例相不相近。"""
+        root = Path(tempfile.mkdtemp(prefix="regfail-height-"))
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        src, _ = build(CASES["boxy"], dict(table_deck=False), root, "wl-only")
+        table = parse_offset_table(find_tables(Drawing(src))[0])
+        columns = {str(c.index + 1): ("unknown" if c.role in ("bottom", "buttock") else cli._role_word(c)) for c in table.columns}
+        out = root / "out"
+        with patch.object(sys, "argv", ["lines_plan.py", str(src), "--out", str(out), "--table-interpretation", json.dumps(dict(schema="offset-interpretation/1", table=1, station_column=1, columns=columns))]), \
+                contextlib.redirect_stdout(io.StringIO()):
+            cli.main()
+        ev = strict_json(out / "registration.json")
+        steps = [st for tr in ev["failure"]["frames"] for st in tr["steps"] if st.get("plan")]
+        self.assertTrue(steps)
+        true = max(steps, key=lambda st: len(st["stations"]))                  # 套上的站最多的那个：视图自己的站线格
+        ue = true["unit_evidence"]
+        self.assertEqual((ue["from_this_lattice"], ue["global_seed_lattice_is_this"]), (True, True), "这张图的站线格就是全局那一个")
+        self.assertAlmostEqual(ue["snap"], 1000.0, places=6)
+        self.assertEqual(len(ue["seeds"]), 4)
+        self.assertTrue(true["plan"][0]["s_t"] / ue["seeds"][-1] - 1 < 1e-9 or abs(true["plan"][0]["s_t"] / ue["seeds"][-1] - 1) < 1e-6)
+        for st in steps:
+            self.assertEqual(len(st["unit_evidence"]["plan_scale_within_5pct_of_a_seed"]), len(st["plan"]))
+            for c, ok in zip(st["plan"], st["unit_evidence"]["plan_scale_within_5pct_of_a_seed"]):
+                self.assertEqual(ok, any(abs(c["s_t"] / s - 1) <= 0.05 for s in st["unit_evidence"]["seeds"]))
 
 
 if __name__ == "__main__":
