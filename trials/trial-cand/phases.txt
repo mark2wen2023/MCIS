@@ -1,0 +1,70 @@
+# candidate-trial @ 94d5e38c926fda232bb987b60fa9145e4bcf01a7  exit 0
+# 网络记录 = Playwright request/response/requestfailed 事件摘要（非原始 NetLog）；时间 Asia/Shanghai；只列 /api/ 请求
+# 案件详情请求口径：/api/vN/cases/<非空案号>...；/api/vN/cases 为案件列表，不计
+
+## 库 demo：seed_demo=True，启动前数据目录无库=True，绑定 127.0.0.1
+
+### 场景 home（新浏览器上下文；cookies=0；首次导航 /）
+大厅就绪后 URL /#/lobby；列表状态 ['共 3 个案件']；头部「案件大厅尚未选择—」；列出案件 ['CASE-2026-DEMO-LILY-MARY', 'CASE-2025-HAILI5-WANA17', 'CJK-2024-1230-YangZe22-VegaDream']
+[阶段 nav-home] 全部请求 166，API 2，案件列表 2，案件详情 0，详情状态 []
+    08:40:04.136 GET /api/v1/cases -> 200  页面 #/lobby
+    08:40:04.136 GET /api/v1/cases -> 200  页面 #/lobby
+页面错误 0；外部请求 0
+
+### 场景 lobby（新浏览器上下文；cookies=0；首次导航 /#/lobby）
+大厅就绪后 URL /#/lobby；列表状态 ['共 3 个案件']；头部「案件大厅尚未选择—」；列出案件 ['CASE-2026-DEMO-LILY-MARY', 'CASE-2025-HAILI5-WANA17', 'CJK-2024-1230-YangZe22-VegaDream']
+[阶段 nav-lobby] 全部请求 166，API 2，案件列表 2，案件详情 0，详情状态 []
+    08:40:07.384 GET /api/v1/cases -> 200  页面 #/lobby
+    08:40:07.384 GET /api/v1/cases -> 200  页面 #/lobby
+页面错误 0；外部请求 0
+
+### 场景 select（新浏览器上下文；cookies=0；首次导航 /）
+大厅就绪后 URL /#/lobby；列表状态 ['共 3 个案件']；头部「案件大厅尚未选择—」；列出案件 ['CASE-2026-DEMO-LILY-MARY', 'CASE-2025-HAILI5-WANA17', 'CJK-2024-1230-YangZe22-VegaDream']
+点选案件 CASE-2026-DEMO-LILY-MARY → URL /#/evidence?case=CASE-2026-DEMO-LILY-MARY；头部「当前案件CASE-2026-DEMO-LILY-MARY星屿港 Lily 轮与 Mary 轮碰撞事故」
+[阶段 nav-home] 全部请求 166，API 2，案件列表 2，案件详情 0，详情状态 []
+    08:40:10.559 GET /api/v1/cases -> 200  页面 #/lobby
+    08:40:10.559 GET /api/v1/cases -> 200  页面 #/lobby
+[阶段 select-enter-case] 全部请求 18，API 18，案件列表 0，案件详情 18，详情状态 [200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 'no-response', 'no-response', 'no-response']
+    08:40:13.435 GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY/access-policy -> 200  页面 #/evidence?case=CASE-2026-DEMO-LILY-MARY
+    08:40:13.435 GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY -> 200  页面 #/evidence?case=CASE-2026-DEMO-LILY-MARY
+    08:40:13.436 GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence -> 200  页面 #/evidence?case=CASE-2026-DEMO-LILY-MARY
+    08:40:13.436 GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY/custody:verify-chain -> 200  页面 #/evidence?case=CASE-2026-DEMO-LILY-MARY
+    08:40:13.436 GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY/timeline -> 200  页面 #/evidence?case=CASE-2026-DEMO-LILY-MARY
+    08:40:13.436 GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY/conflicts -> 200  页面 #/evidence?case=CASE-2026-DEMO-LILY-MARY
+    08:40:13.436 GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY/tracks -> 200  页面 #/evidence?case=CASE-2026-DEMO-LILY-MARY
+    08:40:13.437 GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY -> 200  页面 #/evidence?case=CASE-2026-DEMO-LILY-MARY
+    08:40:13.437 GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY/access-policy -> 200  页面 #/evidence?case=CASE-2026-DEMO-LILY-MARY
+    08:40:13.437 GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY -> 200  页面 #/evidence?case=CASE-2026-DEMO-LILY-MARY
+    08:40:13.437 GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence -> 200  页面 #/evidence?case=CASE-2026-DEMO-LILY-MARY
+    08:40:13.437 GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY/custody:verify-chain -> 200  页面 #/evidence?case=CASE-2026-DEMO-LILY-MARY
+    08:40:13.438 GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY/timeline -> 200  页面 #/evidence?case=CASE-2026-DEMO-LILY-MARY
+    08:40:13.438 GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY/conflicts -> 200  页面 #/evidence?case=CASE-2026-DEMO-LILY-MARY
+    08:40:13.438 GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY/tracks -> 200  页面 #/evidence?case=CASE-2026-DEMO-LILY-MARY
+    08:40:13.528 GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY/cpa?stepSec=15 -> no-response  页面 #/evidence?case=CASE-2026-DEMO-LILY-MARY
+    08:40:13.529 GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY/cpa?stepSec=15 -> no-response  页面 #/evidence?case=CASE-2026-DEMO-LILY-MARY
+    08:40:13.643 GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence/EV-001/custody -> no-response  页面 #/evidence?case=CASE-2026-DEMO-LILY-MARY
+页面错误 0；外部请求 0
+
+## 库 nodemo：seed_demo=False，启动前数据目录无库=True，绑定 127.0.0.1
+
+### 场景 home（新浏览器上下文；cookies=0；首次导航 /）
+大厅就绪后 URL /#/lobby；列表状态 ['暂无案件。当前没有可进入的案件。']；头部「案件大厅尚未选择—」；列出案件 []
+[阶段 nav-home] 全部请求 166，API 2，案件列表 2，案件详情 0，详情状态 []
+    08:40:20.500 GET /api/v1/cases -> 200  页面 #/lobby
+    08:40:20.501 GET /api/v1/cases -> 200  页面 #/lobby
+页面错误 0；外部请求 0
+
+### 场景 lobby（新浏览器上下文；cookies=0；首次导航 /#/lobby）
+大厅就绪后 URL /#/lobby；列表状态 ['暂无案件。当前没有可进入的案件。']；头部「案件大厅尚未选择—」；列出案件 []
+[阶段 nav-lobby] 全部请求 166，API 2，案件列表 2，案件详情 0，详情状态 []
+    08:40:23.775 GET /api/v1/cases -> 200  页面 #/lobby
+    08:40:23.775 GET /api/v1/cases -> 200  页面 #/lobby
+页面错误 0；外部请求 0
+
+### 场景 select（新浏览器上下文；cookies=0；首次导航 /）
+大厅就绪后 URL /#/lobby；列表状态 ['暂无案件。当前没有可进入的案件。']；头部「案件大厅尚未选择—」；列出案件 []
+选案：no case listed in lobby; nothing selected; no data inserted
+[阶段 nav-home] 全部请求 166，API 2，案件列表 2，案件详情 0，详情状态 []
+    08:40:26.934 GET /api/v1/cases -> 200  页面 #/lobby
+    08:40:26.935 GET /api/v1/cases -> 200  页面 #/lobby
+页面错误 0；外部请求 0

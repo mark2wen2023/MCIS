@@ -1,0 +1,29 @@
+base  94d5e38c926fda232bb987b60fa9145e4bcf01a7
+head  ab9cf9ff46feea88fee5e441035320c5900355d2
+branch candidate/w11-lobby-no-default-case-20261212
+parent 94d5e38c926fda232bb987b60fa9145e4bcf01a7
+--- git diff --name-status 94d5e38 HEAD
+M	web/src/Layout.tsx
+M	web/src/main.tsx
+--- git diff --stat 94d5e38 HEAD
+ web/src/Layout.tsx | 4 ++--
+ web/src/main.tsx   | 5 +++--
+ 2 files changed, 5 insertions(+), 4 deletions(-)
+--- service/ unchanged? exit of git diff --quiet 94d5e38 HEAD -- service:
+0
+--- web except src/Layout.tsx src/main.tsx unchanged? exit:
+0
+--- AIS-related paths unchanged? exit of git diff --quiet 94d5e38 HEAD -- web/src/trackInput web/src/pages/TrackPage.tsx web/src/tracks:
+0
+--- reference 9cf3f89 merge-base with 94d5e38: 3aba2bf03e393909c611489ae573a887087637ac
+--- reference 9cf3f89 is ancestor of HEAD? exit:
+1
+--- 9cf3f89 own changes vs its parent:
+M	web/src/Layout.tsx
+--- sha256 web/src files at HEAD
+5c6bcc3b0aaddb31157ce0e436849614a61a029acf292c9efc8bac262573111d  web/src/main.tsx
+4521bc99e619ee1739b5d39175232fe0c090f1f576f89f8acf4638d710e9d1d8  web/src/Layout.tsx
+6248ce63228d040c2400ab477fa5ba738fd9343839d4f95eaea9ee4c8ddd69e0  web/src/caseContext.ts
+48e4bf198048fa108486ed24e1b47dff8c0a85ffae7ecda98a8e542c9316a200  web/src/pages/LobbyPage.tsx
+--- git status
+?? service/.venv

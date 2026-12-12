@@ -1,0 +1,78 @@
+# baseline-94d5e38 @ 94d5e38c926fda232bb987b60fa9145e4bcf01a7  exit 1
+# 网络记录 = Playwright request/response/requestfailed 事件摘要（非原始 NetLog）；时间 Asia/Shanghai；只列 /api/ 请求
+# 案件详情请求口径：/api/vN/cases/<非空案号>...；/api/vN/cases 为案件列表，不计
+
+## 库 demo：seed_demo=True，启动前数据目录无库=True，绑定 127.0.0.1
+
+### 场景 home（新浏览器上下文；cookies=0；首次导航 /）
+大厅就绪后 URL /#/lobby；列表状态 ['共 3 个案件']；头部「案件大厅尚未选择—」；列出案件 ['CASE-2026-DEMO-LILY-MARY', 'CASE-2025-HAILI5-WANA17', 'CJK-2024-1230-YangZe22-VegaDream']
+[阶段 nav-home] 全部请求 168，API 4，案件列表 2，案件详情 2，详情状态 [200, 200]
+    08:40:51.748 GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY -> 200  页面 #/lobby
+    08:40:51.749 GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY -> 200  页面 #/lobby
+    08:40:51.783 GET /api/v1/cases -> 200  页面 #/lobby
+    08:40:51.783 GET /api/v1/cases -> 200  页面 #/lobby
+页面错误 0；外部请求 0
+
+### 场景 lobby（新浏览器上下文；cookies=0；首次导航 /#/lobby）
+大厅就绪后 URL /#/lobby；列表状态 ['共 3 个案件']；头部「案件大厅尚未选择—」；列出案件 ['CASE-2026-DEMO-LILY-MARY', 'CASE-2025-HAILI5-WANA17', 'CJK-2024-1230-YangZe22-VegaDream']
+[阶段 nav-lobby] 全部请求 166，API 2，案件列表 2，案件详情 0，详情状态 []
+    08:40:54.973 GET /api/v1/cases -> 200  页面 #/lobby
+    08:40:54.974 GET /api/v1/cases -> 200  页面 #/lobby
+页面错误 0；外部请求 0
+
+### 场景 select（新浏览器上下文；cookies=0；首次导航 /）
+大厅就绪后 URL /#/lobby；列表状态 ['共 3 个案件']；头部「案件大厅尚未选择—」；列出案件 ['CASE-2026-DEMO-LILY-MARY', 'CASE-2025-HAILI5-WANA17', 'CJK-2024-1230-YangZe22-VegaDream']
+点选案件 CASE-2025-HAILI5-WANA17 → URL /#/evidence?case=CASE-2025-HAILI5-WANA17；头部「当前案件CASE-2025-HAILI5-WANA17广州港“10·25”海力5 / WAN HAI A17 碰撞事故」
+[阶段 nav-home] 全部请求 168，API 4，案件列表 2，案件详情 2，详情状态 [200, 200]
+    08:40:58.110 GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY -> 200  页面 #/lobby
+    08:40:58.110 GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY -> 200  页面 #/lobby
+    08:40:58.137 GET /api/v1/cases -> no-response  页面 #/lobby
+    08:40:58.137 GET /api/v1/cases -> 200  页面 #/lobby
+[阶段 select-enter-case] 全部请求 18，API 18，案件列表 0，案件详情 18，详情状态 [200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200]
+    08:41:00.960 GET /api/v1/cases/CASE-2025-HAILI5-WANA17/access-policy -> 200  页面 #/evidence?case=CASE-2025-HAILI5-WANA17
+    08:41:00.960 GET /api/v1/cases/CASE-2025-HAILI5-WANA17 -> 200  页面 #/evidence?case=CASE-2025-HAILI5-WANA17
+    08:41:00.960 GET /api/v1/cases/CASE-2025-HAILI5-WANA17/evidence -> 200  页面 #/evidence?case=CASE-2025-HAILI5-WANA17
+    08:41:00.961 GET /api/v1/cases/CASE-2025-HAILI5-WANA17/custody:verify-chain -> 200  页面 #/evidence?case=CASE-2025-HAILI5-WANA17
+    08:41:00.961 GET /api/v1/cases/CASE-2025-HAILI5-WANA17/timeline -> 200  页面 #/evidence?case=CASE-2025-HAILI5-WANA17
+    08:41:00.961 GET /api/v1/cases/CASE-2025-HAILI5-WANA17/conflicts -> 200  页面 #/evidence?case=CASE-2025-HAILI5-WANA17
+    08:41:00.962 GET /api/v1/cases/CASE-2025-HAILI5-WANA17/tracks -> 200  页面 #/evidence?case=CASE-2025-HAILI5-WANA17
+    08:41:00.962 GET /api/v1/cases/CASE-2025-HAILI5-WANA17 -> 200  页面 #/evidence?case=CASE-2025-HAILI5-WANA17
+    08:41:00.962 GET /api/v1/cases/CASE-2025-HAILI5-WANA17/access-policy -> 200  页面 #/evidence?case=CASE-2025-HAILI5-WANA17
+    08:41:00.962 GET /api/v1/cases/CASE-2025-HAILI5-WANA17 -> 200  页面 #/evidence?case=CASE-2025-HAILI5-WANA17
+    08:41:00.962 GET /api/v1/cases/CASE-2025-HAILI5-WANA17/evidence -> 200  页面 #/evidence?case=CASE-2025-HAILI5-WANA17
+    08:41:00.963 GET /api/v1/cases/CASE-2025-HAILI5-WANA17/custody:verify-chain -> 200  页面 #/evidence?case=CASE-2025-HAILI5-WANA17
+    08:41:00.963 GET /api/v1/cases/CASE-2025-HAILI5-WANA17/timeline -> 200  页面 #/evidence?case=CASE-2025-HAILI5-WANA17
+    08:41:00.963 GET /api/v1/cases/CASE-2025-HAILI5-WANA17/conflicts -> 200  页面 #/evidence?case=CASE-2025-HAILI5-WANA17
+    08:41:00.963 GET /api/v1/cases/CASE-2025-HAILI5-WANA17/tracks -> 200  页面 #/evidence?case=CASE-2025-HAILI5-WANA17
+    08:41:01.035 GET /api/v1/cases/CASE-2025-HAILI5-WANA17/cpa?stepSec=15 -> 200  页面 #/evidence?case=CASE-2025-HAILI5-WANA17
+    08:41:01.051 GET /api/v1/cases/CASE-2025-HAILI5-WANA17/cpa?stepSec=15 -> 200  页面 #/evidence?case=CASE-2025-HAILI5-WANA17
+    08:41:01.062 GET /api/v1/cases/CASE-2025-HAILI5-WANA17/evidence/EV-101/custody -> 200  页面 #/evidence?case=CASE-2025-HAILI5-WANA17
+页面错误 0；外部请求 0
+
+## 库 nodemo：seed_demo=False，启动前数据目录无库=True，绑定 127.0.0.1
+
+### 场景 home（新浏览器上下文；cookies=0；首次导航 /）
+大厅就绪后 URL /#/lobby；列表状态 ['暂无案件。当前没有可进入的案件。']；头部「案件大厅尚未选择—」；列出案件 []
+[阶段 nav-home] 全部请求 168，API 4，案件列表 2，案件详情 2，详情状态 [404, 404]
+    08:41:06.032 GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY -> 404  页面 #/lobby
+    08:41:06.033 GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY -> 404  页面 #/lobby
+    08:41:06.052 GET /api/v1/cases -> 200  页面 #/lobby
+    08:41:06.052 GET /api/v1/cases -> 200  页面 #/lobby
+页面错误 0；外部请求 0
+
+### 场景 lobby（新浏览器上下文；cookies=0；首次导航 /#/lobby）
+大厅就绪后 URL /#/lobby；列表状态 ['暂无案件。当前没有可进入的案件。']；头部「案件大厅尚未选择—」；列出案件 []
+[阶段 nav-lobby] 全部请求 166，API 2，案件列表 2，案件详情 0，详情状态 []
+    08:41:09.376 GET /api/v1/cases -> 200  页面 #/lobby
+    08:41:09.376 GET /api/v1/cases -> 200  页面 #/lobby
+页面错误 0；外部请求 0
+
+### 场景 select（新浏览器上下文；cookies=0；首次导航 /）
+大厅就绪后 URL /#/lobby；列表状态 ['暂无案件。当前没有可进入的案件。']；头部「案件大厅尚未选择—」；列出案件 []
+选案：no case listed in lobby; nothing selected; no data inserted
+[阶段 nav-home] 全部请求 168，API 4，案件列表 2，案件详情 2，详情状态 [404, 404]
+    08:41:12.642 GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY -> 404  页面 #/lobby
+    08:41:12.642 GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY -> 404  页面 #/lobby
+    08:41:12.669 GET /api/v1/cases -> no-response  页面 #/lobby
+    08:41:12.671 GET /api/v1/cases -> no-response  页面 #/lobby
+页面错误 0；外部请求 0
