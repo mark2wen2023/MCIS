@@ -321,13 +321,14 @@ def _regress(Vn, okm, colmap, refmax):
     return num / den if den > 0 else None
 
 
-def frame_candidates(Y, curves, ys_cand, ref, cols, S, s_fixed=None, res=1.0, snap=None):
+def frame_candidates(Y, curves, ys_cand, ref, cols, S, s_fixed=None, res=1.0, snap=None, trace=None):
     """对每条候选基准线、每个方向：先拿最外面的一列（甲板边线）拟合比例 s_t，再逐条曲线、逐列与型值表比。
     Y[曲线, 站] 是各曲线在各站号处的图纸纵坐标；ref、cols 都是“沿 S 的型值表数字”数组；res 是型值表数字的末一位（毫米表是 1，写成米的表是 0.001）。
     返回的假设按“认出的曲线解释了型值表里多少变化”从多到少排，其次才是认出的条数：
     平行中体里各条线都是直的，随便哪个比例都能对上某一条常数列，光数条数会被这种线骗过去；跟着表里的数一起变的线才是硬证据。
     snap：已经知道“每米多少图纸单位”时传进来。型值表的数的单位总是米的十分之一、百分之一……，回归出来的比例离 10 的整数次方不到 1.5% 时就取那个整数次方：
-    表里的数取整到分米、厘米时，回归出来的比例会偏半个百分点。"""
+    表里的数取整到分米、厘米时，回归出来的比例会偏半个百分点。
+    trace：给一个列表时，每条候选基准线、每个方向各记一条——试了哪些比例、各认出几条、没留下候选的原因（配准失败时的诊断，不改这里的判断）。"""
     cols, colmap, good_ref, refmax, tol = _prepare(cols, ref, res)
 
     def score(matches):
@@ -339,6 +340,10 @@ def frame_candidates(Y, curves, ys_cand, ref, cols, S, s_fixed=None, res=1.0, sn
                 shape += float(np.ptp(col)) / refmax
         resid = float(np.mean([m["resid"] for m in okm])) if okm else None
         return okm, shape, resid
+
+    def keep(y, sign, why, rows_, scales_, found):
+        if trace is not None:
+            trace.append(dict(y=float(y), sign=sign, reason=why, n_scale_rows=len(rows_), scales=[float(s) for s, *_ in scales_], n_matched=found))
 
     out = []
     for yc in ys_cand:
@@ -358,6 +363,7 @@ def frame_candidates(Y, curves, ys_cand, ref, cols, S, s_fixed=None, res=1.0, sn
             else:
                 rows = _seed_from_every_column(V, has, curves, cols)            # 型值表里没有参照列（没有甲板边线那一列）：每一条线、每一列都给出比例的候选
             if not rows:
+                keep(yc, sign, "基准线的这一侧有曲线，但没有一条整条落在这一侧、并且和型值表里印着数的一列对得上", rows, [], [])
                 continue
             rows.sort()
             scales = []                                             # 比例的候选：离散度小的线各自给出的比例，相近的（差不到 1%）并成一个
@@ -366,9 +372,16 @@ def frame_candidates(Y, curves, ys_cand, ref, cols, S, s_fixed=None, res=1.0, sn
                     scales.append((s_, spread_))                      # 离散度算不出（比例是 0 或 nan）的线不给出候选
             if not good_ref.any():                                     # 没有参照列：尺寸和单位的证据排在前面给出候选，至多试 SEED_CAP 个
                 scales = _merge_scales(_seed_from_units(snap), scales)[:SEED_CAP]
+            if not scales:
+                keep(yc, sign, "各条线给出的比例离散都超过门槛，或者比例是 0、算不出；带单位的文字和站线格也没给出比例", rows, [], [])
+                continue
             if s_fixed is not None:
                 scales = [(s_fixed, scales[0][1])] if any(abs(s_fixed / c - 1) <= 0.05 for c, *_ in scales) else []
+                if not scales:
+                    keep(yc, sign, "没有一条线、也没有带单位的文字给出的比例和半宽水线图定下的比例相近（两个视图没有共同的比例）", rows, [], [])
+                    continue
             best = None
+            found = []                                              # 诊断：每个候选比例各认出几条
             for s0, spread in scales:
                 # 不能只信离散度最小的那一条线：平行中体里与甲板边线等比变化的线（例如平底边线）离散度是 0，给出的比例却是错的。
                 # 每个候选比例都算一遍；认出以后再按“认出的线对表里的数”回归一次比例（表里的数取整到分米、厘米时，
@@ -387,10 +400,13 @@ def frame_candidates(Y, curves, ys_cand, ref, cols, S, s_fixed=None, res=1.0, sn
                         s_t = float(snap * 10.0 ** e10)
                         matches = match_curves(V / s_t, has, curves, cols, colmap, refmax, tol, res, prec=1.0 / s_t)
                 okm, shape, resid = score(matches)
+                found.append(len(okm))
                 if len(okm) >= 2 and (best is None or (shape, len(okm), -resid) > (best["shape"], best["n"], -best["resid"])):
                     best = dict(y=float(yc), sign=sign, s_t=s_t, n=len(okm), shape=shape, spread=spread, resid=resid, matches=matches)
             if best is not None:
                 out.append(best)
+            else:
+                keep(yc, sign, "按每个候选比例认，认出的曲线都不到两条", rows, scales, found)
     out.sort(key=lambda h: (-h["shape"], -h["n"], h["resid"]))
     return out
 
@@ -498,6 +514,49 @@ def _line_handles(lp, y):
     return sorted({h for yy, x0, x1, h in lp.fd.hlines if h and abs(yy - y) <= 0.01 * lp.fd.scale})
 
 
+def _step_text(i, st):
+    """诊断用：一个站线格假设各走到哪一步（人话）。"""
+    said = f"站线格假设 {i + 1}（对上 {len(st['stations'])} 个站" + ("，它的竖线就是型值表自己的列线" if st.get("lattice_in_table") else "") + "）"
+    said += f"：贯穿它的长横线 {len(st['long_lines'])} 条"
+    if st.get("long_lines_in_table"):
+        said += f"（其中 {st['long_lines_in_table']} 条是表自己的行线）"
+    if "curves" in st:
+        said += f"，收进来的线 {len(st['curves'])} 条"
+    if "plan" in st:
+        said += f"，半宽水线图的候选 {len(st['plan'])} 个"
+    if "profile" in st:
+        said += f"，纵剖面图按共同的比例试了 {len(st['profile'])} 次、候选 {sum(len(t['profile']) for t in st['profile'])} 个"
+    said += "。" + st.get("stopped", "没有记下停在哪一步")
+    for key, name in (("plan_trace", "半宽水线图"), ("profile_trace", "纵剖面图")):
+        tr = st.get(key) if key in st else [r for t in st.get("profile", []) for r in t.get(key, [])]
+        if tr and (key == "plan_trace" and not st.get("plan") or key == "profile_trace" and not any(t.get("profile") for t in st.get("profile", []))):
+            tally = {}
+            for r in tr:
+                tally[r["reason"]] = tally.get(r["reason"], 0) + 1
+            said += name + "逐条试过的原因：" + "；".join(f"{why}（{n} 次）" for why, n in tally.items())
+    return said
+
+
+def registration_failure_text(traces):
+    """配准失败时查到了哪一步（写成人话）：各个坐标架里站线格找到几个（是不是型值表自己的格线）、贯穿它的长横线几条、收进来的线几条、
+    半宽水线图的候选几个、纵剖面图按共同的比例试了几次，停在哪一步、被拒绝的原因各有几次。各个坐标架结论相同时并成一句。
+    数字来自各坐标架的 registration_trace；句柄、比例和逐条的原因在 registration.json 的 failure 里。"""
+    if not traces:
+        return "没有留下各阶段的记录。"
+    first = traces[0]["steps"]
+    if first and all(st.get("lattice_in_table") and st.get("long_lines_in_table") == len(st["long_lines"]) and st.get("curves") == [] for st in first):
+        only_table = "图上只找到型值表自己的格线，没有收进任何船体曲线——这张图没有画出三个视图（或者视图不是用线、样条画的），配准无从谈起。"
+    else:
+        only_table = ""
+    per_frame = [(tr["frame"], "；".join(_step_text(i, st) for i, st in enumerate(tr["steps"])) or "没有找到等间距的站线格（长竖线里套不上型值表的站号差），后面各步没有开始")
+                 for tr in traces]
+    if len({t for _, t in per_frame}) == 1:
+        said = f"{len(per_frame)} 个坐标架（" + "、".join(f"{f:g}" for f, _ in per_frame) + " 度）结论相同：" + per_frame[0][1]
+    else:
+        said = "；".join(f"坐标架 {f:g} 度：{t}" for f, t in per_frame)
+    return only_table + said + "。各阶段的句柄、比例和逐条的拒绝原因见 registration.json 的 failure"
+
+
 def registration_evidence(lp, snap=None):
     """三个视图的坐标架是怎么定下来的——依据、候选、冲突，逐条带着图元句柄。型值表里没有甲板边线的两列时整船路径把它写成
     registration.json（这时没有 identification.json）：智能体和人要从这里看配准立不立得住、哪条线是什么身份、哪条线没有解释。
@@ -512,6 +571,10 @@ def registration_evidence(lp, snap=None):
                reference="三个视图没有对上型值表（见 notes）", station_lattice=None, views=None, body=[], label_units=getattr(lp, "label_evidence", None),
                strength=dict(lines=strength(lp), strong=bool(strong(lp))), unexplained_lines=[], conflicts=[], notes=list(lp.notes))
     if getattr(lp, "lattice", None) is None or lp.plan is None or lp.prof is None:
+        # 配准没有成立：各坐标架里查到了哪一步留在这里——每个站线格假设找到的站线（句柄）、长横线（句柄）、收进来的线（句柄）、
+        # 半宽水线图的候选（基准线、方向、比例、认出的线）、按共同比例试纵剖面图的每一次，以及每条候选基准线被拒绝的原因。只记录，不改判断
+        traces = getattr(lp, "registration_traces", None) or []
+        out["failure"] = dict(text=registration_failure_text(traces), frames=traces)
         return out
     lat = lp.lattice
     snapped = None
@@ -763,9 +826,11 @@ def analyze(ot, d, frames=None, snap=None):
 def _best_frame(ot, d, frames, snap):
     """依次试各个坐标架，取结果够硬的（见 strong），都不够硬取认出线最多的。"""
     best, best_n = None, -1
+    traces = []                                                  # 诊断：各个坐标架里配准各走到了哪一步（失败时留在 registration.json）
     for frame in (frames if frames is not None else frames_of(d)):
         saved = dict(ot.cells)
         lp = _analyze_in_frame(ot, d, frame, snap)
+        traces.append(lp.registration_trace)
         if strong(lp):
             return lp
         ot.cells = saved                                   # 这个坐标架里按“同上”补的格不保留：它可能不是图正着放的那个坐标架
@@ -773,6 +838,7 @@ def _best_frame(ot, d, frames, snap):
             best, best_n = lp, strength(lp)
     if best is not None:
         best.notes.append(f"各坐标架里最好的是 {best.frame:g} 度，但结果不够硬（认出 {best_n} 条）。")
+        best.registration_traces = traces
     return best
 
 
@@ -1310,6 +1376,18 @@ def label_units(lp, body_curves, wl, tbl, S, xs_all, ys_all):
     return top["f"], ev, top["body"]
 
 
+def _vline_handles(fd, x):
+    """诊断用：离 x 最近的那条竖线（和它画在同一个 x 上的）的句柄和长度（图纸单位，从长到短）。站线格的站号位置就是套在这条线上的。"""
+    nearest = min((vx for vx, ya, yb, h in fd.vlines), key=lambda vx: abs(vx - x))
+    return [dict(handle=h, length=float(yb - ya)) for vx, ya, yb, h in sorted(fd.vlines, key=lambda v: v[1] - v[2]) if vx == nearest and h]
+
+
+def _cand_record(c, curves):
+    """诊断用：一个视图的候选——基准线、方向、比例、认出的曲线有几条，以及每条认出的线的句柄和身份。"""
+    return dict(y=c["y"], sign=c["sign"], s_t=c["s_t"], n=c["n"], shape=c["shape"], spread=c["spread"], resid=c["resid"],
+                matched=[dict(handle=curves[m["ci"]].handle, role=m["role"], param=m["param"], stations=m["n"]) for m in c["matches"] if m["ok"]])
+
+
 def _analyze_in_frame(ot, d, frame, snap=None):
     fd = framed(d, frame)
     lp = LinesPlan(ot); lp.frame = frame; lp.fd = fd
@@ -1317,6 +1395,7 @@ def _analyze_in_frame(ot, d, frame, snap=None):
     lats = find_lattices(fd, S)
     if not lats:
         lp.notes.append(f"[坐标架 {frame} 度] 没有找到等间距的站线格。")
+        lp.registration_trace = dict(frame=frame, steps=[])          # 诊断：没有站线格，后面的步骤都没有开始
         return lp
     # 型值表的矩形，换到当前坐标架里（表和视图可能转得不一样）
     rot = ot.t.to(frame)
@@ -1324,29 +1403,57 @@ def _analyze_in_frame(ot, d, frame, snap=None):
     exclude = [(min(c[0] for c in corners), max(c[0] for c in corners), min(c[1] for c in corners), max(c[1] for c in corners))]
     deck_y, deck_z = lp.along(S, "deck_y"), lp.along(S, "deck_z")
     best = None
+    steps = []                                                   # 诊断：每个站线格假设各走到了哪一步。配准失败时写进 registration.json（见 registration_evidence）
     for lat in lats:
         S0 = sorted(lat.matched)
         lo, hi = sorted((float(lat.x(S0[0])), float(lat.x(S0[-1]))))
         span = hi - lo
         grid_y = [y for y, x0, x1, h in fd.hlines if min(x1, hi + 0.05 * span) - max(x0, lo - 0.05 * span) >= 0.9 * (span * 1.1)]
         grid_y = [g["v"] for g in cluster(grid_y, 0.01 * fd.scale)]
+        step = dict(x0=float(lat.x0), step=float(lat.d), stations=sorted(lat.matched),
+                    station_lines={f"{s:g}": _vline_handles(fd, x) for s, x in sorted(lat.matched.items())},
+                    long_lines=[dict(y=float(y), handles=_line_handles(lp, y)) for y in grid_y],
+                    # 诊断：套上的“站线格”是不是型值表自己的列线（只有表、没有画视图的图会这样）；贯穿它的长横线里有几条是表自己的行线。
+                    # 这里的 1% 只用于这句诊断，不参与任何判断
+                    lattice_in_table=bool([e for e in exclude if e[0] - 0.01 * lat.d <= lo and hi <= e[1] + 0.01 * lat.d]),
+                    long_lines_in_table=sum(1 for y in grid_y if any(e[2] <= y <= e[3] for e in exclude)))
+        steps.append(step)
+        if not grid_y:
+            step["stopped"] = "站线格找到了，但没有贯穿它的长横线：基准线的候选是空的"
+            continue
         curves = collect_curves(fd, lat, grid_y, exclude)
+        step["curves"] = [c.handle for c in curves]
         sx = lat.x(S)
         Y = np.array([c.at_x(sx) for c in curves])
         plan_cols = [("bl", None, lp.along(S, "bl"))] + [("wl", z, lp.along(S, "wl", z)) for z in sorted({p for (st, r, p) in ot.cells if r == "wl" and p is not None})] + [("deck_y", None, deck_y)]
-        ph = frame_candidates(Y, curves, grid_y, deck_y, plan_cols, S, res=ot.resolution, snap=snap)
+        step["plan_trace"] = []                                  # 诊断：每条候选基准线、每个方向为什么没有留下候选
+        ph = frame_candidates(Y, curves, grid_y, deck_y, plan_cols, S, res=ot.resolution, snap=snap, trace=step["plan_trace"])
+        step["plan"] = [_cand_record(c, curves) for c in ph]
+        if not ph:
+            step["stopped"] = "半宽水线图没有候选：每条长横线、每个方向都试过，都没有留下候选（逐条的原因在 plan_trace）"
+            continue
+        step["profile"] = []
         for plan in ph[:3]:                                   # 半宽水线图的前三名各试一次纵剖面图，取两者合计认出最多的
             Bmax = view_height(lp, S, "plan", plan["s_t"])
             lo_p, hi_p = sorted((plan["y"], plan["y"] + plan["sign"] * Bmax * 1.05))
             rest = [i for i, c in enumerate(curves) if not (c.ymin >= lo_p - 1e-6 and c.ymax <= hi_p + 1e-6)]
             prof_cols = [("bottom", None, lp.along(S, "bottom"))] + [("buttock", b, lp.along(S, "buttock", b)) for b in sorted({p for (st, r, p) in ot.cells if r == "buttock" and p is not None})] + [("deck_z", None, deck_z)]
-            prh = frame_candidates(Y[rest], [curves[i] for i in rest], [y for y in grid_y if y != plan["y"]], deck_z, prof_cols, S, s_fixed=plan["s_t"], res=ot.resolution)
+            tried = dict(plan=_cand_record(plan, curves), rest=[curves[i].handle for i in rest], band=[float(lo_p), float(hi_p)],
+                         baselines=[dict(y=float(y), handles=_line_handles(lp, y)) for y in grid_y if y != plan["y"]], profile_trace=[])
+            step["profile"].append(tried)
+            # snap 和半宽水线图那一步一样传进来（T36）：型值表没有参照列、数又取得粗（分米整数）时，各条线自己给出的比例离散都过不了门槛，
+            # 纵剖面图的比例候选只能来自带单位的文字和站线格。漏了它，这种图两个视图就对不上。共同的比例（s_fixed）这一条判断没有变
+            prh = frame_candidates(Y[rest], [curves[i] for i in rest], [y for y in grid_y if y != plan["y"]], deck_z, prof_cols, S, s_fixed=plan["s_t"], res=ot.resolution, snap=snap, trace=tried["profile_trace"])
+            tried["profile"] = [_cand_record(c, [curves[i] for i in rest]) for c in prh]
             if not prh:
                 continue
             prof = prh[0]
             score = (plan["shape"] + prof["shape"], plan["n"] + prof["n"])
             if best is None or score > best[0]:
                 best = (score, lat, grid_y, curves, plan, prof, rest, ph, prh)
+        if not any(t["profile"] for t in step["profile"]):
+            step["stopped"] = "纵剖面图没有候选：半宽水线图的候选各试了一次，都找不到和它比例相同的纵剖面基准线（逐条的原因在 profile_trace）"
+    lp.registration_trace = dict(frame=frame, steps=steps)
     if best is None:
         lp.notes.append(f"[坐标架 {frame} 度] 找到了站线格，但没有一对长横线能让半宽水线图、纵剖面图的曲线同时对上型值表。")
         return lp

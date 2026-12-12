@@ -40,6 +40,10 @@
   站线旁的站号文字对站线格：整排错开一站阻塞 station_labels_conflict，少数错位只记在回执 station_labels 里。表头的水线数在纵剖面图里没有同一高度的长横线时
   记弱项 wl_header_unmatched；贴着水线画的标注挪了位只记在回执 wl_labels 里。没有这些问题的图，回执里不多出任何一项。
 
+三个视图对不上型值表时（no_view_registration）：阻塞话的后半段和 registration.json 的 failure 里写明查到了哪一步——各个坐标架里站线格找到几个
+  （是不是型值表自己的格线）、贯穿它的长横线几条、收进来的线几条、半宽水线图的候选几个、纵剖面图按共同的比例试了几次，每条候选基准线、每个方向
+  被拒绝的原因；句柄和比例都在。只记录已经算出来的候选，不改判断。这时一定写 registration.json（有甲板边线两列的图也写）。
+
 --bigfont：有的 DWG→DXF 转换器把大字体（SHX 中文大字体）的字原样写成转义 \\M+nXXXX（XXXX 是这个字在大字体里的编码），
   不解开的话带中文的行表头、组表头认不出来。不给这个参数时按 gb18030、big5、cp932、cp949 依次试，取第一个能全部解开的，结果记在 receipt.json。
 
@@ -79,7 +83,7 @@ from geometry import hydro, quality                             # noqa: E402
 from linesplan import fallback as table_domain                                  # noqa: E402
 from linesplan.dxfio import Drawing                             # noqa: E402
 from linesplan.hull import COARSE_REL, Model, SectionGap, build          # noqa: E402
-from linesplan.lines import _witnesses, analyze, asymmetry_evidence, label_conflicts, provisional_units, registration_evidence, scale_conflict_text, station_labels, strength, strong, unit_evidence, wl_header_lines, wl_labels   # noqa: E402
+from linesplan.lines import _witnesses, analyze, asymmetry_evidence, label_conflicts, provisional_units, registration_evidence, registration_failure_text, scale_conflict_text, station_labels, strength, strong, unit_evidence, wl_header_lines, wl_labels   # noqa: E402
 from linesplan.metrics import MeshAccess, table_check           # noqa: E402
 from linesplan.report import ModelAccess, drawing_lines, dump, measure   # noqa: E402
 from linesplan.table import INTERPRETATION_SCHEMA, UNKNOWN, X, _sensible, apply_interpretation, find_tables, is_number, parse_offset_table, read_offset_table, station_positions_of, transposed   # noqa: E402
@@ -321,7 +325,15 @@ def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None, interpretation=
         rec["registration"] = dict(file="registration.json", sha256=fingerprint(out / "registration.json"), schema=reg["schema"],
                                    table_has_deck_columns=reg["table_has_deck_columns"])
     if lp.plan is None or lp.prof is None:
-        blocked.append("no_view_registration: 没有一对基准线能让半宽水线图、纵剖面图的曲线同时对上型值表")
+        if reg is None:                       # 有甲板边线两列的图配准也没有成立：各阶段查到了哪一步同样另存一份（失败时没有 identification.json）
+            reg = registration_evidence(lp, snap=snap)
+            dump(reg, out / "registration.json")
+            rec["registration"] = dict(file="registration.json", sha256=fingerprint(out / "registration.json"), schema=reg["schema"],
+                                       table_has_deck_columns=reg["table_has_deck_columns"])
+        # 阻塞话里说清查到了哪一步：站线格、长横线、收进来的线、半宽水线图的候选、按共同比例试纵剖面图，各有多少、停在哪一步。
+        # 只记录已经算出来的候选，不改任何一条判断；句柄、比例和逐条的拒绝原因在 registration.json 的 failure 里
+        blocked.append("no_view_registration: 没有一对基准线能让半宽水线图、纵剖面图的曲线同时对上型值表。"
+                       + registration_failure_text(reg["failure"]["frames"] if "failure" in reg else []))
         return stop(table_summary=ot.summary(), notes=lp.notes)
     if asym["explicit"] and not assume_symmetric:
         blocked.append(asymmetric_text(asym))

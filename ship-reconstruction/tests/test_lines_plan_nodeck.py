@@ -177,6 +177,28 @@ class HighPrecisionPathBlocksHonestly(unittest.TestCase):
         self.assertNotIn("registration.json", [p.name for p in out.iterdir()])
         self.assertEqual(hashlib.sha256((out / "hull.glb").read_bytes()).hexdigest()[:16], "662a75a3c0b9d31d", "有甲板两列的图，船壳要和以前逐字节相同")
 
+    def test_coarse_table_numbers_without_deck_columns_still_register(self):
+        """型值表的数取整到分米、厘米，又没有甲板两列：各条线自己对各列给出的比例离散过不了门槛，比例候选只能来自带单位的文字和站线格。
+        纵剖面图那一步以前没拿到这份依据（半宽水线图那一步有，T36 查出），这种图停在 no_view_registration；现在两步一样拿着它，
+        该有的判断一条没少：共同的比例、认出的线不少于两条都照旧。配准成立以后高精度路径照例如实停在 no_deck_edge。"""
+        for case in ("boxy", "knuckle", "round"):
+            for quantum in (0.1, 0.01):
+                with self.subTest(case=case, quantum=quantum):
+                    src, _ = build(CASES[case], dict(table_deck=False, table_quantum=quantum), self.root, f"{case}-{quantum}")
+                    self.assertTrue(L.strong(registered(src)[1]), "三个视图要认得够硬")
+                    code, rec, out = self.run_cli(src, f"out-{case}-{quantum}")
+                    self.assertEqual((code, rec["status"]), (cli.EXIT["blocked"], "blocked"))
+                    self.assertEqual([b.split(":")[0] for b in rec["blocked"]], ["no_deck_edge"], rec["blocked"])
+                    self.assertTrue(strict_json(out / "registration.json")["strength"]["strong"])
+
+    def test_coarse_table_numbers_take_the_fallback_path_to_a_model(self):
+        src, _ = build(CASES["boxy"], dict(table_deck=False, table_quantum=0.1), self.root, "dm")
+        code, rec, out = self.run_cli(src, "dm-fallback", ["--fallback"])
+        self.assertEqual((code, rec["status"]), (cli.EXIT["partial"], "partial"))
+        self.assertTrue((out / "hull.glb").is_file(), "备用路径按同一份配准搭表域模型")
+        self.assertIn("admission", rec, "放行依据照常写进回执")
+        self.assertFalse(rec["engineering_approved"] or rec["formal_calculation_authorized"])
+
     def test_missing_only_the_deck_height_column(self):
         src, _ = build(CASES["boxy"], {}, self.root, "deck-one")
         columns = {str(c.index + 1): ("unknown" if c.role == "deck_z" else cli._role_word(c)) for c in parse_offset_table(find_tables(Drawing(src))[0]).columns}
