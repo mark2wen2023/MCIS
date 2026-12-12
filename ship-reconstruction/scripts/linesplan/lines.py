@@ -27,6 +27,15 @@ SEED_MERGE = 0.01          # 型值表里没有参照列时：两条线（或尺
 SEED_CAP = 16              # 同上：每个候选基准线至多试这么多比例候选
 OUTER_OVERLAP = 0.5        # 侧视图里“最外面一条线”：前后与站线格至少重叠它自己长度的这么多，才算这个视图里的线
 OUTER_LIMIT = 1.5          # 它离基准线不超过型值表这个视图里最大数的这么多倍；更远的多半是别的视图
+ASYM_TOL = 0.005           # 两舷的线对不对得上（T33）：另一侧的线镜像以后，离这一侧的线不超过型宽最大值（半宽）的这么多
+ASYM_SHARE = 0.9           # 同上：一条线上至少这么多比例的点对得上才算两舷一致；对得上的不到这么多，是明确的非对称证据
+ASYM_PAIR = 5              # 另一侧的线像不像船体线：至少 ASYM_PAIR_SHARE 的点离这一侧的线不超过 ASYM_TOL 的这么多倍，才拿它判两舷；更远的多半是图框、标题栏
+ASYM_PAIR_SHARE = 0.5      # 同上：至少这么多比例
+ASYM_BAND = 1.03           # 另一侧的线离中线不超过型宽最大值的这么多倍；更远的不看（图框、标题栏多半在外面）
+ASYM_SPAN = 3              # 另一侧的线像不像船体线（不靠对得上的另一种情形）：前后至少跨这么多倍站距，并且往首（尾）收向中线
+ASYM_CONVERGE = 0.3        # 同上“收向中线”：近端离中线不超过远端的这么多倍，远端又至少离中线型宽最大值的这么多倍
+ASYM_XTOL = 0.1             # 同上（第三种情形）：前后两端的纵向位置都和这一侧某条船体线相差不到这么多倍站距——是同一条线的另一舷那一段
+ASYM_SAMPLES = 400         # 判两舷时每条线上最多取这么多点（分辨率，不是门槛）
 
 
 @dataclass
@@ -596,6 +605,107 @@ def registration_evidence(lp, snap=None):
                 out["conflicts"].append(dict(kind="identity_ambiguous", view=view, handle=mine[m["ci"]].handle,
                                              best=[m["role"], m["param"]], residual_best=f_(m["resid"]), residual_second_best_column=f_(m["second"]),
                                              note="这条线最像的那一列和第二像的那一列残差分不开，没有认出"))
+    return out
+
+
+P_ASYM = re.compile(r"非对称|不对称|asymmetr|not\s+symmetric|non[-\s]?symmetric"
+                     r"|(?:左右舷|两舷)(?:的)?(?:线型|型线|船体|船壳|船首|船尾|首部|尾部|形状|轮廓)?(?:.{0,6})(?:不同|不一样|不一致|差别|各异|有差别)"
+                     r"|(?:线型|型线|船体|船壳|船首|船尾|首部|尾部)(?:.{0,6})(?:左右|两舷)(?:.{0,6})(?:不同|不一样|不一致|差别|各异)"
+                     r"|(?:port|starboard).{0,30}(?:differ|not\s+(?:the\s+same|identical|mirror))", re.I)      # 写明两舷不一样的文字
+P_SIDE = re.compile(r"左舷|右舷|port\s*side|starboard|stbd", re.I)                                                 # 写了舷别、可没说两边不一样的文字
+
+
+def _dists(points, q):
+    """一组点到一条折线（Curve.pts）的最短距离，逐点。"""
+    A, B = q.pts[:-1], q.pts[1:]
+    AB = B - A
+    t = np.clip(((points[:, None, :] - A[None, :, :]) * AB[None, :, :]).sum(2) / np.maximum((AB * AB).sum(1), 1e-18)[None, :], 0.0, 1.0)
+    return np.sqrt(((points[:, None, :] - (A[None, :, :] + t[:, :, None] * AB[None, :, :])) ** 2).sum(2)).min(1)
+
+
+def asymmetry_evidence(lp):
+    """左右舷的证据（T33）。两条建模路径都是左舷按右舷的镜像，所以动手以前先看图上有没有说两边不一样、或者两边各画了线而对不上：
+      ① 文字：写明两舷不一样的注记（P_ASYM，例如“左右舷线型不同”“不对称”“asymmetric”）。只认得出这几种写法。
+      ② 半宽水线图另一侧的线：把它们镜像到这一侧，和这一侧的船体线比。像船体线的（至少 ASYM_PAIR_SHARE 的点和这一侧某条线挨在 ASYM_TOL 的 ASYM_PAIR 倍以内；
+         或者不挨着、可是前后跨过 ASYM_SPAN 倍站距、又往首尾收向中线——水线、甲板边线的样子；或者前后两端和这一侧某条线的两端对得上——同一条线的另一舷那一段）里，
+         有 ASYM_SHARE 以上的点对不上——明确的非对称证据；
+         都对得上——两舷一致的旁证（不是证明）。不像船体线的（图框、标题栏一类的短线、离船体线很远的线）记下句柄，不下结论。
+      ③ 横剖线图里同一个站号两侧都画了剖面、又都对上了型值表：两舷一致的旁证。
+    只写了舷别的文字（“右舷”）记下来，不据此判非对称。明确的证据是 ① 或 ② 里的“对不上”；调用方核过图纸以后可以用 --assume-symmetric 声明对称。
+    什么都没有时只是一句对称假设。认不出的注记、只画了一侧的图，这里都判不出来——那是这条路的已知局限，不是对称的证明。"""
+    out = dict(schema="hull-symmetry-evidence/1", engineering_approved=False, formal_calculation_authorized=False, explicit=False, text="", notes=[], side_words=[],
+               opposite_lines=dict(tolerance_drawing_units=None, agree=[], differ=[], not_hull_lines=[], note="半宽水线图另一侧的线镜像到这一侧以后，和这一侧的船体线比"),
+               body_sections_on_both_sides=[], both_sides_agree=False, hypothesis="左舷按右舷的镜像（对称假设）：图上只画了一侧，没有另外取证。")
+    texts = [t for t in getattr(lp.fd, "texts", []) if isinstance(_g(t, "text"), str)]
+    hit = lambda t, pat: bool(pat.search(_g(t, "text").replace(" ", "")))
+    out["notes"] = [dict(handle=_g(t, "handle"), text=_g(t, "text")) for t in texts if hit(t, P_ASYM)]
+    out["side_words"] = [dict(handle=_g(t, "handle"), text=_g(t, "text")) for t in texts if hit(t, P_SIDE) and not hit(t, P_ASYM)]
+    body = getattr(lp, "body", None) or {}
+    if getattr(lp, "lattice", None) is None or lp.plan is None or lp.prof is None:
+        return out
+    if len(body) == 2:
+        out["body_sections_on_both_sides"] = sorted({r[0] for r in body[-1]["rows"]} & {r[0] for r in body[1]["rows"]})
+    S = np.array(lp.ot.stations())
+    plan, prof = lp.plan, lp.prof
+    yc, sg = plan["y"], plan["sign"]
+    with np.errstate(invalid="ignore"):
+        bmax = float(view_height(lp, S, "plan", lp.s_t))                 # 型宽最大值（半宽）、纵剖面图的高度：都是离中线的距离，不带方向
+    hmax = float(view_height(lp, S, "prof", lp.s_t))
+    if not (np.isfinite(bmax) and bmax > 0 and np.isfinite(hmax)):
+        return out
+    outer = _outer_line(lp, S, "plan")
+    if outer and np.isfinite(outer):
+        bmax = max(bmax, float(outer))                                  # 型值表没有甲板边线半宽一列时，画出来的最外面一条线可以比表里最大的数宽
+    tol, band, span = ASYM_TOL * bmax, ASYM_BAND * bmax, abs(float(lp.lattice.d))
+    near = lambda c: sg * ((c.ymin if sg > 0 else c.ymax) - yc)          # 离中线：近端、远端（正数在这一侧，负数在另一侧）
+    far = lambda c: sg * ((c.ymax if sg > 0 else c.ymin) - yc)
+    x0, x1 = float(lp.lattice.x(S[0])), float(lp.lattice.x(S[-1]))
+    slack = 0.01 * bmax
+    in_profile = lambda c: (lambda lo_, hi_: c.ymin >= lo_ - slack and c.ymax <= hi_ + slack)(*sorted((prof["y"], prof["y"] + prof["sign"] * hmax)))
+    ours, theirs = [], []
+    for c in lp.curves:
+        if c.xmax <= c.xmin:
+            continue
+        over = min(c.xmax, x1) - max(c.xmin, x0)
+        if over < OUTER_OVERLAP * (c.xmax - c.xmin):
+            continue                                                     # 前后和站线格搭不上的：不是这个视图里的船体线
+        if near(c) >= -slack and far(c) <= band:
+            ours.append(c)
+        elif far(c) <= -slack and near(c) >= -band and c.handle and (lp.matches.get(c.handle) or {}).get("view") != "prof" and not in_profile(c):
+            theirs.append(c)
+    out["opposite_lines"]["tolerance_drawing_units"] = tol
+    for c in theirs:
+        m = c.pts[np.linspace(0, len(c.pts) - 1, min(len(c.pts), ASYM_SAMPLES)).astype(int)].copy()
+        m[:, 1] = 2.0 * yc - m[:, 1]
+        d = np.full(len(m), np.inf)
+        for q in ours:
+            if q.xmax < m[:, 0].min() - ASYM_PAIR * tol or q.xmin > m[:, 0].max() + ASYM_PAIR * tol:
+                continue
+            d = np.minimum(d, _dists(m, q))
+        row = dict(handle=c.handle, type=c.type, x=[float(c.xmin), float(c.xmax)], from_centerline_drawing_units=[float(-far(c)), float(-near(c))],
+                   share_within=float((d <= tol).mean()), max_dist_drawing_units=float(d.max()))
+        near_d, far_d = -far(c), -near(c)                                # 离中线：近端、远端
+        by = ("和这一侧的线挨着" if (d <= ASYM_PAIR * tol).mean() >= ASYM_PAIR_SHARE else
+              "跨得长、收向中线" if c.xmax - c.xmin >= ASYM_SPAN * span and far_d >= ASYM_CONVERGE * bmax and near_d <= ASYM_CONVERGE * far_d else
+              "两端和这一侧某条线的两端对得上" if any(abs(c.xmin - q.xmin) <= ASYM_XTOL * span and abs(c.xmax - q.xmax) <= ASYM_XTOL * span for q in ours) else None)
+        hull_like = by is not None
+        row["hull_like_by"] = by
+        if not hull_like:
+            out["opposite_lines"]["not_hull_lines"].append(c.handle)
+        elif row["share_within"] >= ASYM_SHARE:
+            out["opposite_lines"]["agree"].append(row)
+        else:
+            out["opposite_lines"]["differ"].append(row)
+    said = []
+    if out["notes"]:
+        said.append("图上有写明两舷不一样的文字：" + "、".join(f"“{n['text']}”（图元 {n['handle']}）" for n in out["notes"][:4]))
+    if out["opposite_lines"]["differ"]:
+        worst = max(out["opposite_lines"]["differ"], key=lambda r: r["max_dist_drawing_units"])
+        said.append(f"半宽水线图另一侧还画了船体线，镜像到这一侧以后对不上：{len(out['opposite_lines']['differ'])} 条（图元 "
+                    + "、".join(r["handle"] for r in out["opposite_lines"]["differ"][:6]) + f"），最远的一条差 {worst['max_dist_drawing_units']:.0f} 图纸单位、约型宽的 {100 * worst['max_dist_drawing_units'] / (2 * bmax):.1f}%")
+    out["explicit"] = bool(said)
+    out["text"] = "；".join(said)
+    out["both_sides_agree"] = bool(out["opposite_lines"]["agree"] or out["body_sections_on_both_sides"]) and not out["opposite_lines"]["differ"] and not out["notes"]
     return out
 
 

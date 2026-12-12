@@ -252,6 +252,10 @@ DEFAULT_STYLE = dict(
                                 #   True 按米写；"nonuniform" 把 10 号站的数改掉 1 米（和站号不成等距）；数字是把米数乘上它（1000：写成了毫米数，表头还写 (m)）
     wl_headers="number",        # 水线表头的写法："number" 是“500WL”；"compound" 是“WL1 0.500m”（水线编号和带单位的高度写在一起）
     table_deck=True,            # 型值表里写不写甲板边线的两列（半宽、高度）。False：只给各条水线、平底边线、船底和纵剖线（Issue #109 那一类表）
+    plan_drop=0.0,            # 半宽水线图的中线再往下挪这么多倍型宽（另一侧也要画线时给它让地方；平面图和纵剖面图挤在一起时另一侧的线会压到纵剖面图上）
+    port=None,                # 半宽水线图另一侧（左舷）画不画线：None 不画（通行的半宽画法）；"mirror" 画，和这一侧逐点镜像；"asym" 画，可是从舯往首越走越窄（最窄处窄 12%，船尾一半完全相同）
+    asym_note=False,          # 图上写一句“左右舷线型不同”（明确的非对称注记）
+    side_note=False,          # 图上只写了舷别（“右舷”），没有说两边不一样
 )
 
 
@@ -471,7 +475,7 @@ def draw(hull: Hull, style=None):
     dx, tip = hull.dx, hull.x_tip
     b2 = f.B / 2
     zmax = f.D + max(f.sheer_aft, f.sheer_fwd) + f.camber + 0.5
-    yc = -(0.4 * f.D + 1.0)                                  # 半宽水线图的中线在基线以下这么多
+    yc = -(0.4 * f.D + 1.0) - st.get("plan_drop", 0.0) * f.B    # 半宽水线图的中线在基线以下这么多（另一侧也要画线时再往下挪）
     y_lo = yc - b2 - 0.25 * f.B
     x_left, x_right = -0.12 * f.L, tip + 0.08 * f.L
     xb = x_right + 0.3 * f.B + b2 + 0.6                      # 横剖线图的中线：紧挨在纵剖面图右边（船尾站在左半，船首站在右半）
@@ -510,6 +514,19 @@ def draw(hull: Hull, style=None):
     sh.line((0.0, yc), (0.0, yc - par(0.0)[2]))                                              # 船尾端线
     if par(tip)[2] > 1e-9:
         sh.line((tip, yc), (tip, yc - par(tip)[2]))                                          # 首端横线（首柱头处甲板边线还有宽度）
+    if st["port"]:                                                                           # 另一侧（T33 的测试图）："mirror" 逐点镜像；"asym" 从舯往首收窄，船尾一半和这一侧相同
+        mid = 0.5 * tip
+        port_y = lambda y, x: y if st["port"] == "mirror" else y * (1.0 - 0.12 * min(max((x - mid) / (tip - mid), 0.0), 1.0))
+        for z in f.wls:
+            for a, b in _pieces_of(hull, lambda x, z=z: hull.y_of(x, z), st):
+                sh.curve([(p[0], yc + port_y(p[1], p[0])) for p in curve_pts(a, b, lambda x, z=z: (hull.y_of(x, z), 0.0), nfit, noise, rng, must=kinks)])
+        for a, b in _pieces_of(hull, lambda x: par(x)[3] if par(x)[0] <= 1e-9 else np.nan, st):
+            sh.curve([(p[0], yc + port_y(p[1], p[0])) for p in curve_pts(a, b, lambda x: (par(x)[3], 0.0), nfit, noise, rng, must=kinks)])
+        sh.curve([(p[0], yc + port_y(p[1], p[0])) for p in curve_pts(0.0, tip, lambda x: (par(x)[2], 0.0), max(nfit, 18), noise, rng, must=kinks)])
+    if st["asym_note"]:
+        sh.text("左右舷线型不同，以图为准", (0.5 * tip, yc + 0.12 * f.B))
+    if st["side_note"]:
+        sh.text("右舷", (0.1 * tip, yc - 0.12 * f.B))
     # ---- 横剖线图（中线 x=xb，基线 y=0；船尾站在左半，船首站在右半） ----
     sh.line((xb, -0.25 * f.D), (xb, zmax))
     sh.line((xb - b2 - 0.3 * f.B, 0.0), (xb + b2 + 0.3 * f.B, 0.0))

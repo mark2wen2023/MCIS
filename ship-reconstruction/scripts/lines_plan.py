@@ -21,6 +21,10 @@
 都没有时才只凭 DXF 头的单位（按模型空间 1:1 画理解，列为弱项 scale_from_header_only），而且先要和型值表的数对图上曲线的比例核得上——
 核不上就是图按比例缩着画的，不猜：阻塞 scale_conflict（退出码 4），说清两头的数各是多少。这时由人核对图纸，用 --units-per-m 把比例告诉工具。
 
+--assume-symmetric：两条路径都是左舷按右舷的镜像。图上有明确的非对称证据（写明两舷不一样的注记，或者另一侧也画了船体线而和这一侧对不上）时
+  如实阻塞 asymmetric_hull，不自动镜像。调用方核过图纸、确认两舷对称（或那些不是船体的线）以后，用这个参数声明：照常建模，记成弱项
+  symmetry_given_by_caller，证据留在回执的 asymmetry 里。只画了一侧的图不用它（那本来就是对称假设）。
+
 --fallback：备用几何建模路径（T32）；安装以后就是子命令 ship-reconstruction fallback（参数同 hull）。高精度路径走不完时用（例如型值表没有甲板边线两列，高精度路径停在 no_deck_edge）：读图、配准、单位、
   纵向位置的核对和高精度路径是同一套，然后拿历史链现成的 geometry.read_curves、build_shell、quality 和坐标契约搭一个“表域模型”——
   型值表印着数的每一格落在网格的格点上，格点之间是直线，上下两头、首尾两端按表域封平。它不是型表面：甲板边线、梁拱、舷弧、首尾的形状、
@@ -68,7 +72,7 @@ from geometry import hydro, quality                             # noqa: E402
 from linesplan import fallback as table_domain                                  # noqa: E402
 from linesplan.dxfio import Drawing                             # noqa: E402
 from linesplan.hull import COARSE_REL, Model, SectionGap, build          # noqa: E402
-from linesplan.lines import _witnesses, analyze, provisional_units, registration_evidence, scale_conflict_text, strength, strong, unit_evidence   # noqa: E402
+from linesplan.lines import _witnesses, analyze, asymmetry_evidence, provisional_units, registration_evidence, scale_conflict_text, strength, strong, unit_evidence   # noqa: E402
 from linesplan.metrics import MeshAccess, table_check           # noqa: E402
 from linesplan.report import ModelAccess, drawing_lines, dump, measure   # noqa: E402
 from linesplan.table import INTERPRETATION_SCHEMA, UNKNOWN, X, _sensible, apply_interpretation, find_tables, is_number, parse_offset_table, read_offset_table, station_positions_of, transposed   # noqa: E402
@@ -212,13 +216,14 @@ def interpretation_check(q, lp, ue):
                 checks=checks, curves=curves, units=dict(units_per_m=k, basis=ue.get("basis")))
 
 
-def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None, interpretation=None, evidence_only=False, fallback=False):
+def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None, interpretation=None, evidence_only=False, fallback=False, assume_symmetric=False):
     """主流程。返回 (状态, 回执字典)。阻塞时回执里写原因。bigfont：图上大字体转义文字用的编码；不给就自己挑。
     units_per_m：调用方核对过图纸以后给的“每米多少图纸单位”（图上没有带单位的文字时用）；照样拿图核，记成调用方给的。
     interpretation：调用方（智能体）对型值表的候选解释（offset-interpretation/1）：站号列/逐行站号、各列含义、数字倍数。
     只替“表头认不出”的语义；对不对照样由图纸曲线、尺寸、单位证据核，核不过就阻塞。
     evidence_only：只导出型值表的中间识别结果（table-evidence.json）就走，不建模——读不通表的时候先看这个。
-    fallback：走备用几何建模路径（见文件头的 --fallback），接在配准、单位、纵向位置核对以后。"""
+    fallback：走备用几何建模路径（见文件头的 --fallback），接在配准、单位、纵向位置核对以后。
+    assume_symmetric：调用方核过图纸以后声明两舷对称（--assume-symmetric）；有明确的非对称证据时才起作用。"""
     rec = dict(schema="lines-plan/1", skill_version=version(), engineering_approved=False, formal_calculation_authorized=False,
                source=dict(file=src.name, sha256=fingerprint(src)), opts=opts, dx_m=dx)
     blocked = []
@@ -297,15 +302,23 @@ def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None, interpretation=
         return stop(table_summary=ot.summary(), table_notes=ot.notes)
     snap = provisional_units(d, ot)
     lp = analyze(ot, d, snap=snap)
+    lp.asymmetry = asym = asymmetry_evidence(lp)               # 左右舷的证据（T33）：注记、另一侧的线、两侧都画的剖面。两条路径都是按镜像搭的，动手以前先看
+    if assume_symmetric:
+        lp.symmetry_declared = True
     reg = None
     if fallback or not (lp.col("deck_y") and lp.col("deck_z")):   # 备用路径，或者型值表里没有甲板边线的两列（或缺一列）：配准的依据另存一份
         reg = registration_evidence(lp, snap=snap)
         dump(reg, out / "registration.json")
+        if asymmetry_record(asym):
+            reg["asymmetry"] = asym
         rec["registration"] = dict(file="registration.json", sha256=fingerprint(out / "registration.json"), schema=reg["schema"],
                                    table_has_deck_columns=reg["table_has_deck_columns"])
     if lp.plan is None or lp.prof is None:
         blocked.append("no_view_registration: 没有一对基准线能让半宽水线图、纵剖面图的曲线同时对上型值表")
         return stop(table_summary=ot.summary(), notes=lp.notes)
+    if asym["explicit"] and not assume_symmetric:
+        blocked.append(asymmetric_text(asym))
+        return stop(table_summary=ot.summary(), notes=lp.notes, asymmetry=asym)
     ue = unit_evidence(d, lp, given=units_per_m)
     if ue["units_per_m"] is None:
         blocked.append(("scale_conflict: " + scale_conflict_text(ue["conflict"])) if ue.get("problem") == "scale_conflict"
@@ -432,7 +445,16 @@ def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None, interpretation=
     if d.text_encoding["没解开的文字数"]:
         weak.append(f"bigfont_text_undecoded: 图上有 {d.text_encoding['没解开的文字数']} 处大字体转义文字按候选编码都解不开（{d.text_encoding['大字体转义的文字数']} 处带转义），"
                     "带中文的行表头、组表头可能没认出来；可以用 --bigfont 指定编码")
-    fixed_notes = ["左舷按右舷的镜像：半宽水线图、横剖线图只画了一侧（通行画法），没有另外取证。"]
+    fixed_notes = []
+    if asymmetry_record(asym):                                # 图上有话说（调用方声明的、两侧都画了又对得上的、写了舷别的）：镜像这件事按实际情况说
+        rec["asymmetry"] = asym
+        more_weak, more_assumed = symmetry_notes(asym, assume_symmetric)
+        weak += more_weak
+        fixed_notes += more_assumed
+    else:
+        fixed_notes.append("左舷按右舷的镜像：半宽水线图、横剖线图只画了一侧（通行画法），没有另外取证。")
+        if assume_symmetric:
+            fixed_notes.append("调用方用 --assume-symmetric 声明了两舷对称：图上没有非对称的证据，这个声明没有改变任何处理（本来就是对称假设）。")
     if M.stern:
         fixed_notes.append("船尾上部外飘的形状是假设：两端的剖面按围长一一对应、中间直着连过去；分界线以下的船底是一块斜平面。图上只画了甲板边线、端线和一条斜线。")
     if M.body:
@@ -604,6 +626,13 @@ def fallback_run(d, ot, lp, ue, src, out, rec, reg, interpretation, unknown_cols
     dump(dict(schema="fallback-table-rows/1", engineering_approved=False, formal_calculation_authorized=False,
               note="表域模型用的每一格：站号、层、半宽（米）、来源、图元句柄。不是成果文件。", rows=res["rows"]), out / "table-rows.json")
     weak, assumed = table_domain.notes_and_weak(res, lp)
+    if asymmetry_record(lp.asymmetry):                        # 图上有话说：镜像这件事按实际情况说（同高精度路径）
+        rec["asymmetry"] = lp.asymmetry
+        more_weak, more_assumed = symmetry_notes(lp.asymmetry, getattr(lp, "symmetry_declared", False))
+        weak += more_weak
+        assumed = [a for a in assumed if a != "左右按型值表的半宽镜像（对称假设）。"] + more_assumed
+    elif getattr(lp, "symmetry_declared", False):
+        assumed.append("调用方用 --assume-symmetric 声明了两舷对称：图上没有非对称的证据，这个声明没有改变任何处理（本来就是对称假设）。")
     if unknown_cols:
         weak.append(unknown_columns_text(unknown_cols, []))
     if ot.conflicts:
@@ -680,6 +709,35 @@ def no_deck_columns_text(lp):
             "要一个研究级的降级模型（只到型值表给出数的范围，上下两头封平），用备用路径：ship-reconstruction fallback <型线图> --out <新目录>（参数同 hull）；它最多定到视觉展示。")
 
 
+def asymmetry_record(asym):
+    """回执里要不要写左右舷的证据：图上有话说时才写（明确的证据、两舷一致的旁证、写了舷别的文字）。只画了一侧、也没有注记的图不写，回执和以前一样。"""
+    return asym if asym["explicit"] or asym["both_sides_agree"] or asym["side_words"] else None
+
+
+def asymmetric_text(asym):
+    """有明确的非对称证据时的阻塞：证据是什么（文字、图元句柄）、为什么不建模、声明对称怎么办。"""
+    return ("asymmetric_hull: 图上有明确的非对称证据——" + asym["text"] + "。两条建模路径都是左舷按右舷的镜像，做不了非对称船体，没有建模，不自动镜像。"
+            "核过图纸、确认两舷对称（或者这些不是船体的线）以后，用 --assume-symmetric 声明，照常建模并记成弱项；证据（文字和图元的句柄）在回执的 asymmetry 里")
+
+
+def symmetry_notes(asym, declared):
+    """左右按镜像这件事在回执里怎么说：返回 (弱项, 假设)。声明过就是调用方给的；没声明时，另一侧的线对得上、两侧都画了剖面只是旁证，不是证明。"""
+    weak, assumed = [], []
+    if declared:
+        weak.append("symmetry_given_by_caller: 调用方核过图纸，用 --assume-symmetric 声明两舷对称"
+                    + ("；图上有被当作非对称证据的东西（" + asym["text"] + "），没有采用，证据留在回执的 asymmetry 里" if asym["explicit"] else "")
+                    + "。这个声明不是从图上取证的，对不对要人看图确认")
+        assumed.append("左右按镜像（对称假设）：是调用方核过图纸以后用 --assume-symmetric 声明的，不是从图上取证的。")
+        return weak, assumed
+    agree, both = len(asym["opposite_lines"]["agree"]), len(asym["body_sections_on_both_sides"])
+    if agree or both:
+        assumed.append("左舷按右舷的镜像（对称假设）：半宽水线图另一侧也画了线，" + (f"{agree} 条镜像到这一侧以后都对得上" if agree else "没有对得上的线")
+                       + (f"；横剖线图有 {both} 个站号两侧都画了剖面、都对上了型值表" if both else "") + "。对称假设有图上的旁证，不是证明")
+    if asym["side_words"]:
+        assumed.append("左舷按右舷的镜像（对称假设）：图上写了舷别的文字（" + "、".join(f"“{w['text']}”" for w in asym["side_words"][:3]) + "），没有说两边不一样；没有据此判非对称")
+    return weak, assumed
+
+
 def unknown_columns_text(cols, blocked):
     """型值表里有数字、可含义没定下来的列：说清是哪几列、表头写的什么、怎么办。blocked 是已有的阻塞原因（没有就是空列表）。"""
     named = "、".join(f"第 {i} 列" + (f"（{label}）" if label else "") for i, label in cols[:12]) + ("等" if len(cols) > 12 else "")
@@ -721,6 +779,8 @@ def main(argv=None):
                         "cell_scale（表里的数字乘上它＝图纸单位）。照常拿图纸曲线、尺寸、单位证据核，核不过记弱项；解释用上了会核验并记录")
     p.add_argument("--fallback", action="store_true",
                    help="备用几何建模路径（T32）：高精度路径走不完时（例如停在 no_deck_edge）用历史链现成的船壳算法搭表域模型，最多定到视觉展示")
+    p.add_argument("--assume-symmetric", action="store_true",
+                   help="调用方核过图纸、确认两舷对称：图上有明确的非对称证据（asymmetric_hull）时声明了才建模，记成弱项 symmetry_given_by_caller")
     p.add_argument("--table-evidence-only", action="store_true",
                    help="只把型值表的中间识别结果导出来（table-evidence.json：表格文字、每列的数字、自动认出的含义、照着填的候选解释模板），不建模；退出码 4")
     a = p.parse_args(argv)                                     # argv：备用路径的入口（scripts/fallback.py）在前面加上 --fallback 以后原样转过来
@@ -746,7 +806,8 @@ def main(argv=None):
     rec = dict(schema="lines-plan/1", engineering_approved=False, formal_calculation_authorized=False, opts=opts)
     try:
         status, rec, extra = run(src, out, opts, a.dx, a.oda, a.bigfont, units_per_m=a.units_per_m,
-                                 interpretation=a.table_interpretation, evidence_only=a.table_evidence_only, fallback=a.fallback)
+                                 interpretation=a.table_interpretation, evidence_only=a.table_evidence_only, fallback=a.fallback,
+                                 assume_symmetric=a.assume_symmetric)
     except Exception as exc:                      # 失败也留下回执
         status = "failed"
         rec.update(status=status, error=dict(type=type(exc).__name__, message=str(exc), traceback=traceback.format_exc()))

@@ -328,9 +328,10 @@ def mesh_problem(qa):
 
 def model(doc, ot, lp, ue, source, flagged=()):
     """搭表域模型并对图。doc 是图纸的 ezdxf 文档；flagged 是同一列里读数分得开的线的句柄（只列不计）。做不了时抛 Blocked（原因带数字）。"""
-    asym = getattr(lp, "asymmetry", None)
-    if asym and asym.get("explicit"):
-        raise Blocked("asymmetric_hull: " + asym["text"], table_summary=ot.summary(), asymmetry=asym)
+    asym = getattr(lp, "asymmetry", None)                                 # 左右舷的证据（lines.asymmetry_evidence，由调用方算好挂在 lp 上）
+    if asym and asym.get("explicit") and not getattr(lp, "symmetry_declared", False):
+        raise Blocked("asymmetric_hull: 图上有明确的非对称证据——" + asym["text"] + "。表域模型是左舷按右舷的镜像，做不了非对称船体，没有建模",
+                      table_summary=ot.summary(), asymmetry=asym)
     g = grid_of(ot, lp, ue)
     block, alternatives = complete_block(g)
     kinds = {}
