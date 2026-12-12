@@ -1,0 +1,20 @@
+{
+ "seedDemo": false,
+ "fixture": [
+  "lily_mary.seed (CASE-2026-DEMO-LILY-MARY)",
+  "case row copy of lily_mary.case_doc() -> CASE-2026-SYNTH-LILY-MARY-B"
+ ],
+ "casesInDbAfterFixture": [
+  {
+   "caseId": "CASE-2026-DEMO-LILY-MARY",
+   "title": "【虚构演示】星屿港 Lily 轮与 Mary 轮碰撞事故",
+   "isFictionalDemo": true
+  },
+  {
+   "caseId": "CASE-2026-SYNTH-LILY-MARY-B",
+   "title": "【虚构演示】合成对照案 B（Lily/Mary 虚构样本字段复制，仅用于区分选案）",
+   "isFictionalDemo": true
+  }
+ ],
+ "allFictional": true
+}

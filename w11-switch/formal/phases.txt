@@ -1,0 +1,84 @@
+# formal | candidate ab9cf9f production build (vite preview) | exit 0 | browser 157.0.8103.78 | chromium_sandbox=True, no --no-sandbox
+
+## actions
+  2026-12-12T03:54:39.893Z [P0-initial-lobby] goto '/'
+  2026-12-12T03:54:42.818Z [P1-in-A] click '进入案件 →' of synthetic A CASE-2026-DEMO-LILY-MARY
+  2026-12-12T03:54:45.576Z [P2-returned-lobby] click sidebar nav '案件大厅' (href #/lobby)
+  2026-12-12T03:54:48.297Z [P3-in-B] click '进入案件 →' of synthetic B CASE-2026-SYNTH-LILY-MARY-B
+
+## navigations (framenavigated, main frame)
+  2026-12-12T03:54:39.902Z [P0-initial-lobby] /
+  2026-12-12T03:54:40.040Z [P0-initial-lobby] /
+  2026-12-12T03:54:40.044Z [P0-initial-lobby] /#/lobby
+  2026-12-12T03:54:42.843Z [P1-in-A] /#/evidence?case=CASE-2026-DEMO-LILY-MARY
+  2026-12-12T03:54:45.625Z [P2-returned-lobby] /#/lobby
+  2026-12-12T03:54:48.322Z [P3-in-B] /#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B
+
+## stage snapshots
+  P0-initial-lobby 2026-12-12T03:54:42.687Z url /#/lobby | header: 案件大厅尚未选择— | sidebar: 请选择案件 | 案件大厅 | body ids: ['CASE-2026-DEMO-LILY-MARY', 'CASE-2026-SYNTH-LILY-MARY-B']
+  P1-in-A 2026-12-12T03:54:45.440Z url /#/evidence?case=CASE-2026-DEMO-LILY-MARY | header: 当前案件CASE-2026-DEMO-LILY-MARY星屿港 Lily 轮与 Mary 轮碰撞事故 | sidebar: ⚠ 示例数据（虚构） | 【虚构演示】星屿港 Lily 轮与 Mary 轮碰撞事故，虚构演示，不作为真实事故资料 | body ids: ['CASE-2026-DEMO-LILY-MARY']
+  P2-returned-lobby 2026-12-12T03:54:48.157Z url /#/lobby | header: 案件大厅尚未选择— | sidebar: 请选择案件 | 案件大厅 | body ids: ['CASE-2026-DEMO-LILY-MARY', 'CASE-2026-SYNTH-LILY-MARY-B']
+  P3-in-B 2026-12-12T03:54:50.850Z url /#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B | header: 当前案件CASE-2026-SYNTH-LILY-MARY-B合成对照案 B（Lily/Mary 虚构样本字段复制，仅用于区分选案） | sidebar: ⚠ 示例数据（虚构） | 【虚构演示】合成对照案 B（Lily/Mary 虚构样本字段复制，仅用于区分选案），虚构演示，不作为真实事故资料 | body ids: ['CASE-2026-SYNTH-LILY-MARY-B']
+
+## window markers
+  returnClickUtc: 2026-12-12T03:54:45.576Z
+  lobbyReturnedCompleteUtc: 2026-12-12T03:54:48.157Z
+  enterBClickUtc: 2026-12-12T03:54:48.297Z
+  inBCompleteUtc: 2026-12-12T03:54:50.850Z
+
+## requests (Playwright request/response/requestfinished events; UTC)
+  #01 started-in P0-initial-lobby   start 2026-12-12T03:54:39.900Z GET / [document] -> 200 response 2026-12-12T03:54:39.901Z finished 2026-12-12T03:54:39.907Z finished-in P0-initial-lobby
+  #02 started-in P0-initial-lobby   start 2026-12-12T03:54:39.906Z GET /assets/index-CwmIL_Ij.js [script] -> 200 response 2026-12-12T03:54:39.974Z finished 2026-12-12T03:54:39.974Z finished-in P0-initial-lobby
+  #03 started-in P0-initial-lobby   start 2026-12-12T03:54:39.906Z GET /assets/index-D5reRpCB.css [stylesheet] -> 200 response 2026-12-12T03:54:39.916Z finished 2026-12-12T03:54:39.916Z finished-in P0-initial-lobby
+  #04 started-in P0-initial-lobby   start 2026-12-12T03:54:40.137Z GET /api/v1/cases [case-list] -> 200 response 2026-12-12T03:54:40.157Z finished 2026-12-12T03:54:40.158Z finished-in P0-initial-lobby
+  #05 started-in P1-in-A            start 2026-12-12T03:54:42.934Z GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY/access-policy [case-detail] -> 200 response 2026-12-12T03:54:42.986Z finished 2026-12-12T03:54:42.986Z finished-in P1-in-A
+  #06 started-in P1-in-A            start 2026-12-12T03:54:42.935Z GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY [case-detail] -> 200 response 2026-12-12T03:54:42.988Z finished 2026-12-12T03:54:42.991Z finished-in P1-in-A
+  #07 started-in P1-in-A            start 2026-12-12T03:54:42.935Z GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence [case-detail] -> 200 response 2026-12-12T03:54:43.053Z finished 2026-12-12T03:54:43.066Z finished-in P1-in-A
+  #08 started-in P1-in-A            start 2026-12-12T03:54:42.935Z GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY/custody:verify-chain [case-detail] -> 200 response 2026-12-12T03:54:43.053Z finished 2026-12-12T03:54:43.066Z finished-in P1-in-A
+  #09 started-in P1-in-A            start 2026-12-12T03:54:42.935Z GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY/timeline [case-detail] -> 200 response 2026-12-12T03:54:42.997Z finished 2026-12-12T03:54:42.997Z finished-in P1-in-A
+  #10 started-in P1-in-A            start 2026-12-12T03:54:42.935Z GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY/conflicts [case-detail] -> 200 response 2026-12-12T03:54:42.997Z finished 2026-12-12T03:54:42.997Z finished-in P1-in-A
+  #11 started-in P1-in-A            start 2026-12-12T03:54:42.935Z GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY/tracks [case-detail] -> 200 response 2026-12-12T03:54:43.053Z finished 2026-12-12T03:54:43.066Z finished-in P1-in-A
+  #12 started-in P1-in-A            start 2026-12-12T03:54:42.936Z GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY [case-detail] -> 200 response 2026-12-12T03:54:42.994Z finished 2026-12-12T03:54:42.994Z finished-in P1-in-A
+  #13 started-in P1-in-A            start 2026-12-12T03:54:43.073Z GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY/cpa?stepSec=15 [case-detail] -> 200 response 2026-12-12T03:54:43.358Z finished 2026-12-12T03:54:43.358Z finished-in P1-in-A
+  #14 started-in P1-in-A            start 2026-12-12T03:54:43.096Z GET /api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence/EV-001/custody [case-detail] -> 200 response 2026-12-12T03:54:43.104Z finished 2026-12-12T03:54:43.104Z finished-in P1-in-A
+  #15 started-in P2-returned-lobby  start 2026-12-12T03:54:45.637Z GET /api/v1/cases [case-list] -> 200 response 2026-12-12T03:54:45.644Z finished 2026-12-12T03:54:45.644Z finished-in P2-returned-lobby
+  #16 started-in P3-in-B            start 2026-12-12T03:54:48.339Z GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/access-policy [case-detail] -> 200 response 2026-12-12T03:54:48.358Z finished 2026-12-12T03:54:48.358Z finished-in P3-in-B
+  #17 started-in P3-in-B            start 2026-12-12T03:54:48.339Z GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B [case-detail] -> 200 response 2026-12-12T03:54:48.361Z finished 2026-12-12T03:54:48.361Z finished-in P3-in-B
+  #18 started-in P3-in-B            start 2026-12-12T03:54:48.340Z GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/evidence [case-detail] -> 200 response 2026-12-12T03:54:48.358Z finished 2026-12-12T03:54:48.359Z finished-in P3-in-B
+  #19 started-in P3-in-B            start 2026-12-12T03:54:48.340Z GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/custody:verify-chain [case-detail] -> 200 response 2026-12-12T03:54:48.355Z finished 2026-12-12T03:54:48.355Z finished-in P3-in-B
+  #20 started-in P3-in-B            start 2026-12-12T03:54:48.340Z GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/timeline [case-detail] -> 200 response 2026-12-12T03:54:48.358Z finished 2026-12-12T03:54:48.358Z finished-in P3-in-B
+  #21 started-in P3-in-B            start 2026-12-12T03:54:48.340Z GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/conflicts [case-detail] -> 200 response 2026-12-12T03:54:48.355Z finished 2026-12-12T03:54:48.355Z finished-in P3-in-B
+  #22 started-in P3-in-B            start 2026-12-12T03:54:48.340Z GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/tracks [case-detail] -> 200 response 2026-12-12T03:54:48.361Z finished 2026-12-12T03:54:48.361Z finished-in P3-in-B
+  #23 started-in P3-in-B            start 2026-12-12T03:54:48.340Z GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B [case-detail] -> 200 response 2026-12-12T03:54:48.362Z finished 2026-12-12T03:54:48.362Z finished-in P3-in-B
+
+## requests started after return click and before entering B (lobby-initiated)
+  #15 2026-12-12T03:54:45.637Z GET /api/v1/cases [case-list] -> 200
+  lobby-initiated case-detail: 0
+
+## requests started before return click but finished after it (or unfinished): attribution by start
+  none
+
+## checks
+  PASS product HEAD is ab9cf9f (ab9cf9ff46feea88fee5e441035320c5900355d2)
+  PASS product tracked files unchanged
+  PASS fixture DB contains exactly the two fictional cases: ['CASE-2026-DEMO-LILY-MARY', 'CASE-2026-SYNTH-LILY-MARY-B']
+  PASS production build output web/dist/index.html exists
+  PASS page served from production build via vite preview (hashed assets True, bundle index-CwmIL_Ij.js, dev client loaded False, served bundle == dist True)
+  PASS initial lobby neutral (#/lobby, 案件大厅尚未选择—)
+  PASS initial lobby lists exactly the two fictional cases: ['CASE-2026-DEMO-LILY-MARY', 'CASE-2026-SYNTH-LILY-MARY-B']
+  PASS entered A (#/evidence?case=CASE-2026-DEMO-LILY-MARY, 当前案件CASE-2026-DEMO-LILY-MARY星屿港 Lily 轮与 Mary 轮碰撞事故)
+  PASS A-stage case-detail requests all for A (10 requests, cases ['CASE-2026-DEMO-LILY-MARY'])
+  PASS returned to lobby (#/lobby)
+  PASS returned lobby header neutral (案件大厅尚未选择—)
+  PASS returned lobby lists exactly the two fictional cases: ['CASE-2026-DEMO-LILY-MARY', 'CASE-2026-SYNTH-LILY-MARY-B']
+  PASS no new case-detail request initiated by returned lobby before entering B (observed 0); lobby-window requests: [('GET', '/api/v1/cases', 200)]
+  PASS entered B URL (#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B)
+  PASS B header shows B (当前案件CASE-2026-SYNTH-LILY-MARY-B合成对照案 B（Lily/Mary 虚构样本字段复制，仅用于区分选案）)
+  PASS no A residue on B page (bodyContainsA False, ids ['CASE-2026-SYNTH-LILY-MARY-B'])
+  PASS B page shows 示例数据（虚构） and no 非虚构案件 label
+  PASS B-stage case-detail requests all for B (8 requests, cases ['CASE-2026-SYNTH-LILY-MARY-B'])
+  PASS B case detail returned 200
+  PASS no 4xx/5xx API responses ([])
+  PASS no request for non-fictional cases
+  PASS no page errors ([])
+  PASS no external requests

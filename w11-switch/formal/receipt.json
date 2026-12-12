@@ -1,0 +1,906 @@
+{
+ "label": "formal-production-switch",
+ "root": "/workspace/mcis-w11-switch-ab9cf9f-wt",
+ "head": "ab9cf9ff46feea88fee5e441035320c5900355d2",
+ "branch": "HEAD",
+ "caseA": "CASE-2026-DEMO-LILY-MARY",
+ "caseB": "CASE-2026-SYNTH-LILY-MARY-B",
+ "sandbox": "chromium_sandbox=True, no --no-sandbox",
+ "routing": "none (no page.route/context.route, no delay)",
+ "apiDoubles": false,
+ "directApiCalls": false,
+ "dbAccessByBrowserHarness": false,
+ "startUtc": "2026-12-12T03:54:37.988Z",
+ "checks": {
+  "product HEAD is ab9cf9f (ab9cf9ff46feea88fee5e441035320c5900355d2)": true,
+  "product tracked files unchanged": true,
+  "fixture DB contains exactly the two fictional cases: ['CASE-2026-DEMO-LILY-MARY', 'CASE-2026-SYNTH-LILY-MARY-B']": true,
+  "production build output web/dist/index.html exists": true,
+  "page served from production build via vite preview (hashed assets True, bundle index-CwmIL_Ij.js, dev client loaded False, served bundle == dist True)": true,
+  "initial lobby neutral (#/lobby, 案件大厅尚未选择—)": true,
+  "initial lobby lists exactly the two fictional cases: ['CASE-2026-DEMO-LILY-MARY', 'CASE-2026-SYNTH-LILY-MARY-B']": true,
+  "entered A (#/evidence?case=CASE-2026-DEMO-LILY-MARY, 当前案件CASE-2026-DEMO-LILY-MARY星屿港 Lily 轮与 Mary 轮碰撞事故)": true,
+  "A-stage case-detail requests all for A (10 requests, cases ['CASE-2026-DEMO-LILY-MARY'])": true,
+  "returned to lobby (#/lobby)": true,
+  "returned lobby header neutral (案件大厅尚未选择—)": true,
+  "returned lobby lists exactly the two fictional cases: ['CASE-2026-DEMO-LILY-MARY', 'CASE-2026-SYNTH-LILY-MARY-B']": true,
+  "no new case-detail request initiated by returned lobby before entering B (observed 0); lobby-window requests: [('GET', '/api/v1/cases', 200)]": true,
+  "entered B URL (#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B)": true,
+  "B header shows B (当前案件CASE-2026-SYNTH-LILY-MARY-B合成对照案 B（Lily/Mary 虚构样本字段复制，仅用于区分选案）)": true,
+  "no A residue on B page (bodyContainsA False, ids ['CASE-2026-SYNTH-LILY-MARY-B'])": true,
+  "B page shows 示例数据（虚构） and no 非虚构案件 label": true,
+  "B-stage case-detail requests all for B (8 requests, cases ['CASE-2026-SYNTH-LILY-MARY-B'])": true,
+  "B case detail returned 200": true,
+  "no 4xx/5xx API responses ([])": true,
+  "no request for non-fictional cases": true,
+  "no page errors ([])": true,
+  "no external requests": true
+ },
+ "failed": [],
+ "environment": {
+  "harnessPython": "3.13.5",
+  "servicePython": "/workspace/mcis-w11-lobby-edit-cand/service/.venv/bin/python",
+  "servicePythonVersion": "3.13.5",
+  "fastapi": "0.165.2",
+  "uvicorn": "0.55.0",
+  "playwrightPython": "1.65.2",
+  "chrome": "Google Chrome 157.0.8103.78",
+  "node": "v24.22.3",
+  "vite": "8.3.8",
+  "platform": "Linux-6.12.115+-x86_64-with-glibc2.41",
+  "gitStatusTracked": []
+ },
+ "db": {
+  "dataDir": "/tmp/w11sw-oudlgodo/db",
+  "dataDirFreshBeforeStart": true,
+  "ports": {
+   "api": 57039,
+   "web": 40721,
+   "bind": "127.0.0.1"
+  }
+ },
+ "fixtureManifest": {
+  "seedDemo": false,
+  "fixture": [
+   "lily_mary.seed (CASE-2026-DEMO-LILY-MARY)",
+   "case row copy of lily_mary.case_doc() -> CASE-2026-SYNTH-LILY-MARY-B"
+  ],
+  "casesInDbAfterFixture": [
+   {
+    "caseId": "CASE-2026-DEMO-LILY-MARY",
+    "title": "【虚构演示】星屿港 Lily 轮与 Mary 轮碰撞事故",
+    "isFictionalDemo": true
+   },
+   {
+    "caseId": "CASE-2026-SYNTH-LILY-MARY-B",
+    "title": "【虚构演示】合成对照案 B（Lily/Mary 虚构样本字段复制，仅用于区分选案）",
+    "isFictionalDemo": true
+   }
+  ],
+  "allFictional": true
+ },
+ "productionBuild": {
+  "distExists": true,
+  "distFiles": {
+   "assets/index-CwmIL_Ij.js": "917dd39b63bc7a9db38383d5271d875dd984caeb53317b42fa2dc075c8e059c8",
+   "assets/index-D5reRpCB.css": "1ef4e5ab6fe96a8e38dcaf7b82e7fa7378cb290079fc5cf80f42b96c82065395",
+   "favicon.svg": "61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66",
+   "icons.svg": "b45fa506195cfcdef406ba9f0c77b36ddc1a7c224040926ec70abc2fdea7b93a",
+   "index.html": "0a88b622bd28acceb126403f86bdf10dd17ea0b62dc4f82b982b039dc278805c"
+  }
+ },
+ "browserVersion": "157.0.8103.78",
+ "scenario": {
+  "listenersAttachedBeforeFirstNavigation": true,
+  "storageBeforeNavigation": {
+   "cookies": 0
+  },
+  "stages": {
+   "P0-initial-lobby": {
+    "utc": "2026-12-12T03:54:42.687Z",
+    "url": "/#/lobby",
+    "hash": "#/lobby",
+    "headerChip": "案件大厅尚未选择—",
+    "sidebarBanner": "请选择案件 | 案件大厅",
+    "bodyContainsA": true,
+    "bodyContainsB": true,
+    "bodyContainsNonFictionalLabel": false,
+    "bodyShowsFictionalBanner": false,
+    "bodyIdsMentioned": [
+     "CASE-2026-DEMO-LILY-MARY",
+     "CASE-2026-SYNTH-LILY-MARY-B"
+    ]
+   },
+   "P1-in-A": {
+    "utc": "2026-12-12T03:54:45.440Z",
+    "url": "/#/evidence?case=CASE-2026-DEMO-LILY-MARY",
+    "hash": "#/evidence?case=CASE-2026-DEMO-LILY-MARY",
+    "headerChip": "当前案件CASE-2026-DEMO-LILY-MARY星屿港 Lily 轮与 Mary 轮碰撞事故",
+    "sidebarBanner": "⚠ 示例数据（虚构） | 【虚构演示】星屿港 Lily 轮与 Mary 轮碰撞事故，虚构演示，不作为真实事故资料",
+    "bodyContainsA": true,
+    "bodyContainsB": false,
+    "bodyContainsNonFictionalLabel": false,
+    "bodyShowsFictionalBanner": true,
+    "bodyIdsMentioned": [
+     "CASE-2026-DEMO-LILY-MARY"
+    ]
+   },
+   "P2-returned-lobby": {
+    "utc": "2026-12-12T03:54:48.157Z",
+    "url": "/#/lobby",
+    "hash": "#/lobby",
+    "headerChip": "案件大厅尚未选择—",
+    "sidebarBanner": "请选择案件 | 案件大厅",
+    "bodyContainsA": true,
+    "bodyContainsB": true,
+    "bodyContainsNonFictionalLabel": false,
+    "bodyShowsFictionalBanner": false,
+    "bodyIdsMentioned": [
+     "CASE-2026-DEMO-LILY-MARY",
+     "CASE-2026-SYNTH-LILY-MARY-B"
+    ]
+   },
+   "P3-in-B": {
+    "utc": "2026-12-12T03:54:50.850Z",
+    "url": "/#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B",
+    "hash": "#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B",
+    "headerChip": "当前案件CASE-2026-SYNTH-LILY-MARY-B合成对照案 B（Lily/Mary 虚构样本字段复制，仅用于区分选案）",
+    "sidebarBanner": "⚠ 示例数据（虚构） | 【虚构演示】合成对照案 B（Lily/Mary 虚构样本字段复制，仅用于区分选案），虚构演示，不作为真实事故资料",
+    "bodyContainsA": false,
+    "bodyContainsB": true,
+    "bodyContainsNonFictionalLabel": false,
+    "bodyShowsFictionalBanner": true,
+    "bodyIdsMentioned": [
+     "CASE-2026-SYNTH-LILY-MARY-B"
+    ]
+   }
+  },
+  "servedIndexHasHashedAssets": true,
+  "servedBundleName": "index-CwmIL_Ij.js",
+  "devClientLoaded": false,
+  "servedBundleEqualsDist": true,
+  "servedBundleSha256": "917dd39b63bc7a9db38383d5271d875dd984caeb53317b42fa2dc075c8e059c8",
+  "listedInitial": [
+   {
+    "caseId": "CASE-2026-DEMO-LILY-MARY",
+    "title": "【虚构演示】星屿港 Lily 轮与 Mary 轮碰撞事故",
+    "kind": "虚构演示"
+   },
+   {
+    "caseId": "CASE-2026-SYNTH-LILY-MARY-B",
+    "title": "【虚构演示】合成对照案 B（Lily/Mary 虚构样本字段复制，仅用于区分选案）",
+    "kind": "虚构演示"
+   }
+  ],
+  "sidebarLobbyLinkCount": 1,
+  "sidebarLobbyHref": "#/lobby",
+  "returnClickUtc": "2026-12-12T03:54:45.576Z",
+  "lobbyReturnedCompleteUtc": "2026-12-12T03:54:48.157Z",
+  "listedReturned": [
+   {
+    "caseId": "CASE-2026-DEMO-LILY-MARY",
+    "title": "【虚构演示】星屿港 Lily 轮与 Mary 轮碰撞事故",
+    "kind": "虚构演示"
+   },
+   {
+    "caseId": "CASE-2026-SYNTH-LILY-MARY-B",
+    "title": "【虚构演示】合成对照案 B（Lily/Mary 虚构样本字段复制，仅用于区分选案）",
+    "kind": "虚构演示"
+   }
+  ],
+  "enterBClickUtc": "2026-12-12T03:54:48.297Z",
+  "inBCompleteUtc": "2026-12-12T03:54:50.850Z",
+  "pageerrors": [],
+  "externalRequests": [],
+  "requests": [
+   {
+    "n": 1,
+    "startedUtc": "2026-12-12T03:54:39.900Z",
+    "startedPhase": "P0-initial-lobby",
+    "method": "GET",
+    "path": "/",
+    "resourceType": "document",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:39.901Z",
+    "finishedUtc": "2026-12-12T03:54:39.907Z",
+    "finishedPhase": "P0-initial-lobby",
+    "failure": null,
+    "kind": "document",
+    "case": null
+   },
+   {
+    "n": 2,
+    "startedUtc": "2026-12-12T03:54:39.906Z",
+    "startedPhase": "P0-initial-lobby",
+    "method": "GET",
+    "path": "/assets/index-CwmIL_Ij.js",
+    "resourceType": "script",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:39.974Z",
+    "finishedUtc": "2026-12-12T03:54:39.974Z",
+    "finishedPhase": "P0-initial-lobby",
+    "failure": null,
+    "kind": "script",
+    "case": null
+   },
+   {
+    "n": 3,
+    "startedUtc": "2026-12-12T03:54:39.906Z",
+    "startedPhase": "P0-initial-lobby",
+    "method": "GET",
+    "path": "/assets/index-D5reRpCB.css",
+    "resourceType": "stylesheet",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:39.916Z",
+    "finishedUtc": "2026-12-12T03:54:39.916Z",
+    "finishedPhase": "P0-initial-lobby",
+    "failure": null,
+    "kind": "stylesheet",
+    "case": null
+   },
+   {
+    "n": 4,
+    "startedUtc": "2026-12-12T03:54:40.137Z",
+    "startedPhase": "P0-initial-lobby",
+    "method": "GET",
+    "path": "/api/v1/cases",
+    "resourceType": "fetch",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:40.157Z",
+    "finishedUtc": "2026-12-12T03:54:40.158Z",
+    "finishedPhase": "P0-initial-lobby",
+    "failure": null,
+    "kind": "case-list",
+    "case": null
+   },
+   {
+    "n": 5,
+    "startedUtc": "2026-12-12T03:54:42.934Z",
+    "startedPhase": "P1-in-A",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/access-policy",
+    "resourceType": "fetch",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:42.986Z",
+    "finishedUtc": "2026-12-12T03:54:42.986Z",
+    "finishedPhase": "P1-in-A",
+    "failure": null,
+    "kind": "case-detail",
+    "case": "CASE-2026-DEMO-LILY-MARY"
+   },
+   {
+    "n": 6,
+    "startedUtc": "2026-12-12T03:54:42.935Z",
+    "startedPhase": "P1-in-A",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+    "resourceType": "fetch",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:42.988Z",
+    "finishedUtc": "2026-12-12T03:54:42.991Z",
+    "finishedPhase": "P1-in-A",
+    "failure": null,
+    "kind": "case-detail",
+    "case": "CASE-2026-DEMO-LILY-MARY"
+   },
+   {
+    "n": 7,
+    "startedUtc": "2026-12-12T03:54:42.935Z",
+    "startedPhase": "P1-in-A",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence",
+    "resourceType": "fetch",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:43.053Z",
+    "finishedUtc": "2026-12-12T03:54:43.066Z",
+    "finishedPhase": "P1-in-A",
+    "failure": null,
+    "kind": "case-detail",
+    "case": "CASE-2026-DEMO-LILY-MARY"
+   },
+   {
+    "n": 8,
+    "startedUtc": "2026-12-12T03:54:42.935Z",
+    "startedPhase": "P1-in-A",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/custody:verify-chain",
+    "resourceType": "fetch",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:43.053Z",
+    "finishedUtc": "2026-12-12T03:54:43.066Z",
+    "finishedPhase": "P1-in-A",
+    "failure": null,
+    "kind": "case-detail",
+    "case": "CASE-2026-DEMO-LILY-MARY"
+   },
+   {
+    "n": 9,
+    "startedUtc": "2026-12-12T03:54:42.935Z",
+    "startedPhase": "P1-in-A",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/timeline",
+    "resourceType": "fetch",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:42.997Z",
+    "finishedUtc": "2026-12-12T03:54:42.997Z",
+    "finishedPhase": "P1-in-A",
+    "failure": null,
+    "kind": "case-detail",
+    "case": "CASE-2026-DEMO-LILY-MARY"
+   },
+   {
+    "n": 10,
+    "startedUtc": "2026-12-12T03:54:42.935Z",
+    "startedPhase": "P1-in-A",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/conflicts",
+    "resourceType": "fetch",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:42.997Z",
+    "finishedUtc": "2026-12-12T03:54:42.997Z",
+    "finishedPhase": "P1-in-A",
+    "failure": null,
+    "kind": "case-detail",
+    "case": "CASE-2026-DEMO-LILY-MARY"
+   },
+   {
+    "n": 11,
+    "startedUtc": "2026-12-12T03:54:42.935Z",
+    "startedPhase": "P1-in-A",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/tracks",
+    "resourceType": "fetch",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:43.053Z",
+    "finishedUtc": "2026-12-12T03:54:43.066Z",
+    "finishedPhase": "P1-in-A",
+    "failure": null,
+    "kind": "case-detail",
+    "case": "CASE-2026-DEMO-LILY-MARY"
+   },
+   {
+    "n": 12,
+    "startedUtc": "2026-12-12T03:54:42.936Z",
+    "startedPhase": "P1-in-A",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+    "resourceType": "fetch",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:42.994Z",
+    "finishedUtc": "2026-12-12T03:54:42.994Z",
+    "finishedPhase": "P1-in-A",
+    "failure": null,
+    "kind": "case-detail",
+    "case": "CASE-2026-DEMO-LILY-MARY"
+   },
+   {
+    "n": 13,
+    "startedUtc": "2026-12-12T03:54:43.073Z",
+    "startedPhase": "P1-in-A",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/cpa?stepSec=15",
+    "resourceType": "fetch",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:43.358Z",
+    "finishedUtc": "2026-12-12T03:54:43.358Z",
+    "finishedPhase": "P1-in-A",
+    "failure": null,
+    "kind": "case-detail",
+    "case": "CASE-2026-DEMO-LILY-MARY"
+   },
+   {
+    "n": 14,
+    "startedUtc": "2026-12-12T03:54:43.096Z",
+    "startedPhase": "P1-in-A",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence/EV-001/custody",
+    "resourceType": "fetch",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:43.104Z",
+    "finishedUtc": "2026-12-12T03:54:43.104Z",
+    "finishedPhase": "P1-in-A",
+    "failure": null,
+    "kind": "case-detail",
+    "case": "CASE-2026-DEMO-LILY-MARY"
+   },
+   {
+    "n": 15,
+    "startedUtc": "2026-12-12T03:54:45.637Z",
+    "startedPhase": "P2-returned-lobby",
+    "method": "GET",
+    "path": "/api/v1/cases",
+    "resourceType": "fetch",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:45.644Z",
+    "finishedUtc": "2026-12-12T03:54:45.644Z",
+    "finishedPhase": "P2-returned-lobby",
+    "failure": null,
+    "kind": "case-list",
+    "case": null
+   },
+   {
+    "n": 16,
+    "startedUtc": "2026-12-12T03:54:48.339Z",
+    "startedPhase": "P3-in-B",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/access-policy",
+    "resourceType": "fetch",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:48.358Z",
+    "finishedUtc": "2026-12-12T03:54:48.358Z",
+    "finishedPhase": "P3-in-B",
+    "failure": null,
+    "kind": "case-detail",
+    "case": "CASE-2026-SYNTH-LILY-MARY-B"
+   },
+   {
+    "n": 17,
+    "startedUtc": "2026-12-12T03:54:48.339Z",
+    "startedPhase": "P3-in-B",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B",
+    "resourceType": "fetch",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:48.361Z",
+    "finishedUtc": "2026-12-12T03:54:48.361Z",
+    "finishedPhase": "P3-in-B",
+    "failure": null,
+    "kind": "case-detail",
+    "case": "CASE-2026-SYNTH-LILY-MARY-B"
+   },
+   {
+    "n": 18,
+    "startedUtc": "2026-12-12T03:54:48.340Z",
+    "startedPhase": "P3-in-B",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/evidence",
+    "resourceType": "fetch",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:48.358Z",
+    "finishedUtc": "2026-12-12T03:54:48.359Z",
+    "finishedPhase": "P3-in-B",
+    "failure": null,
+    "kind": "case-detail",
+    "case": "CASE-2026-SYNTH-LILY-MARY-B"
+   },
+   {
+    "n": 19,
+    "startedUtc": "2026-12-12T03:54:48.340Z",
+    "startedPhase": "P3-in-B",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/custody:verify-chain",
+    "resourceType": "fetch",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:48.355Z",
+    "finishedUtc": "2026-12-12T03:54:48.355Z",
+    "finishedPhase": "P3-in-B",
+    "failure": null,
+    "kind": "case-detail",
+    "case": "CASE-2026-SYNTH-LILY-MARY-B"
+   },
+   {
+    "n": 20,
+    "startedUtc": "2026-12-12T03:54:48.340Z",
+    "startedPhase": "P3-in-B",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/timeline",
+    "resourceType": "fetch",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:48.358Z",
+    "finishedUtc": "2026-12-12T03:54:48.358Z",
+    "finishedPhase": "P3-in-B",
+    "failure": null,
+    "kind": "case-detail",
+    "case": "CASE-2026-SYNTH-LILY-MARY-B"
+   },
+   {
+    "n": 21,
+    "startedUtc": "2026-12-12T03:54:48.340Z",
+    "startedPhase": "P3-in-B",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/conflicts",
+    "resourceType": "fetch",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:48.355Z",
+    "finishedUtc": "2026-12-12T03:54:48.355Z",
+    "finishedPhase": "P3-in-B",
+    "failure": null,
+    "kind": "case-detail",
+    "case": "CASE-2026-SYNTH-LILY-MARY-B"
+   },
+   {
+    "n": 22,
+    "startedUtc": "2026-12-12T03:54:48.340Z",
+    "startedPhase": "P3-in-B",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/tracks",
+    "resourceType": "fetch",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:48.361Z",
+    "finishedUtc": "2026-12-12T03:54:48.361Z",
+    "finishedPhase": "P3-in-B",
+    "failure": null,
+    "kind": "case-detail",
+    "case": "CASE-2026-SYNTH-LILY-MARY-B"
+   },
+   {
+    "n": 23,
+    "startedUtc": "2026-12-12T03:54:48.340Z",
+    "startedPhase": "P3-in-B",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B",
+    "resourceType": "fetch",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:48.362Z",
+    "finishedUtc": "2026-12-12T03:54:48.362Z",
+    "finishedPhase": "P3-in-B",
+    "failure": null,
+    "kind": "case-detail",
+    "case": "CASE-2026-SYNTH-LILY-MARY-B"
+   }
+  ],
+  "navigations": [
+   {
+    "t": "2026-12-12T03:54:39.902Z",
+    "phase": "P0-initial-lobby",
+    "url": "/"
+   },
+   {
+    "t": "2026-12-12T03:54:40.040Z",
+    "phase": "P0-initial-lobby",
+    "url": "/"
+   },
+   {
+    "t": "2026-12-12T03:54:40.044Z",
+    "phase": "P0-initial-lobby",
+    "url": "/#/lobby"
+   },
+   {
+    "t": "2026-12-12T03:54:42.843Z",
+    "phase": "P1-in-A",
+    "url": "/#/evidence?case=CASE-2026-DEMO-LILY-MARY"
+   },
+   {
+    "t": "2026-12-12T03:54:45.625Z",
+    "phase": "P2-returned-lobby",
+    "url": "/#/lobby"
+   },
+   {
+    "t": "2026-12-12T03:54:48.322Z",
+    "phase": "P3-in-B",
+    "url": "/#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B"
+   }
+  ],
+  "actions": [
+   {
+    "t": "2026-12-12T03:54:39.893Z",
+    "action": "goto '/'",
+    "phase": "P0-initial-lobby"
+   },
+   {
+    "t": "2026-12-12T03:54:42.818Z",
+    "action": "click '进入案件 →' of synthetic A CASE-2026-DEMO-LILY-MARY",
+    "phase": "P1-in-A"
+   },
+   {
+    "t": "2026-12-12T03:54:45.576Z",
+    "action": "click sidebar nav '案件大厅' (href #/lobby)",
+    "phase": "P2-returned-lobby"
+   },
+   {
+    "t": "2026-12-12T03:54:48.297Z",
+    "action": "click '进入案件 →' of synthetic B CASE-2026-SYNTH-LILY-MARY-B",
+    "phase": "P3-in-B"
+   }
+  ],
+  "analysis": {
+   "windows": {
+    "returnClickUtc": "2026-12-12T03:54:45.576Z",
+    "lobbyReturnedCompleteUtc": "2026-12-12T03:54:48.157Z",
+    "enterBClickUtc": "2026-12-12T03:54:48.297Z",
+    "inBCompleteUtc": "2026-12-12T03:54:50.850Z"
+   },
+   "byStartedPhase": {
+    "P0-initial-lobby": [
+     {
+      "n": 1,
+      "startedUtc": "2026-12-12T03:54:39.900Z",
+      "method": "GET",
+      "path": "/",
+      "kind": "document",
+      "status": 200,
+      "responseUtc": "2026-12-12T03:54:39.901Z",
+      "finishedUtc": "2026-12-12T03:54:39.907Z",
+      "finishedPhase": "P0-initial-lobby",
+      "failure": null
+     },
+     {
+      "n": 2,
+      "startedUtc": "2026-12-12T03:54:39.906Z",
+      "method": "GET",
+      "path": "/assets/index-CwmIL_Ij.js",
+      "kind": "script",
+      "status": 200,
+      "responseUtc": "2026-12-12T03:54:39.974Z",
+      "finishedUtc": "2026-12-12T03:54:39.974Z",
+      "finishedPhase": "P0-initial-lobby",
+      "failure": null
+     },
+     {
+      "n": 3,
+      "startedUtc": "2026-12-12T03:54:39.906Z",
+      "method": "GET",
+      "path": "/assets/index-D5reRpCB.css",
+      "kind": "stylesheet",
+      "status": 200,
+      "responseUtc": "2026-12-12T03:54:39.916Z",
+      "finishedUtc": "2026-12-12T03:54:39.916Z",
+      "finishedPhase": "P0-initial-lobby",
+      "failure": null
+     },
+     {
+      "n": 4,
+      "startedUtc": "2026-12-12T03:54:40.137Z",
+      "method": "GET",
+      "path": "/api/v1/cases",
+      "kind": "case-list",
+      "status": 200,
+      "responseUtc": "2026-12-12T03:54:40.157Z",
+      "finishedUtc": "2026-12-12T03:54:40.158Z",
+      "finishedPhase": "P0-initial-lobby",
+      "failure": null
+     }
+    ],
+    "P1-in-A": [
+     {
+      "n": 5,
+      "startedUtc": "2026-12-12T03:54:42.934Z",
+      "method": "GET",
+      "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/access-policy",
+      "kind": "case-detail",
+      "status": 200,
+      "responseUtc": "2026-12-12T03:54:42.986Z",
+      "finishedUtc": "2026-12-12T03:54:42.986Z",
+      "finishedPhase": "P1-in-A",
+      "failure": null
+     },
+     {
+      "n": 6,
+      "startedUtc": "2026-12-12T03:54:42.935Z",
+      "method": "GET",
+      "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+      "kind": "case-detail",
+      "status": 200,
+      "responseUtc": "2026-12-12T03:54:42.988Z",
+      "finishedUtc": "2026-12-12T03:54:42.991Z",
+      "finishedPhase": "P1-in-A",
+      "failure": null
+     },
+     {
+      "n": 7,
+      "startedUtc": "2026-12-12T03:54:42.935Z",
+      "method": "GET",
+      "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence",
+      "kind": "case-detail",
+      "status": 200,
+      "responseUtc": "2026-12-12T03:54:43.053Z",
+      "finishedUtc": "2026-12-12T03:54:43.066Z",
+      "finishedPhase": "P1-in-A",
+      "failure": null
+     },
+     {
+      "n": 8,
+      "startedUtc": "2026-12-12T03:54:42.935Z",
+      "method": "GET",
+      "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/custody:verify-chain",
+      "kind": "case-detail",
+      "status": 200,
+      "responseUtc": "2026-12-12T03:54:43.053Z",
+      "finishedUtc": "2026-12-12T03:54:43.066Z",
+      "finishedPhase": "P1-in-A",
+      "failure": null
+     },
+     {
+      "n": 9,
+      "startedUtc": "2026-12-12T03:54:42.935Z",
+      "method": "GET",
+      "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/timeline",
+      "kind": "case-detail",
+      "status": 200,
+      "responseUtc": "2026-12-12T03:54:42.997Z",
+      "finishedUtc": "2026-12-12T03:54:42.997Z",
+      "finishedPhase": "P1-in-A",
+      "failure": null
+     },
+     {
+      "n": 10,
+      "startedUtc": "2026-12-12T03:54:42.935Z",
+      "method": "GET",
+      "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/conflicts",
+      "kind": "case-detail",
+      "status": 200,
+      "responseUtc": "2026-12-12T03:54:42.997Z",
+      "finishedUtc": "2026-12-12T03:54:42.997Z",
+      "finishedPhase": "P1-in-A",
+      "failure": null
+     },
+     {
+      "n": 11,
+      "startedUtc": "2026-12-12T03:54:42.935Z",
+      "method": "GET",
+      "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/tracks",
+      "kind": "case-detail",
+      "status": 200,
+      "responseUtc": "2026-12-12T03:54:43.053Z",
+      "finishedUtc": "2026-12-12T03:54:43.066Z",
+      "finishedPhase": "P1-in-A",
+      "failure": null
+     },
+     {
+      "n": 12,
+      "startedUtc": "2026-12-12T03:54:42.936Z",
+      "method": "GET",
+      "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+      "kind": "case-detail",
+      "status": 200,
+      "responseUtc": "2026-12-12T03:54:42.994Z",
+      "finishedUtc": "2026-12-12T03:54:42.994Z",
+      "finishedPhase": "P1-in-A",
+      "failure": null
+     },
+     {
+      "n": 13,
+      "startedUtc": "2026-12-12T03:54:43.073Z",
+      "method": "GET",
+      "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/cpa?stepSec=15",
+      "kind": "case-detail",
+      "status": 200,
+      "responseUtc": "2026-12-12T03:54:43.358Z",
+      "finishedUtc": "2026-12-12T03:54:43.358Z",
+      "finishedPhase": "P1-in-A",
+      "failure": null
+     },
+     {
+      "n": 14,
+      "startedUtc": "2026-12-12T03:54:43.096Z",
+      "method": "GET",
+      "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence/EV-001/custody",
+      "kind": "case-detail",
+      "status": 200,
+      "responseUtc": "2026-12-12T03:54:43.104Z",
+      "finishedUtc": "2026-12-12T03:54:43.104Z",
+      "finishedPhase": "P1-in-A",
+      "failure": null
+     }
+    ],
+    "P2-returned-lobby": [
+     {
+      "n": 15,
+      "startedUtc": "2026-12-12T03:54:45.637Z",
+      "method": "GET",
+      "path": "/api/v1/cases",
+      "kind": "case-list",
+      "status": 200,
+      "responseUtc": "2026-12-12T03:54:45.644Z",
+      "finishedUtc": "2026-12-12T03:54:45.644Z",
+      "finishedPhase": "P2-returned-lobby",
+      "failure": null
+     }
+    ],
+    "P3-in-B": [
+     {
+      "n": 16,
+      "startedUtc": "2026-12-12T03:54:48.339Z",
+      "method": "GET",
+      "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/access-policy",
+      "kind": "case-detail",
+      "status": 200,
+      "responseUtc": "2026-12-12T03:54:48.358Z",
+      "finishedUtc": "2026-12-12T03:54:48.358Z",
+      "finishedPhase": "P3-in-B",
+      "failure": null
+     },
+     {
+      "n": 17,
+      "startedUtc": "2026-12-12T03:54:48.339Z",
+      "method": "GET",
+      "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B",
+      "kind": "case-detail",
+      "status": 200,
+      "responseUtc": "2026-12-12T03:54:48.361Z",
+      "finishedUtc": "2026-12-12T03:54:48.361Z",
+      "finishedPhase": "P3-in-B",
+      "failure": null
+     },
+     {
+      "n": 18,
+      "startedUtc": "2026-12-12T03:54:48.340Z",
+      "method": "GET",
+      "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/evidence",
+      "kind": "case-detail",
+      "status": 200,
+      "responseUtc": "2026-12-12T03:54:48.358Z",
+      "finishedUtc": "2026-12-12T03:54:48.359Z",
+      "finishedPhase": "P3-in-B",
+      "failure": null
+     },
+     {
+      "n": 19,
+      "startedUtc": "2026-12-12T03:54:48.340Z",
+      "method": "GET",
+      "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/custody:verify-chain",
+      "kind": "case-detail",
+      "status": 200,
+      "responseUtc": "2026-12-12T03:54:48.355Z",
+      "finishedUtc": "2026-12-12T03:54:48.355Z",
+      "finishedPhase": "P3-in-B",
+      "failure": null
+     },
+     {
+      "n": 20,
+      "startedUtc": "2026-12-12T03:54:48.340Z",
+      "method": "GET",
+      "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/timeline",
+      "kind": "case-detail",
+      "status": 200,
+      "responseUtc": "2026-12-12T03:54:48.358Z",
+      "finishedUtc": "2026-12-12T03:54:48.358Z",
+      "finishedPhase": "P3-in-B",
+      "failure": null
+     },
+     {
+      "n": 21,
+      "startedUtc": "2026-12-12T03:54:48.340Z",
+      "method": "GET",
+      "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/conflicts",
+      "kind": "case-detail",
+      "status": 200,
+      "responseUtc": "2026-12-12T03:54:48.355Z",
+      "finishedUtc": "2026-12-12T03:54:48.355Z",
+      "finishedPhase": "P3-in-B",
+      "failure": null
+     },
+     {
+      "n": 22,
+      "startedUtc": "2026-12-12T03:54:48.340Z",
+      "method": "GET",
+      "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/tracks",
+      "kind": "case-detail",
+      "status": 200,
+      "responseUtc": "2026-12-12T03:54:48.361Z",
+      "finishedUtc": "2026-12-12T03:54:48.361Z",
+      "finishedPhase": "P3-in-B",
+      "failure": null
+     },
+     {
+      "n": 23,
+      "startedUtc": "2026-12-12T03:54:48.340Z",
+      "method": "GET",
+      "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B",
+      "kind": "case-detail",
+      "status": 200,
+      "responseUtc": "2026-12-12T03:54:48.362Z",
+      "finishedUtc": "2026-12-12T03:54:48.362Z",
+      "finishedPhase": "P3-in-B",
+      "failure": null
+     }
+    ]
+   },
+   "lobbyInitiatedAfterReturnClickBeforeEnterB": [
+    {
+     "n": 15,
+     "startedUtc": "2026-12-12T03:54:45.637Z",
+     "method": "GET",
+     "path": "/api/v1/cases",
+     "kind": "case-list",
+     "status": 200
+    }
+   ],
+   "lobbyInitiatedCaseDetail": [],
+   "startedBeforeReturnButFinishedAfterOrUnfinished": []
+  },
+  "nonGetApiRequests": []
+ },
+ "exitCode": 0,
+ "endUtc": "2026-12-12T03:54:52.216Z"
+}

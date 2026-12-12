@@ -1,0 +1,779 @@
+{
+ "windows": {
+  "returnClickUtc": "2026-12-12T03:54:19.387Z",
+  "lobbyReturnedCompleteUtc": "2026-12-12T03:54:21.943Z",
+  "enterBClickUtc": "2026-12-12T03:54:22.072Z",
+  "inBCompleteUtc": "2026-12-12T03:54:24.617Z"
+ },
+ "byStartedPhase": {
+  "P0-initial-lobby": [
+   {
+    "n": 1,
+    "startedUtc": "2026-12-12T03:54:13.543Z",
+    "method": "GET",
+    "path": "/",
+    "kind": "document",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:13.543Z",
+    "finishedUtc": "2026-12-12T03:54:13.560Z",
+    "finishedPhase": "P0-initial-lobby",
+    "failure": null
+   },
+   {
+    "n": 2,
+    "startedUtc": "2026-12-12T03:54:13.549Z",
+    "method": "GET",
+    "path": "/assets/index-CwmIL_Ij.js",
+    "kind": "script",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:13.619Z",
+    "finishedUtc": "2026-12-12T03:54:13.619Z",
+    "finishedPhase": "P0-initial-lobby",
+    "failure": null
+   },
+   {
+    "n": 3,
+    "startedUtc": "2026-12-12T03:54:13.549Z",
+    "method": "GET",
+    "path": "/assets/index-D5reRpCB.css",
+    "kind": "stylesheet",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:13.560Z",
+    "finishedUtc": "2026-12-12T03:54:13.560Z",
+    "finishedPhase": "P0-initial-lobby",
+    "failure": null
+   },
+   {
+    "n": 4,
+    "startedUtc": "2026-12-12T03:54:13.807Z",
+    "method": "GET",
+    "path": "/api/v1/cases",
+    "kind": "case-list",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:13.824Z",
+    "finishedUtc": "2026-12-12T03:54:13.824Z",
+    "finishedPhase": "P0-initial-lobby",
+    "failure": null
+   }
+  ],
+  "P1-in-A": [
+   {
+    "n": 5,
+    "startedUtc": "2026-12-12T03:54:16.729Z",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/access-policy",
+    "kind": "case-detail",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:16.778Z",
+    "finishedUtc": "2026-12-12T03:54:16.779Z",
+    "finishedPhase": "P1-in-A",
+    "failure": null
+   },
+   {
+    "n": 6,
+    "startedUtc": "2026-12-12T03:54:16.729Z",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+    "kind": "case-detail",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:16.783Z",
+    "finishedUtc": "2026-12-12T03:54:16.795Z",
+    "finishedPhase": "P1-in-A",
+    "failure": null
+   },
+   {
+    "n": 7,
+    "startedUtc": "2026-12-12T03:54:16.729Z",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence",
+    "kind": "case-detail",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:16.802Z",
+    "finishedUtc": "2026-12-12T03:54:16.896Z",
+    "finishedPhase": "P1-in-A",
+    "failure": null
+   },
+   {
+    "n": 8,
+    "startedUtc": "2026-12-12T03:54:16.730Z",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/custody:verify-chain",
+    "kind": "case-detail",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:16.796Z",
+    "finishedUtc": "2026-12-12T03:54:16.796Z",
+    "finishedPhase": "P1-in-A",
+    "failure": null
+   },
+   {
+    "n": 9,
+    "startedUtc": "2026-12-12T03:54:16.730Z",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/timeline",
+    "kind": "case-detail",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:16.796Z",
+    "finishedUtc": "2026-12-12T03:54:16.796Z",
+    "finishedPhase": "P1-in-A",
+    "failure": null
+   },
+   {
+    "n": 10,
+    "startedUtc": "2026-12-12T03:54:16.730Z",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/conflicts",
+    "kind": "case-detail",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:16.795Z",
+    "finishedUtc": "2026-12-12T03:54:16.796Z",
+    "finishedPhase": "P1-in-A",
+    "failure": null
+   },
+   {
+    "n": 11,
+    "startedUtc": "2026-12-12T03:54:16.730Z",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/tracks",
+    "kind": "case-detail",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:16.796Z",
+    "finishedUtc": "2026-12-12T03:54:16.802Z",
+    "finishedPhase": "P1-in-A",
+    "failure": null
+   },
+   {
+    "n": 12,
+    "startedUtc": "2026-12-12T03:54:16.730Z",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+    "kind": "case-detail",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:16.796Z",
+    "finishedUtc": "2026-12-12T03:54:16.796Z",
+    "finishedPhase": "P1-in-A",
+    "failure": null
+   },
+   {
+    "n": 13,
+    "startedUtc": "2026-12-12T03:54:16.896Z",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/cpa?stepSec=15",
+    "kind": "case-detail",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:20.984Z",
+    "finishedUtc": "2026-12-12T03:54:20.984Z",
+    "finishedPhase": "P2-returned-lobby",
+    "failure": null
+   },
+   {
+    "n": 14,
+    "startedUtc": "2026-12-12T03:54:16.945Z",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence/EV-001/custody",
+    "kind": "case-detail",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:16.954Z",
+    "finishedUtc": "2026-12-12T03:54:16.954Z",
+    "finishedPhase": "P1-in-A",
+    "failure": null
+   }
+  ],
+  "P2-returned-lobby": [
+   {
+    "n": 15,
+    "startedUtc": "2026-12-12T03:54:19.428Z",
+    "method": "GET",
+    "path": "/api/v1/cases",
+    "kind": "case-list",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:19.431Z",
+    "finishedUtc": "2026-12-12T03:54:19.431Z",
+    "finishedPhase": "P2-returned-lobby",
+    "failure": null
+   }
+  ],
+  "P3-in-B": [
+   {
+    "n": 16,
+    "startedUtc": "2026-12-12T03:54:22.106Z",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/access-policy",
+    "kind": "case-detail",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:22.126Z",
+    "finishedUtc": "2026-12-12T03:54:22.126Z",
+    "finishedPhase": "P3-in-B",
+    "failure": null
+   },
+   {
+    "n": 17,
+    "startedUtc": "2026-12-12T03:54:22.106Z",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B",
+    "kind": "case-detail",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:22.126Z",
+    "finishedUtc": "2026-12-12T03:54:22.127Z",
+    "finishedPhase": "P3-in-B",
+    "failure": null
+   },
+   {
+    "n": 18,
+    "startedUtc": "2026-12-12T03:54:22.106Z",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/evidence",
+    "kind": "case-detail",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:22.124Z",
+    "finishedUtc": "2026-12-12T03:54:22.124Z",
+    "finishedPhase": "P3-in-B",
+    "failure": null
+   },
+   {
+    "n": 19,
+    "startedUtc": "2026-12-12T03:54:22.106Z",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/custody:verify-chain",
+    "kind": "case-detail",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:22.119Z",
+    "finishedUtc": "2026-12-12T03:54:22.120Z",
+    "finishedPhase": "P3-in-B",
+    "failure": null
+   },
+   {
+    "n": 20,
+    "startedUtc": "2026-12-12T03:54:22.107Z",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/timeline",
+    "kind": "case-detail",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:22.125Z",
+    "finishedUtc": "2026-12-12T03:54:22.125Z",
+    "finishedPhase": "P3-in-B",
+    "failure": null
+   },
+   {
+    "n": 21,
+    "startedUtc": "2026-12-12T03:54:22.107Z",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/conflicts",
+    "kind": "case-detail",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:22.122Z",
+    "finishedUtc": "2026-12-12T03:54:22.122Z",
+    "finishedPhase": "P3-in-B",
+    "failure": null
+   },
+   {
+    "n": 22,
+    "startedUtc": "2026-12-12T03:54:22.107Z",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/tracks",
+    "kind": "case-detail",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:22.127Z",
+    "finishedUtc": "2026-12-12T03:54:22.128Z",
+    "finishedPhase": "P3-in-B",
+    "failure": null
+   },
+   {
+    "n": 23,
+    "startedUtc": "2026-12-12T03:54:22.107Z",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B",
+    "kind": "case-detail",
+    "status": 200,
+    "responseUtc": "2026-12-12T03:54:22.128Z",
+    "finishedUtc": "2026-12-12T03:54:22.129Z",
+    "finishedPhase": "P3-in-B",
+    "failure": null
+   }
+  ]
+ },
+ "lobbyInitiatedAfterReturnClickBeforeEnterB": [
+  {
+   "n": 15,
+   "startedUtc": "2026-12-12T03:54:19.428Z",
+   "method": "GET",
+   "path": "/api/v1/cases",
+   "kind": "case-list",
+   "status": 200
+  }
+ ],
+ "lobbyInitiatedCaseDetail": [],
+ "startedBeforeReturnButFinishedAfterOrUnfinished": [
+  {
+   "n": 13,
+   "startedUtc": "2026-12-12T03:54:16.896Z",
+   "startedPhase": "P1-in-A",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/cpa?stepSec=15",
+   "kind": "case-detail",
+   "status": 200,
+   "finishedUtc": "2026-12-12T03:54:20.984Z",
+   "finishedPhase": "P2-returned-lobby",
+   "failure": null
+  }
+ ],
+ "requests": [
+  {
+   "n": 1,
+   "startedUtc": "2026-12-12T03:54:13.543Z",
+   "startedPhase": "P0-initial-lobby",
+   "method": "GET",
+   "path": "/",
+   "resourceType": "document",
+   "status": 200,
+   "responseUtc": "2026-12-12T03:54:13.543Z",
+   "finishedUtc": "2026-12-12T03:54:13.560Z",
+   "finishedPhase": "P0-initial-lobby",
+   "failure": null,
+   "kind": "document",
+   "case": null
+  },
+  {
+   "n": 2,
+   "startedUtc": "2026-12-12T03:54:13.549Z",
+   "startedPhase": "P0-initial-lobby",
+   "method": "GET",
+   "path": "/assets/index-CwmIL_Ij.js",
+   "resourceType": "script",
+   "status": 200,
+   "responseUtc": "2026-12-12T03:54:13.619Z",
+   "finishedUtc": "2026-12-12T03:54:13.619Z",
+   "finishedPhase": "P0-initial-lobby",
+   "failure": null,
+   "kind": "script",
+   "case": null
+  },
+  {
+   "n": 3,
+   "startedUtc": "2026-12-12T03:54:13.549Z",
+   "startedPhase": "P0-initial-lobby",
+   "method": "GET",
+   "path": "/assets/index-D5reRpCB.css",
+   "resourceType": "stylesheet",
+   "status": 200,
+   "responseUtc": "2026-12-12T03:54:13.560Z",
+   "finishedUtc": "2026-12-12T03:54:13.560Z",
+   "finishedPhase": "P0-initial-lobby",
+   "failure": null,
+   "kind": "stylesheet",
+   "case": null
+  },
+  {
+   "n": 4,
+   "startedUtc": "2026-12-12T03:54:13.807Z",
+   "startedPhase": "P0-initial-lobby",
+   "method": "GET",
+   "path": "/api/v1/cases",
+   "resourceType": "fetch",
+   "status": 200,
+   "responseUtc": "2026-12-12T03:54:13.824Z",
+   "finishedUtc": "2026-12-12T03:54:13.824Z",
+   "finishedPhase": "P0-initial-lobby",
+   "failure": null,
+   "kind": "case-list",
+   "case": null
+  },
+  {
+   "n": 5,
+   "startedUtc": "2026-12-12T03:54:16.729Z",
+   "startedPhase": "P1-in-A",
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/access-policy",
+   "resourceType": "fetch",
+   "status": 200,
+   "responseUtc": "2026-12-12T03:54:16.778Z",
+   "finishedUtc": "2026-12-12T03:54:16.779Z",
+   "finishedPhase": "P1-in-A",
+   "failure": null,
+   "kind": "case-detail",
+   "case": "CASE-2026-DEMO-LILY-MARY"
+  },
+  {
+   "n": 6,
+   "startedUtc": "2026-12-12T03:54:16.729Z",
+   "startedPhase": "P1-in-A",
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+   "resourceType": "fetch",
+   "status": 200,
+   "responseUtc": "2026-12-12T03:54:16.783Z",
+   "finishedUtc": "2026-12-12T03:54:16.795Z",
+   "finishedPhase": "P1-in-A",
+   "failure": null,
+   "kind": "case-detail",
+   "case": "CASE-2026-DEMO-LILY-MARY"
+  },
+  {
+   "n": 7,
+   "startedUtc": "2026-12-12T03:54:16.729Z",
+   "startedPhase": "P1-in-A",
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence",
+   "resourceType": "fetch",
+   "status": 200,
+   "responseUtc": "2026-12-12T03:54:16.802Z",
+   "finishedUtc": "2026-12-12T03:54:16.896Z",
+   "finishedPhase": "P1-in-A",
+   "failure": null,
+   "kind": "case-detail",
+   "case": "CASE-2026-DEMO-LILY-MARY"
+  },
+  {
+   "n": 8,
+   "startedUtc": "2026-12-12T03:54:16.730Z",
+   "startedPhase": "P1-in-A",
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/custody:verify-chain",
+   "resourceType": "fetch",
+   "status": 200,
+   "responseUtc": "2026-12-12T03:54:16.796Z",
+   "finishedUtc": "2026-12-12T03:54:16.796Z",
+   "finishedPhase": "P1-in-A",
+   "failure": null,
+   "kind": "case-detail",
+   "case": "CASE-2026-DEMO-LILY-MARY"
+  },
+  {
+   "n": 9,
+   "startedUtc": "2026-12-12T03:54:16.730Z",
+   "startedPhase": "P1-in-A",
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/timeline",
+   "resourceType": "fetch",
+   "status": 200,
+   "responseUtc": "2026-12-12T03:54:16.796Z",
+   "finishedUtc": "2026-12-12T03:54:16.796Z",
+   "finishedPhase": "P1-in-A",
+   "failure": null,
+   "kind": "case-detail",
+   "case": "CASE-2026-DEMO-LILY-MARY"
+  },
+  {
+   "n": 10,
+   "startedUtc": "2026-12-12T03:54:16.730Z",
+   "startedPhase": "P1-in-A",
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/conflicts",
+   "resourceType": "fetch",
+   "status": 200,
+   "responseUtc": "2026-12-12T03:54:16.795Z",
+   "finishedUtc": "2026-12-12T03:54:16.796Z",
+   "finishedPhase": "P1-in-A",
+   "failure": null,
+   "kind": "case-detail",
+   "case": "CASE-2026-DEMO-LILY-MARY"
+  },
+  {
+   "n": 11,
+   "startedUtc": "2026-12-12T03:54:16.730Z",
+   "startedPhase": "P1-in-A",
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/tracks",
+   "resourceType": "fetch",
+   "status": 200,
+   "responseUtc": "2026-12-12T03:54:16.796Z",
+   "finishedUtc": "2026-12-12T03:54:16.802Z",
+   "finishedPhase": "P1-in-A",
+   "failure": null,
+   "kind": "case-detail",
+   "case": "CASE-2026-DEMO-LILY-MARY"
+  },
+  {
+   "n": 12,
+   "startedUtc": "2026-12-12T03:54:16.730Z",
+   "startedPhase": "P1-in-A",
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+   "resourceType": "fetch",
+   "status": 200,
+   "responseUtc": "2026-12-12T03:54:16.796Z",
+   "finishedUtc": "2026-12-12T03:54:16.796Z",
+   "finishedPhase": "P1-in-A",
+   "failure": null,
+   "kind": "case-detail",
+   "case": "CASE-2026-DEMO-LILY-MARY"
+  },
+  {
+   "n": 13,
+   "startedUtc": "2026-12-12T03:54:16.896Z",
+   "startedPhase": "P1-in-A",
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/cpa?stepSec=15",
+   "resourceType": "fetch",
+   "status": 200,
+   "responseUtc": "2026-12-12T03:54:20.984Z",
+   "finishedUtc": "2026-12-12T03:54:20.984Z",
+   "finishedPhase": "P2-returned-lobby",
+   "failure": null,
+   "kind": "case-detail",
+   "case": "CASE-2026-DEMO-LILY-MARY"
+  },
+  {
+   "n": 14,
+   "startedUtc": "2026-12-12T03:54:16.945Z",
+   "startedPhase": "P1-in-A",
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence/EV-001/custody",
+   "resourceType": "fetch",
+   "status": 200,
+   "responseUtc": "2026-12-12T03:54:16.954Z",
+   "finishedUtc": "2026-12-12T03:54:16.954Z",
+   "finishedPhase": "P1-in-A",
+   "failure": null,
+   "kind": "case-detail",
+   "case": "CASE-2026-DEMO-LILY-MARY"
+  },
+  {
+   "n": 15,
+   "startedUtc": "2026-12-12T03:54:19.428Z",
+   "startedPhase": "P2-returned-lobby",
+   "method": "GET",
+   "path": "/api/v1/cases",
+   "resourceType": "fetch",
+   "status": 200,
+   "responseUtc": "2026-12-12T03:54:19.431Z",
+   "finishedUtc": "2026-12-12T03:54:19.431Z",
+   "finishedPhase": "P2-returned-lobby",
+   "failure": null,
+   "kind": "case-list",
+   "case": null
+  },
+  {
+   "n": 16,
+   "startedUtc": "2026-12-12T03:54:22.106Z",
+   "startedPhase": "P3-in-B",
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/access-policy",
+   "resourceType": "fetch",
+   "status": 200,
+   "responseUtc": "2026-12-12T03:54:22.126Z",
+   "finishedUtc": "2026-12-12T03:54:22.126Z",
+   "finishedPhase": "P3-in-B",
+   "failure": null,
+   "kind": "case-detail",
+   "case": "CASE-2026-SYNTH-LILY-MARY-B"
+  },
+  {
+   "n": 17,
+   "startedUtc": "2026-12-12T03:54:22.106Z",
+   "startedPhase": "P3-in-B",
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B",
+   "resourceType": "fetch",
+   "status": 200,
+   "responseUtc": "2026-12-12T03:54:22.126Z",
+   "finishedUtc": "2026-12-12T03:54:22.127Z",
+   "finishedPhase": "P3-in-B",
+   "failure": null,
+   "kind": "case-detail",
+   "case": "CASE-2026-SYNTH-LILY-MARY-B"
+  },
+  {
+   "n": 18,
+   "startedUtc": "2026-12-12T03:54:22.106Z",
+   "startedPhase": "P3-in-B",
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/evidence",
+   "resourceType": "fetch",
+   "status": 200,
+   "responseUtc": "2026-12-12T03:54:22.124Z",
+   "finishedUtc": "2026-12-12T03:54:22.124Z",
+   "finishedPhase": "P3-in-B",
+   "failure": null,
+   "kind": "case-detail",
+   "case": "CASE-2026-SYNTH-LILY-MARY-B"
+  },
+  {
+   "n": 19,
+   "startedUtc": "2026-12-12T03:54:22.106Z",
+   "startedPhase": "P3-in-B",
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/custody:verify-chain",
+   "resourceType": "fetch",
+   "status": 200,
+   "responseUtc": "2026-12-12T03:54:22.119Z",
+   "finishedUtc": "2026-12-12T03:54:22.120Z",
+   "finishedPhase": "P3-in-B",
+   "failure": null,
+   "kind": "case-detail",
+   "case": "CASE-2026-SYNTH-LILY-MARY-B"
+  },
+  {
+   "n": 20,
+   "startedUtc": "2026-12-12T03:54:22.107Z",
+   "startedPhase": "P3-in-B",
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/timeline",
+   "resourceType": "fetch",
+   "status": 200,
+   "responseUtc": "2026-12-12T03:54:22.125Z",
+   "finishedUtc": "2026-12-12T03:54:22.125Z",
+   "finishedPhase": "P3-in-B",
+   "failure": null,
+   "kind": "case-detail",
+   "case": "CASE-2026-SYNTH-LILY-MARY-B"
+  },
+  {
+   "n": 21,
+   "startedUtc": "2026-12-12T03:54:22.107Z",
+   "startedPhase": "P3-in-B",
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/conflicts",
+   "resourceType": "fetch",
+   "status": 200,
+   "responseUtc": "2026-12-12T03:54:22.122Z",
+   "finishedUtc": "2026-12-12T03:54:22.122Z",
+   "finishedPhase": "P3-in-B",
+   "failure": null,
+   "kind": "case-detail",
+   "case": "CASE-2026-SYNTH-LILY-MARY-B"
+  },
+  {
+   "n": 22,
+   "startedUtc": "2026-12-12T03:54:22.107Z",
+   "startedPhase": "P3-in-B",
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/tracks",
+   "resourceType": "fetch",
+   "status": 200,
+   "responseUtc": "2026-12-12T03:54:22.127Z",
+   "finishedUtc": "2026-12-12T03:54:22.128Z",
+   "finishedPhase": "P3-in-B",
+   "failure": null,
+   "kind": "case-detail",
+   "case": "CASE-2026-SYNTH-LILY-MARY-B"
+  },
+  {
+   "n": 23,
+   "startedUtc": "2026-12-12T03:54:22.107Z",
+   "startedPhase": "P3-in-B",
+   "method": "GET",
+   "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B",
+   "resourceType": "fetch",
+   "status": 200,
+   "responseUtc": "2026-12-12T03:54:22.128Z",
+   "finishedUtc": "2026-12-12T03:54:22.129Z",
+   "finishedPhase": "P3-in-B",
+   "failure": null,
+   "kind": "case-detail",
+   "case": "CASE-2026-SYNTH-LILY-MARY-B"
+  }
+ ],
+ "navigations": [
+  {
+   "t": "2026-12-12T03:54:13.546Z",
+   "phase": "P0-initial-lobby",
+   "url": "/"
+  },
+  {
+   "t": "2026-12-12T03:54:13.689Z",
+   "phase": "P0-initial-lobby",
+   "url": "/"
+  },
+  {
+   "t": "2026-12-12T03:54:13.694Z",
+   "phase": "P0-initial-lobby",
+   "url": "/#/lobby"
+  },
+  {
+   "t": "2026-12-12T03:54:16.574Z",
+   "phase": "P1-in-A",
+   "url": "/#/evidence?case=CASE-2026-DEMO-LILY-MARY"
+  },
+  {
+   "t": "2026-12-12T03:54:19.409Z",
+   "phase": "P2-returned-lobby",
+   "url": "/#/lobby"
+  },
+  {
+   "t": "2026-12-12T03:54:22.091Z",
+   "phase": "P3-in-B",
+   "url": "/#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B"
+  }
+ ],
+ "actions": [
+  {
+   "t": "2026-12-12T03:54:13.535Z",
+   "action": "goto '/'",
+   "phase": "P0-initial-lobby"
+  },
+  {
+   "t": "2026-12-12T03:54:16.528Z",
+   "action": "click '进入案件 →' of synthetic A CASE-2026-DEMO-LILY-MARY",
+   "phase": "P1-in-A"
+  },
+  {
+   "t": "2026-12-12T03:54:19.387Z",
+   "action": "click sidebar nav '案件大厅' (href #/lobby)",
+   "phase": "P2-returned-lobby"
+  },
+  {
+   "t": "2026-12-12T03:54:22.072Z",
+   "action": "click '进入案件 →' of synthetic B CASE-2026-SYNTH-LILY-MARY-B",
+   "phase": "P3-in-B"
+  }
+ ],
+ "stages": {
+  "P0-initial-lobby": {
+   "utc": "2026-12-12T03:54:16.380Z",
+   "url": "/#/lobby",
+   "hash": "#/lobby",
+   "headerChip": "案件大厅尚未选择—",
+   "sidebarBanner": "请选择案件 | 案件大厅",
+   "bodyContainsA": true,
+   "bodyContainsB": true,
+   "bodyContainsNonFictionalLabel": false,
+   "bodyShowsFictionalBanner": false,
+   "bodyIdsMentioned": [
+    "CASE-2026-DEMO-LILY-MARY",
+    "CASE-2026-SYNTH-LILY-MARY-B"
+   ]
+  },
+  "P1-in-A": {
+   "utc": "2026-12-12T03:54:19.241Z",
+   "url": "/#/evidence?case=CASE-2026-DEMO-LILY-MARY",
+   "hash": "#/evidence?case=CASE-2026-DEMO-LILY-MARY",
+   "headerChip": "当前案件CASE-2026-DEMO-LILY-MARY星屿港 Lily 轮与 Mary 轮碰撞事故",
+   "sidebarBanner": "⚠ 示例数据（虚构） | 【虚构演示】星屿港 Lily 轮与 Mary 轮碰撞事故，虚构演示，不作为真实事故资料",
+   "bodyContainsA": true,
+   "bodyContainsB": false,
+   "bodyContainsNonFictionalLabel": false,
+   "bodyShowsFictionalBanner": true,
+   "bodyIdsMentioned": [
+    "CASE-2026-DEMO-LILY-MARY"
+   ]
+  },
+  "P2-returned-lobby": {
+   "utc": "2026-12-12T03:54:21.944Z",
+   "url": "/#/lobby",
+   "hash": "#/lobby",
+   "headerChip": "案件大厅尚未选择—",
+   "sidebarBanner": "请选择案件 | 案件大厅",
+   "bodyContainsA": true,
+   "bodyContainsB": true,
+   "bodyContainsNonFictionalLabel": false,
+   "bodyShowsFictionalBanner": false,
+   "bodyIdsMentioned": [
+    "CASE-2026-DEMO-LILY-MARY",
+    "CASE-2026-SYNTH-LILY-MARY-B"
+   ]
+  },
+  "P3-in-B": {
+   "utc": "2026-12-12T03:54:24.617Z",
+   "url": "/#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B",
+   "hash": "#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B",
+   "headerChip": "当前案件CASE-2026-SYNTH-LILY-MARY-B合成对照案 B（Lily/Mary 虚构样本字段复制，仅用于区分选案）",
+   "sidebarBanner": "⚠ 示例数据（虚构） | 【虚构演示】合成对照案 B（Lily/Mary 虚构样本字段复制，仅用于区分选案），虚构演示，不作为真实事故资料",
+   "bodyContainsA": false,
+   "bodyContainsB": true,
+   "bodyContainsNonFictionalLabel": false,
+   "bodyShowsFictionalBanner": true,
+   "bodyIdsMentioned": [
+    "CASE-2026-SYNTH-LILY-MARY-B"
+   ]
+  }
+ }
+}

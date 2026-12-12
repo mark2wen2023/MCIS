@@ -1,0 +1,32 @@
+{
+ "label": "formal-production-switch",
+ "head": "ab9cf9ff46feea88fee5e441035320c5900355d2",
+ "exit": 0,
+ "failed": [],
+ "harnessError": null,
+ "checks": {
+  "product HEAD is ab9cf9f (ab9cf9ff46feea88fee5e441035320c5900355d2)": true,
+  "product tracked files unchanged": true,
+  "fixture DB contains exactly the two fictional cases: ['CASE-2026-DEMO-LILY-MARY', 'CASE-2026-SYNTH-LILY-MARY-B']": true,
+  "production build output web/dist/index.html exists": true,
+  "page served from production build via vite preview (hashed assets True, bundle index-CwmIL_Ij.js, dev client loaded False, served bundle == dist True)": true,
+  "initial lobby neutral (#/lobby, 案件大厅尚未选择—)": true,
+  "initial lobby lists exactly the two fictional cases: ['CASE-2026-DEMO-LILY-MARY', 'CASE-2026-SYNTH-LILY-MARY-B']": true,
+  "entered A (#/evidence?case=CASE-2026-DEMO-LILY-MARY, 当前案件CASE-2026-DEMO-LILY-MARY星屿港 Lily 轮与 Mary 轮碰撞事故)": true,
+  "A-stage case-detail requests all for A (10 requests, cases ['CASE-2026-DEMO-LILY-MARY'])": true,
+  "returned to lobby (#/lobby)": true,
+  "returned lobby header neutral (案件大厅尚未选择—)": true,
+  "returned lobby lists exactly the two fictional cases: ['CASE-2026-DEMO-LILY-MARY', 'CASE-2026-SYNTH-LILY-MARY-B']": true,
+  "no new case-detail request initiated by returned lobby before entering B (observed 0); lobby-window requests: [('GET', '/api/v1/cases', 200)]": true,
+  "entered B URL (#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B)": true,
+  "B header shows B (当前案件CASE-2026-SYNTH-LILY-MARY-B合成对照案 B（Lily/Mary 虚构样本字段复制，仅用于区分选案）)": true,
+  "no A residue on B page (bodyContainsA False, ids ['CASE-2026-SYNTH-LILY-MARY-B'])": true,
+  "B page shows 示例数据（虚构） and no 非虚构案件 label": true,
+  "B-stage case-detail requests all for B (8 requests, cases ['CASE-2026-SYNTH-LILY-MARY-B'])": true,
+  "B case detail returned 200": true,
+  "no 4xx/5xx API responses ([])": true,
+  "no request for non-fictional cases": true,
+  "no page errors ([])": true,
+  "no external requests": true
+ }
+}

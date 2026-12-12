@@ -1,0 +1,15 @@
+已有回执查重（2026-12-12 11:52–11:53 北京时间，只读）
+1. #106 全部评论：GET /repos/mark2wen2023/MCIS/issues/106/comments 分页 1–4，共 347 条（search/all.json）。issue updated_at 2026-12-12T03:50:26Z，即派工 7643789137 本身是最新一条。
+   提到 ab9cf9f 的评论：7640347434、7640486768、7640758028、7641073312、7641418624、7641643057、7641652877、7641939762、7642043061、7643789137。
+   其中涉及浏览器运行的 ab9cf9f 回执：
+   - 7640347434 W11 大厅最小修复候选：Vite 开发模式；场景为有/无演示案的首开大厅与选案，选案段因选了非虚构案被 Dot 排除。无返回大厅换案。
+   - 7640758028 纯合成选案补证（b637d733）：Vite 开发模式；首开大厅 → 选合成 B。无返回大厅换案。
+   - 7641643057 生产构建补验（5762e53c）：生产构建 19/19；首开大厅 → 选合成 B。无返回大厅换案。Dot 7641652877 复核：仅首开大厅与点选 B。
+   提到「返回大厅」的评论：nodefault 证据 REPORT 把「通过侧栏返回大厅」列为未验（本地 mcis-w11-nodefault-evidence/REPORT.md:58）。
+   提到「切换案件」的评论：7183480874 W15 切案诊断，底版 034bff8 / 候选 b46401a，不是 ab9cf9f。
+2. 远程分支 ls-remote（search/lsremote.txt，680 个分支）：名字含 ab9cf9f 的 evidence 分支只有
+   evidence/w11-lobby-no-default-case-grokbot-ab9cf9f 202432bf、evidence/w11-lobby-prod-build-grokbot-ab9cf9f 5762e53c、evidence/w11-lobby-pure-synthetic-select-grokbot-ab9cf9f b637d733，远程与本地一致。
+   三个分支内容都只有大厅/选案截图（*-1-lobby、*-2-entered），没有返回大厅或换案阶段。
+   在所有 origin/evidence/* 分支里 grep 「返回大厅|return-to-lobby|back-to-lobby|lobby-return」：除 nodefault REPORT 的未验项外，只有 evidence/w7-decision-feedback-grokbot-c81b8c2 的 W8 测试文件（不同版本、不同范围）。
+3. 本地 /workspace/mcis-w11-* 目录：grep 返回大厅/换案/switch，证据与报告目录中只有 casectx（「切换案件（A↔B）用的是 URL 直链，没有走案件大厅」，不同候选）和 nodefault 的未验项。
+结论：没有 ab9cf9f 在生产构建下「从合成 A 返回大厅、再正常进入合成 B」的等价回执，因此实跑。
