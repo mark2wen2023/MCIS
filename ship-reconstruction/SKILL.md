@@ -191,7 +191,7 @@ RUN=<运行目录>
 python -c 'import json,sys; e=json.load(open(sys.argv[1],encoding="utf-8")); keys=("列","表头文字","数字格数","自动认出的含义","参数"); print(json.dumps([dict(table=x["表序号"],transposed=x["转置"],window=x["图纸坐标范围"],columns=[{k:c[k] for k in keys} for c in x["各列"]],template=x["候选解释模板"]) for x in e if 1<=x["表序号"]<=4],ensure_ascii=False,separators=(",",":")))' "$RUN/table-evidence.json"
 ```
 
-索引每条带着 `table`（表序号）、`transposed`（是不是转置读法）、`window`（图纸坐标范围）、`columns`（各列的原表头和自动认出的含义，`unknown` 是没认出来）和 `template`（照着填的模板）。候选解释接口只收第 1—4 张表，索引也只列这四张。表头占两行时，`表头文字` 只是写着主要文字的那一行；上面那一行里零散的单字（例如单独一个“宽”“高”）不在这里，核验记录里同一列的 `header` 会把它接在后面（“水位2000 宽”），两处是同一列。要判断某一列是半宽还是高度、数大概是什么单位，按表号和方向只读那一列自上而下的数：
+索引每条带着 `table`（表序号）、`transposed`（是不是转置读法）、`window`（图纸坐标范围）、`columns`（各列的原表头和自动认出的含义，`unknown` 是没认出来）和 `template`（照着填的模板）。候选解释接口只收第 1—4 张表，索引也只列这四张。表头占两行时，`表头文字` 只是写着主要文字的那一行；上面那一行里零散的单字（例如单独一个“宽”“高”）不在这里，核验记录里同一列的 `header` 会把它接在后面（“水位2000 宽”），两处是同一列。要判断某一列是半宽还是高度、数大概是什么单位，按表号和方向读取各列自上而下的数，按列号取需要的值（打出的是这一读法全部的列，以列号为键；没有那一条记录就退出 1）：
 
 ```sh
 python -c 'import json,sys; e=json.load(open(sys.argv[1],encoding="utf-8")); t=int(sys.argv[2]); tr=sys.argv[3].lower()=="true"; xs=[x for x in e if x["表序号"]==t and x["转置"]==tr]; sys.exit("没有表序号 %s、转置 %s 的记录" % (t, tr)) if not xs else print(json.dumps({str(c["列"]):c["数字自上而下"] for c in xs[0]["各列"]},ensure_ascii=False))' "$RUN/table-evidence.json" <表序号> <true|false>

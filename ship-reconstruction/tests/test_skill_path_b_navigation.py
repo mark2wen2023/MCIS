@@ -2,7 +2,7 @@
 
 独立验收让真实宿主走路径 B：两次都停在“读整份 table-evidence.json”（46 KB，数字矩阵和每格句柄都在里面），没有走到提交候选解释那一步。
 说明里现在给了两条可以照抄的只读命令：把证据文件压成一张索引（表号、方向、图纸窗口、各列的原表头和自动认出的含义、照着填的模板），
-以及按表号和方向读一列自上而下的数。这里守的是：说明里写的命令原样拿出来真能跑，跑出来的和证据文件里的逐项一致；
+以及按表号和方向读取各列自上而下的数、按列号取需要的值（T39，Issue #109 评论 7653605622：它返回这一读法的全部列，以前说明写的是“只读那一列”）。这里守的是：说明里写的命令原样拿出来真能跑，跑出来的和证据文件里的逐项一致；
 说明里写明了不能跳过的几件事（只填一个模板对象、不自动填表、只有 verified 算核住）。只用合成图。"""
 import contextlib
 import io
@@ -98,13 +98,17 @@ class PathBNavigationCommands(unittest.TestCase):
         self.assertTrue(all(1 <= g["table"] <= 4 for g in json.loads(out)))
         self.assertEqual(len(json.loads(out)), len(self.evidence))
 
-    def test_single_column_command_reads_the_numbers_and_refuses_a_missing_table(self):
+    def test_column_numbers_command_reads_every_column_and_refuses_a_missing_table(self):
+        """第二条命令按表号和方向返回这一读法的全部列（以列号为键），要哪一列照列号取；不是只读一列（T39）。"""
         command = documented("python -c 'import json,sys; e=json.load(open(sys.argv[1],encoding=\"utf-8\")); t=int(sys.argv[2]);")
         self.assertIn("<表序号> <true|false>", command)
-        x = self.evidence[0]
-        code, out, err = shell(command.replace("<表序号> <true|false>", f"{x['表序号']} {str(x['转置']).lower()}"), self.out_dir, self.root)
-        self.assertEqual((code, err), (0, ""), err)
-        self.assertEqual(json.loads(out), {str(c["列"]): c["数字自上而下"] for c in x["各列"]})
+        for x in self.evidence:
+            code, out, err = shell(command.replace("<表序号> <true|false>", f"{x['表序号']} {str(x['转置']).lower()}"), self.out_dir, self.root)
+            self.assertEqual((code, err), (0, ""), (x["表序号"], x["转置"], err))
+            got = json.loads(out)
+            self.assertEqual(got, {str(c["列"]): c["数字自上而下"] for c in x["各列"]}, "这一读法的每一列都在，自上而下")
+            self.assertEqual(list(got), [str(c["列"]) for c in x["各列"]], "以列号为键")
+        self.assertTrue(any(len(x["各列"]) > 1 for x in self.evidence), "对照里有多列的读法：返回的确实不止一列")
         code, out, err = shell(command.replace("<表序号> <true|false>", "9 false"), self.out_dir, self.root)
         self.assertEqual((code, out), (1, ""))
         self.assertIn("没有表序号", err)
@@ -113,8 +117,10 @@ class PathBNavigationCommands(unittest.TestCase):
         text = DOC[DOC.index("**`table-evidence.json` 先看导航，不读整份。**"):DOC.index("读表有两条路径：")]
         for said in ("顶层是按表排列的数组", "不是数组下标", "`候选解释模板`", "候选解释接口只收第 1—4 张表", "只填一个模板对象", "不要把索引本身交给接口，也不要自动填表",
                      "和失败那次一样的 `hull` 参数", "新的 `--out`", "`table_interpretation_check.status`", "只有 `verified` 算候选解释核住了",
-                     "`not_verified`、`table_interpretation_rejected` 都不算", "就如实阻塞", "表头占两行时", "两处是同一列"):
+                     "`not_verified`、`table_interpretation_rejected` 都不算", "就如实阻塞", "表头占两行时", "两处是同一列",
+                     "按表号和方向读取各列自上而下的数，按列号取需要的值", "以列号为键"):
             self.assertIn(said, text)
+        self.assertNotIn("只读那一列", text, "第二条命令返回这一读法的全部列（T39）")
         self.assertEqual(text.count("```sh"), 2, "两条命令都在代码块里，可以照抄")
         step1 = next(l for l in DOC.split("\n") if l.startswith("1. **拿到具体的失败原因和中间结果。**"))
         self.assertIn("**不要读整份**", step1)
