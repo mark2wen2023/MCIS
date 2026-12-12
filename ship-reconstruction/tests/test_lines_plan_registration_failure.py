@@ -13,7 +13,9 @@ T36 第二阶段（Issue #109 评论 7648892662、7649054182、7649642302、7649
 T41（Issue #109 评论 7652777630）：两类提示分开，结论的记号写在 failure.conclusion 里。配准门槛一条没有改，两类都照旧阻塞、不出模型——
   ⑧ 纵剖面图的检查做了、留下了逐条的记录，每一条都是表里没有可比的高度列（不再要求每一条都有整侧曲线）：开头就说“当前识读结果缺少可比高度值”；
   ⑨ 纵剖面图的检查一条记录都没有（各坐标架里都没有找到站线格，或者半宽水线图没有留下候选）：开头说“纵剖面图的检查没有开始”，
-     不下“图上没有高度值”的结论，提示先查分列、表头和站号方向。"""
+     不下“图上没有高度值”的结论，提示先查分列、表头和站号方向。
+T41 续（Issue #109 评论 7656086385）：第一类提示的后半句只说纵剖比对用的高度列——“按当前读法，用于纵剖比对的高度列中，没有一列在至少三个站上有非零值”，
+  不再说成整张型值表没有这样的列（水线半宽列另有非零值，两者并不矛盾）。配准门槛照旧没有改。"""
 import contextlib
 import io
 import json
@@ -208,7 +210,7 @@ class RejectionReasons(unittest.TestCase):
         self.assertEqual((tr[0]["scales"], tr[0]["n_matched"]), ([1000.0], [0]), "共同的比例定了以后只按它认一次")
 
     def test_unit_seeds_come_before_the_empty_check_and_still_need_two_matched_curves(self):
-        """型值表里没有参照列、一对比例候选都没有（没有一列在三个以上的站上印着非零的数）：带单位的文字和站线格给出的比例照样拿去试。
+        """型值表里没有参照列、一对比例候选都没有（拿来比的列里没有一列在三个以上的站上印着非零的数）：带单位的文字和站线格给出的比例照样拿去试。
         以前在这一步之前就返回了，这些比例根本没有试过（T36 第二阶段）。试了也没有线认得出——表里没有数可对，照旧不留候选。"""
         Y = np.array([self.A, self.B, self.C]) * 1000.0
         out, tr = self.go(Y, cols=self.NO_HEIGHT, snap=1000.0)
@@ -294,11 +296,21 @@ class TableWithoutAnyHeightValue(unittest.TestCase):
         self.assertIn("请先核对型值表的表头和分列", text)
         self.assertIn("或者补充可核验的纵剖高度观测", text)
         self.assertNotIn("纵剖面图的检查没有开始", text, "检查做了，不是另一类")
+        # T41 续：后半句只说“按当前读法”纵剖比对用的高度列。这张表的纸面上，水线半宽列有好几列在三个以上的站上印着非零的数，
+        # 标成船底、纵剖的几列也印着数——是这次给的读法把它们当成了未知的列。所以说“整张表没有这样的列”不对，必须带着“按当前读法”
+        self.assertIn("按当前读法，用于纵剖比对的高度列中，没有一列在至少三个站上有非零值", text)
+        self.assertNotIn("型值表里没有一列在三个以上的站上印着非零的数", text)
+        printed = {}
+        for (_station, role, param), (value, *_rest) in table.cells.items():
+            if value:                                                     # 纸面上印着非零的数的格
+                printed[(role, param)] = printed.get((role, param), 0) + 1
+        self.assertGreaterEqual(sum(1 for (role, _), n in printed.items() if role == "wl" and n >= 3), 2, "水线半宽列有好几列在三个以上的站上印着非零的数")
+        self.assertTrue([1 for (role, _), n in printed.items() if role in ("bottom", "buttock") and n >= 3], "纸面上船底、纵剖几列也印着数；当前读法把它们当成未知的列")
         records = [r for tr in ev["failure"]["frames"] for st in tr["steps"] if st.get("plan") for t in st["profile"] for r in t["profile_trace"]]
         self.assertTrue(records)
         for r in records:
             c = r["rows_check"]
-            self.assertTrue(c["whole_side"] and c["cols_with_3_nonzero"] == 0 and c["pairs_ge3"] == 0, "曲线是有的，表里没有一列在三个以上的站上印着非零的数")
+            self.assertTrue(c["whole_side"] and c["cols_with_3_nonzero"] == 0 and c["pairs_ge3"] == 0, "曲线是有的，拿来比的高度列里没有一列在三个以上的站上印着非零的数")
             self.assertEqual(r["n_scale_rows"], 0)
             if "两个视图没有共同的比例" in r["reason"]:                    # 这个半宽水线图的候选（多半是碰巧留下的）比例和带单位的文字给出的都不相近
                 self.assertEqual(r["n_matched"], [])
@@ -351,6 +363,18 @@ class TableWithoutAnyHeightValue(unittest.TestCase):
         text = L.registration_failure_text(traces)
         self.assertTrue(text.startswith(headline))
         self.assertNotIn("纵剖面图的检查没有开始", text, "检查做了，不是另一类")
+
+    def test_the_conclusion_talks_only_about_the_columns_compared_with_the_profile_curves(self):
+        """T41 续（Issue #109 评论 7656086385）：第一类的后半句以前说“型值表里没有一列在三个以上的站上印着非零的数”，
+        把纵剖高度列的检查结果说成了整张型值表的结论。水线半宽列在三个以上的站上有非零值、纵剖比对用的高度列一列都没有，两者并不矛盾：现在只说后者。"""
+        traces = traces_of(profile_trial(np.array([A5, B5, C5]) * 1000.0, NO_HEIGHT, snap=1000.0))
+        key, headline = L.registration_failure_conclusion(traces)
+        self.assertEqual(key, "no_comparable_height_column")
+        self.assertIn("按当前读法，用于纵剖比对的高度列中，没有一列在至少三个站上有非零值，纵剖面图的曲线没有数可对", headline)
+        self.assertNotIn("型值表里没有一列在三个以上的站上印着非零的数", headline)
+        self.assertIn("这是证据不足，配准不成立，不出模型；不是把线认错了", headline)
+        self.assertNotIn("纵剖面图的检查没有开始", headline, "检查做了，不是另一类")
+        self.assertEqual(L.registration_failure_text(traces)[:len(headline)], headline, "结论原样写在阻塞话的最前面")
 
     def test_without_any_profile_record_nothing_is_concluded_about_the_drawing(self):
         """验收方那类无框的水线表：四个坐标架都没有进入站线格后的比对，纵剖面图一条记录都没有（Issue #109 评论 7652777630）。

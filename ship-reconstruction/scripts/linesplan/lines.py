@@ -594,7 +594,8 @@ NO_PROFILE_CHECK = "profile_check_not_started"         # 纵剖面图的检查�
 def registration_failure_conclusion(traces):
     """配准没有成立时先说的那一句结论，和它的记号（写进 registration.json 的 failure.conclusion）。三类，互不相同（T41，Issue #109 评论 7652777630）：
     table_lattice_only：图上只找到型值表自己的格线；
-    no_comparable_height_column：纵剖面图的检查做了、留下了逐条的记录，每一条都是表里没有一列在三个以上的站上印着非零的数——当前识读结果缺少可比高度值。
+    no_comparable_height_column：纵剖面图的检查做了、留下了逐条的记录，每一条都是拿来和纵剖曲线比的高度列里没有一列在至少三个站上有非零值——当前识读结果缺少可比高度值。
+      只说纵剖比对用的这些列，不说成整张型值表的结论：水线半宽列另有非零值，和这里并不矛盾（T41 续，Issue #109 评论 7656086385）。
       以前还要求每一条记录这一侧都有整条落在这一侧的曲线，所以分米数的那类图（有的基准线这一侧一条整曲线都没有）不出这句结论；现在只看有没有可比的列；
     profile_check_not_started：纵剖面图的检查一条记录都没有——各坐标架里都没有找到站线格，或者半宽水线图没有留下候选。这时不下“图上没有高度值”的结论
       （空集合说明不了图上有什么），先提示该查什么。
@@ -608,7 +609,7 @@ def registration_failure_conclusion(traces):
     records = [r for t in reached for r in t.get("profile_trace", [])]
     if reached and not any(t["profile"] for t in reached) and records and all(r.get("rows_check") and not r["rows_check"]["cols_with_3_nonzero"] for r in records):
         return NO_COMPARABLE_HEIGHT, (f"当前识读结果缺少可比高度值：型值表和站号读出来了，半宽水线图有候选，纵剖面图的候选基准线都试过了（{len(records)} 条记录）、一条都没留下"
-                                      "——按现在的读法，型值表里没有一列在三个以上的站上印着非零的数，纵剖面图的曲线没有数可对。"
+                                      "——按当前读法，用于纵剖比对的高度列中，没有一列在至少三个站上有非零值，纵剖面图的曲线没有数可对。"
                                       "这是证据不足，配准不成立，不出模型；不是把线认错了。"
                                       "请先核对型值表的表头和分列（哪几列是高度、是不是拆开或者并在一起了），或者补充可核验的纵剖高度观测。")
     if not records:
