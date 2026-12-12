@@ -1,14 +1,21 @@
-"""交付手册里的命令（T38，Issue #107 评论 7650806792、7651250149、7651758840、7653670877、7653925739、7654435798）。
+"""交付手册里的命令（T38，Issue #107 评论 7650806792、7651250149、7651758840、7653670877、7653925739、7654435798；
+续：7655219411、7655256697、7656098376、7655759885）。
 
 独立验收在真实宿主的交付里碰到三件事：成果被铺平、总清单写成绝对路径，分级清单里的路径对不上；重试成功以后成功件在 hull2/，
 按目录名核对会撞到首次失败的 hull/；核对的几步没有用 && 连着，前一步失败被后一步的成功盖住。
 说明里现在给了交付根怎么摆、从交付根怎么核（packaging/offline-install-guide.md 和 references/use-classes.md 里是同一份命令）。
 这里守的是：说明里的命令原样拿出来，在真跑出来的合成交付上能过；指错目录、改过一个字节、缺文件时不过；
 分级没过而说明过了时整个脚本不过；定级清单里有装配或读图的行时那条单船壳的命令不用；总清单的覆盖范围能核；
-名单外的宿主登记器确实不收，cmp 的退出码和说明写的一样。只用合成图。"""
+名单外的宿主登记器确实不收，cmp 的退出码和说明写的一样。
+
+续做的三件事：总清单的覆盖检查从只比行数换成整份清单逐行比（重复一条真实摘要顶掉漏列的那一行，行数不变）；
+总清单的生成先放进变量、算成了才写文件（摘要程序出错或本机没有 shasum 时不截断原来的清单）；没有 shasum 的机器上
+把 shasum -a 256 换成 sha256sum（带 -c 的保留 -c），命令的行为一样。只用合成图。"""
 import contextlib
+import hashlib
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -30,6 +37,9 @@ from test_table_interpretation import GIBBERISH, HEADERS, TINY, retitle_texts, r
 
 GUIDE = (SKILL / "packaging/offline-install-guide.md").read_text(encoding="utf-8")
 USE = (SKILL / "references/use-classes.md").read_text(encoding="utf-8")
+
+
+BASH = shutil.which("bash")
 
 
 def blocks(text):
@@ -56,7 +66,7 @@ def one(text, first_line=None, contains=None):
 def documented():
     """说明里的四条命令；两处说明里的要一模一样。"""
     out = {}
-    for name, kw in (("generate", dict(contains="xargs -0 shasum -a 256 > SHA256SUMS")),
+    for name, kw in (("generate", dict(contains="manifest=$(find .")),
                      ("check", dict(first_line='set -o pipefail\nawk \'{if ($2=="grading.json"')),
                      ("retry", dict(first_line="set -o pipefail\nHULL=hull2 awk '{p=substr($0,67)")),
                      ("cover", dict(contains="总清单覆盖齐全"))):
@@ -95,14 +105,26 @@ class DeliveryHandbookCommands(unittest.TestCase):
             shutil.copytree(self.work / source, root / folder)
         return root
 
-    def sh(self, script, cwd):
-        p = subprocess.run(["bash", "-c", script], capture_output=True, text=True, cwd=str(cwd))
+    def sh(self, script, cwd, env=None):
+        p = subprocess.run([BASH, "-c", script], capture_output=True, text=True, cwd=str(cwd), env=env)
         return p.returncode, p.stdout + p.stderr
 
-    def generate(self, root):
+    def generate(self, root, script=None, env=None):
         """说明里的第一条命令带着“cd <交付根>”这一行（人照着换路径）；这里直接在交付根里跑其余的行。"""
-        script = "\n".join(l for l in self.cmd["generate"].split("\n") if not l.startswith("cd <交付根>"))
-        return self.sh(script, root)
+        script = self.cmd["generate"] if script is None else script
+        script = "\n".join(l for l in script.split("\n") if not l.startswith("cd <交付根>"))
+        return self.sh(script, root, env=env)
+
+    def as_sha256sum(self, name):
+        """说明里写的等价替换：没有 shasum 的机器上，shasum -a 256 换成 sha256sum；从管道读清单的那一处写成 sha256sum -c -。"""
+        text, piped = re.subn(r"shasum -a 256 -c(?= \\)", "sha256sum -c -", self.cmd[name])
+        self.assertIn((name, piped), (("generate", 0), ("check", 1), ("retry", 1), ("cover", 0)))
+        return text.replace("shasum -a 256", "sha256sum")
+
+    def covers(self, root):
+        """整份清单比较那一条：退出码，和有没有打出“总清单覆盖齐全”。"""
+        code, out = self.sh(self.cmd["cover"], root)
+        return code, "总清单覆盖齐全" in out
 
     def retry_command(self, hull):
         assert "HULL=hull2 " in self.cmd["retry"]
@@ -116,6 +138,21 @@ class DeliveryHandbookCommands(unittest.TestCase):
         for said in ("只有退出 0 才算入口相同", "原生加载和端到端交付是两回事", "只适用于**只有船壳**的交付", "不按目录名猜", "原样留在交付里", "不写绝对路径"):
             self.assertIn(said, GUIDE)
         self.assertIn("交付目录怎么摆、怎么核", (SKILL / "SKILL.md").read_text(encoding="utf-8"))
+        # 续做：生成先放进变量；覆盖检查是整份比较，不再只比行数；没有 shasum 的机器怎么换
+        gen = self.cmd["generate"].split("\n")
+        self.assertEqual((gen[0], gen[1], gen[2].startswith("manifest=$(find ."), gen[2].endswith("printf '%s\\n' \"$manifest\" > SHA256SUMS")), 
+                         ("cd <交付根>", "set -o pipefail", True, True), gen)
+        self.assertIn('[ -n "$manifest" ] && printf', gen[2])
+        self.assertNotIn("xargs -0 shasum -a 256 >", self.cmd["generate"], "不再把摘要程序的输出直接重定向进清单文件")
+        self.assertEqual(self.cmd["cover"].split("\n")[0], "set -o pipefail")
+        self.assertIn('| LC_ALL=C sort) && recorded=$(LC_ALL=C sort SHA256SUMS) && [ "$actual" = "$recorded" ] && echo "总清单覆盖齐全"', self.cmd["cover"])
+        for text in (GUIDE, USE):
+            self.assertNotIn("wc -l < SHA256SUMS", text, "只比行数的检查已经拿掉")
+            for said in ("不能凭“文件在”就当成功", "不要重算覆盖", "没有 `shasum` 的机器", "换成 `sha256sum`", "`sha256sum -c -`", "-c 文件", "command -v shasum || command -v sha256sum", "只比行数不够"):
+                self.assertIn(said, text)
+        self.assertIn('sha256sum "$EXPECTED" "$LOADED"', GUIDE, "入口指纹那条命令的等价写法")
+        for said in ("不需要新的映射工具", "原件和原来的两份分项清单保留"):
+            self.assertIn(said, GUIDE)
 
     def test_a_delivery_whose_directory_is_the_role_passes(self):
         root = self.delivery("plain", {"hull": "hull", "grade": "grade-plain", "note": "note-plain"})
@@ -182,6 +219,95 @@ class DeliveryHandbookCommands(unittest.TestCase):
         self.assertNotEqual(self.sh(self.retry_command("hull"), root)[0], 0, "有读图目录时不套用这一条")
         sums.write_bytes(plain)
         self.assertEqual(self.sh(self.retry_command("hull"), root)[0], 0)
+
+    def test_the_coverage_check_compares_every_line_not_just_the_number_of_lines(self):
+        root = self.delivery("cover", {"hull": "hull", "grade": "grade-plain", "note": "note-plain"})
+        self.assertEqual(self.generate(root)[0], 0)
+        sums = root / "SHA256SUMS"
+        body = [l for l in sums.read_text(encoding="utf-8").split("\n") if l]
+        old = '''[ "$(wc -l < SHA256SUMS | tr -d ' ')" = "$(( $(find . -type f | wc -l) - 1 ))" ] && echo "总清单覆盖齐全"'''
+        self.assertEqual((self.covers(root), self.sh(old, root)[0]), ((0, True), 0))
+        sums.write_text("\n".join(body[1:] + body[:1]) + "\n", encoding="utf-8")     # 清单里的行换了顺序
+        self.assertEqual(self.covers(root), (0, True), "行换了顺序照样过")
+        masked = [body[1] if line == body[0] else line for line in body]              # 用另一条真实的摘要顶掉一行
+        sums.write_text("\n".join(masked) + "\n", encoding="utf-8")
+        self.assertEqual(self.sh(old, root)[0], 0, "只比行数时这一份能过——这就是原来的漏洞")
+        self.assertEqual(self.covers(root), (1, False), "重复的摘要顶掉了漏列的那一行，不过")
+        sums.write_text("\n".join(body[1:]) + "\n", encoding="utf-8")               # 漏列一行
+        self.assertEqual(self.covers(root), (1, False), "漏列的文件")
+        sums.write_text("\n".join(body) + "\n", encoding="utf-8")
+        (root / "hull" / "extra.txt").write_text("多出来的文件", encoding="utf-8")
+        self.assertNotEqual(self.covers(root)[0], 0, "多出来、没列进清单的文件")
+        (root / "hull" / "extra.txt").unlink()
+        receipt = root / "hull" / "receipt.json"
+        kept = receipt.read_bytes()
+        receipt.write_bytes(kept + b"\n")
+        self.assertNotEqual(self.covers(root)[0], 0, "内容改过的文件")
+        receipt.write_bytes(kept)
+        self.assertEqual(self.covers(root), (0, True))
+        self.assertEqual(sums.read_text(encoding="utf-8"), "\n".join(body) + "\n", "这一查只重算来比，不改原清单")
+
+    def test_a_failed_digest_run_leaves_the_manifest_as_it_was(self):
+        root = self.delivery("digest", {"hull": "hull", "grade": "grade-plain", "note": "note-plain"})
+        self.assertEqual(self.generate(root)[0], 0)
+        sums = root / "SHA256SUMS"
+        good = sums.read_bytes()
+        fake = self.root / "fake-bin"                                               # 摘要程序打出半截就出错
+        fake.mkdir()
+        (fake / "shasum").write_text('#!/bin/sh\nprintf "abc"\nexit 1\n', encoding="utf-8")
+        (fake / "shasum").chmod(0o755)
+        code, _ = self.generate(root, env=dict(os.environ, PATH=f"{fake}:{os.environ['PATH']}"))
+        self.assertNotEqual(code, 0, "摘要程序出错时生成这一步不过（macOS 的 xargs 退出 1，Linux 的退出 123）")
+        self.assertEqual(sums.read_bytes(), good, "摘要程序出错，原来的总清单没有被截断")
+        bare = self.root / "bare-bin"                                               # PATH 里没有摘要程序
+        bare.mkdir()
+        for tool in ("find", "sort", "xargs"):
+            (bare / tool).write_text(f'#!/bin/sh\nexec {shutil.which(tool)} "$@"\n', encoding="utf-8")
+            (bare / tool).chmod(0o755)
+        code, out = self.generate(root, env=dict(os.environ, PATH=str(bare)))
+        self.assertEqual(code, 127, out)
+        self.assertEqual(sums.read_bytes(), good, "没有摘要程序时原来的清单不变")
+        sums.unlink()
+        code, out = self.generate(root, env=dict(os.environ, PATH=str(bare)))
+        self.assertEqual(code, 127, out)
+        self.assertFalse(sums.exists(), "第一次生成就失败时不留下清单文件")
+
+    @unittest.skipUnless(shutil.which("sha256sum"), "本机没有 sha256sum")
+    def test_on_a_machine_without_shasum_the_same_commands_with_sha256sum_behave_the_same(self):
+        root = self.delivery("sum256", {"hull": "hull-failed", "hull2": "hull-retried", "grade": "grade-retry", "note": "note-retry"})
+        self.assertEqual(self.generate(root)[0], 0)
+        self.assertEqual(self.generate(root, self.as_sha256sum("generate"))[0], 0)
+        with_shasum = (root / "SHA256SUMS").read_bytes()
+        self.assertEqual(self.generate(root)[0], 0)
+        self.assertEqual((root / "SHA256SUMS").read_bytes(), with_shasum, "两种摘要命令生成的总清单逐字节一样")
+        self.assertEqual(self.sh(self.as_sha256sum("cover"), root)[0], 0)
+        retry = self.as_sha256sum("retry")
+        self.assertIn("| sha256sum -c - \\", retry)
+        self.assertEqual(self.sh(retry, root)[0], 0)
+        self.assertNotEqual(self.sh(retry.replace("HULL=hull2 ", "HULL=hull ", 1), root)[0], 0, "指到首次失败的目录")
+        receipt = root / "hull2" / "receipt.json"
+        original = receipt.read_bytes()
+        receipt.write_bytes(original + b"\n")
+        self.assertNotEqual(self.sh(retry, root)[0], 0, "改过成功回执一个字节")
+        self.assertNotEqual(self.sh(self.as_sha256sum("cover"), root)[0], 0)
+        receipt.write_bytes(original)
+        self.assertEqual((self.sh(retry, root)[0], self.sh(self.as_sha256sum("cover"), root)[0]), (0, 0))
+
+    def test_the_regular_command_also_checks_a_delivery_with_assembly_and_read_roles_laid_out_by_role(self):
+        """多角色的交付在副本里按角色名摆好（hull/、assembly/、read_1/、read_2/…），第一条常规命令就能核；这里只核命令认不认这些路径。"""
+        root = self.delivery("roles-named", {"hull": "hull", "grade": "grade-plain", "note": "note-plain"})
+        sums = root / "grade" / "SHA256SUMS"
+        lines = sums.read_text(encoding="utf-8").rstrip("\n").split("\n")
+        for role in ("assembly", "read_1", "read_2"):
+            (root / role).mkdir()
+            (root / role / "receipt.json").write_text(role, encoding="utf-8")
+            lines.append(f"{hashlib.sha256((root / role / 'receipt.json').read_bytes()).hexdigest()}  {role}/receipt.json")
+        sums.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        self.assertEqual(self.generate(root)[0], 0)
+        self.assertEqual(self.sh(self.cmd["check"], root)[0], 0, "按角色名摆好，第一条常规命令能核")
+        (root / "read_2" / "receipt.json").write_text("改过", encoding="utf-8")
+        self.assertNotEqual(self.sh(self.cmd["check"], root)[0], 0, "读图目录里的文件改过也拦得住")
+        self.assertNotEqual(self.sh(self.retry_command("hull"), root)[0], 0, "单船壳专用的那一条不适用于多角色的交付")
 
     def test_a_host_outside_the_list_is_refused_by_the_registrar_and_the_entry_check_matches_the_text(self):
         with self.assertRaises(ValueError):
