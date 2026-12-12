@@ -9,7 +9,11 @@ T36 第二阶段（Issue #109 评论 7648892662、7649054182、7649642302、7649
   ⑤ 没有参照列时，带单位的文字和站线格给出的比例排在一对候选都没有的判断前面（以前在它后面，永远轮不到）；给出的候选照样要过“和半宽水线图的比例相近”
      和“认出的曲线不少于两条”，比例本身不算配准成立；有参照列的那条路一步不变；
   ⑥ 一对候选都没有时，记下三个必要条件各过了多少——整条落在这一侧的曲线、和某一列在三个以上的站上都有非零的数、列里各站的数不全相同；
-  ⑦ 型值表只有各条水线的半宽、没有任何高度值时，纵剖面图配不起来是证据不足，话里直说，不出模型。"""
+  ⑦ 型值表只有各条水线的半宽、没有任何高度值时，纵剖面图配不起来是证据不足，话里直说，不出模型。
+T41（Issue #109 评论 7652777630）：两类提示分开，结论的记号写在 failure.conclusion 里。配准门槛一条没有改，两类都照旧阻塞、不出模型——
+  ⑧ 纵剖面图的检查做了、留下了逐条的记录，每一条都是表里没有可比的高度列（不再要求每一条都有整侧曲线）：开头就说“当前识读结果缺少可比高度值”；
+  ⑨ 纵剖面图的检查一条记录都没有（各坐标架里都没有找到站线格，或者半宽水线图没有留下候选）：开头说“纵剖面图的检查没有开始”，
+     不下“图上没有高度值”的结论，提示先查分列、表头和站号方向。"""
 import contextlib
 import io
 import json
@@ -63,6 +67,28 @@ WITH_DECK = dict(TABLE, **{"主甲板边线": ["2.700", "2.700", "2.700", "2.600
                            "船底": ["0.000", "0.000", "0.000", "0.200", "1.100"]})
 
 
+S5 = np.array([0.0, 1.0, 2.0, 3.0, 4.0])
+A5, B5, C5 = (np.array(v) for v in ([2.7, 2.9, 3.0, 2.8, 2.6], [2.4, 2.7, 2.8, 2.6, 2.3], [2.0, 2.4, 2.5, 2.2, 1.8]))     # 纵剖面图里三条曲线在五个站上的高度（米）
+NO_REF = np.full(5, np.nan)                                                            # 型值表里没有参照列（没有甲板边线那一列）
+NO_HEIGHT = [("bottom", None, np.full(5, np.nan)), ("deck_z", None, np.full(5, np.nan))]              # 型值表里没有高度值：这两列一个数都没有
+
+
+def profile_trial(Y, cols, **kw):
+    """纵剖面图按一个半宽水线图的候选试过一次留下的记录，按 registration.json 里的样子包好。Y 是各条曲线在五个站上的高度（图纸单位）。
+    判断本身没有变，这里只取 frame_candidates 留下的逐条记录。"""
+    trace = []
+    Y = np.array(Y, float)
+    curves = [SimpleNamespace(handle=f"H{i}", xmin=0.0, xmax=1000.0) for i in range(len(Y))]         # 认线时只用到句柄和前后的范围
+    L.frame_candidates(Y, curves, [0.0], NO_REF, cols, S5, res=0.001, trace=trace, **kw)
+    return dict(plan=[dict(y=0.0, sign=1, s_t=1000.0)], profile=[dict(profile_trace=trace, profile=[])],
+                stopped="纵剖面图没有候选：半宽水线图的候选各试了一次，都找不到和它比例相同的纵剖面基准线（逐条的原因在 profile_trace）")
+
+
+def traces_of(step):
+    """一个坐标架、一个站线格假设的 registration.json failure.frames。"""
+    return [dict(frame=0, steps=[dict(stations=list(S5), long_lines=[dict(y=0.0, handles=["H9"])], curves=["H0"], **step)])]
+
+
 class FailureOnTableOnlyDrawings(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp(prefix="regfail-"))
@@ -85,7 +111,8 @@ class FailureOnTableOnlyDrawings(unittest.TestCase):
         self.assertIsNone(ev["views"], "配准没有成立，不能留下半截视图")
         self.assertTrue(rec["blocked"][0].endswith(ev["failure"]["text"]), "阻塞话的后半段就是 failure 里的人话")
         text = ev["failure"]["text"]
-        self.assertIn("图上只找到型值表自己的格线，没有收进任何船体曲线", text)
+        self.assertEqual(ev["failure"]["conclusion"], "table_lattice_only", "结论的记号")
+        self.assertTrue(text.startswith("图上只找到型值表自己的格线，没有收进任何船体曲线"), "结论写在最前面")
         self.assertIn("收进来的线 0 条", text)
         self.assertIn("半宽水线图的候选 0 个", text)
         frames = ev["failure"]["frames"]
@@ -235,7 +262,15 @@ class RejectionReasons(unittest.TestCase):
 
 class TableWithoutAnyHeightValue(unittest.TestCase):
     """型值表只有各条水线的半宽，没有任何高度值（船底、各纵剖线、甲板边线的高度一列都没有）：纵剖面图的曲线没有表里的数可对。
-    独立验收方的五份历史合成图就停在这里（Issue #109 评论 7649800925）。这是证据不足：照实阻塞、说清楚，不出模型，也不把比例本身当配准成立。"""
+    独立验收方的五份历史合成图就停在这里（Issue #109 评论 7649800925）。这是证据不足：照实阻塞、说清楚，不出模型，也不把比例本身当配准成立。
+    开头那一句结论分两类（T41，Issue #109 评论 7652777630）：检查做了、表里没有可比的高度列，是这一类；检查一条记录都没有，是另一类，不下“图上没有高度值”的结论。"""
+
+    def wl_only(self, root):
+        """只有各条水线的半宽的合成图，加上把船底、各纵剖线两列标成待定的人工解释。"""
+        src, _ = build(CASES["boxy"], dict(table_deck=False), root, "wl-only")
+        table = parse_offset_table(find_tables(Drawing(src))[0])
+        columns = {str(c.index + 1): ("unknown" if c.role in ("bottom", "buttock") else cli._role_word(c)) for c in table.columns}
+        return src, json.dumps(dict(schema="offset-interpretation/1", table=1, station_column=1, columns=columns))
 
     def test_profile_without_table_observations_is_insufficient_evidence(self):
         root = Path(tempfile.mkdtemp(prefix="regfail-height-"))
@@ -253,9 +288,12 @@ class TableWithoutAnyHeightValue(unittest.TestCase):
         self.assertFalse((out / "hull.glb").exists(), "证据不足，不出模型")
         text = next(b for b in rec["blocked"] if b.startswith("no_view_registration"))
         self.assertTrue(text.endswith(ev["failure"]["text"]), "阻塞话的后半段就是 failure 里的人话")
-        self.assertIn("半宽水线图有候选，纵剖面图却没有一条基准线被留下", text[:200], "结论写在最前面")
-        self.assertIn("型值表里没有纵剖面图能对的高度值", text)
-        self.assertIn("这是证据不足", text)
+        self.assertEqual(ev["failure"]["conclusion"], "no_comparable_height_column", "结论的记号")
+        self.assertTrue(ev["failure"]["text"].startswith("当前识读结果缺少可比高度值"), "结论写在最前面")
+        self.assertIn("这是证据不足，配准不成立，不出模型；不是把线认错了", text)
+        self.assertIn("请先核对型值表的表头和分列", text)
+        self.assertIn("或者补充可核验的纵剖高度观测", text)
+        self.assertNotIn("纵剖面图的检查没有开始", text, "检查做了，不是另一类")
         records = [r for tr in ev["failure"]["frames"] for st in tr["steps"] if st.get("plan") for t in st["profile"] for r in t["profile_trace"]]
         self.assertTrue(records)
         for r in records:
@@ -294,6 +332,82 @@ class TableWithoutAnyHeightValue(unittest.TestCase):
             self.assertEqual(len(st["unit_evidence"]["plan_scale_within_5pct_of_a_seed"]), len(st["plan"]))
             for c, ok in zip(st["plan"], st["unit_evidence"]["plan_scale_within_5pct_of_a_seed"]):
                 self.assertEqual(ok, any(abs(c["s_t"] / s - 1) <= 0.05 for s in st["unit_evidence"]["seeds"]))
+
+    def test_records_without_a_whole_side_curve_do_not_hide_the_conclusion(self):
+        """验收方那类分米取整的水线表：97 条纵剖记录里 81 条这一侧有整条落在这一侧的曲线，16 条没有（Issue #109 评论 7652777630）。
+        以前那句结论要求每一条记录都有整侧曲线，于是开头没有结论。可比的高度列有没有、整侧曲线有没有是两回事：没有可比的列，开头就说。"""
+        with_side = profile_trial(np.array([A5, B5, C5]) * 1000.0, NO_HEIGHT, snap=1000.0)               # 一条记录，三条曲线都整条落在这一侧
+        crossing = profile_trial([[-100.0, 2900.0, 3000.0, 2800.0, 2600.0]], NO_HEIGHT, snap=1000.0, s_fixed=1000.0)     # 两条记录，这一侧一条整曲线都没有
+        self.assertEqual([r["rows_check"]["whole_side"] for t in (with_side, crossing) for r in t["profile"][0]["profile_trace"]], [3, 0, 0])
+        traces = traces_of(profile_trial(np.array([A5, B5, C5]) * 1000.0, NO_HEIGHT, snap=1000.0))
+        traces[0]["steps"][0]["profile"] += crossing["profile"]
+        key, headline = L.registration_failure_conclusion(traces)
+        self.assertEqual(key, "no_comparable_height_column")
+        self.assertTrue(headline.startswith("当前识读结果缺少可比高度值"), "结论写在最前面")
+        self.assertIn("（3 条记录）、一条都没留下", headline)
+        self.assertIn("这是证据不足，配准不成立，不出模型；不是把线认错了", headline)
+        self.assertIn("请先核对型值表的表头和分列", headline)
+        self.assertIn("或者补充可核验的纵剖高度观测", headline)
+        text = L.registration_failure_text(traces)
+        self.assertTrue(text.startswith(headline))
+        self.assertNotIn("纵剖面图的检查没有开始", text, "检查做了，不是另一类")
+
+    def test_without_any_profile_record_nothing_is_concluded_about_the_drawing(self):
+        """验收方那类无框的水线表：四个坐标架都没有进入站线格后的比对，纵剖面图一条记录都没有（Issue #109 评论 7652777630）。
+        空集合说明不了图上有没有高度值：开头说检查没有开始、不下“图上没有高度值”的结论，提示先查分列、表头和站号方向；
+        不说证据不足，也不说缺少可比高度值。"""
+        def check(steps, why):
+            traces = [dict(frame=f, steps=steps) for f in (0, 90, 180, 270)]
+            key, headline = L.registration_failure_conclusion(traces)
+            self.assertEqual(key, "profile_check_not_started")
+            self.assertTrue(headline.startswith(f"纵剖面图的检查没有开始（{why}），所以这里不下“图上没有高度值”的结论。"), headline)
+            text = L.registration_failure_text(traces)
+            self.assertTrue(text.startswith(headline), "结论写在最前面")
+            self.assertNotIn("缺少可比高度值", text)
+            self.assertNotIn("这是证据不足", text)
+            return headline
+        headline = check([], "各坐标架里都没有找到等间距的站线格")
+        for ask in ("是怎么分列的", "表头写的是什么", "站号沿哪个方向"):
+            self.assertIn(ask, headline)
+        self.assertIn("--table-evidence-only", headline)
+        no_plan = dict(plan_trace=[], stopped="半宽水线图没有候选：每条长横线、每个方向都试过，都没有留下候选（逐条的原因在 plan_trace）")
+        self.assertIn("先看下面半宽水线图为什么没有留下候选", check(traces_of(no_plan)[0]["steps"], "半宽水线图没有留下候选"))
+        no_profile = profile_trial(np.array([A5, B5, C5]) * 1000.0, NO_HEIGHT, snap=1000.0) | dict(profile=[])      # 半宽水线图有候选，纵剖面图一步都没有试
+        check(traces_of(no_profile)[0]["steps"], "纵剖面图这一步没有留下逐条的记录")
+
+    def test_a_table_with_a_comparable_height_column_gets_neither_of_the_two(self):
+        """表里有可比的高度列、只是纵剖面图的曲线对不上（这里是两个视图没有共同的比例）：不是这两类，开头不下这两种结论，逐条的原因照旧。"""
+        traces = traces_of(profile_trial(np.array([A5, B5, C5]) * 500.0, [("bottom", None, A5)], s_fixed=1000.0))
+        self.assertTrue(all("rows_check" not in r for r in traces[0]["steps"][0]["profile"][0]["profile_trace"]))
+        key, headline = L.registration_failure_conclusion(traces)
+        self.assertEqual((key, headline), (None, ""))
+        text = L.registration_failure_text(traces)
+        self.assertIn("两个视图没有共同的比例", text)
+        self.assertNotIn("缺少可比高度值", text)
+        self.assertNotIn("纵剖面图的检查没有开始", text)
+
+    def test_no_lattice_anywhere_says_the_profile_check_never_started(self):
+        """整张图里一处等间距的站线格都套不上时（验收方那类无框的水线表就是这样），从命令行走一遍：照旧阻塞、不出模型，
+        阻塞话的后半段是“纵剖面图的检查没有开始……”，记号是 profile_check_not_started。这里让站线格的查找一处都套不上，图本身还是合成小船。"""
+        root = Path(tempfile.mkdtemp(prefix="regfail-nolattice-"))
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        src, interp = self.wl_only(root)
+        out = root / "out"
+        with patch.object(sys, "argv", ["lines_plan.py", str(src), "--out", str(out), "--table-interpretation", interp]), \
+                patch.object(L, "find_lattices", return_value=[]), contextlib.redirect_stdout(io.StringIO()):
+            code = cli.main()
+        rec, ev = strict_json(out / "receipt.json"), strict_json(out / "registration.json")
+        self.assertEqual((code, rec["status"]), (cli.EXIT["blocked"], "blocked"))
+        self.assertIn("no_view_registration", [b.split(":")[0] for b in rec["blocked"]])
+        self.assertFalse((out / "hull.glb").exists(), "不下“图上没有高度值”的结论，也照旧不出模型")
+        self.assertEqual(ev["failure"]["conclusion"], "profile_check_not_started")
+        self.assertEqual([(tr["frame"], tr["steps"]) for tr in ev["failure"]["frames"]], [(f, []) for f in (0, 90, 180, 270)])
+        text = next(b for b in rec["blocked"] if b.startswith("no_view_registration"))
+        self.assertTrue(text.endswith(ev["failure"]["text"]), "阻塞话的后半段就是 failure 里的人话")
+        self.assertIn("纵剖面图的检查没有开始（各坐标架里都没有找到等间距的站线格），所以这里不下“图上没有高度值”的结论。"
+                      "请先检查型值表是怎么分列的、表头写的是什么、站号沿哪个方向", text)
+        self.assertNotIn("缺少可比高度值", text)
+        self.assertNotIn("这是证据不足", text)
 
 
 if __name__ == "__main__":

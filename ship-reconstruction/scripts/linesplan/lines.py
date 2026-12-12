@@ -586,30 +586,58 @@ def _step_text(i, st):
     return said
 
 
+TABLE_LATTICE_ONLY = "table_lattice_only"              # 图上只找到型值表自己的格线
+NO_COMPARABLE_HEIGHT = "no_comparable_height_column"   # 纵剖面图的检查做了，可是按现在的读法表里没有可比的高度列
+NO_PROFILE_CHECK = "profile_check_not_started"         # 纵剖面图的检查没有开始：不能据此说图上没有高度值
+
+
+def registration_failure_conclusion(traces):
+    """配准没有成立时先说的那一句结论，和它的记号（写进 registration.json 的 failure.conclusion）。三类，互不相同（T41，Issue #109 评论 7652777630）：
+    table_lattice_only：图上只找到型值表自己的格线；
+    no_comparable_height_column：纵剖面图的检查做了、留下了逐条的记录，每一条都是表里没有一列在三个以上的站上印着非零的数——当前识读结果缺少可比高度值。
+      以前还要求每一条记录这一侧都有整条落在这一侧的曲线，所以分米数的那类图（有的基准线这一侧一条整曲线都没有）不出这句结论；现在只看有没有可比的列；
+    profile_check_not_started：纵剖面图的检查一条记录都没有——各坐标架里都没有找到站线格，或者半宽水线图没有留下候选。这时不下“图上没有高度值”的结论
+      （空集合说明不了图上有什么），先提示该查什么。
+    只看已经记下的东西，不改任何一条配准门槛。"""
+    if not traces:
+        return None, "没有留下各阶段的记录。"
+    first = traces[0]["steps"]
+    if first and all(st.get("lattice_in_table") and st.get("long_lines_in_table") == len(st["long_lines"]) and st.get("curves") == [] for st in first):
+        return TABLE_LATTICE_ONLY, "图上只找到型值表自己的格线，没有收进任何船体曲线——这张图没有画出三个视图（或者视图不是用线、样条画的），配准无从谈起。"
+    reached = [t for tr in traces for st in tr["steps"] if st.get("plan") for t in st["profile"]]      # 半宽水线图有候选的站线格假设里，试过的纵剖面图
+    records = [r for t in reached for r in t.get("profile_trace", [])]
+    if reached and not any(t["profile"] for t in reached) and records and all(r.get("rows_check") and not r["rows_check"]["cols_with_3_nonzero"] for r in records):
+        return NO_COMPARABLE_HEIGHT, (f"当前识读结果缺少可比高度值：型值表和站号读出来了，半宽水线图有候选，纵剖面图的候选基准线都试过了（{len(records)} 条记录）、一条都没留下"
+                                      "——按现在的读法，型值表里没有一列在三个以上的站上印着非零的数，纵剖面图的曲线没有数可对。"
+                                      "这是证据不足，配准不成立，不出模型；不是把线认错了。"
+                                      "请先核对型值表的表头和分列（哪几列是高度、是不是拆开或者并在一起了），或者补充可核验的纵剖高度观测。")
+    if not records:
+        if all(not tr["steps"] for tr in traces):
+            why, ask = "各坐标架里都没有找到等间距的站线格", "请先检查型值表是怎么分列的、表头写的是什么、站号沿哪个方向；表头认不出时走候选解释接口（`--table-evidence-only` 导出证据，`--table-interpretation` 交解释）。"
+        elif not any(st.get("plan") for tr in traces for st in tr["steps"]):
+            why, ask = "半宽水线图没有留下候选", "先看下面半宽水线图为什么没有留下候选。"
+        else:
+            why, ask = "纵剖面图这一步没有留下逐条的记录", ""
+        return NO_PROFILE_CHECK, f"纵剖面图的检查没有开始（{why}），所以这里不下“图上没有高度值”的结论。{ask}"
+    return None, ""
+
+
 def registration_failure_text(traces):
     """配准失败时查到了哪一步（写成人话）：各个坐标架里站线格找到几个（是不是型值表自己的格线）、贯穿它的长横线几条、收进来的线几条、
     半宽水线图的候选几个、纵剖面图按共同的比例试了几次，停在哪一步、被拒绝的原因各有几次。各个坐标架结论相同时并成一句。
-    开头先说结论：图上只有型值表自己的格线；或者半宽水线图认出来了、纵剖面图却没有型值表里的数可对（证据不足）。
+    开头先说结论（见 registration_failure_conclusion）：图上只有型值表自己的格线；当前识读结果缺少可比高度值（证据不足）；
+    或者纵剖面图的检查没有开始——这时不下“图上没有高度值”的结论。
     数字来自各坐标架的 registration_trace；句柄、比例和逐条的原因在 registration.json 的 failure 里。"""
     if not traces:
         return "没有留下各阶段的记录。"
-    first = traces[0]["steps"]
-    if first and all(st.get("lattice_in_table") and st.get("long_lines_in_table") == len(st["long_lines"]) and st.get("curves") == [] for st in first):
-        only_table = "图上只找到型值表自己的格线，没有收进任何船体曲线——这张图没有画出三个视图（或者视图不是用线、样条画的），配准无从谈起。"
-    else:
-        only_table = ""
-    reached = [t for tr in traces for st in tr["steps"] if st.get("plan") for t in st["profile"]]      # 半宽水线图有候选的站线格假设里，试过的纵剖面图
-    records = [r for t in reached for r in t.get("profile_trace", [])]
-    if reached and not any(t["profile"] for t in reached) and records and all(r.get("rows_check") and r["rows_check"]["whole_side"] and not r["rows_check"]["cols_with_3_nonzero"] for r in records):
-        only_table += ("半宽水线图有候选，纵剖面图却没有一条基准线被留下：整条落在基准线一侧的纵剖面曲线是有的，可是型值表里没有一列在三个以上的站上印着非零的数"
-                       "——型值表里没有纵剖面图能对的高度值（船底、各纵剖线、甲板边线）。这是证据不足，配准不成立，不出模型；不是把线认错了。")
+    _, headline = registration_failure_conclusion(traces)
     per_frame = [(tr["frame"], "；".join(_step_text(i, st) for i, st in enumerate(tr["steps"])) or "没有找到等间距的站线格（长竖线里套不上型值表的站号差），后面各步没有开始")
                  for tr in traces]
     if len({t for _, t in per_frame}) == 1:
         said = f"{len(per_frame)} 个坐标架（" + "、".join(f"{f:g}" for f, _ in per_frame) + " 度）结论相同：" + per_frame[0][1]
     else:
         said = "；".join(f"坐标架 {f:g} 度：{t}" for f, t in per_frame)
-    return only_table + said + "。各阶段的句柄、比例和逐条的拒绝原因见 registration.json 的 failure"
+    return headline + said + "。各阶段的句柄、比例和逐条的拒绝原因见 registration.json 的 failure"
 
 
 def registration_evidence(lp, snap=None):
@@ -629,7 +657,7 @@ def registration_evidence(lp, snap=None):
         # 配准没有成立：各坐标架里查到了哪一步留在这里——每个站线格假设找到的站线（句柄）、长横线（句柄）、收进来的线（句柄）、
         # 半宽水线图的候选（基准线、方向、比例、认出的线）、按共同比例试纵剖面图的每一次，以及每条候选基准线被拒绝的原因。只记录，不改判断
         traces = getattr(lp, "registration_traces", None) or []
-        out["failure"] = dict(text=registration_failure_text(traces), frames=traces)
+        out["failure"] = dict(text=registration_failure_text(traces), conclusion=registration_failure_conclusion(traces)[0], frames=traces)
         return out
     lat = lp.lattice
     snapped = None

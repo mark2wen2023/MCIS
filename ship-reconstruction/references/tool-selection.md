@@ -37,7 +37,7 @@
 | `asymmetric_hull` | **都不走：报告冲突，停止建模** | 遇到没有解决的 `asymmetric_hull`：**报告冲突，停止建模**。智能体不得自行加 `--assume-symmetric` 继续，也不得改走按镜像搭的备用路径绕过。认为是误检的，要由用户提供能解决这一具体冲突的图纸证据，再按已有的人工确认流程确认；确认了以后，才可以带着人的确认用 `--assume-symmetric` 重跑，记成弱项 `symmetry_given_by_caller`（带着它科学几何过不了）。智能体自己看图觉得是误检，不算确认。 现有工具做不了非对称船体，阻塞以后没有别的路 |
 | `no_deck_edge`（型值表没有甲板边线两列，配准已经成立） | C | `fallback`；要科学几何的船壳就没有，如实告诉用户。表里其实有这两列、只是图上没认出甲板边线时也是 `no_deck_edge`：现在没有指定“哪条线是甲板边线”的接口（已知局限），要展示模型同样走 C，否则如实报告 |
 | `station_without_section`、`ring_without_section`、`mesh_not_verified`、`mesh_failed` | 先 B，再 C | 看是不是读法的问题（哪一站、缺什么）：是，提候选解释重跑；不是（图上认不出甲板边线、这种船型搭不了），要展示模型时走 C |
-| `no_offset_table`、`no_view_registration`、`too_few_stations`、`fallback_no_complete_domain`、`fallback_mesh_not_verified`、`drawing_unreadable` | 都做不了 | 图上没有可用的型值表、三个视图对不上（阻塞话和 `registration.json` 的 `failure` 里写着查到了哪一步：站线格、长横线、收进来的线、两个视图各自的候选和被拒绝的原因；只有表、没画视图的图也停在这里；型值表只有各条水线的半宽、没有任何高度值时，纵剖面图没有数可对，也停在这里，是证据不足，不走 C）、备用路径自己也搭不出封闭模型、图读不进来。如实报告，不拿别的路径充整船 |
+| `no_offset_table`、`no_view_registration`、`too_few_stations`、`fallback_no_complete_domain`、`fallback_mesh_not_verified`、`drawing_unreadable` | 都做不了 | 图上没有可用的型值表、三个视图对不上（阻塞话和 `registration.json` 的 `failure` 里写着查到了哪一步：站线格、长横线、收进来的线、两个视图各自的候选和被拒绝的原因；只有表、没画视图的图也停在这里；型值表只有各条水线的半宽、没有任何高度值时，纵剖面图没有数可对，也停在这里，开头直说“当前识读结果缺少可比高度值”，是证据不足，不走 C；纵剖面图的检查没有开始时，开头不下“图上没有高度值”的结论，提示先查分列、表头和站号方向）、备用路径自己也搭不出封闭模型、图读不进来。如实报告，不拿别的路径充整船 |
 
 ## 路径怎么组合
 
