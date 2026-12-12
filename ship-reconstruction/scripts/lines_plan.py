@@ -58,7 +58,7 @@ from core.table_semantics import read_label                      # noqa: E402
 from geometry import hydro, quality                             # noqa: E402
 from linesplan.dxfio import Drawing                             # noqa: E402
 from linesplan.hull import COARSE_REL, Model, SectionGap, build          # noqa: E402
-from linesplan.lines import _witnesses, analyze, provisional_units, scale_conflict_text, strength, strong, unit_evidence   # noqa: E402
+from linesplan.lines import _witnesses, analyze, provisional_units, registration_evidence, scale_conflict_text, strength, strong, unit_evidence   # noqa: E402
 from linesplan.metrics import MeshAccess, table_check           # noqa: E402
 from linesplan.report import ModelAccess, drawing_lines, dump, measure   # noqa: E402
 from linesplan.table import INTERPRETATION_SCHEMA, UNKNOWN, X, _sensible, apply_interpretation, find_tables, is_number, parse_offset_table, read_offset_table, station_positions_of, transposed   # noqa: E402
@@ -284,7 +284,13 @@ def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None, interpretation=
         blocked.append("too_few_stations: 型值表里的站号不足 3 个")
         table_evidence()
         return stop(table_summary=ot.summary(), table_notes=ot.notes)
-    lp = analyze(ot, d, snap=provisional_units(d, ot))
+    snap = provisional_units(d, ot)
+    lp = analyze(ot, d, snap=snap)
+    if not (lp.col("deck_y") and lp.col("deck_z")):               # 型值表里没有甲板边线的两列（或缺一列）：配准走的是不靠这两列的路，依据另存一份
+        reg = registration_evidence(lp, snap=snap)
+        dump(reg, out / "registration.json")
+        rec["registration"] = dict(file="registration.json", sha256=fingerprint(out / "registration.json"), schema=reg["schema"],
+                                   table_has_deck_columns=reg["table_has_deck_columns"])
     if lp.plan is None or lp.prof is None:
         blocked.append("no_view_registration: 没有一对基准线能让半宽水线图、纵剖面图的曲线同时对上型值表")
         return stop(table_summary=ot.summary(), notes=lp.notes)
@@ -300,6 +306,9 @@ def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None, interpretation=
             blocked.append("station_positions_nonuniform: " + pos["reason"] + "。现在的搭法按等站距（位置 = 站号 × 站距），和表里印的纵向位置对不上，没有建模。"
                            "这一列要不是每站的纵向位置，用 --table-interpretation 把它写成 unknown")
             return stop(table_summary=ot.summary(), notes=lp.notes + list(ot.notes))
+    if not (lp.col("deck_y") and lp.col("deck_z")):               # 表里就没有甲板边线两列：高精度路径的剖面要从船底拼到甲板边线，拼不出来。不拿最高的水线顶替
+        blocked.append(no_deck_columns_text(lp))
+        return stop(table_summary=ot.summary(), units=ue, notes=lp.notes)
     M = Model(lp, d, ue["units_per_m"], opts)
     if any(k not in M.R for k in (("plan", "deck_y", None), ("prof", "deck_z", None))):
         blocked.append("no_deck_edge: " + ("半宽水线图里" if ("plan", "deck_y", None) not in M.R else "") + ("纵剖面图里" if ("prof", "deck_z", None) not in M.R else "")
@@ -566,6 +575,16 @@ def tumblehome(M, tol=5e-3):
         if deck is not None and below and max(below) > deck + tol:
             out.append(float(st))
     return out
+
+
+def no_deck_columns_text(lp):
+    """型值表里没有甲板边线的两列（或缺一列）时的高精度路径阻塞：三个视图已经对上型值表，可是剖面要从船底拼到甲板边线，表里没有这两列的数。
+    说清缺的是哪一列、为什么不拿最高的水线顶替、接下来可以走哪条路（备用路径，T32）。"""
+    missing = [w for r, w in (("deck_y", "甲板边线半宽"), ("deck_z", "甲板边线高度")) if not lp.col(r)]
+    return ("no_deck_edge: 型值表里没有" + "、".join(missing) + ("这两列" if len(missing) == 2 else "这一列") + "。"
+            "三个视图的坐标架已经对上型值表（配准成立，依据和图元句柄在 registration.json），可是高精度路径的剖面要从船底拼到甲板边线，"
+            "表里没有" + ("这两列" if len(missing) == 2 else "这一列") + "的数，拼不出剖面，没有建模。不把最高的水线当甲板边线，也不拿图上的线量出来的数顶替型值。"
+            "要一个研究级的降级模型（只到型值表给出数的范围，上下两头封平），用备用路径：ship-reconstruction fallback <型线图> --out <新目录>（参数同 hull）；它最多定到视觉展示。")
 
 
 def unknown_columns_text(cols, blocked):

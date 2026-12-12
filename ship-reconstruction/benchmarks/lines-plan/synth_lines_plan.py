@@ -251,6 +251,7 @@ DEFAULT_STYLE = dict(
     table_x=False,              # 型值表里另有一列（转置的表是站号行下面的一行）“纵向位置(m)”：每站的纵向位置。站号和纵向坐标并存，纵向坐标不当站号。
                                 #   True 按米写；"nonuniform" 把 10 号站的数改掉 1 米（和站号不成等距）；数字是把米数乘上它（1000：写成了毫米数，表头还写 (m)）
     wl_headers="number",        # 水线表头的写法："number" 是“500WL”；"compound" 是“WL1 0.500m”（水线编号和带单位的高度写在一起）
+    table_deck=True,            # 型值表里写不写甲板边线的两列（半宽、高度）。False：只给各条水线、平底边线、船底和纵剖线（Issue #109 那一类表）
 )
 
 
@@ -594,9 +595,14 @@ def _items(st, f):
     deck_z_name = "Main deck" if en else ("主甲板边线" if st["deck_same"] else "甲板边线")
     deck_y_name = "Main deck" if en else "主甲板边线"
     wl_name = (lambda i, z: f"WL{i} {z:.3f}m") if st.get("wl_headers") == "compound" else (lambda i, z: f"{z * 1000:g}WL")
-    return [("bl", None, "BL")] + [("wl", z, wl_name(i, z)) for i, z in enumerate(f.wls)] + [("deck_y", None, deck_y_name)] \
+    return [("bl", None, "BL")] + [("wl", z, wl_name(i, z)) for i, z in enumerate(f.wls)] + ([("deck_y", None, deck_y_name)] if st["table_deck"] else []) \
         + [("bottom", None, "Keel" if en else "船底")] + [("buttock", y, f"B{y * 1000:g}" if en else f"{y * 1000:g}剖") for y in f.buttocks] \
-        + [("deck_z", None, deck_z_name)]
+        + ([("deck_z", None, deck_z_name)] if st["table_deck"] else [])
+
+
+def _half_breadth_items(items):
+    """型值表里属于“半宽值”一组的项目数（平底边线、各条水线，有甲板边线时加上甲板边线半宽）。"""
+    return sum(1 for role, _, _ in items if role in ("bl", "wl", "deck_y"))
 
 
 def _table(sh, hull, st, x0, y_top, cw, rh):
@@ -609,7 +615,7 @@ def _table(sh, hull, st, x0, y_top, cw, rh):
     en = st["headers"] == "en"
     c0 = 2 if st["table_x"] else 1                                              # 第一个项目所在的列（站号列之后；有纵向位置时再往后一列）
     ncol = len(items) + c0
-    n_sep = c0 + 1 + len(f.wls) + 1                                             # “站号｜半宽值｜高度值”之间两根竖线的下标：1 和 n_sep
+    n_sep = c0 + _half_breadth_items(items)                                    # “站号｜半宽值｜高度值”之间两根竖线的下标：1 和 n_sep
     xs = [x0 + i * cw for i in range(ncol + 1)]
     ys = [y_top - k * rh for k in range(len(rows) + 3)]
     if st["table_lines"]:
@@ -656,7 +662,7 @@ def _table_transposed(sh, hull, st, x0, y_top, cw, rh):
     rows = hull.table()
     items = _items(st, f)
     en = st["headers"] == "en"
-    n_half = 1 + len(f.wls) + 1                                                  # 半宽值的项目数：平底边线、各条水线、甲板边线半宽
+    n_half = _half_breadth_items(items)                                          # 半宽值的项目数：平底边线、各条水线、甲板边线半宽
     xrow = 1 if st["table_x"] else 0                                             # 站号行下面的一行“纵向位置(m)”
     xs = [x0 + i * cw for i in range(len(rows) + 3)]                             # 跨格表头｜项目名｜各站
     ys = [y_top - k * rh for k in range(len(items) + 2 + xrow)]                  # 站号行｜（纵向位置行）｜各项目（自上而下）
