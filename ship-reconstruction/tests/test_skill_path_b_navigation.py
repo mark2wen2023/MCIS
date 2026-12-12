@@ -4,8 +4,11 @@
 说明里现在给了两条可以照抄的只读命令：把证据文件压成一张索引（表号、方向、图纸窗口、各列的原表头和自动认出的含义、照着填的模板），
 以及按表号和方向读一列自上而下的数。这里守的是：说明里写的命令原样拿出来真能跑，跑出来的和证据文件里的逐项一致；
 说明里写明了不能跳过的几件事（只填一个模板对象、不自动填表、只有 verified 算核住）。只用合成图。"""
+import contextlib
+import io
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -20,6 +23,7 @@ sys.path.insert(0, str(SKILL / "benchmarks" / "lines-plan"))
 sys.path.insert(0, str(SKILL / "tests"))
 from test_table_interpretation import GIBBERISH, HEADERS, TINY, retitle_texts, run_cli   # noqa: E402
 from synth_lines_plan import build                                                     # noqa: E402
+import preview                                                                        # noqa: E402
 
 DOC = (SKILL / "SKILL.md").read_text(encoding="utf-8")
 
@@ -109,11 +113,41 @@ class PathBNavigationCommands(unittest.TestCase):
         text = DOC[DOC.index("**`table-evidence.json` 先看导航，不读整份。**"):DOC.index("读表有两条路径：")]
         for said in ("顶层是按表排列的数组", "不是数组下标", "`候选解释模板`", "候选解释接口只收第 1—4 张表", "只填一个模板对象", "不要把索引本身交给接口，也不要自动填表",
                      "和失败那次一样的 `hull` 参数", "新的 `--out`", "`table_interpretation_check.status`", "只有 `verified` 算候选解释核住了",
-                     "`not_verified`、`table_interpretation_rejected` 都不算", "就如实阻塞"):
+                     "`not_verified`、`table_interpretation_rejected` 都不算", "就如实阻塞", "表头占两行时", "两处是同一列"):
             self.assertIn(said, text)
         self.assertEqual(text.count("```sh"), 2, "两条命令都在代码块里，可以照抄")
         step1 = next(l for l in DOC.split("\n") if l.startswith("1. **拿到具体的失败原因和中间结果。**"))
         self.assertIn("**不要读整份**", step1)
+        # 试运行的子智能体报过“几条阻塞原因一起出现时不知道听哪条”：说明里要指着被指成根因的那一条
+        self.assertIn("先处理被指成根因的那一条", step1)
+        self.assertIn("别拿 C 去绕开还在的那一条", step1)
+
+    def test_the_preview_keys_named_in_the_text_are_what_the_tool_writes(self):
+        # 恢复第 2 步写着 preview.json 的 image.texts 每条的键和坐标原点；这里拿工具实际写出来的核
+        step2 = next(l for l in DOC.split("\n") if l.startswith("2. **看原始的东西，不看结论。**"))
+        self.assertIn("原点在图的左上角", step2)
+        named = re.findall(r"`(id|text|handle|px|box_px)`", step2)
+        self.assertEqual(named, ["id", "text", "handle", "px", "box_px"])
+        outside = Path(tempfile.mkdtemp(prefix="pathb-nav-prev-"))        # 输出目录要在输入文件的目录以外
+        self.addCleanup(shutil.rmtree, outside, ignore_errors=True)
+        out = outside / "preview"
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = preview.main([str(self.src), "--out", str(out), "--width", "1200"])
+        self.assertEqual(code, 0, buf.getvalue()[-300:])
+        image = json.loads((out / "preview.json").read_text(encoding="utf-8"))["image"]
+        self.assertTrue(image["texts"])
+        for t in image["texts"]:
+            self.assertTrue({"id", "text", "handle", "px"} <= set(t), t)
+            self.assertEqual(len(t["px"]), 2, t)
+        self.assertTrue(any("box_px" in t for t in image["texts"]), "画成框的文字带着包围盒")
+        self.assertTrue(all(len(t["box_px"]) == 4 for t in image["texts"] if "box_px" in t))
+        # 原点在左上角、y 向下：编号自上而下，像素的 y 只会不减
+        self.assertEqual([t["id"] for t in image["texts"]], sorted(t["id"] for t in image["texts"]))
+        ys = [t["px"][1] for t in image["texts"]]
+        self.assertEqual(ys, sorted(ys), ys[:20])
+        self.assertLessEqual(max(ys), image["height"])
+        self.assertGreaterEqual(min(t["px"][0] for t in image["texts"]), 0)
 
 
 if __name__ == "__main__":
