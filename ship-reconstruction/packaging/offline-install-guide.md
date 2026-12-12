@@ -38,6 +38,7 @@ python3.13 install.py --venv /绝对路径/一个还不存在的目录 --expect-
 - 没有登记完、或者排在前面的不是这一次的登记（包括文档没写明先后的宿主两处各有一份、说不清的），退出码 3（环境已经装好）。要在宿主里核“实际加载的是哪一份”：确认它加载的入口路径以后，用 `register_agent.py --check --loaded 宿主=路径` 比内容和指纹，再用 `/环境目录/bin/ship-reconstruction identity` 对工具和安装候选的身份。
 - 不经过安装程序、事后登记或只查：`python3.13 ship-reconstruction/packaging/register_agent.py --project /项目目录 --launcher /环境目录/bin/ship-reconstruction --client codex`（或 `claude`、`zcode`、`hermes`、`qoder-ide`、`qoder-cli`，或 `--skills-dir .zcode/skills`；`--scope user` 写进用户目录；`--check` 只查不写；`--host-version 宿主=版本[:配置文件]` 记下宿主版本；`--json` 结果写成 JSON）。
 - 装了不想立刻自检：`--no-selftest`（这时不能同时登记）。自检的输出目录想另指：`--selftest-out /绝对路径/一个还不存在的目录`。日志想另指：`--log /日志文件`。
+- 宿主不在认识的几个里（例如 OpenCode）：只能指定目录登记（安装时 `--agent-skills-dir`，事后 `register_agent.py … --skills-dir`）。`--check` 的清点里没有这个目录，`--loaded 宿主=路径`、`--host-version 宿主=版本` 也只收认识的宿主名——给它写这个宿主的名字会被拒。登记会照做，并打出入口的实际路径；这个宿主实际加载的是哪一份，照下面“不在名单里的宿主怎么核入口”做。
 
 ## 宿主读哪里、依据什么
 
@@ -53,6 +54,30 @@ python3.13 install.py --venv /绝对路径/一个还不存在的目录 --expect-
 | `qoder-cli`（`qoder` 是别名） | 用户的 `~/.qoder/skills` > 项目的 `.qoder/skills`（“built-in < plugins < project-level < user-level”）；运行中要 `/skills reload` | [Qoder CLI 文档 · Skills](https://docs.qoder.com/cli/Skills)、[加载不上时怎么查](https://docs.qoder.com/cli/troubleshoot-loading) |
 
 登记脚本和安装程序查的只是文件系统上这几个位置（项目目录这一层和用户目录；往上各层、策略目录、显式配置的技能根、插件、别的配置文件都不查）。宿主运行时实际加载了哪一份，取决于信任、策略、配置文件、启用状态，这里核不了——回执里 `runtime_verified` 一律是 `false`，不要把“登记上了”记成“宿主加载了”。文档没写明先后的宿主（codex）两处各有一份、只有一部分是这次安装的，只说“说不清”（`ours` 是 `null`）。
+
+## 不在名单里的宿主怎么核入口
+
+登记脚本只认识上面表里的宿主。别的宿主（例如 OpenCode）用 `--skills-dir` 把入口登记到它读的目录里（目录按该宿主当时的文档，这里不替它写）。这时 `--check` 的清点里没有这个目录，`--loaded`、`--host-version` 也只收表里的宿主名——**登记做完、退出码 0，只说明文件写进去了，不说明这个宿主加载了它。**按下面几步人工核，每一步的输出都留着：
+
+1. **EXPECTED**：登记命令打出来的入口路径，原样保存（`<登记目录>/ship-reconstruction/SKILL.md`）。
+2. **LOADED**：在宿主的一次真实会话里让它原生调用这个 Skill，取回执里报告的 Base directory，拼上 `SKILL.md`。不从登记路径推。
+3. 两个文件是不是同一份：
+
+   ```sh
+   cmp -s "$EXPECTED" "$LOADED"; echo "cmp exit=$?"
+   shasum -a 256 "$EXPECTED" "$LOADED"
+   ```
+
+   `cmp -s` **只有退出 0 才算入口相同**（相同 0、内容不同 1、出错——例如文件不在——2）。两行指纹抄进验收记录。
+4. 宿主会话实际调用的是哪条启动命令：入口正文里写着它。对那条**绝对路径的**启动命令运行 `identity`，它报的源码提交、包指纹要和最终包对得上；手册（安装里的 `SKILL.md`）、脚本、启动器的指纹一并记下。
+5. 同名的旧登记：这个宿主的项目级、用户级技能目录里是不是各有一份同名的技能，各记一条指纹；两处都有时，以第 2 步的 Base directory 说加载的是哪一份。旧的登记不自动删，也不覆盖（登记脚本遇到同一位置上内容不同的文件本来就不写）。
+
+文件逐字节相同，只说明宿主读到的是这一份。**原生加载和端到端交付是两回事**，验收记录里分开写：
+
+- **原生加载**：宿主列出了这个 Skill，原生调用返回的 Base directory、入口正文、指纹和这次安装一致（上面 1—5 步）。
+- **端到端交付**：在同一版本的真实宿主里，只给图纸和任务，从默认运行、失败恢复，到交出模型、定级和交付说明走完；交付目录按下面“交付成果怎么整理、怎么核”核过。要另外的会话记录（宿主版本、配置、调用的命令）。
+
+原生加载过了，不等于端到端交付过了。某一台宿主没走完端到端时，先看会话记录停在哪一步，不要据此说登记或工具有问题。
 
 ## 卸载与升级
 
@@ -81,6 +106,56 @@ python3.13 install.py --venv /绝对路径/一个还不存在的目录 --expect-
 | `selftest` | `selftest.py` | 自检：`ship-reconstruction selftest --out <新目录>` |
 
 退出码：0 完成；10 部分（有成果，但有写明的弱项或假设——`hull` 的 10 一定有模型）；4 缺证、阻塞或待确认（没有模型：原因在回执的 `blocked` 里；图读不了——不是 DXF、截断了、DWG 转不出——也是）；1 失败（程序自己出错；另有原证据链的 `verify` 发现输出目录被改过、缺文件，这是它原有的约定，打出的 JSON 里 `error` 写明差在哪）；2 命令行参数写错（输入的路径不存在、转换器不存在、船壳的 `--opts` 不是 JSON 对象、`--units-per-m` 不是正数）。
+
+## 交付成果怎么整理、怎么核
+
+一次交付放在一个交付根目录里。各次运行的目录原样放进去，不铺平、不改名、不覆盖：
+
+| 交付根下 | 是什么 | 分项清单里的路径相对于 |
+|---|---|---|
+| `hull/`（定级时 `--hull` 给的运行目录；重试过的见下面）、`assembly/`（有装配时）、`read_1/`、`read_2/`…（和 `--read` 的顺序一致） | 各条路径的运行目录 | 交付根 |
+| `grade/` | 定级目录：`grading.json`、`assumptions.json`、`grading.md`、`SHA256SUMS` | 定级目录 |
+| `note/` | 交付说明目录：`交付说明.md`、`说明依据.json`、`SHA256SUMS` | 说明目录 |
+| `SHA256SUMS` | 总清单：交付根下的每一个文件（上面两份分项清单也在内；总清单自己除外） | 交付根 |
+
+- 定级清单 `grade/SHA256SUMS` 里的 `hull/…`、`assembly/…`、`read_N/…` 是**逻辑角色**，指的是定级时 `--hull`、`--assembly`、`--read` 实际给的目录，不是目录的名字。所以只在 `grade/` 里核对不了输入文件，要从交付根按下面的办法对路径。
+- 两份分项清单是工具写的，原样留在交付里，不要只留在临时运行目录。总清单在目录摆好以后再生成，路径相对交付根、不写绝对路径：
+
+```sh
+cd <交付根>
+find . -type f ! -path ./SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 > SHA256SUMS
+```
+
+- 第一次运行失败（例如阻塞）的目录原样留着：那是证据，不覆盖、不删。交付说明里说清首次为什么停、后来是怎么恢复的。
+
+拿到交付的人从交付根核对（bash）。**三步用 `&&` 连着，任何一步不过，整个脚本就不过**——不要拆开只看最后一步的退出码。
+
+**目录名就是角色名时**（船壳在 `hull/`，定级时给的也是它）：
+
+```sh
+set -o pipefail
+awk '{if ($2=="grading.json" || $2=="assumptions.json" || $2=="grading.md") sub(/  /,"  grade/"); print}' grade/SHA256SUMS | shasum -a 256 -c \
+  && (cd note && shasum -a 256 -c SHA256SUMS) \
+  && shasum -a 256 -c SHA256SUMS
+```
+
+**重试过、成功的目录不叫 `hull/` 时**（例如第一次 `hull/` 阻塞，带候选解释换目录重跑成功在 `hull2/`，定级时 `--hull` 给的是 `hull2`）：`HULL` 取**实际用于定级的那个相对目录**——从定级命令的 `--hull` 或当时的记录里查，不按目录名猜；成果铺平在交付根下时写 `HULL=.`：
+
+```sh
+set -o pipefail
+HULL=hull2 awk '{p=substr($0,67); if (p ~ /^hull\//) p=ENVIRON["HULL"] substr(p,5); else if (p=="grading.json" || p=="assumptions.json" || p=="grading.md") p="grade/" p; else {bad=1; next} print substr($0,1,66) p} END {if (bad || NR==0) exit 2}' grade/SHA256SUMS | shasum -a 256 -c \
+  && (cd note && shasum -a 256 -c SHA256SUMS) \
+  && shasum -a 256 -c SHA256SUMS
+```
+
+这一条只适用于**只有船壳**的交付：定级清单里有 `assembly/`、`read_N/` 的行时 awk 那一步就退出 2，整条不过。有装配或多份读图时，按实际的 `--assembly`、`--read` 顺序把各个角色对到各自的目录再核，不套用这一条。也可以在另外整理的一份交付副本里把成功的运行放进 `hull/`、失败的另放一个目录单列，这样上一条命令就能用；原件不动。
+
+三条都退出 0 才算核过。指错了目录（例如指到首次失败的那个）、任何一个字节被改过、缺文件，都会退出非 0。总清单的行数应当等于交付根下文件的个数减一（差的是它自己）：
+
+```sh
+[ "$(wc -l < SHA256SUMS | tr -d ' ')" = "$(( $(find . -type f | wc -l) - 1 ))" ] && echo "总清单覆盖齐全"
+```
+
 
 ## 手册
 

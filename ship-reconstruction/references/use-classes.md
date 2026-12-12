@@ -58,6 +58,42 @@ python scripts/grade_by_use.py --hull <型线图路径的运行目录> [--assemb
 - 评审人先看的一页：`delivery_note.py` 把定级结果和各条回执读回来，写成 `交付说明.md`（结论、出了什么、依据、哪里弱、哪里要人看）。它只是重述，结论和定级一致；数字对不对，拿 `说明依据.json` 里的指纹回查。给了定级目录时，它先核对定级结果记的证据指纹和交付的这些文件是同一套（`说明依据.json` 的 `identity`）——对不上就不写这份说明（退出码 4）。
 - 所有输出的 `engineering_approved`、`formal_calculation_authorized` 都是 false，哪一级都一样。
 
+### 交付目录怎么摆、怎么核
+
+交出去以前按这个摆，自己先核一遍；拿到的人用同样的命令核。各次运行的目录原样放进一个交付根，不铺平、不改名、不覆盖：船壳的运行目录 `hull/`（定级时 `--hull` 实际给的目录）、装配的 `assembly/`（有装配时）、读图的 `read_1/`、`read_2/`…（和 `--read` 的顺序一致）、定级目录 `grade/`、交付说明目录 `note/`。两份分项清单（`grade/SHA256SUMS`、`note/SHA256SUMS`）原样留着。总清单在目录摆好以后生成，路径相对交付根：
+
+```sh
+cd <交付根>
+find . -type f ! -path ./SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 > SHA256SUMS
+```
+
+定级清单里的 `hull/…`、`assembly/…`、`read_N/…` 是**逻辑角色**，指实际给 `--hull`、`--assembly`、`--read` 的目录，不是目录的名字。从交付根核对（bash；三步用 `&&` 连着，任何一步不过整个脚本就不过）：
+
+```sh
+set -o pipefail
+awk '{if ($2=="grading.json" || $2=="assumptions.json" || $2=="grading.md") sub(/  /,"  grade/"); print}' grade/SHA256SUMS | shasum -a 256 -c \
+  && (cd note && shasum -a 256 -c SHA256SUMS) \
+  && shasum -a 256 -c SHA256SUMS
+```
+
+重试过的时候（第一次阻塞，换目录重跑成功）：两个目录都留，首次失败的照实说为什么停，**写明实际用于定级的是哪个目录**——定级清单里的 `hull/` 指的是它。`HULL` 取实际用于定级的相对目录，不按目录名猜；成果铺平在交付根下时写 `HULL=.`：
+
+```sh
+set -o pipefail
+HULL=hull2 awk '{p=substr($0,67); if (p ~ /^hull\//) p=ENVIRON["HULL"] substr(p,5); else if (p=="grading.json" || p=="assumptions.json" || p=="grading.md") p="grade/" p; else {bad=1; next} print substr($0,1,66) p} END {if (bad || NR==0) exit 2}' grade/SHA256SUMS | shasum -a 256 -c \
+  && (cd note && shasum -a 256 -c SHA256SUMS) \
+  && shasum -a 256 -c SHA256SUMS
+```
+
+这一条只适用于只有船壳的交付（有装配或多份读图的行时它不过）；有装配或多份读图时，按实际的 `--assembly`、`--read` 顺序把各个角色对到各自的目录再核。总清单的行数应当等于交付根下文件的个数减一：
+
+```sh
+[ "$(wc -l < SHA256SUMS | tr -d ' ')" = "$(( $(find . -type f | wc -l) - 1 ))" ] && echo "总清单覆盖齐全"
+```
+
+
+全部退出 0 才算核过；指错目录、改过任何字节、缺文件都会退出非 0。完整的说明（含不在名单里的宿主怎么核入口）在包里的 `使用说明.md`（源码目录里是 `packaging/offline-install-guide.md`）的“交付成果怎么整理、怎么核”。
+
 ## 门槛和它是怎么标的
 
 门槛（`GATES`，版本 `use-class-gates/1`）是**研发侧的交付分级门槛，不是独立验收的标准**。独立验收的条件由独立方冻结；不改门槛、不改评分规则来让结果通过。
