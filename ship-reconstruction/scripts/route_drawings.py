@@ -143,32 +143,34 @@ def look(dxf, name):
 
 
 def routes(kinds, task):
-    """按用户要做的事给路径。返回 (路径, 做不了的事, weak)。kinds 是 [(文件名, 图种)]。"""
+    """按用户要做的事给路径。返回 (路径, 做不了的事, weak)。kinds 是 [(文件名, 图种, 这张图的备注)]；直接喂数时第三项可以没有。"""
     out, cannot, weak = [], [], []
-    have = {k for _, k in kinds}
+    have = {row[1] for row in kinds}
 
     def unknown_ones():
-        for name, kind in kinds:
+        for name, kind, *notes in kinds:
             if kind == "unknown":
-                cannot.append(dict(drawing=name, why="认不出图种：没有认得出的型值表，没有肋位刻度尺，文字里也没有图种词。先看图；或者走原证据链的调查"))
+                # 原因和这张图自己的备注（look 写的）说同一件事：文字里有图种词就说有，不说“文字里也没有图种词”（T40）
+                said = "；".join(notes[0]) if notes and notes[0] else "没有认得出的型值表，没有肋位刻度尺，文字里也没有图种词"
+                cannot.append(dict(drawing=name, why=f"认不出图种：{said}。先看图；或者走原证据链的调查"))
                 weak.append(f"kind_unknown: {name} 认不出图种")
     if task == "classify":
         unknown_ones()
-        for name, kind in kinds:
+        for name, kind, *_ in kinds:
             key = "lines" if kind == "lines" else "read" if kind in FRAMED else "hand" if kind == "section" else None
             if key:
                 out.append(dict(drawing=name, **PATHS[key]))
     elif task == "hull":
         unknown_ones()
-        out += [dict(drawing=name, **PATHS["lines"]) for name, kind in kinds if kind == "lines"]
+        out += [dict(drawing=name, **PATHS["lines"]) for name, kind, *_ in kinds if kind == "lines"]
         if "lines" not in have:
             cannot.append(dict(drawing=None, why="这套图里没有认得出的型线图，走不了型线图整船路径。原证据链的自动路径只出带证据的局部片体，不是整船"))
             weak.append("no_lines_drawing: 没有型线图，出不了整船船壳")
     elif task == "arrangement":
         unknown_ones()
         out += [dict(drawing=name, **PATHS["lines"], why="装配要先有封闭船壳：型线图先走这一步，出的 hull.glb 给装配用（只有船壳）")
-                for name, kind in kinds if kind == "lines"]                      # 先出船壳，再读布置图，最后装配：按这个顺序列
-        for name, kind in kinds:
+                for name, kind, *_ in kinds if kind == "lines"]                      # 先出船壳，再读布置图，最后装配：按这个顺序列
+        for name, kind, *_ in kinds:
             key = "read" if kind in FRAMED else "hand" if kind == "section" else None
             if key:
                 out.append(dict(drawing=name, **PATHS[key]))
@@ -208,15 +210,15 @@ def run(source, out, task, oda=None):
             rows.append(dict(file=src.name, sha256=sha, dxf_sha256=fingerprint(dxf), kind="unreadable", kind_name="读不了", why=str(exc)))
             continue
         rows.append(dict(file=src.name, sha256=sha, dxf_sha256=fingerprint(dxf), **found))
-    kinds = [(r["file"], r["kind"]) for r in rows]
-    for name, kind in kinds:
+    kinds = [(r["file"], r["kind"], list(r.get("notes") or [])) for r in rows]
+    for name, kind, *_ in kinds:
         if kind == "unreadable":
             weak.append(f"drawing_unreadable: {name}")
     paths, cannot, more = routes(kinds, task)
     weak += more
     routing = dict(schema="drawing-routes/1", task=task, drawings=rows, paths=paths, cannot=cannot, weak=weak)
     status = "partial" if weak else "complete"
-    if all(k == "unreadable" for _, k in kinds):
+    if all(row[1] == "unreadable" for row in kinds):
         status = "blocked"
     return status, dict(task=task, inputs=[dict(file=r["file"], sha256=r["sha256"]) for r in rows], kinds={r["file"]: r["kind"] for r in rows},
                         weak=weak), routing

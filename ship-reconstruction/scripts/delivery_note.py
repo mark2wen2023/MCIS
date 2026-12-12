@@ -127,19 +127,59 @@ def verdict(cls, failed):
     return f"{G.CLASS_NAME[cls]}没过。" if its else f"{G.CLASS_NAME[cls]}的门禁项都过了（独立验收记录和工程批准仍以人的为准）。"
 
 
-def interpretation_basis(hull, g):
-    """船壳的型值表按候选解释读时，依据那一节要说的一句话；没按候选解释读返回 None。
+def interpretation_check(hull, g):
+    """船壳的型值表按候选解释读时的核验记录；没按候选解释读、或者没有逐项记录时返回 None。
     船壳回执和定级结果哪边有核验记录用哪边（只给定级目录时回执不在手上）。"""
     chk = (hull or {}).get("table_interpretation_check") if (hull or {}).get("table_interpretation") is not None else None
     if chk is None and isinstance((g or {}).get("report"), dict) and isinstance(g["report"].get("table_interpretation"), dict):
         chk = g["report"]["table_interpretation"]
-    if not isinstance(chk, dict) or not chk.get("checks") or chk.get("status") not in ("verified", "not_verified"):
+    return chk if isinstance(chk, dict) and chk.get("checks") and chk.get("status") in ("verified", "not_verified") else None
+
+
+def interpretation_basis(hull, g):
+    """船壳的型值表按候选解释读时，依据那一节要说的一句话；没按候选解释读返回 None。"""
+    chk = interpretation_check(hull, g)
+    if chk is None:
         return None
     c = chk["checks"]
     numbers = f"型值表对网格平均 {cell((c.get('table_vs_mesh_mean') or {}).get('value'))}、最大 {cell((c.get('table_vs_mesh_max') or {}).get('value'))} 毫米"
     if chk["status"] == "verified":
         return f"- 型值表各列的含义来自调用方（智能体）的候选解释，**已拿图纸核住**（{numbers}，都在交付分级的门槛以内；逐项在船壳回执的 `table_interpretation_check`）。"
     return f"- 型值表各列的含义来自调用方（智能体）的候选解释，**没有通过图纸证据的核验**（{numbers}）：模型只在这种读法下成立，不能当作和图纸一致。"
+
+
+def route_item(x):
+    """分流回执里的一条。分流给整套图说的话没有文件名（`drawing` 是空的）：写“整套图纸”，不印 None（T40）。"""
+    if not isinstance(x, dict):
+        return x
+    return f"`{x['drawing']}`：{x.get('why')}" if x.get("drawing") else f"整套图纸：{x.get('why')}"
+
+
+def screened_out(route, hull):
+    """初筛时分流对船壳所依据的那张图说过做不了：把它判成认不出图种，或者说这套图里没有认得出的型线图。
+    没有分流回执、对不上是哪张图、分流没这么说，都返回 False（T40）。"""
+    if not route or not isinstance(hull, dict):
+        return False
+    name = (hull.get("source") or {}).get("file") or ""
+    rows = [d for d in route.get("drawings") or [] if isinstance(d, dict) and name and d.get("file") == name]
+    if any(d.get("kind") == "unknown" for d in rows):
+        return True
+    return any(isinstance(w, str) and w.startswith("no_lines_drawing") for w in route.get("weak") or [])
+
+
+def after_screening(hull, g):
+    """初筛认不出这张图、船壳这一路后来还是跑了：“哪里弱”里接在分流回执后面的一条——交付的船壳出自哪一次运行，候选解释核没核住。
+    只说回执里写着的（T40）。"""
+    if hull.get("asset") is None:
+        return "- **随后的结果**：船壳这一路后来跑了，最终阻塞、没有交出模型（原因见“出了什么”）；初筛的结论和这次的回执都留着。"
+    chk = interpretation_check(hull, g)
+    if chk is None:
+        return "- **随后的结果**：交付的船壳出自后来的一次型线图路径运行，没有用候选解释；上面初筛的结论是当时按自动读法下的。"
+    if chk["status"] == "verified":
+        return ("- **随后的解释核验**：交付的船壳出自后来带着调用方（智能体）候选解释的那次重跑，`table_interpretation_check.status` 是 `verified`——已拿图纸核住；"
+                "上面初筛认不出这张图，是当时按自动读法、没有候选解释时下的结论。")
+    return ("- **随后的解释核验**：交付的船壳出自后来带着调用方（智能体）候选解释的那次重跑，`table_interpretation_check.status` 是 `not_verified`——"
+            "没有通过图纸证据的核验，模型只在这种读法下成立，不能当作和图纸一致。")
 
 
 def build(a):
@@ -271,8 +311,11 @@ def build(a):
         L += listed("说不清拦谁的安装文字", asm.get("unresolved_notes") or [], "装配回执 `receipt.json` 的 `unresolved_notes`",
                     text=lambda x: f"“{x.get('clause')}”（{x.get('kind_name')}）说不到具体构件" if isinstance(x, dict) else x)
     if route:
-        L += listed("分流时报的事", [f"`{x.get('drawing')}`：{x.get('why')}" if isinstance(x, dict) else x for x in (route.get("weak") or []) + (route.get("cannot") or [])],
-                    "分流回执 `routing.json` 的 `weak` 和 `cannot`")
+        # 分流是初筛：它认不出这张图、后来船壳这一路还是跑了的时候，原分流回执原样留着，另外写明后来的结果（T40）
+        L += listed("初筛受阻时分流报的事（原分流回执，原样保留）" if screened_out(route, hull) else "分流时报的事",
+                    [route_item(x) for x in (route.get("weak") or []) + (route.get("cannot") or [])], "分流回执 `routing.json` 的 `weak` 和 `cannot`")
+        if screened_out(route, hull):
+            L.append(after_screening(hull, g))
     L.append("")
 
     L += ["## 哪里要人看", "", "下面这些工具核不了，要人看图、判断；判断的结果写回布置表或请求包，再重跑。做法见 `references/review-guide.md`。", ""]

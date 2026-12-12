@@ -54,6 +54,7 @@ class RouteTests(unittest.TestCase):
         plain_drawing(cls.dir / "section.dxf", [("典型剖面结构图", (0, 4000)), ("BL", (-900, -100)), ("中内龙骨", (300, 1200))])
         plain_drawing(cls.dir / "section_en.dxf", [("MIDSHIP SECTION", (0, 4000))])
         plain_drawing(cls.dir / "nothing.dxf", [("说明", (0, 4000)), ("A1", (500, 500))])
+        plain_drawing(cls.dir / "words_only.dxf", [("型线图", (0, 4000)), ("说明", (300, 500))])        # 文字里有图种词，图上没有型值表、没有刻度尺
         (cls.dir / "set").mkdir()                                                  # 一套原图：四类各一张
         for name in ("tiny.dxf", "ga.dxf", "section.dxf", "nothing.dxf"):
             (cls.dir / "set" / name).write_bytes((cls.dir / name).read_bytes())
@@ -107,6 +108,26 @@ class RouteTests(unittest.TestCase):
         self.assertEqual((status, routing["drawings"][0]["kind"], routing["drawings"][0]["agreement"]), ("partial", "unknown", "none"))
         self.assertEqual((routing["paths"], len(routing["cannot"])), ([], 1))
         self.assertTrue(routing["weak"][0].startswith("kind_unknown: nothing.dxf"))
+
+    def test_an_unknown_drawing_with_kind_words_says_so_in_both_places(self):
+        """T40（Issue #109 评论 7654244959、7657415273）：文字里有图种词、图上却认不出型值表和肋位刻度尺的图，备注说“文字里有图种词”，
+        做不了的事那一栏以前却写“文字里也没有图种词”。现在两处说同一件事；没有图种词的图，说法和以前一样。"""
+        status, routing = self.look("words_only.dxf", "hull")
+        row = routing["drawings"][0]
+        said = "文字里有图种词，但图上既没有认得出的型值表，也没有两头标着 BL 或 CL 的肋位刻度尺"
+        self.assertEqual((status, row["kind"], row["notes"]), ("partial", "unknown", [said]))
+        self.assertTrue(row["evidence"]["keywords"]["lines"])
+        self.assertEqual(routing["cannot"][0], dict(drawing="words_only.dxf", why=f"认不出图种：{said}。先看图；或者走原证据链的调查"))
+        self.assertIn("没有认得出的型线图", routing["cannot"][1]["why"])                 # 整套图里没有型线图的那一条照旧
+        self.assertEqual(routing["weak"], ["kind_unknown: words_only.dxf 认不出图种", "no_lines_drawing: 没有型线图，出不了整船船壳"])
+        status, routing = self.look("nothing.dxf", "hull")
+        row = routing["drawings"][0]
+        self.assertEqual((row["kind"], row["notes"]), ("unknown", []))
+        self.assertEqual(routing["cannot"][0]["why"], "认不出图种：没有认得出的型值表，没有肋位刻度尺，文字里也没有图种词。先看图；或者走原证据链的调查")
+        for row in routing["drawings"]:                                               # 每张认不出的图：两处说法一致
+            if row["kind"] == "unknown":
+                why = next(c["why"] for c in routing["cannot"] if c["drawing"] == row["file"])
+                self.assertEqual("文字里也没有图种词" in why, not any(row["evidence"]["keywords"].values()), row["file"])
 
     def test_task_hull(self):
         status, routing = self.look("ga.dxf", "hull")

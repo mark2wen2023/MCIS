@@ -187,6 +187,71 @@ class DeliveryNoteTests(unittest.TestCase):
         self.assertNotIn("weak_9", page)
         self.assertIn("weak_7", page)
 
+    def routing(self, name, drawings=(), cannot=(), weak=(), task="hull"):
+        """一份分流回执，字段和 route_drawings.py 写的一样。"""
+        d = self.root / name
+        d.mkdir()
+        (d / "routing.json").write_text(json.dumps(dict(schema="drawing-routes/1", task=task, drawings=list(drawings), paths=[], cannot=list(cannot), weak=list(weak)),
+                                                   ensure_ascii=False, indent=1), encoding="utf-8")
+        return d
+
+    def hull_like(self, name, **changes):
+        """照自检的船壳回执抄一份，改掉几项。"""
+        d = self.root / name
+        d.mkdir()
+        rec = json.loads((self.work / "hull" / "receipt.json").read_text(encoding="utf-8"))
+        rec.update(changes)
+        (d / "receipt.json").write_text(json.dumps(rec, ensure_ascii=False), encoding="utf-8")
+        return d
+
+    def test_a_routing_reason_about_the_whole_set_is_not_printed_as_None(self):
+        """T40（Issue #109 评论 7654244959）：分流给整套图说的话没有文件名，以前在说明里印成 `None`。"""
+        route = self.routing("route-set", cannot=[dict(drawing=None, why="这套图里没有认得出的型线图，走不了型线图整船路径。原证据链的自动路径只出带证据的局部片体，不是整船")],
+                             weak=["no_lines_drawing: 没有型线图，出不了整船船壳"])
+        p, _ = self.note("note-set", "--route", route, "--hull", self.work / "hull")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        page = self.page("note-set")
+        self.assertIn("整套图纸：这套图里没有认得出的型线图，走不了型线图整船路径", page)
+        self.assertNotIn("`None`", page)
+        self.assertIn("no_lines_drawing: 没有型线图，出不了整船船壳", page)          # 原分流回执原样保留
+
+    def test_the_screening_and_what_came_after_are_told_apart(self):
+        """T40：初筛把船壳所依据的那张图判成认不出图种，后来带着候选解释重跑。原分流回执留着，另外分别写明初筛受阻和随后的解释核验结果。"""
+        rec = json.loads((self.work / "hull" / "receipt.json").read_text(encoding="utf-8"))
+        name, said = rec["source"]["file"], "文字里有图种词，但图上既没有认得出的型值表，也没有两头标着 BL 或 CL 的肋位刻度尺"
+        route = self.routing("route-unknown", drawings=[dict(file=name, kind="unknown", kind_name="认不出图种", agreement="none", notes=[said])],
+                             cannot=[dict(drawing=name, why=f"认不出图种：{said}。先看图；或者走原证据链的调查")], weak=[f"kind_unknown: {name} 认不出图种"])
+        check = dict(status="verified", checks=dict(table_vs_mesh_mean=dict(value=1.25), table_vs_mesh_max=dict(value=3.5)))
+        given = dict(table_interpretation=dict(table=1, transposed=False, columns={}), table_interpretation_check=check)
+        p, _ = self.note("note-verified", "--route", route, "--hull", self.hull_like("hull-verified", **given))
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        page = self.page("note-verified")
+        self.assertIn("- 初筛受阻时分流报的事（原分流回执，原样保留）（2 条）：", page)
+        self.assertIn(f"`{name}`：认不出图种：{said}。先看图；或者走原证据链的调查", page)
+        self.assertIn("**随后的解释核验**：交付的船壳出自后来带着调用方（智能体）候选解释的那次重跑，`table_interpretation_check.status` 是 `verified`——已拿图纸核住", page)
+        self.note("note-not-verified", "--route", route, "--hull", self.hull_like("hull-not-verified", **dict(given, table_interpretation_check=dict(check, status="not_verified"))))
+        weak_part = self.page("note-not-verified").split("## 哪里弱")[1].split("## 哪里要人看")[0]
+        self.assertIn("`table_interpretation_check.status` 是 `not_verified`——没有通过图纸证据的核验", weak_part)
+        self.assertNotIn("已拿图纸核住", weak_part)                                     # 没核住就不说核住了
+        self.note("note-blocked", "--route", route, "--hull", self.hull_like("hull-blocked", status="blocked", asset=None,
+                                                                           blocked=["no_view_registration: 没有一对基准线能让两个视图同时对上型值表。"], weak=[]))
+        page = self.page("note-blocked")
+        self.assertIn("- 初筛受阻时分流报的事（原分流回执，原样保留）", page)
+        self.assertIn("- **随后的结果**：船壳这一路后来跑了，最终阻塞、没有交出模型", page)
+
+    def test_a_routing_that_did_not_screen_out_the_hull_drawing_keeps_the_plain_title(self):
+        """分流只对别的图说过做不了、没有拦船壳所依据的那张图：照旧写“分流时报的事”，不加初筛和随后结果那两句。"""
+        route = self.routing("route-other", drawings=[dict(file="notes.dxf", kind="unknown", kind_name="认不出图种", notes=[])],
+                             cannot=[dict(drawing="notes.dxf", why="认不出图种：没有认得出的型值表，没有肋位刻度尺，文字里也没有图种词。先看图；或者走原证据链的调查")],
+                             weak=["kind_unknown: notes.dxf 认不出图种"])
+        p, _ = self.note("note-other", "--route", route, "--hull", self.work / "hull")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        page = self.page("note-other")
+        self.assertIn("- 分流时报的事（2 条）：", page)
+        self.assertIn("`notes.dxf`：认不出图种", page)
+        for said in ("初筛受阻", "随后的结果", "随后的解释核验", "`None`"):
+            self.assertNotIn(said, page)
+
 
 if __name__ == "__main__":
     unittest.main()
