@@ -1,7 +1,7 @@
 """备用几何建模路径（T32）。
 
 高精度路径走不完时（型值表没有甲板边线两列，停在 no_deck_edge），拿历史链现成的 geometry.read_curves、build_shell、quality 和坐标契约搭一个“表域模型”。核的是：
-  ① 没有甲板两列的图出得了封闭、无自交的模型；回执、质量文件、模型两两按指纹对得上；定级工具最多给它视觉展示；
+  ① 没有甲板两列的图出得了封闭、无自交的模型；回执、质量文件、模型两两按指纹对得上；定级工具最多给它视觉展示；放行依据里核过的表域、图上的边界证据和水密分开写，说清是局部几何；
   ② 模型的格点就是型值表印着的数（逐格带句柄和来源），表域外的格如实列成“没有建”；甲板、梁拱、首尾、船底以下都没有冒出来；
   ③ 图上的线只拿来对：只比落在模型覆盖范围里的点；身份没定的线只当留出，不进建模；
   ④ 有甲板两列的图也能走这条路，出的模型和不带甲板两列时逐字节相同（表域模型本来就不建甲板）；
@@ -131,6 +131,17 @@ class FallbackPath(unittest.TestCase):
         self.assertTrue(all(w.startswith("fallback_") for w in self.rec["weak"]), "没有别的弱项：这条路自己的弱项都说完了")
         gaps = self.rec["summary"]["domain"]["表域两头各差多少"]
         self.assertIsNone(gaps["甲板边线对最高一层_m"], "表里没有甲板边线高度这一列：不猜上面差多少")
+        # 放行依据（QA-08B）：不只因为水密——核过的表域、图上的边界证据分开写；说清是局部几何、不是完整的整船船壳
+        adm = self.rec["admission"]
+        self.assertIn("不是完整的整船船壳", adm["scope"])
+        self.assertIn("只说明这一块表域是水密", adm["封闭核验"])
+        self.assertEqual((adm["表域"]["建了的格"], adm["表域"]["全表的格"], adm["表域"]["没建的格"]), (144, 184, 40))
+        self.assertAlmostEqual(adm["覆盖率_按型值表"]["船长"], 42.0 / 56.0, places=4)          # 表域到 15 号站为止，船长 56 米里取 42 米
+        self.assertAlmostEqual(adm["覆盖率_按型值表"]["高度"], 1.0, places=6)
+        self.assertIn("细分", adm["没有做的"])
+        self.assertEqual(self.q["准入依据"], adm, "质量文件里也有一份")
+        self.assertTrue(any("不是完整的整船船壳" in w for w in self.rec["weak"] if w.startswith("fallback_domain_cut")))
+        self.assertTrue(all(isinstance(v["inside"], int) for v in adm["边界证据"]["图上的线"].values()))
 
     def test_4_curves_are_only_compared_and_ambiguous_ones_stay_out_of_the_build(self):
         type(self).run_once()

@@ -7,7 +7,7 @@
 
 | 项 | 约定 |
 |---|---|
-| 输出目录 | 必须是输入以外的新目录；每次运行用新目录，旧的不覆盖 |
+| 输出目录 | 必须是输入以外的目录，而且**还不存在**（已经建好的空目录也会被拒绝，退出码 2）：由工具自己建，父目录先建好；每次运行用新目录，旧的不覆盖 |
 | 退出码 | 0 完成；10 部分（有成果，但有写明的假设或弱项）；4 阻塞（没有成果，原因在回执里）；1 失败（程序异常，现场在 `error.log`）；2 命令行参数写错 |
 | 读不了的输入 | 图读不进来（不是 DXF、截断了、DWG 转不出）在判图种、船壳、读布置图、装配里都是 4，原因在回执里；输入的路径不存在、`--oda` 指向不存在的文件、船壳的 `--opts` 不是 JSON 对象是 2。这几条路径里 1 只留给程序自己出错（原证据链的 `verify` 发现输出目录被改过、缺文件时也退出 1，是它原有的约定，打出的 JSON 里 `error` 写明差在哪） |
 | 先读什么 | 先读回执（哪个入口写哪个文件见下面“回执文件与状态”）：status、weak、assumptions 或 blocked，再读别的输出 |
@@ -52,7 +52,11 @@ python scripts/route_drawings.py <原图（文件或目录）> --out <新目录>
 
 ```sh
 python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> [--opts '<JSON>'] [--dx 0.1] [--oda <转换器>] [--bigfont <编码>] [--units-per-m 每米图纸单位]
+python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> --table-interpretation <候选解释.json>     # 表头的含义认不出时：候选解释交给流程核验
+python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> --assume-symmetric                   # 只带着人的确认用（见下）
 ```
+
+三条路怎么选（A 直接建模、B 给候选解释／比例以后重跑、C 备用几何建模路径）和每条阻塞原因该走哪条，见[算法选择指南](tool-selection.md)“型线图出整船：三条路”；`blocked` 的每一句都写着下一步。只有调用方核过图纸才能用的参数：`--table-interpretation`、`--units-per-m`（记弱项 `scale_given_by_caller`，带着它科学几何过不了）。图上有明确的非对称证据（写明两舷不一样的注记、另一侧的线镜像以后对不上）时阻塞 `asymmetric_hull`，不自动镜像：遇到没有解决的 `asymmetric_hull`：**报告冲突，停止建模**。智能体不得自行加 `--assume-symmetric` 继续，也不得改走按镜像搭的备用路径绕过。认为是误检的，要由用户提供能解决这一具体冲突的图纸证据，再按已有的人工确认流程确认；确认了以后，才可以带着人的确认用 `--assume-symmetric` 重跑，记成弱项 `symmetry_given_by_caller`（带着它科学几何过不了）。智能体自己看图觉得是误检，不算确认。
 
 一张图里同时有完整型值表和三个视图时，自动找型值表、定三个视图的坐标架、给曲线认身份、搭出封闭的整船船壳，并量质量。出来的是 `hull.glb`、`receipt.json`、`identification.json`、`quality.json`、`table-vs-model.csv` 等。图按比例缩着画、说明文字里又不写单位时它不猜比例：阻塞（退出码 4，`scale_conflict`），话里写两头的数各是多少，由人核对以后用 `--units-per-m` 给；网格没有通过封闭核验时不出模型（`mesh_not_verified`，退出码 4），不报成“部分”。型值表的表头认不出、站号不是数字时如实阻塞，并把中间识别结果写进 `table-evidence.json`（`--table-evidence-only` 可随时只导出它）；调用方（智能体）可以用 `--table-interpretation` 提候选解释（每列是什么、站号是哪列哪行），每一条都由流程拿图纸曲线、剖面、尺寸、单位证据核验（回执的 `table_interpretation_check`），核不住的记弱项 `table_interpretation_unverified`。表头文字只在一处解释（`core/table_semantics.py`，历史链 S2 读表也从这里取）：站号和纵向位置并存时纵向位置不当站号（逐站核它和站号成不成等距，并当比例的证据），水线表头把编号和带单位的高度写在一起（`WL1 0.750m`）时读成高度，重复的表头不让后一列盖住前一列；认不出的写法照旧走候选解释。运行目录里的 `offset-observations.json` 是核过的型值表换成的标准化数据（米、逐格带原文和图元句柄），其中 `waterlines` 是历史链 `reconstruct`／`geometry.build_shell` 用的行格式——两条路径共用这一份。
 **范围：整船船壳，不含构件、舱室。** 做法、质量数字的口径、已知限制见 [型线图整船路径](lines-plan.md)。独立于 S2–S6。
@@ -120,11 +124,11 @@ python scripts/fallback.py <型线图.dxf|.dwg> --out <新目录>          # 就
 |---|---|
 | `python scripts/preflight.py` | 校验 CAD 读取、空间查询、网格拓扑、CGAL 自交和点到曲面距离在本机能不能真的执行；缺依赖时登记环境阻塞 |
 | `python scripts/install_env.py --venv <新目录> --wheelhouse <wheel 仓> [--lock 平台锁文件]` | 全新目录建独立环境，默认从本地 wheel 仓离线安装 |
-| `python scripts/preview.py <图纸.dxf\|.dwg> --out <新目录> [--width 2400] [--window x0 y0 x1 y1]`（安装后 `ship-reconstruction preview …`） | 图纸预览：把模型空间画成 `preview.png`，给智能体和人“看图”用——读表认不出来、要判断哪个视图是哪个、表在图的什么位置时先看这个。线、曲线、块引用里的内容、尺寸标注的线都画；英文和数字按点阵字画出来，中文是蓝框加编号，内容在 `preview.json` 的 `texts` 里；`--window` 按图纸坐标放大看一块。不依赖绘图库，只读图 | `preview.png`、`preview.json`（画的是哪张图、哪个窗口、每个文字的编号和位置）。只用来看，不用来量尺寸，不是成果 |
+| `python scripts/preview.py <图纸.dxf\|.dwg> --out <新目录> [--width 2400] [--window x0 y0 x1 y1]`（安装后 `ship-reconstruction preview …`） | 图纸预览：把模型空间画成 `preview.png`，给智能体和人“看图”用——读表认不出来、要判断哪个视图是哪个、表在图的什么位置时先看这个。线、曲线、块引用里的内容、尺寸标注的线都画；英文和数字按点阵字画出来，中文是蓝框加编号，内容在 `preview.json` 的 `image.texts` 里（逐条：文字、句柄、在图上的像素位置；没有绑定句柄的块属性句柄是空的；字太小的不列，数目在 `image.texts_too_small`）；`--window x0 y0 x1 y1` 按图纸坐标放大看一块（先看全图，再按表或视图的范围放大）。不依赖绘图库，只读图。**还没有视图坐标架、要先知道图上有哪些文字和句柄时，先用它**（比如布置图上只做全图的文字发现）：结果只当原始线索，不拿像素位置换算船体坐标，句柄是空的不算数，小窗里、被截断的标注可能缺；`arrangement_find.py --anywhere` 也要先有候选或人工坐标架 | `preview.png`、`preview.json`（画的是哪张图、哪个窗口、每个文字的编号和位置）。只用来看，不用来量尺寸，不是成果 |
 | `python scripts/selftest.py --out <新目录>`（安装后 `ship-reconstruction selftest --out <新目录>`） | 自检：预检，用包里自带的合成样例走一遍原证据链，再用现场生成的合成图把判图种、整船船壳、读布置图、找图元、装配、按用途定级各走一遍，每一步和已知的答案比。装好以后跑一遍；约 10 秒 |
 | DWG 转换（各入口的 `--oda`，或本机 `dwg2dxf`） | 转换器打到标准输出、标准错误里的话，各自末尾 2000 个字符记在转换记录的 `converter_output` 里（一步式的 `cad/conversion.json`、型线图路径回执的 `dxf.conversion`）；转换失败时错误信息带着它的末尾。转换器、原件、转换件分别记指纹；本机的临时目录路径不外带 |
 | `python scripts/run_assertion_tests.py <文件>` | 跑一个“零参数断言”的测试文件，不加运行时依赖 |
 | `python -m unittest discover -s tests` | 全部单测（只用现场生成的合成图和合成船壳） |
 | `python benchmarks/check.py --out <安装目录以外的新目录>` | 先核冻结基准的指纹（`benchmarks/frozen.sha256.json`），再对两张冻结的合成图纸重跑一遍、按八项几何测量评分，结果写在输出目录的 `operational-metrics.json`。**它的退出码 4 在冻结基线上就有**（B 图的型宽相对误差 0.00925 超过门槛 0.0075，其余 15 项测量和两张图的型值表对照都过）：回归时看的是这 16 项测量和型值表对照的数字与基线逐数相同，不是退出码 0；门槛和评分程序不动 |
-| `python benchmarks/lines-plan/run_suite.py` | 型线图合成套件（44 个变体），与 `benchmarks/lines-plan/baseline/` 逐项比；改过读图或拼船壳的代码必须重跑 |
+| `python benchmarks/lines-plan/run_suite.py` | 型线图合成套件（47 个变体），与 `benchmarks/lines-plan/baseline/` 逐项比；改过读图或拼船壳的代码必须重跑 |
 | `python -m unittest discover -s tests -p 'test_arrangement*.py'`、`-p 'test_route_drawings.py'` | 改过布置表路径、分流工具后必须重跑 |

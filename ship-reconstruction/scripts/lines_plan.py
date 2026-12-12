@@ -4,7 +4,7 @@
 
 用法：
   python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> [--opts '<JSON>'] [--dx 0.1] [--oda <转换器>] [--bigfont <编码>] [--units-per-m 每米图纸单位]
-                                [--table-interpretation <候选解释>] [--fallback]
+                                [--table-interpretation <候选解释>] [--fallback] [--assume-symmetric]
 
 输出（都在 --out 目录里；目录必须是输入目录以外的新目录）：
   receipt.json          状态、输入与转换的指纹、模型文件摘要、各项门槛的结论；units（图纸比例取自哪里、每条证据算出多少）、weak（弱项）、blocked（阻塞的原因）
@@ -22,8 +22,9 @@
 核不上就是图按比例缩着画的，不猜：阻塞 scale_conflict（退出码 4），说清两头的数各是多少。这时由人核对图纸，用 --units-per-m 把比例告诉工具。
 
 --assume-symmetric：两条路径都是左舷按右舷的镜像。图上有明确的非对称证据（写明两舷不一样的注记，或者另一侧也画了船体线而和这一侧对不上）时
-  如实阻塞 asymmetric_hull，不自动镜像。调用方核过图纸、确认两舷对称（或那些不是船体的线）以后，用这个参数声明：照常建模，记成弱项
-  symmetry_given_by_caller，证据留在回执的 asymmetry 里。只画了一侧的图不用它（那本来就是对称假设）。
+  如实阻塞 asymmetric_hull，不自动镜像。遇到这一条，智能体报告冲突、停止建模：不自行加这个参数继续，也不改走备用路径绕过。它只带着人的确认用——认为是误检的，由用户提供能解决
+  这一具体冲突的图纸证据、按已有的人工确认流程确认了，调用方才转达这个声明：照常建模，记成弱项 symmetry_given_by_caller，证据留在回执的 asymmetry 里。
+  只画了一侧的图不用它（那本来就是对称假设）。
 
 --fallback：备用几何建模路径（T32）；安装以后就是子命令 ship-reconstruction fallback（参数同 hull）。高精度路径走不完时用（例如型值表没有甲板边线两列，高精度路径停在 no_deck_edge）：读图、配准、单位、
   纵向位置的核对和高精度路径是同一套，然后拿历史链现成的 geometry.read_curves、build_shell、quality 和坐标契约搭一个“表域模型”——
@@ -32,6 +33,12 @@
   只拿来对（模型离它们多远、覆盖到哪儿），不拿来补数、改数。多写出 registration.json（配准的依据、候选、冲突，带图元句柄）、
   table-rows.json（表域的每一格和来源）；quality.json 里没有“型值表对网格”“留一法”这些科学几何要的数——表域模型的格点就是型值表的数，
   没有独立于它的网格可核，所以它定不到科学几何。状态是 partial（退出码 10），弱项以 fallback_ 开头。
+
+图上的证据互相矛盾时（QA-08C）：带单位的尺寸文字逐条核，对不上的那条和“型值表的数对图上曲线的比例”不符、其余相符的，判成印错了——弱项
+  labelled_dimension_outlier，不拿来定比例，搭法也不读它；分不出哪一条对的（差十的整数倍、两条证据都不符、对不上的就是仅有的几条），两条建模路径都阻塞
+  labelled_dimensions_conflict，这时用 --units-per-m 给出和其中任意一条相差不到 2% 的比例才往下走（弱项 labelled_dimensions_resolved_by_caller）。
+  站线旁的站号文字对站线格：整排错开一站阻塞 station_labels_conflict，少数错位只记在回执 station_labels 里。表头的水线数在纵剖面图里没有同一高度的长横线时
+  记弱项 wl_header_unmatched；贴着水线画的标注挪了位只记在回执 wl_labels 里。没有这些问题的图，回执里不多出任何一项。
 
 --bigfont：有的 DWG→DXF 转换器把大字体（SHX 中文大字体）的字原样写成转义 \\M+nXXXX（XXXX 是这个字在大字体里的编码），
   不解开的话带中文的行表头、组表头认不出来。不给这个参数时按 gb18030、big5、cp932、cp949 依次试，取第一个能全部解开的，结果记在 receipt.json。
@@ -678,6 +685,7 @@ def fallback_run(d, ot, lp, ue, src, out, rec, reg, interpretation, unknown_cols
                     "（表域模型没有独立于型值表的网格）。表头文字到底是不是这个意思，要人看图确认")
         assumed.append("型值表各列的含义来自调用方（智能体）给的候选解释，在备用路径里没有通过完整的图纸证据核验（见弱项 table_interpretation_unverified）：模型只在这种读法下成立。")
     rec["asset"] = dict(file="hull.glb", sha256=info["sha256"], coordinates=info["coordinates"], vertex_max_error_m=info["vertex_max_error_m"])
+    rec["admission"] = res["admission"]                      # 放行依据（QA-08B）：局部几何，按核过的表域和图上的边界证据放行，不只因为水密
     dm, cv = res["domain"], res["curves_vs_model"]
     summary = dict(path="fallback", size_m={k: round(v, 4) for k, v in res["size_m"].items()},
                    domain=dict(x_range_m=dm["x_range_m"], z_range_m=dm["z_range_m"], n_stations=dm["n_stations"], n_levels=dm["n_levels"], cells=dm["cells"],
@@ -771,7 +779,8 @@ def asymmetry_record(asym):
 def asymmetric_text(asym):
     """有明确的非对称证据时的阻塞：证据是什么（文字、图元句柄）、为什么不建模、声明对称怎么办。"""
     return ("asymmetric_hull: 图上有明确的非对称证据——" + asym["text"] + "。两条建模路径都是左舷按右舷的镜像，做不了非对称船体，没有建模，不自动镜像。"
-            "核过图纸、确认两舷对称（或者这些不是船体的线）以后，用 --assume-symmetric 声明，照常建模并记成弱项；证据（文字和图元的句柄）在回执的 asymmetry 里")
+            "遇到这一条：报告冲突，停止建模，不要自行加 --assume-symmetric 继续，也不要改走备用路径绕过。认为是误检的，要由用户提供能解决这一具体冲突的图纸证据、"
+            "按已有的人工确认流程确认了，才带着人的确认用 --assume-symmetric 重跑（照常建模并记成弱项）；证据（文字和图元的句柄）在回执的 asymmetry 里")
 
 
 def symmetry_notes(asym, declared):

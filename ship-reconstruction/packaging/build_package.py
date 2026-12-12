@@ -28,10 +28,10 @@ import zipfile
 SOURCE = Path(__file__).resolve().parents[1]
 P = "ship_reconstruction_skill/"
 # 轮包里必须有、缺了就装不上或者自检跑不了的文件
-MUST_SHIP = (P + "entrypoint.py", P + "SKILL.md", P + "scripts/selftest.py", P + "scripts/independent_cli.py", P + "scripts/arrangement.py",
+MUST_SHIP = (P + "entrypoint.py", P + "SKILL.md", P + "scripts/selftest.py", P + "scripts/independent_cli.py", P + "scripts/arrangement.py", P + "scripts/fallback.py",
              P + "scripts/arrangelib/__init__.py", P + "scripts/linesplan/__init__.py", P + "examples/rc1-synthetic/request.json",
              P + "examples/rc1-synthetic/inputs/synthetic-vessel.dxf", P + "tests/synth_arrangement.py", P + "benchmarks/lines-plan/synth_lines_plan.py", P + "references/review-guide.md")
-SAME_AS_SOURCE = ("SKILL.md", "entrypoint.py", "scripts/selftest.py", "scripts/delivery_note.py", "scripts/grade_by_use.py", "scripts/arrangement.py", "scripts/lines_plan.py", "scripts/route_drawings.py")
+SAME_AS_SOURCE = ("SKILL.md", "entrypoint.py", "scripts/selftest.py", "scripts/delivery_note.py", "scripts/grade_by_use.py", "scripts/arrangement.py", "scripts/lines_plan.py", "scripts/fallback.py", "scripts/route_drawings.py")
 PACKAGING = ("install_wheel.py", "register_agent.py", "verify_install.py", "stage_offline.py", "offline-install-guide.md", "build_package.py",
              "Dockerfile", "build-tools.lock", "dependency-roles.md", "README.md")
 

@@ -86,6 +86,9 @@ class Asymmetry(unittest.TestCase):
                 self.assertTrue(rec["blocked"][0].startswith("asymmetric_hull: "))
                 self.assertIn("不自动镜像", rec["blocked"][0])
                 self.assertIn("--assume-symmetric", rec["blocked"][0])
+                self.assertIn("停止建模", rec["blocked"][0], "没有解决的非对称证据：话里说清报告冲突、停止建模")
+                self.assertIn("不要自行加", rec["blocked"][0], "话里说清智能体不自行声明、不拿备用路径绕过")
+                self.assertIn("用户提供", rec["blocked"][0], "误检要由用户提供能解决这一冲突的图纸证据")
                 self.assertFalse((out / "hull.glb").exists(), "有明确的非对称证据：不出模型")
                 self.assertNotIn("asset", rec)
                 ev = rec["asymmetry"]
@@ -99,6 +102,7 @@ class Asymmetry(unittest.TestCase):
         self.assertTrue(rec["asymmetry"]["notes"][0]["handle"], "注记带着它的图元句柄")
         self.assertEqual(rec["asymmetry"]["opposite_lines"]["differ"], [])
         _, rec, _ = self.runs["asym"]
+        self.assertIn("等 8 个", rec["blocked"][0], "话里列不下全部句柄时说清一共有几个、在哪里")
         self.assertEqual(rec["asymmetry"]["notes"], [])
         differ = rec["asymmetry"]["opposite_lines"]["differ"]
         self.assertTrue(differ and all(r["handle"] and r["hull_like_by"] and r["max_dist_drawing_units"] > 0 for r in differ), "对不上的线逐条带着句柄")

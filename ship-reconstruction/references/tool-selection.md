@@ -10,7 +10,7 @@
 
 | 要做的事 | 需要的输入 | 走这条路径 | 得到什么 | 输入不满足时 |
 |---|---|---|---|---|
-| 整船船壳（研究级） | 一张型线图：完整型值表＋三个视图 | `scripts/lines_plan.py` | 封闭的整船船壳 `hull.glb`，逐项质量数字 | 没有型值表、或视图对不上型值表：阻塞，原因在回执里。**没有型线图就出不了整船船壳**，原证据链的自动路径只出局部片体 |
+| 整船船壳（研究级） | 一张型线图：完整型值表＋三个视图 | 型线图路径，三条路：A `scripts/lines_plan.py` 直接高精度建模；B 提候选解释、给比例或声明以后重跑同一条命令；C `scripts/fallback.py`（`lines_plan.py --fallback`）备用几何建模路径，研究级降级。见下面“型线图出整船：三条路” | A、B：封闭的整船船壳 `hull.glb`，逐项质量数字，可以到科学几何。C：表域模型，最多到视觉展示 | 没有型值表、或视图对不上型值表：三条路一样阻塞，原因在回执里。**没有型线图就出不了整船船壳**，原证据链的自动路径只出局部片体 |
 | 全船的甲板、舱壁、舱室、主要构件 | 型线图路径出的 `hull.glb`＋总布置图、基本结构图（带肋位刻度尺）；剖面图可选 | `scripts/arrangement_read.py` → `scripts/arrangement_find.py`（人定位置后换成句柄）→ 写布置表 → `scripts/arrangement.py` | 研究级装配；每个构件标明来自图纸还是假设；图元落点互核 | 没有船壳：只能读出候选。没有带肋位刻度尺的图：坐标架要人工读定，写成假设 |
 | 带证据的局部船体片体 | 原图（最好有独立的留出观测） | `ship-reconstruction reconstruct <原图目录> --out <新目录>`（仓库里 `python scripts/research_workflow.py`）；操作者已有独立审核记录时加 `--review 请求.json`，转入下一行；带配置或局部曲面配准时用较早的 `python scripts/reconstruct.py` | 逐面带来源的局部片体（`unsigned_local_hull`），留出残差 | 证据不足：`needs_confirmation`／`blocked`，不出模型 |
 | 有人工审核记录以后的重建、统一装配（船体、局部结构、设备） | 按 `schemas/request.schema.json` 写、已经人审批并封存的请求包＋原图 | 一步式：`ship-reconstruction reconstruct <原图目录> --review 请求.json --out <新目录>`（自己走完规划、校验、运行、校验输出，同一目录可恢复）；分步：`scripts/independent_cli.py preflight / seal / run / verify` | 原证据链 S6 的成果，按 `result.json` 的 `assets` 交付：船体、局部结构、设备各自带着准入结果和封存清单；是局部资产，不承诺整船 | 请求包没封存、封存后原件或请求变了：阻塞。审批和封存前的确认只能由人做 |
@@ -19,6 +19,25 @@
 | 船体、局部结构、设备的统一装配（研究） | 同一研究对象的图纸目录 | `scripts/s6.py <图纸目录> --out <新目录>`（`--mode strict` 或 `demo`） | 各自保留准入结果的装配和封存清单 | 严格模式下图纸缺证的内部结构保持未安装 |
 | 排水体积校核（研究） | 封闭船壳 | 型线图路径的 `quality.json`（排水体积对图上写的数）；要分吃水体积、浮心、水线面积时用原证据链的排水体工具（[能力与门槛](capabilities.md) 里“单一闭合壳”一行） | 体积、浮心、水线面积 | 船壳不封闭：排水指标等待水密实体 |
 | 只想知道这套图能做什么 | 任何原图 | `scripts/route_drawings.py --task hull|arrangement|local` | 每张图的图种、每条路径的范围、做不了的事 | 认不出就写认不出 |
+
+## 型线图出整船：三条路
+
+拿到一张型线图先走 A。A 阻塞时读回执 `blocked` 的记号，照下表决定重跑（B）还是降级（C）。**三条路读图、配准、认单位、核对图上的证据是同一套**，C 只把“拼船壳”这一步换成历史链的表域算法（`geometry.build_shell`），所以共有的阻塞原因在 C 上一样阻塞——不拿 B、C 去绕开 A 的阻塞原因。
+
+| 路 | 做什么 | 出来的模型 |
+|---|---|---|
+| A 直接高精度建模 | 型值表的数和三个视图里认出的线一起拼剖面、搭网格，留一法、图线落位都量 | 封闭的整船船壳；按质量数字定级，可以到科学几何 |
+| B 语义解释、替代配准以后重新建模 | 缺的是“读法”或一个只有调用方能给的数：提候选解释（`--table-interpretation`）、给比例（`--units-per-m`），重跑 A | 同 A；候选解释要经工具核验（`table_interpretation_check` 是 `verified`），调用方给的比例记一条弱项 |
+| C 备用几何工具，研究级降级 | 高精度路径拼不出剖面、搭不出网格时，拿型值表里格子齐全的一块搭表域模型 | **只覆盖表域的局部几何，不是完整的整船船壳**。一律 `partial`，弱项以 `fallback_` 开头，定级最多到视觉展示；放行不只看水密，依据是核过的表域和图上的边界证据，没建的格、覆盖范围、假设都在回执里；不在格子之间加密细分去顶替缺的证据。精度、覆盖率、假设和限制见[型线图整船路径](lines-plan.md)的“备用几何建模路径” |
+
+| 阻塞原因（`blocked` 的记号） | 走哪条 | 怎么做 |
+|---|---|---|
+| `table_columns_unknown`、`table_interpretation_rejected`、`no_station_column`、`table_fields_conflict`、`station_positions_nonuniform`、`station_labels_conflict` | B | 读 `table-evidence.json`，提候选解释，用 `--table-interpretation` 重跑；核住了才用 |
+| `scale_conflict`、`no_unit_evidence`、`labelled_dimensions_conflict` | B | 核对图纸上的比例，用 `--units-per-m` 给；带单位的文字互相矛盾时，给的要和其中一条一致 |
+| `asymmetric_hull` | **都不走：报告冲突，停止建模** | 遇到没有解决的 `asymmetric_hull`：**报告冲突，停止建模**。智能体不得自行加 `--assume-symmetric` 继续，也不得改走按镜像搭的备用路径绕过。认为是误检的，要由用户提供能解决这一具体冲突的图纸证据，再按已有的人工确认流程确认；确认了以后，才可以带着人的确认用 `--assume-symmetric` 重跑，记成弱项 `symmetry_given_by_caller`（带着它科学几何过不了）。智能体自己看图觉得是误检，不算确认。 现有工具做不了非对称船体，阻塞以后没有别的路 |
+| `no_deck_edge`（型值表没有甲板边线两列，配准已经成立） | C | `fallback`；要科学几何的船壳就没有，如实告诉用户。表里其实有这两列、只是图上没认出甲板边线时也是 `no_deck_edge`：现在没有指定“哪条线是甲板边线”的接口（已知局限），要展示模型同样走 C，否则如实报告 |
+| `station_without_section`、`ring_without_section`、`mesh_not_verified`、`mesh_failed` | 先 B，再 C | 看是不是读法的问题（哪一站、缺什么）：是，提候选解释重跑；不是（图上认不出甲板边线、这种船型搭不了），要展示模型时走 C |
+| `no_offset_table`、`no_view_registration`、`too_few_stations`、`fallback_no_complete_domain`、`fallback_mesh_not_verified`、`drawing_unreadable` | 都做不了 | 图上没有可用的型值表、三个视图对不上、备用路径自己也搭不出封闭模型、图读不进来。如实报告，不拿别的路径充整船 |
 
 ## 路径怎么组合
 
@@ -65,6 +84,9 @@ python scripts/arrangement.py hull/hull.glb --plan <布置表.json> --out assemb
 - **把候选布置表当成模型交出去。**
 - **没读 weak 就报“完成”。** 回执是 partial（10）时，weak 里的每一项都是限制。
 - **把合成套件通过当成通用。** 合成图只覆盖已核实的那几种画法；真实图上的结论都标“单船”。
+- **拿备用路径（C）绕开主路径的阻塞原因。** 图上带单位的文字互相矛盾、站号文字错位到多数、有明确的非对称证据，这些三条路一样阻塞；先按 B 核对、给说法，解决不了就如实报告。
+- **把备用路径的模型说成科学几何，或者把它说成完整的整船。** C 出的表域模型只覆盖型值表里格子齐全的一块，不建甲板、首尾和船底翘起的部分，层与层之间是直线；网格封闭只说明这一块是水密的。最多到视觉展示，是局部几何。
+- **遇到 `asymmetric_hull` 自己想办法让模型出来。** 加 `--assume-symmetric`、或者改走按镜像搭的备用路径，都是把没有解决的证据冲突说成了没有冲突。`--assume-symmetric` 只带着人的确认用：用户提供了能解决这一具体冲突的图纸证据、按已有流程确认了，智能体才转达这个声明（记成弱项 `symmetry_given_by_caller`）。智能体自己看图觉得是误检，不算确认。
 
 ## 选对了以后怎么确认
 
@@ -78,9 +100,9 @@ python scripts/arrangement.py hull/hull.glb --plan <布置表.json> --out assemb
 
 | 改了什么 | 必须重跑 |
 |---|---|
-| 型线图路径的读图或拼船壳代码 | 合成套件 `benchmarks/lines-plan/run_suite.py`（44 个变体，与基线逐项比）；再对真实型线图重跑一遍 |
+| 型线图路径的读图或拼船壳代码、备用路径 | 合成套件 `benchmarks/lines-plan/run_suite.py`（47 个变体，与基线逐项比）；再对真实型线图重跑一遍 |
 | 布置表路径（读图、找图元、搭构件、核来源） | `python -m unittest discover -s tests -p 'test_arrangement*.py'` |
 | 分流工具 | `python -m unittest discover -s tests -p 'test_route_drawings.py'` |
 | 任何脚本 | 全部单测 `python -m unittest discover -s tests`；冻结基准 `python benchmarks/check.py --out <安装目录以外的新目录>` |
-| 按用途定级（`scripts/grade_by_use.py`） | `python -m unittest discover -s tests -p 'test_grade_by_use.py'`；改了门槛的，再把合成套件 44 个变体的运行目录重新定级一遍，记下哪些变体换了级别 |
+| 按用途定级（`scripts/grade_by_use.py`） | `python -m unittest discover -s tests -p 'test_grade_by_use.py'`；改了门槛的，再把合成套件 47 个变体的运行目录重新定级一遍，记下哪些变体换了级别 |
 | SKILL.md 和说明文档 | 让一个没参与写的智能体按说明选一遍路径（见 [反馈修正策略](feedback-loop.md) 末尾）；改了哪个入口的命令行或回执，先对照工具说明里“回执文件与状态”那张表 |

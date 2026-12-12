@@ -701,8 +701,10 @@ def asymmetry_evidence(lp):
         said.append("图上有写明两舷不一样的文字：" + "、".join(f"“{n['text']}”（图元 {n['handle']}）" for n in out["notes"][:4]))
     if out["opposite_lines"]["differ"]:
         worst = max(out["opposite_lines"]["differ"], key=lambda r: r["max_dist_drawing_units"])
-        said.append(f"半宽水线图另一侧还画了船体线，镜像到这一侧以后对不上：{len(out['opposite_lines']['differ'])} 条（图元 "
-                    + "、".join(r["handle"] for r in out["opposite_lines"]["differ"][:6]) + f"），最远的一条差 {worst['max_dist_drawing_units']:.0f} 图纸单位、约型宽的 {100 * worst['max_dist_drawing_units'] / (2 * bmax):.1f}%")
+        hs = [r["handle"] for r in out["opposite_lines"]["differ"]]
+        said.append(f"半宽水线图另一侧还画了船体线，镜像到这一侧以后对不上：{len(hs)} 条（图元 " + "、".join(hs[:6])
+                    + (f" 等 {len(hs)} 个，全部列在回执的 asymmetry 里" if len(hs) > 6 else "")
+                    + f"），最远的一条差 {worst['max_dist_drawing_units']:.0f} 图纸单位、约型宽的 {100 * worst['max_dist_drawing_units'] / (2 * bmax):.1f}%")
     out["explicit"] = bool(said)
     out["text"] = "；".join(said)
     out["both_sides_agree"] = bool(out["opposite_lines"]["agree"] or out["body_sections_on_both_sides"]) and not out["opposite_lines"]["differ"] and not out["notes"]

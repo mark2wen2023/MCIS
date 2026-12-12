@@ -9,6 +9,14 @@ description: 根据船舶 DWG、DXF、原始型线与可选设计排水实体，
 
 拿到任务先问三件事，三者定了，路径基本唯一。完整的决策表、几条路径怎么组合、为什么选这条不选那条，见[算法选择指南](references/tool-selection.md)；每个入口的参数和输出见[工具说明](references/tool-guide.md)。
 
+**第一次使用，照这五句走：**
+
+1. `python scripts/route_drawings.py <原图> --out <新目录>` 判图种；认不出就请人看图，不替人猜。
+2. 要**整船船壳**，图里有型值表和三个视图：走型线图路径的三条路——A 直接建模；读法上有问题走 B（候选解释、比例，都要经工具核验）；高精度路径拼不出船壳、只要展示模型时走 C（备用路径）。覆盖不全的模型不叫完整的整船船壳。图上有明确的非对称证据时阻塞 `asymmetric_hull`：报告冲突、停止建模，智能体不自行声明对称。
+3. 要**全船的甲板、舱壁、舱室、设备**：布置表路径。构件的位置要人定，不承诺自主装配。
+4. 要**带逐面证据的局部片体**：原证据链的自动路径（出的是局部片体，不是整船）；带人工审核记录的重建和统一装配走它带 `--review` 的入口，审批和封存前的确认只能由人做。
+5. **没有型线图就出不了整船船壳**：如实告诉用户，不拿局部片体充整船。
+
 **不要一上来就跑默认入口。** 只给原图的自动路径（`ship-reconstruction reconstruct <原图目录> --out <新目录>`）设计上出的是**带证据的局部片体**，不是整船。一套图里有型线图时，整船船壳走型线图路径（下面“型线图整船”一节）；全船的甲板、舱壁、舱室走布置表路径（下面“读布置图”“按位置找图元”“布置表 → 装配”三节）。
 
 ### 1. 手上是什么图：先判图种
@@ -23,13 +31,13 @@ python scripts/route_drawings.py <原图（文件或目录）> --out <新目录>
 - `paths[]`：按任务给的每条路径的 `command`、`scope`（出来的是整船船壳、候选布置表、局部片体还是研究级装配）、`read_first`（先读哪个文件的什么）。
 - `cannot`：这套图做不了的事和原因；`weak`：读图偏弱的地方。
 
-图种按图纸的结构认，标题里的图种词只是佐证。任务明确就用对应的 `--task`（它只决定给哪几条路径，图种怎么认不变）；只想知道每张图是什么，用缺省的 `classify`。认不出的图它说认不出：请人看图，不要替它猜；人看了图认定它是什么以后，直接按那个图种对应的路径调用（分流工具不收“人工认定的图种”，其余的图照常各走各的路径）。人也认不出时，这张图不参与建模，如实告诉用户整套图里有一张没用上的图，不拿它硬套某条路径。退出码 10（有图认不出图种、做不了这个任务）时原因在 `cannot` 和 `weak` 里，不绕过。
+图种按图纸的结构认，标题里的图种词只是佐证。任务明确就用对应的 `--task`（它只决定给哪几条路径，图种怎么认不变）；只想知道每张图是什么，用缺省的 `classify`。认不出的图它说认不出：请人看图，不要替它猜；人看了图认定它是什么以后，直接按那个图种对应的路径调用（分流工具不收“人工认定的图种”，其余的图照常各走各的路径）。人也认不出时，这张图不参与建模，如实告诉用户整套图里有一张没用上的图，不拿它硬套某条路径。分流说“没有型线图、出不了整船船壳”，而任务里已经写明这是型线图、或者人看图认定是（表头的说法它没见过时，分流会认不出表）：直接跑型线图路径看它的回执，表头认不出时它有候选解释接口（见下面“型线图整船”）。图种是人说的或者人认定的，交付说明里写明它的来历和分流的结论；任务没说、人也没认定、分流又认不出的，不替人认定。退出码 10（有图认不出图种、做不了这个任务）时原因在 `cannot` 和 `weak` 里，不绕过。
 
 ### 2. 要的是什么：选路径
 
 | 要做的事 | 需要的输入 | 路径 | 出来的范围 |
 |---|---|---|---|
-| 整船船壳 | 一张型线图：完整型值表＋三个视图 | 型线图路径（`scripts/lines_plan.py`） | 封闭的整船船壳，不含构件。没有型线图就做不了 |
+| 整船船壳 | 一张型线图：完整型值表＋三个视图 | 型线图路径，三条路自己选（见下面“型线图整船”）：A 直接 `scripts/lines_plan.py` 高精度建模；B 表头认不出、比例或两舷要调用方给个说法时，重跑同一条命令；C 高精度路径走不完时 `ship-reconstruction fallback`（就是 `lines_plan.py --fallback`）出研究级的降级模型 | A、B 出的是封闭的整船船壳（不含构件），按质量数字定级，可以到科学几何；C 出的是只覆盖表域的局部几何，不是完整的整船船壳，最多到视觉展示。没有型线图就做不了 |
 | 全船的甲板、舱壁、舱室、舱口围板、上层建筑、设备 | 型线图路径出的 `hull.glb`＋总布置图、基本结构图 | 布置表路径（`scripts/arrangement_read.py` → `scripts/arrangement_find.py` → 布置表 → `scripts/arrangement.py`）。布置表里写了哪些构件就装哪些，可以只做一部分（例如只做货舱） | 研究级装配。构件的位置要人定，来源逐个标记 |
 | 带逐面证据的局部片体、留出验收 | 原图（最好有独立的留出观测） | 原证据链的自动路径（`ship-reconstruction reconstruct <原图目录> --out <新目录>`，即 `python scripts/research_workflow.py`）；操作者已经有独立审核记录时加 `--review 请求.json`，转入下一行的走法 | 局部片体，**不是整船** |
 | 局部构件的登记、安装关系 | 两幅有控制点的正交视图 | S4／S4.1（`scripts/s4_structure.py`、`scripts/s41.py` 和各自的验证） | 局部板件，带证据图 |
@@ -53,7 +61,8 @@ python scripts/route_drawings.py <原图（文件或目录）> --out <新目录>
 | 甲板以上的部分（甲板室、驾驶室、顶棚、舱口围板、舵、桨、桅） | 布置表路径搭简化的实体：`prism`、`coaming`、`box`、`cylinder` | 外轮廓和位置要人看图定；设备是盒子和圆柱，不是真实形状 |
 | 板厚、型材、肘板 | 图上的标注（`t=8`、`HP200x10`）可以按句柄引用 | 不逐个建型材：加强筋是贴着船壳的一圈板，不带折边、肘板；图上没写的板厚是假设 |
 | 没有型线图的船（只有总布置图、结构图） | 只能读布置图的候选，或走原证据链的局部片体 | **没有型线图就出不了整船船壳**，也出不了装配用的船壳。如实告诉用户，不拿局部片体充整船 |
-| 型线图两半画得不一样的船 | — | 型线图路径取一侧、另一侧按镜像，不取两半的差别（回执的 `assumptions` 里有这一条） |
+| 型值表没有甲板边线两列的型线图 | 配准照常成立（依据在 `registration.json`）；高精度路径如实停在 `no_deck_edge`，走备用路径出表域模型 | 备用模型只建表里格子齐全的一块，不建甲板、首尾和船底翘起的部分，层与层之间是直线，最多到视觉展示；覆盖范围和偏差在回执 `summary.domain` 和 `quality.json` 里 |
+| 图上写明两舷不一样，或者另一侧画的线镜像以后对不上 | — | 有明确的非对称证据就阻塞 `asymmetric_hull`，不自动镜像；现有工具做不了非对称船体，阻塞以后没有别的路。只画一侧的图照常建模，回执里是一句对称假设。遇到没有解决的 `asymmetric_hull`：**报告冲突，停止建模**。智能体不得自行加 `--assume-symmetric` 继续，也不得改走按镜像搭的备用路径绕过。认为是误检的，要由用户提供能解决这一具体冲突的图纸证据，再按已有的人工确认流程确认；确认了以后，才可以带着人的确认用 `--assume-symmetric` 重跑，记成弱项 `symmetry_given_by_caller`（带着它科学几何过不了）。智能体自己看图觉得是误检，不算确认。 |
 
 ### 按图纸条件看
 
@@ -72,7 +81,7 @@ python scripts/route_drawings.py <原图（文件或目录）> --out <新目录>
 
 ### 原证据链的几个入口是什么关系
 
-原证据链（S2–S6）有好几个入口，做的是同一件事的不同走法。安装后的 `ship-reconstruction` 只是下面这几个脚本的外壳（`reconstruct` 对应 `research_workflow.py`，`workflow` 对应 `agent_workflow.py`，`plan` 对应 `plan_drawings.py`，`preflight`、`seal`、`run`、`verify` 对应 `independent_cli.py`），参数相同。型线图、布置表、分流、按用途定级这几条路径从研究候选版（wheel 版本 `research.convergence`）起也在这个外壳里：`hull` 对应 `lines_plan.py`，`arrangement-read`、`arrangement-find`、`arrangement` 对应同名的三个脚本，`route` 对应 `route_drawings.py`，`grade` 对应 `grade_by_use.py`，`note` 对应 `delivery_note.py`，参数相同；`ship-reconstruction selftest --out <新目录>` 是自检（只用合成图，装好以后跑一遍）。已安装的冻结版（`1.0.0rc2`）里没有这几个子命令，那里只有脚本形式。命令例子里的 `drawings`、`inputs` 是原图目录的名字，不是子命令。
+原证据链（S2–S6）有好几个入口，做的是同一件事的不同走法。安装后的 `ship-reconstruction` 只是下面这几个脚本的外壳（`reconstruct` 对应 `research_workflow.py`，`workflow` 对应 `agent_workflow.py`，`plan` 对应 `plan_drawings.py`，`preflight`、`seal`、`run`、`verify` 对应 `independent_cli.py`），参数相同。型线图、布置表、分流、按用途定级这几条路径从研究候选版（wheel 版本 `research.convergence`）起也在这个外壳里：`hull` 对应 `lines_plan.py`，`arrangement-read`、`arrangement-find`、`arrangement` 对应同名的三个脚本，`route` 对应 `route_drawings.py`，`grade` 对应 `grade_by_use.py`，`note` 对应 `delivery_note.py`，`fallback` 对应 `fallback.py`（型线图走备用几何建模路径，参数同 `hull`），参数相同；`ship-reconstruction selftest --out <新目录>` 是自检（只用合成图，装好以后跑一遍）。已安装的冻结版（`1.0.0rc2`）里没有这几个子命令，那里只有脚本形式。命令例子里的 `drawings`、`inputs` 是原图目录的名字，不是子命令。
 
 | 要做的事 | 命令 | 回执 |
 |---|---|---|
@@ -87,7 +96,7 @@ python scripts/route_drawings.py <原图（文件或目录）> --out <新目录>
 
 ## Agent 的默认操作
 
-（这一节是原证据链的自动路径。先按上面“先选路径”判断该不该走这里：要整船船壳、要全船构件的，不走这条。下面的 `ship-reconstruction reconstruct drawings --out run` 里，`drawings` 是原图目录；仓库里等价的是 `python scripts/research_workflow.py <原图目录> --out <新目录>`。几个入口的关系见上面“原证据链的几个入口是什么关系”。）
+（“默认”指原证据链只给原图时的走法，出的是局部片体。这一节是原证据链的自动路径。先按上面“先选路径”判断该不该走这里：要整船船壳、要全船构件的，不走这条。下面的 `ship-reconstruction reconstruct drawings --out run` 里，`drawings` 是原图目录；仓库里等价的是 `python scripts/research_workflow.py <原图目录> --out <新目录>`。几个入口的关系见上面“原证据链的几个入口是什么关系”。）
 
 用户提供原图及自然语言任务后，调用已安装的命令。使用任务目录外的新输出目录。安装位置由用户环境或 PATH 指定。
 
@@ -113,7 +122,7 @@ python scripts/plan_drawings.py <原图路径> --out <新的计划目录>
 
 ## 独立调用入口（MVP RC2）
 
-优先使用 `python scripts/independent_cli.py` 作为独立 Skill 的统一入口；该入口不访问 MCIS 或案件数据库。
+原证据链带人工审核记录的局部重建，优先使用 `python scripts/independent_cli.py` 作为它的统一入口；该入口不访问 MCIS 或案件数据库。（要整船船壳或全船构件的不走这里，见上面“先选路径”。）
 
 ```sh
 python scripts/independent_cli.py preflight
@@ -159,6 +168,20 @@ python -m unittest discover -s tests
 
 一张图里同时有完整型值表和三个视图（型线图）时，运行 `python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> [--units-per-m 每米图纸单位]`，直接得到研究级整船船壳和逐项证据文件。先读 receipt.json 的 status、weak、assumptions；partial（10）时只把回执里列明的假设当作假设，blocked（4）时读原因——图按比例缩着画、说明文字里又不写单位时是 `scale_conflict`（不猜比例：话里写两头的数各是多少，人核对图纸以后用 `--units-per-m` 给），搭出来的网格没有通过封闭核验时是 `mesh_not_verified`（不出模型，哪一项没过、多少写在话里）——failed（1）时读 error.log。这条路径独立于 S2–S6，没有并入 s6.py，也不改变它们的任何行为。读图的依据、质量数字的口径、已核实的范围和已知限制见[型线图整船路径](references/lines-plan.md)；已知限制里列的情形不要凭结果推断，改动读图或拼船壳的代码后必须重跑 `benchmarks/lines-plan/run_suite.py` 并与基线逐项比。
 
+#### 三条路怎么选、卡住了往哪走
+
+拿到一张型线图先走 A。A 阻塞、或者出的模型带着弱项时，读回执里的原因，照下表决定重跑（B）还是降级（C）。**原因话里没说可以重跑的，不重跑；没说高精度路径做不了的，不降级。** 不拿 C 去绕开 A 的阻塞原因：三条路读图、配准、认单位、核对图上的证据是同一套，C 只把“拼船壳”这一步换成历史链的表域算法，所以读法、比例、证据上的问题在 C 上一样阻塞。这些问题只有 B 能解决——照回执的话给候选解释、给比例、给声明，给了以后工具照样核，核不住还是阻塞。
+
+| 路 | 什么时候走 | 命令 | 出来的模型 |
+|---|---|---|---|
+| A 直接高精度建模 | 型值表完整（有甲板边线两列）、三个视图都对得上型值表 | `python scripts/lines_plan.py <型线图> --out <新目录>`（安装后 `ship-reconstruction hull …`） | 封闭的整船船壳，按质量数字定级，可以到科学几何 |
+| B 语义解释、替代配准以后重新建模 | 回执指明缺的是“读法”或者一个只有调用方能给的数：表头的含义没认出（`table_columns_unknown`）、候选解释套不上（`table_interpretation_rejected`）、定不了站号列（`no_station_column`）、重复的表头以哪列为准（`table_fields_conflict`）、纵向位置不成等距（`station_positions_nonuniform`）、站号文字错位到多数（`station_labels_conflict`）、图纸比例（`scale_conflict`、`no_unit_evidence`、带单位的文字互相矛盾 `labelled_dimensions_conflict`） | 同 A，加 `--table-interpretation <候选解释.json>`、`--units-per-m 每米图纸单位` | 同 A。候选解释要经工具核验，回执 `table_interpretation_check` 是 `verified` 才算核住；调用方给的比例记一条弱项，带着它科学几何过不了。没核住就是没核住 |
+| C 备用几何工具，研究级降级 | 型值表没有甲板边线两列（A 停在 `no_deck_edge`，配准已经成立；表里其实有这两列、只是图上没认出甲板边线时也是 `no_deck_edge`——现在没有指定“哪条线是甲板边线”的接口，是已知局限）；或者 A 在拼剖面、搭网格这一步走不完（`station_without_section`、`ring_without_section`、`mesh_not_verified`、`mesh_failed`），而要的是一个研究级的展示模型 | `ship-reconstruction fallback <型线图> --out <新目录>`（仓库里 `python scripts/fallback.py <型线图> --out <新目录>`） | 表域模型：只建格子齐全、覆盖体积最大的一块，不建甲板、首尾和船底翘起的部分——是局部几何，不是完整的整船船壳（网格封闭只说明这一块是水密的）。一律 `partial`，弱项都以 `fallback_` 开头，定级最多到视觉展示。要科学几何的船壳或者完整的整船，不能拿它交 |
+
+**`asymmetric_hull` 不在 B 里。** 遇到没有解决的 `asymmetric_hull`：**报告冲突，停止建模**。智能体不得自行加 `--assume-symmetric` 继续，也不得改走按镜像搭的备用路径绕过。认为是误检的，要由用户提供能解决这一具体冲突的图纸证据，再按已有的人工确认流程确认；确认了以后，才可以带着人的确认用 `--assume-symmetric` 重跑，记成弱项 `symmetry_given_by_caller`（带着它科学几何过不了）。智能体自己看图觉得是误检，不算确认。
+
+三条路的精度、覆盖率、假设和限制并排写在[型线图整船路径](references/lines-plan.md)的“备用几何建模路径”一节。每条阻塞原因该走哪条，完整的对照表见[算法选择指南](references/tool-selection.md)。
+
 型值表的表头写法没见过、站号文字不是数字时，这条路径**如实阻塞**，不猜各列的含义——也不要靠往关键词表里加词、或凭结果反推去“修”。这时用候选解释接口：先看运行目录里的 `table-evidence.json`（随时可以用 `--table-evidence-only` 只导出它），里面有表格文字、每列的数字、自动认出的含义和一份照着填的模板；由**你**提出候选解释——每列是什么（`bl`、`wl 300`、`buttock 500`、`bottom`、`deck half`、`deck height`）、站号是哪列哪行、数字的倍数——用 `--table-interpretation` 交给流程。每一条候选解释都由流程拿图纸曲线、剖面、尺寸、单位证据核验，记录在回执的 `table_interpretation_check` 里：核住了（`verified`）模型照常定级，假设里照记“含义来自调用方，要人看图确认”；没核住（`not_verified`）记弱项 `table_interpretation_unverified`，带着没过的数字——读 `table-vs-model.csv` 看哪几格差得多，提出修正后的候选再试；几种都核不住就如实向人报告卡在哪几列，提出最少的人工确认需求。不替人确认表头的意思，不把没核住的说成核住了。
 
 读表有两条路径：自动读得出就直接建模；读不出或读得可疑时走候选解释接口。自动读法认得这些（表头文字只在一处解释，历史链 S2 读表也从这里取）：站号和纵向位置并存时纵向位置不当站号，逐站核它和站号成不成等距（不成等距阻塞 `station_positions_nonuniform`），并当比例的一条带单位的证据（和图上站线格对不上记弱项 `station_positions_mismatch`）；水线表头把编号和带单位的高度写在一起（`WL1 0.750m`）时读成高度；重复的表头数一致就合并、数矛盾就不取数（弱项 `table_fields_conflict`）。核过的型值表导出成标准化数据 `offset-observations.json`（米、逐格带原文和图元句柄；`waterlines` 是历史链 `reconstruct`／`geometry.build_shell` 用的行格式）。认不出的写法、读法的实测和已知限制见[型线图整船路径](references/lines-plan.md)的“自动读法认得什么、不认得什么”。
@@ -169,7 +192,7 @@ python -m unittest discover -s tests
 
 ### 按位置找图元（写布置表用）
 
-构件的位置是看图、量船体或者从整船配方里得来的，要写进布置表的 `source` 时，运行 `python scripts/arrangement_find.py --candidates <读图目录>/candidates.json --view <视图名> --drawing <图.dxf> --vline x …` 或 `--hline y …`（可以带 `--range 起 止`、`--text 字样 …`、`--handles 句柄 …`），得到那个位置上的线、含那个字样的字的句柄，和它们在船体坐标里的位置、长度、图层（`cites` 可以直接抄进 `source`）。没有读图结果的图（典型剖面结构图）用 `--hand-view`、`--origin`、`--units-per-m`、`--axes`（横剖面再给 `--at`）人工读定坐标架，这个坐标架是假设，拿什么核过要写明。找出来的都是那个位置上的候选：要看位置、长度、图层判断是不是要找的那条，不凭头一条就用；没找到的（退出码 10，`empty` 里列着）不能编一个句柄，那个构件或那一项就写 `assumed` 或 `assumed_fields`。退出码 4 是参数矛盾或视图名不对。做法见[布置表 → 装配](references/arrangement.md)里“按位置找图元”一节。
+构件的位置是看图、量船体或者从整船配方里得来的，要写进布置表的 `source` 时，运行 `python scripts/arrangement_find.py --candidates <读图目录>/candidates.json --view <视图名> --drawing <图.dxf> --vline x …` 或 `--hline y …`（可以带 `--range 起 止`、`--text 字样 …`、`--handles 句柄 …`），得到那个位置上的线、含那个字样的字的句柄，和它们在船体坐标里的位置、长度、图层（`cites` 可以直接抄进 `source`）。没有读图结果的图（典型剖面结构图）用 `--hand-view`、`--origin`、`--units-per-m`、`--axes`（横剖面再给 `--at`）人工读定坐标架，这个坐标架是假设，拿什么核过要写明。找出来的都是那个位置上的候选：要看位置、长度、图层判断是不是要找的那条，不凭头一条就用；没找到的（退出码 10，`empty` 里列着）不能编一个句柄，那个构件或那一项就写 `assumed` 或 `assumed_fields`。退出码 4 是参数矛盾或视图名不对。这个命令要先用 `--candidates` 给读图结果、或者用 `--hand-view` 给人工读定的坐标架：`--anywhere` 只是把搜索范围放宽到整张图，这两样仍然要给一样，没有视图时取不到句柄。还没有视图、只想先知道图上有哪些文字和句柄时，先出预览：`python scripts/preview.py <图> --out <新目录> [--window x0 y0 x1 y1]`，`preview.json` 的 `image.texts` 里逐条列着文字、句柄（没有绑定句柄的块属性是空的）和在图上的位置。**只当原始线索**：不拿像素位置换算船体坐标，句柄是空的不算数，字太小的不列（`image.texts_too_small`）、超过 6000 条的不列，放大到小窗里看时窗外的不列；装配的位置、坐标架和审批照旧要人和原有的门禁。预览的做法见[工具说明](references/tool-guide.md)里 `preview.py` 一行；按位置找图元的做法见[布置表 → 装配](references/arrangement.md)里“按位置找图元”一节。
 
 ### 布置表 → 装配（研究级，独立路径）
 
@@ -223,7 +246,7 @@ RC2 使用行主序 4×4 矩阵。单位换算由单位声明单独描述。单�
 
 每条路径跑完都先做这三件事，再读别的输出、再往下走：
 
-1. **读回执。** 先读 `receipt.json` 的 `status`、`weak`、`assumptions`、`blocked`（哪个入口写哪个文件、有哪些状态，见上面“原证据链的几个入口是什么关系”）。`complete` 才是没有写明的弱项；`partial`（10）里 `weak` 的每一项都是限制，不能写成“已核实”；`blocked`（4）读原因（图读不进来——不是 DXF、截断了、DWG 转不出——也是阻塞），不绕过、不换参数硬凑；输入的路径不存在、`--oda` 给的转换器不存在、`--opts` 不是 JSON 对象是参数写错（2），照提示改命令；`needs_confirmation`（4，原证据链的自动路径）是没有成果、要人审核，读 `review-needed.json`；`failed`（1）是程序自己出错：读 `error.log`，保存现场；原证据链的 `verify` 发现输出目录被改过、缺文件时也退出 1（它原有的约定），它打出的 JSON 里 `error` 写明差在哪。
+1. **读回执。** 先读 `receipt.json` 的 `status`、`weak`、`assumptions`、`blocked`（哪个入口写哪个文件、有哪些状态，见上面“原证据链的几个入口是什么关系”）。`complete` 才是没有写明的弱项；`partial`（10）里 `weak` 的每一项都是限制，不能写成“已核实”；`blocked`（4）读原因（图读不进来——不是 DXF、截断了、DWG 转不出——也是阻塞），不绕过、不换参数硬凑；输入的路径不存在、输出目录已经存在（`--out` 的目录要还不存在，由工具自己建；父目录先建好）、`--oda` 给的转换器不存在、`--opts` 不是 JSON 对象是参数写错（2），照提示改命令；`needs_confirmation`（4，原证据链的自动路径）是没有成果、要人审核，读 `review-needed.json`；`failed`（1）是程序自己出错：读 `error.log`，保存现场；原证据链的 `verify` 发现输出目录被改过、缺文件时也退出 1（它原有的约定），它打出的 JSON 里 `error` 写明差在哪。
 2. **对范围。** 出来的东西是不是要做的事：整船船壳、候选布置表、局部片体、研究级装配。拿局部片体当整船、拿候选当模型，是最常见的两类错报。
 3. **数字从文件里读回来**（`quality.json`、`assembly-report.json`、GLB），不从日志里抄，不用“测试通过多少项”代替“模型有多准”。
 
@@ -243,6 +266,10 @@ RC2 使用行主序 4×4 矩阵。单位换算由单位声明单独描述。单�
 
 写法、核验的各项、合成图上的实测和已知限制见[型线图整船路径](references/lines-plan.md)的“表头认不出时：候选解释接口”；出问题了怎么归类、按什么顺序修，见[反馈修正策略](references/feedback-loop.md)。
 
+### 高精度路径拼不出船壳时：降级到备用路径
+
+上面七步管的是“读法”（表头的含义、站号、比例、两舷的声明）。高精度路径不是读法的问题，是拼剖面、搭网格这一步走不完——回执停在 `no_deck_edge`（型值表没有甲板边线两列，配准已经成立）、`station_without_section`、`ring_without_section`、`mesh_not_verified`、`mesh_failed`——而要的是研究级的展示模型时，不走这七步，走备用路径（C）：`ship-reconstruction fallback <型线图> --out <新目录>`（见上面“三条路怎么选”）。这不算绕过阻塞原因：备用路径读图、配准、核对图上的证据和高精度路径是同一套，共有的阻塞原因它一样阻塞；它出的模型是只覆盖表域的局部几何，**不是完整的整船船壳**，最多到视觉展示，交付时照实说，写明覆盖范围和没有建的部分。它也过不了，如实报告。`asymmetric_hull` 不在其中：那是读图时查到的证据冲突，不是拼不出船壳，不得改走备用路径绕过它（见上面“三条路怎么选”后面的话）。
+
 ## 交付以前：按用途定级
 
 模型要交出去以前，用 `python scripts/grade_by_use.py --hull <型线图路径的运行目录> [--assembly <布置表路径的运行目录>] [--read <读布置图的运行目录> …] --out <新目录>` 定级。它只读各条路径已经写出的文件，给出三类各过没过、船壳和装配各能到哪一级（整套取最低的那级）、没过的卡在哪几项，并把研究模型的假设逐条列成 `assumptions.json`。
@@ -252,12 +279,13 @@ RC2 使用行主序 4×4 矩阵。单位换算由单位声明单独描述。单�
 - 船壳和装配各报各级，整套取最低的那级：船壳到了科学几何，装配里的构件没到，就不把整套说成科学几何。
 - **结构功能**：在科学几何之上，结构件个个来自图纸、板厚不是假设、个个互核过，另外要有独立验收记录和工程批准。后两样这个 Skill 现在不出，所以这一道现在过不了。
 - 定级以后用 `python scripts/delivery_note.py --out <新目录> --grade <定级目录> [--route …] [--hull …] [--read …] [--assembly …] [--run …]`（安装后 `ship-reconstruction note …`）写一页 `交付说明.md` 给评审人先看：出了什么、依据是什么、哪里弱、哪里要人看。它只把回执和定级结果读回来重述，不重新量几何；读了哪些文件、各自的指纹记在 `说明依据.json`。
+- 没有交出模型（阻塞）时也写交付说明：`python scripts/delivery_note.py --route … --hull <阻塞的那次运行目录> --out <新目录>`，它照实写没有模型和原因。
 - 按定到的那一级说，不改门槛来让结果通过；`assumptions.json` 随模型一起交。退出码：0 是 `--require` 要的那一类过了（缺省要求科学几何），10 是没过，4 是输入读不了。
 
 ## 人和智能体各做什么
 
-- **智能体可以做的**：判图种；跑确定性的工具；型值表的表头认不出时提出候选解释（每一条都要经工具核验，核住了才用）；量船壳和图上的位置；起草布置表（构件的位置、`source` 里的句柄）；起草审核请求包和候选句柄清单；读回执、如实汇报范围和假设。
-- **只能由人做的**：审批审核记录；封存以前的确认（`seal` 只在这以后运行）；认定“这条线就是那道构件”、位置定得对不对——工具核的是句柄在不在、原文对不对、图元落点对不对，核不了选得对不对；认定认不出图种的图是什么；确认型值表表头文字的意思——候选解释核住了也只说明几何上和图纸一致（见“自动读图失败时：自己恢复的七步”）。
+- **智能体可以做的**：判图种；跑确定性的工具；型值表的表头认不出时提出候选解释（每一条都要经工具核验，核住了才用）；量船壳和图上的位置；起草布置表（构件的位置、`source` 里的句柄）；起草审核请求包和候选句柄清单；读回执、如实汇报范围和假设；遇到 `asymmetric_hull` 时报告冲突、停下，不自行声明两舷对称。
+- **只能由人做的**：审批审核记录；封存以前的确认（`seal` 只在这以后运行）；认定“这条线就是那道构件”、位置定得对不对——工具核的是句柄在不在、原文对不对、图元落点对不对，核不了选得对不对；认定认不出图种的图是什么；判定 `asymmetric_hull` 的证据是不是误检、确认两舷对称（要提供能解决这一具体冲突的图纸证据）；确认型值表表头文字的意思——候选解释核住了也只说明几何上和图纸一致（见“自动读图失败时：自己恢复的七步”）。
 - **智能体起草的都是草稿**：位置、请求包没有被人的依据支撑的项，写成 `assumed` 或 `assumed_fields`，不写成来自图纸。装配回执里的 `traced` 只说明引用的图元在图上、原文对得上，不说明有人看过这个位置对不对；智能体自己定的位置，交付时要写明是智能体读定的、没有人确认过。
 
 ## 知识文件
@@ -279,8 +307,10 @@ RC2 使用行主序 4×4 矩阵。单位换算由单位声明单独描述。单�
 | 改了什么 | 必须重跑 |
 |---|---|
 | 型线图路径的读图或拼船壳代码 | 合成套件 `python benchmarks/lines-plan/run_suite.py --out <新目录>`（47 个变体，与 `benchmarks/lines-plan/baseline/` 逐项比）；再对真实型线图重跑一遍逐项对照。两个都不过就不提交 |
+| 备用路径（`scripts/linesplan/fallback.py`）；左右舷的证据、图上证据互相矛盾的核对（`scripts/linesplan/lines.py` 里的 `asymmetry_evidence`、`label_conflicts`、`station_labels`、`wl_header_lines`、`wl_labels`）；型值表没有甲板边线两列时的配准 | `python -m unittest discover -s tests -p 'test_lines_plan_fallback.py'`、`-p 'test_lines_plan_asymmetry.py'`、`-p 'test_lines_plan_conflicts.py'`、`-p 'test_lines_plan_nodeck.py'`；这几处和读图共用代码，合成套件照跑 |
 | 布置表路径（读图、找图元、搭构件、核来源） | `python -m unittest discover -s tests -p 'test_arrangement*.py'` |
 | 判图种、分流 | `python -m unittest discover -s tests -p 'test_route_drawings.py'` |
+| 合成套件用 `python -I` 起子进程，隔离模式不看 `PYTHONDONTWRITEBYTECODE`：跑过以后源码树里会多出 `__pycache__`（不进仓库）。其余入口设了 `PYTHONDONTWRITEBYTECODE=1` 就不写 |
 | 任何脚本 | 全部单测 `python -m unittest discover -s tests`；冻结基准 `python benchmarks/check.py --out <安装目录以外的新目录>`（它退出码 4 在冻结基线上就有，回归时看 `operational-metrics.json` 的数字与基线是否逐数相同） |
 | 按用途定级（`scripts/grade_by_use.py`） | `python -m unittest discover -s tests -p 'test_grade_by_use.py'`；改了门槛的，再把合成套件 44 个变体的运行目录重新定级一遍，记下哪些变体换了级别 |
 | 这份说明和 `references/` | 先跑 `python -m unittest discover -s tests -p 'test_docs.py'`（紧挨着的重复行、没有表头的表格行、断掉的相对链接）；再让一个没参与写的智能体只看说明选一遍路径，如实记结果（做法见[反馈修正策略](references/feedback-loop.md)末尾） |

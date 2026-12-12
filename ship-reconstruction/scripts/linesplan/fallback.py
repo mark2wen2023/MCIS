@@ -361,7 +361,32 @@ def model(doc, ot, lp, ue, source, flagged=()):
     outside = [dict(station=g["stations"][i], level=[l["role"], l["param"], l["z"]], **g["cells"][(i, j)])
                for i in range(len(g["stations"])) for j, l in enumerate(g["levels"]) if not (block["i0"] <= i <= block["i1"] and block["k0"] <= j <= block["k1"])]
     dims, size = compare_with_dimensions(lp, mesh.bounds, gaps)
-    return dict(grid=g, block=block, rows=rows, curves=curves, dropped=dropped, failed=failed, mesh=mesh, evidence=evidence, detail=detail, qa=qa, problem=problem,
+    cmp_ = compare_with_curves(curves, mesh, g, block, ot, lp, ue, set(flagged))
+    # 放行依据（QA-08B）：封闭核验只说明这一块表域是水密的。放行的是“核过的表域＋图上的边界证据”支撑的局部几何，三样分开写，不把水密当成覆盖了整船
+    x_all = np.array(g["xs"], float)
+    tops = [v for v in g["deck_z_m"].values() if v is not None]
+    bots = [v for v in g["bottom_m"].values() if v is not None]
+    spans = dict(船长=[float(xs[-1] - xs[0]), float(x_all[-1] - x_all[0])],
+                 高度=[float(zs[-1] - zs[0]), float((max(tops) if tops else zs[-1]) - (min(bots) if bots else zs[0]))])
+    line_ev = {k: dict(cmp_["totals"][k], inside=int(sum(r["inside"] for r in cmp_[k] if not r["flagged"])),
+                       outside=int(sum(r["outside"] for r in cmp_[k] if not r["flagged"]))) for k in ("waterlines", "sections", "buttocks")}
+    admission = dict(
+        scope="局部几何（表域模型），不是完整的整船船壳",
+        basis="三样都成立才导出：① 封闭核验（历史链 geometry.quality）通过——它只说明这一块表域是水密的，不说明覆盖了整船；"
+              "② 表域核过——每一格都是型值表印着数的格（逐格带句柄），取格子齐全的一块；"
+              "③ 物理边界证据对过——图上的水线、剖面、纵剖线落在表域范围内的点，和带单位的尺寸文字，都和模型比过，差多少照实列在下面（只报，不卡数值）",
+        封闭核验="通过；只说明这一块表域是水密的",
+        表域=dict(建了的格=int(block["cells"]), 全表的格=int(g["breadth"].size), 没建的格=len(outside),
+                 派生补的格=sum(1 for r in rows if r["provenance"] == "inferred_from_lines"),
+                 x_range_m=[float(xs[0]), float(xs[-1])], z_range_m=[float(zs[0]), float(zs[-1])],
+                 note="覆盖率_按型值表：表域的长度比型值表全部站号的长度、表域的高度比（表里印的甲板边线高度的最高值到船底高度的最低值；没有这两列时比到最高一层和最低一层）"),
+        覆盖率_按型值表={k: (round(v[0] / v[1], 4) if v[1] > 0 else None) for k, v in spans.items()},
+        覆盖率_按尺寸文字={k: v["covered"] for k, v in dims.items() if v.get("covered") is not None},
+        边界证据=dict(图上的线=line_ev,
+                      印着的纵剖线={kk: cmp_["printed_buttocks"].get(kk) for kk in ("n", "mean_mm", "max_mm")},
+                      带单位的尺寸={k: dict(差多少_m=v.get("short_by_m"), 覆盖=v.get("covered")) for k, v in dims.items()}),
+        没有做的="不在格子之间加密细分去顶替缺的证据：表里没有数的格、表域以外的站和层就是没有建；图上的线只拿来对，不拿来补数、改数")
+    return dict(admission=admission, grid=g, block=block, rows=rows, curves=curves, dropped=dropped, failed=failed, mesh=mesh, evidence=evidence, detail=detail, qa=qa, problem=problem,
                 kinds=kinds, inferred=sum(1 for r in rows if r["provenance"] == "inferred_from_lines"), outside=outside,
                 domain=dict(stations=[g["stations"][i] for i in range(block["i0"], block["i1"] + 1)], x_range_m=[float(xs[0]), float(xs[-1])], n_stations=int(block["length"]),
                             levels=[[l["role"], l["param"], l["z"]] for l in g["levels"][block["k0"]:block["k1"] + 1]], z_range_m=[float(zs[0]), float(zs[-1])], n_levels=int(block["levels"]),
@@ -369,14 +394,14 @@ def model(doc, ot, lp, ue, source, flagged=()):
                             inferred_cells=sum(1 for r in rows if r["provenance"] == "inferred_from_lines"),
                             whole_table=dict(cells=int(g["breadth"].size), stations=len(g["stations"]), levels=len(g["levels"]), by_provenance=kinds),
                             另有哪几块=alternatives, columns_unused=g["notes"], 没建的高度=gaps),
-                curves_vs_model=compare_with_curves(curves, mesh, g, block, ot, lp, ue, set(flagged)), dimensions_vs_model=dims, size_m=size)
+                curves_vs_model=cmp_, dimensions_vs_model=dims, size_m=size)
 
 
 def notes_and_weak(res, lp):
     """备用路径固定的和看情况的两拨文字：返回 (弱项, 假设)。只说表域模型自己的事；配准强弱、含义没定的列、矛盾的格由调用方照高精度路径的写法补上。"""
     dm, kinds = res["domain"], res["kinds"]
     weak = ["fallback_table_domain: 备用几何建模路径出的表域模型：型值表印着数的每一格落在网格的格点上，格点之间沿船长、沿高度都是直线，上下两头、首尾两端按表域封平。"
-            "它不是型表面——甲板边线、梁拱、舷弧、首尾的形状、表里没有数的部分都没有建。最多定到视觉展示。"]
+            "它不是型表面——甲板边线、梁拱、舷弧、首尾的形状、表里没有数的部分都没有建。它是只覆盖表域的局部几何，不是完整的整船船壳。最多定到视觉展示。"]
     assumed = ["表域模型：格点之间是直线（每一条水线是一道折角），两头封平，没有光顺；型值表印着的数就是格点，图上的曲线不拿来补数、不拿来改数。",
                "左右按型值表的半宽镜像（对称假设）。"]
     whole = dm["whole_table"]
@@ -386,7 +411,8 @@ def notes_and_weak(res, lp):
         rest = "、".join(f"{KIND_NAME[k]} {n} 格" for k, n in sorted(whole["by_provenance"].items()) if k not in DRAWN_ONLY)
         weak.append(f"fallback_domain_cut: 表域只取了格子齐全、覆盖的船体体积最大的一块：{dm['x_range_m'][0]:g}–{dm['x_range_m'][1]:g} 米、{dm['z_range_m'][0]:g}–{dm['z_range_m'][1]:g} 米，"
                     f"{dm['n_stations']} 站 × {dm['n_levels']} 层共 {dm['cells']} 格；型值表一共 {whole['cells']} 格，其余 {whole['cells'] - dm['cells']} 格不在这块里，没有建"
-                    f"（图上印了数的 {printed_out} 格" + (f"；{rest}" if rest else "") + "）。完整清单见 quality.json 的“表域·没建的部分”；另有哪些块可以取见“另有哪几块”")
+                    f"（图上印了数的 {printed_out} 格" + (f"；{rest}" if rest else "") + "）。这是局部几何，不是完整的整船船壳：网格封闭只说明这一块表域是水密的。"
+                    "完整清单见 quality.json 的“表域·没建的部分”；另有哪些块可以取见“另有哪几块”；放行依据见“准入依据”")
     if dm["inferred_cells"]:
         weak.append(f"fallback_inferred_cells: 表域里有 {dm['inferred_cells']} 格是空格按图上的线核过补的（“同上”“同左”，派生），不是图上印着的数")
     if dm["columns_unused"]:
@@ -411,6 +437,7 @@ def quality_report(res, rec):
     return dict(名称="lines-plan-fallback", 路径="备用几何建模路径：历史链 geometry.build_shell 搭的表域模型", engineering_approved=False, formal_calculation_authorized=False,
                 来源=dict(file=rec["source"]["file"], sha256=rec["source"]["sha256"], dxf_sha256=rec["dxf"]["sha256"], skill_version=rec.get("skill_version")),
                 网格与拓扑=dict(qa, 没过的原因=res["problem"]),
+                准入依据=res["admission"],
                 表域=dict(res["domain"], 没建的部分=[dict(station=o["station"], level=o["level"], provenance=KIND_NAME[o["provenance"]], raw=o["raw"]) for o in res["outside"]],
                           约束曲线=dict(进了建模的=[c["handle"] for c in res["curves"] if c["use"] == "constraint"], 只当留出的=[c["handle"] for c in res["curves"] if c["use"] != "constraint"],
                                       说明="进了建模的水线和剖面是 geometry.build_shell 的约束：只拿来核格子点上的读数（差到 1 毫米以外的格记成施工冲突，只记不改）；完整表域里没有空格可补。"
