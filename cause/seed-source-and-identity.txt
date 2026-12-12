@@ -1,0 +1,40 @@
+candidate HEAD: ab9cf9ff46feea88fee5e441035320c5900355d2
+branch: candidate/w11-lobby-no-default-case-20261212
+--- git status (tracked)
+(empty = unchanged)
+--- git diff --stat 94d5e38 HEAD
+ web/src/Layout.tsx | 4 ++--
+ web/src/main.tsx   | 5 +++--
+ 2 files changed, 5 insertions(+), 4 deletions(-)
+--- sha256
+5c6bcc3b0aaddb31157ce0e436849614a61a029acf292c9efc8bac262573111d  web/src/main.tsx
+4521bc99e619ee1739b5d39175232fe0c090f1f576f89f8acf4638d710e9d1d8  web/src/Layout.tsx
+d622515171a244b24857692aef651473758e631ed8128d345d5fedf49db96cde  service/mcis_service/seed/lily_mary.py
+2c21e58417fe208462921543762eaf3a9c81e9fd40238be44de50e5a9ff28d93  service/mcis_service/main.py
+414499aa4be407f9a22dd28c322a6a6e07c5de9264962e2cb49b7f3455493af4  service/mcis_service/colreg/haili5_seed.py
+aa192220893bacd80ef6ca2e73dba974cf60a88cf4b71da23a13d5c603907add  service/mcis_service/seed/yangze22.py
+--- main.py seed block
+    db.create_all()
+    if settings.seed_demo:
+        with db.session() as s:
+            seed(s, settings.blob_dir)
+            seed_haili5(s, settings.blob_dir)
+            seed_yangze22(s, settings.blob_dir)
+--- previous harness server.py seed flag
+"""Owned loopback service on a NEW data dir. W11ND_SEED_DEMO=1 -> repository built-in synthetic demo seed;
+W11ND_SEED_DEMO=0 -> no seed (empty synthetic DB). No prior database is copied. Synthetic acceptance only."""
+import os
+from pathlib import Path
+from mcis_service.main import create_app
+from mcis_service.config import Settings
+root = Path(os.environ['W11ND_DATA'])
+app = create_app(Settings(data_dir=root, db_url=f"sqlite:///{root/'mcis.db'}", seed_demo=os.environ.get('W11ND_SEED_DEMO', '1') != '0'))
+--- previous harness selection rule
+131:                        # prefer a listed case other than the default demo case, so "loaded case == chosen case" is distinguishable
+132-                        chosen = next((c['caseId'] for c in listed if c['caseId'] != DEFAULT_CASE), listed[0]['caseId'])
+--- lily_mary.py fictional marking
+"""虚构演示案件 Lily / Mary 种子数据（以原型时间线为准：2026-05-18 14:15–14:27 北京时间，星屿港，Mary 撞 Lily 左舷）。
+
+全部人物、船名、MMSI/IMO、证件号、电话、坐标、时间均为虚构（isFictionalDemo = true），不使用 reports/ 下任何真实报告内容。
+--- LobbyPage kind label
+26:        <span className="w8-kind">{c.isFictionalDemo ? '虚构演示' : '非虚构案件'}</span>

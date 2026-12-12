@@ -1,0 +1,1813 @@
+{
+ "label": "trial",
+ "root": "/workspace/mcis-w11-nodefault-cand",
+ "head": "ab9cf9ff46feea88fee5e441035320c5900355d2",
+ "branch": "candidate/w11-lobby-no-default-case-20261212",
+ "sandbox": "chromium_sandbox=True, no --no-sandbox",
+ "routing": "none (no page.route/context.route)",
+ "apiDoubles": false,
+ "directApiCalls": false,
+ "dbAccessByBrowserHarness": false,
+ "startUtc": "2026-12-12T01:00:51.871Z",
+ "checks": {
+  "product HEAD is ab9cf9f (ab9cf9ff46feea88fee5e441035320c5900355d2)": true,
+  "product tracked files unchanged": true,
+  "fixture DB contains exactly the two fictional cases: ['CASE-2026-DEMO-LILY-MARY', 'CASE-2026-SYNTH-LILY-MARY-B']": true,
+  "landed on #/lobby (/#/lobby)": true,
+  "lobby header shows 尚未选择": true,
+  "lobby lists exactly the two fictional cases: ['CASE-2026-DEMO-LILY-MARY', 'CASE-2026-SYNTH-LILY-MARY-B']": true,
+  "every listed case labelled 虚构演示: ['虚构演示', '虚构演示']": true,
+  "lobby page text has no 非虚构案件 label": true,
+  "case-detail requests before selection = 0 (observed 0, status [])": true,
+  "URL after 进入案件 carries chosen fictional case CASE-2026-SYNTH-LILY-MARY-B (/#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B)": true,
+  "header shows chosen case CASE-2026-SYNTH-LILY-MARY-B": true,
+  "case-detail requests after click are all for chosen case CASE-2026-SYNTH-LILY-MARY-B (15 requests)": true,
+  "chosen case detail returned 200": true,
+  "no 4xx/5xx API responses after click: []": true,
+  "entered page shows 示例数据（虚构） and no 非虚构案件 label": true,
+  "no page errors ([])": true,
+  "no external requests": true
+ },
+ "failed": [],
+ "environment": {
+  "harnessPython": "3.13.5",
+  "servicePython": "/workspace/mcis-w11-lobby-edit-cand/service/.venv/bin/python",
+  "servicePythonVersion": "3.13.5",
+  "fastapi": "0.165.2",
+  "uvicorn": "0.55.0",
+  "playwrightPython": "1.65.2",
+  "chrome": "Google Chrome 157.0.8103.78",
+  "node": "v24.22.3",
+  "vite": "8.3.8",
+  "platform": "Linux-6.12.115+-x86_64-with-glibc2.41",
+  "sourceSha256": {
+   "web/src/main.tsx": "5c6bcc3b0aaddb31157ce0e436849614a61a029acf292c9efc8bac262573111d",
+   "web/src/Layout.tsx": "4521bc99e619ee1739b5d39175232fe0c090f1f576f89f8acf4638d710e9d1d8",
+   "service/mcis_service/seed/lily_mary.py": "d622515171a244b24857692aef651473758e631ed8128d345d5fedf49db96cde",
+   "service/mcis_service/main.py": "2c21e58417fe208462921543762eaf3a9c81e9fd40238be44de50e5a9ff28d93"
+  },
+  "gitStatusTracked": []
+ },
+ "db": {
+  "dataDir": "/tmp/w11syn-b_aufcyt/db",
+  "dataDirFreshBeforeStart": true,
+  "ports": {
+   "api": 34629,
+   "web": 50927,
+   "bind": "127.0.0.1"
+  }
+ },
+ "fixtureManifest": {
+  "seedDemo": false,
+  "fixture": [
+   "lily_mary.seed (CASE-2026-DEMO-LILY-MARY)",
+   "case row copy of lily_mary.case_doc() -> CASE-2026-SYNTH-LILY-MARY-B"
+  ],
+  "casesInDbAfterFixture": [
+   {
+    "caseId": "CASE-2026-DEMO-LILY-MARY",
+    "title": "【虚构演示】星屿港 Lily 轮与 Mary 轮碰撞事故",
+    "isFictionalDemo": true
+   },
+   {
+    "caseId": "CASE-2026-SYNTH-LILY-MARY-B",
+    "title": "【虚构演示】合成对照案 B（Lily/Mary 虚构样本字段复制，仅用于区分选案）",
+    "isFictionalDemo": true
+   }
+  ],
+  "allFictional": true
+ },
+ "browserVersion": "157.0.8103.78",
+ "scenario": {
+  "listenersAttachedBeforeFirstNavigation": true,
+  "storageBeforeNavigation": {
+   "cookies": 0
+  },
+  "firstNavigation": "/",
+  "firstNavigationUtc": "2026-12-12T01:00:58.234Z",
+  "urlAfterLobbyReady": "/#/lobby",
+  "lobbyStatusText": [
+   "共 2 个案件"
+  ],
+  "headerChip": "案件大厅尚未选择—",
+  "listedCases": [
+   {
+    "caseId": "CASE-2026-DEMO-LILY-MARY",
+    "title": "【虚构演示】星屿港 Lily 轮与 Mary 轮碰撞事故",
+    "kind": "虚构演示"
+   },
+   {
+    "caseId": "CASE-2026-SYNTH-LILY-MARY-B",
+    "title": "【虚构演示】合成对照案 B（Lily/Mary 虚构样本字段复制，仅用于区分选案）",
+    "kind": "虚构演示"
+   }
+  ],
+  "lobbyTextContainsNonFictionalLabel": false,
+  "localStorageKeysAfterLobby": [],
+  "sessionStorageKeysAfterLobby": [],
+  "chosenCaseId": "CASE-2026-SYNTH-LILY-MARY-B",
+  "selectClickUtc": "2026-12-12T01:01:01.930Z",
+  "urlAfterEnter": "/#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B",
+  "headerChipAfterEnter": "当前案件CASE-2026-SYNTH-LILY-MARY-B合成对照案 B（Lily/Mary 虚构样本字段复制，仅用于区分选案）",
+  "enteredPageTextContainsNonFictionalLabel": false,
+  "enteredPageShowsFictionalBanner": true,
+  "summary": {
+   "before-selection": {
+    "total_requests": 166,
+    "api_requests": 2,
+    "case_list": 2,
+    "case_detail": 0,
+    "case_detail_status": [],
+    "case_detail_by_case": {
+     "CASE-2026-DEMO-LILY-MARY": 0,
+     "CASE-2026-SYNTH-LILY-MARY-B": 0
+    },
+    "case_detail_nonfictional": 0,
+    "api_paths": [
+     "GET /api/v1/cases -> 200",
+     "GET /api/v1/cases -> 200"
+    ]
+   },
+   "after-selection-click": {
+    "total_requests": 15,
+    "api_requests": 15,
+    "case_list": 0,
+    "case_detail": 15,
+    "case_detail_status": [
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200
+    ],
+    "case_detail_by_case": {
+     "CASE-2026-DEMO-LILY-MARY": 0,
+     "CASE-2026-SYNTH-LILY-MARY-B": 15
+    },
+    "case_detail_nonfictional": 0,
+    "api_paths": [
+     "GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/access-policy -> 200",
+     "GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B -> 200",
+     "GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/evidence -> 200",
+     "GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/custody:verify-chain -> 200",
+     "GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/timeline -> 200",
+     "GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/conflicts -> 200",
+     "GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/tracks -> 200",
+     "GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B -> 200",
+     "GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/access-policy -> 200",
+     "GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B -> 200",
+     "GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/evidence -> 200",
+     "GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/custody:verify-chain -> 200",
+     "GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/timeline -> 200",
+     "GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/conflicts -> 200",
+     "GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/tracks -> 200"
+    ]
+   }
+  },
+  "pageerrors": [],
+  "externalRequests": [],
+  "requests": [
+   {
+    "t": "2026-12-12T01:00:58.248Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/",
+    "resourceType": "document",
+    "status": null,
+    "pageHash": null
+   },
+   {
+    "t": "2026-12-12T01:00:58.289Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/@vite/client",
+    "resourceType": "script",
+    "status": null,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.289Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/main.tsx",
+    "resourceType": "script",
+    "status": null,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.349Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/@react-refresh",
+    "resourceType": "script",
+    "status": null,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.350Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/node_modules/.vite/deps/react.js?v=f662bec7",
+    "resourceType": "script",
+    "status": null,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.351Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/node_modules/.vite/deps/react-dom_client.js?v=f662bec7",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.352Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/node_modules/.vite/deps/react-router-dom.js?v=f662bec7",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.352Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/styles.css",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.353Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/styles/w16.css",
+    "resourceType": "script",
+    "status": null,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.353Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/pages/CaseInfoPage.tsx",
+    "resourceType": "script",
+    "status": null,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.354Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/pages/AgentOverviewPage.tsx",
+    "resourceType": "script",
+    "status": null,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.354Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/pages/KnowledgePage.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.354Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/pages/TrackPage.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.355Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/pages/ShipsPage.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.355Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/pages/EnvironmentPage.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.355Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/pages/WhatIfPage.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.356Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/pages/SystemicPage.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.356Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/pages/HumanFactorsPage.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.356Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/pages/AccessPage.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.357Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/pages/LobbyPage.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.357Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/Layout.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.357Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/components/Toast.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.357Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/pages/EvidencePage.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.358Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/pages/Placeholder.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.358Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/pages/ColregPage.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.359Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/pages/InterviewPage.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.359Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/pages/RecommendationsPage.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.359Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/pages/ReportPage.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.360Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/routes.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.360Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/pages/AnalysisPage.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.360Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=f662bec7",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.361Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/@fs/workspace/mcis-w11-lobby-edit-cand/web/node_modules/vite/dist/client/env.mjs",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.361Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/node_modules/.vite/deps/react-KmrX6ZMc.js?v=f662bec7",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.363Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/api.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.363Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/agents/api.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.363Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/agents/model.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.363Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/agentOverview/context.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.363Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/agentOverview/model.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.367Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/styles/w203.css",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.368Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/caseMetadata/navigation.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.368Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/caseMetadata/model.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.369Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/caseMetadata/events.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.369Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/styles/w8-case-info.css",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.387Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/cases/identity.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.387Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/vessels/CreateVesselPanel.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.388Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/vessels/model.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.388Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/styles/w9.css",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.389Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/tracks/api.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.389Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/tracks/model.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.389Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/tracks/TrackView.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.389Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/trackInput/TrackInputPanel.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.390Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/styles/w10.css",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.390Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/tracks/navigation.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.391Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/knowledge/api.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.391Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/knowledge/model.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.391Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/styles/w19.css",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.391Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/knowledgeArchive/Panel.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.392Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/knowledge/SuggestionPreview.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.423Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/environment/CreateObservationPanel.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.423Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/environment/model.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.423Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/styles/w9-environment.css",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.425Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/packages/navigation.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.425Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/nomotoPreview/api.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.426Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/nomotoPreview/model.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.426Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/nomotoPreview/NomotoForm.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.426Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/styles/w14-nomoto.css",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.427Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/bowtiePreview/api.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.427Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/bowtiePreview/model.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.427Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/bowtiePreview/BowtieForm.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.428Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/styles/w15-bowtie.css",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.429Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/humanFactorsPreview/api.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.429Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/humanFactorsPreview/model.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.429Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/hfacsDrafts/Panel.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.429Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/humanFactorsPreview/RestForm.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.430Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/styles/w18-rest.css",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.430Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/accessWorkbench/api.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.430Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/accessWorkbench/AccessContent.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.431Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/styles/w17-access.css",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.437Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/config.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.438Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/caseContext.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.439Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/cases/CreateCasePanel.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.440Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/cases/create.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.440Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/cases/model.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.440Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/styles/w8.css",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.441Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/packages/PackagePanel.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.441Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/packageIntake/PackageIntakePanel.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.441Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/packages/model.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.442Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/evidenceIntake/EvidenceIntakePanel.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.442Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/evidenceIntake/navigation.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.443Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/align/AlignPreviewPanel.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.443Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/components/EChart.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.444Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/components/Panel.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.444Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/format.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.445Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/cases/evidenceTime.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.445Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/hooks.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.448Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/colreg/ColregView.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.448Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/colreg/derive.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.448Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/styles/w6.css",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.450Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/recommendationReview/RecommendationReview.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.450Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/consultation/ConsultationPanel.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.450Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/reports/api.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.451Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/reports/ReportView.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.451Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/reportOutput/Panel.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.451Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/archiveProvenance/Provenance.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.453Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/reports/types.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.458Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/interview/contentAccess.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.458Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/interview/InterviewView.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.459Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/interview/labels.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.459Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/interview/interview.css",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.459Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/interviewIntake/Panel.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.459Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/agents/AgentReviewPanel.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.461Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/node_modules/.vite/deps/rolldown-runtime-SbdDWaPq.js?v=f662bec7",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.461Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/node_modules/.vite/deps/react-dom-DmpRhOy3.js?v=f662bec7",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.461Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/analysis/AnalysisView.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.462Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/analysis/derive.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.462Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/analysis/analysis.css",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.474Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/trackInput/api.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.474Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/trackInput/model.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.474Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/trackInput/history.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.475Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/styles/w10-input.css",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.476Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/knowledgeArchive/api.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.476Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/knowledgeArchive/model.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.476Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/styles/w19-archive.css",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.476Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/knowledge/suggestionModel.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.479Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/nomotoPreview/Result.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.479Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/bowtiePreview/Diagram.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.481Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/hfacsDrafts/api.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.481Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/hfacsDrafts/model.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.481Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/styles/w18-hfacs.css",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.482Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/accessWorkbench/model.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.483Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/humanFactorsPreview/Result.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.485Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/packages/api.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.485Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/styles/w8-package.css",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.486Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/packageIntake/api.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.486Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/packageIntake/model.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.487Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/styles/w8-intake.css",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.488Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/evidenceIntake/history.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.489Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/evidenceIntake/api.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.489Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/evidenceIntake/model.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.489Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/styles/w4-intake.css",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.490Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/align/model.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.490Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/styles/w4.css",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.492Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/node_modules/.vite/deps/echarts.js?v=f662bec7",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.493Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/colreg/ColregMatrix.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.494Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/colreg/ColregRuns.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.494Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/colreg/labels.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.497Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/recommendationReview/context.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.497Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/recommendationReview/model.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.498Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/styles/w74.css",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.498Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/consultation/model.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.499Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/consultation/RoundLifecycle.tsx",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.499Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/styles/w7.css",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.501Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/reportOutput/api.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.502Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/reportOutput/locks.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.502Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/styles/w16-output.css",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.511Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/styles/w20-agent.css",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.513Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/interviewIntake/api.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.513Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/interviewIntake/model.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.514Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/interviewIntake/locks.ts",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.514Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/styles/w5-intake.css",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.704Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/reportOutput/model.ts",
+    "resourceType": "script",
+    "status": null,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.705Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/reportOutput/strictJson.ts",
+    "resourceType": "script",
+    "status": null,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.705Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/src/reportOutput/zip.ts",
+    "resourceType": "script",
+    "status": null,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:58.710Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/@fs/workspace/mcis-w11-nodefault-cand/contracts/schemas/report.schema.json?import",
+    "resourceType": "script",
+    "status": null,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:00:59.036Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/api/v1/cases",
+    "resourceType": "fetch",
+    "status": 200,
+    "pageHash": "#/lobby"
+   },
+   {
+    "t": "2026-12-12T01:00:59.036Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/api/v1/cases",
+    "resourceType": "fetch",
+    "status": 200,
+    "pageHash": "#/lobby"
+   },
+   {
+    "t": "2026-12-12T01:01:02.094Z",
+    "phase": "after-selection-click",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/access-policy",
+    "resourceType": "fetch",
+    "status": 200,
+    "pageHash": "#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B"
+   },
+   {
+    "t": "2026-12-12T01:01:02.095Z",
+    "phase": "after-selection-click",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B",
+    "resourceType": "fetch",
+    "status": 200,
+    "pageHash": "#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B"
+   },
+   {
+    "t": "2026-12-12T01:01:02.096Z",
+    "phase": "after-selection-click",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/evidence",
+    "resourceType": "fetch",
+    "status": 200,
+    "pageHash": "#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B"
+   },
+   {
+    "t": "2026-12-12T01:01:02.096Z",
+    "phase": "after-selection-click",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/custody:verify-chain",
+    "resourceType": "fetch",
+    "status": 200,
+    "pageHash": "#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B"
+   },
+   {
+    "t": "2026-12-12T01:01:02.096Z",
+    "phase": "after-selection-click",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/timeline",
+    "resourceType": "fetch",
+    "status": 200,
+    "pageHash": "#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B"
+   },
+   {
+    "t": "2026-12-12T01:01:02.096Z",
+    "phase": "after-selection-click",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/conflicts",
+    "resourceType": "fetch",
+    "status": 200,
+    "pageHash": "#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B"
+   },
+   {
+    "t": "2026-12-12T01:01:02.096Z",
+    "phase": "after-selection-click",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/tracks",
+    "resourceType": "fetch",
+    "status": 200,
+    "pageHash": "#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B"
+   },
+   {
+    "t": "2026-12-12T01:01:02.096Z",
+    "phase": "after-selection-click",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B",
+    "resourceType": "fetch",
+    "status": 200,
+    "pageHash": "#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B"
+   },
+   {
+    "t": "2026-12-12T01:01:02.097Z",
+    "phase": "after-selection-click",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/access-policy",
+    "resourceType": "fetch",
+    "status": 200,
+    "pageHash": "#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B"
+   },
+   {
+    "t": "2026-12-12T01:01:02.097Z",
+    "phase": "after-selection-click",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B",
+    "resourceType": "fetch",
+    "status": 200,
+    "pageHash": "#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B"
+   },
+   {
+    "t": "2026-12-12T01:01:02.097Z",
+    "phase": "after-selection-click",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/evidence",
+    "resourceType": "fetch",
+    "status": 200,
+    "pageHash": "#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B"
+   },
+   {
+    "t": "2026-12-12T01:01:02.097Z",
+    "phase": "after-selection-click",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/custody:verify-chain",
+    "resourceType": "fetch",
+    "status": 200,
+    "pageHash": "#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B"
+   },
+   {
+    "t": "2026-12-12T01:01:02.097Z",
+    "phase": "after-selection-click",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/timeline",
+    "resourceType": "fetch",
+    "status": 200,
+    "pageHash": "#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B"
+   },
+   {
+    "t": "2026-12-12T01:01:02.098Z",
+    "phase": "after-selection-click",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/conflicts",
+    "resourceType": "fetch",
+    "status": 200,
+    "pageHash": "#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B"
+   },
+   {
+    "t": "2026-12-12T01:01:02.098Z",
+    "phase": "after-selection-click",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/tracks",
+    "resourceType": "fetch",
+    "status": 200,
+    "pageHash": "#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B"
+   }
+  ]
+ },
+ "exitCode": 0,
+ "endUtc": "2026-12-12T01:01:04.906Z"
+}

@@ -1,0 +1,46 @@
+listed cases in lobby:
+  CASE-2026-DEMO-LILY-MARY | 【虚构演示】星屿港 Lily 轮与 Mary 轮碰撞事故 | 虚构演示
+  CASE-2026-SYNTH-LILY-MARY-B | 【虚构演示】合成对照案 B（Lily/Mary 虚构样本字段复制，仅用于区分选案） | 虚构演示
+lobby status: ['共 2 个案件'] | header before: 案件大厅尚未选择—
+chosen: CASE-2026-SYNTH-LILY-MARY-B at 2026-12-12T01:01:19.898Z
+url after: /#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B
+header after: 当前案件CASE-2026-SYNTH-LILY-MARY-B合成对照案 B（Lily/Mary 虚构样本字段复制，仅用于区分选案）
+
+== phase before-selection: total 166, api 2, case list 2, case detail 0 []
+  GET /api/v1/cases -> 200
+  GET /api/v1/cases -> 200
+== phase after-selection-click: total 15, api 15, case list 0, case detail 15 [200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200]
+  GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/access-policy -> 200
+  GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B -> 200
+  GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/evidence -> 200
+  GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/custody:verify-chain -> 200
+  GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/timeline -> 200
+  GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/conflicts -> 200
+  GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/tracks -> 200
+  GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B -> 200
+  GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/access-policy -> 200
+  GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B -> 200
+  GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/evidence -> 200
+  GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/custody:verify-chain -> 200
+  GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/timeline -> 200
+  GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/conflicts -> 200
+  GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/tracks -> 200
+
+checks:
+  PASS product HEAD is ab9cf9f (ab9cf9ff46feea88fee5e441035320c5900355d2)
+  PASS product tracked files unchanged
+  PASS fixture DB contains exactly the two fictional cases: ['CASE-2026-DEMO-LILY-MARY', 'CASE-2026-SYNTH-LILY-MARY-B']
+  PASS landed on #/lobby (/#/lobby)
+  PASS lobby header shows 尚未选择
+  PASS lobby lists exactly the two fictional cases: ['CASE-2026-DEMO-LILY-MARY', 'CASE-2026-SYNTH-LILY-MARY-B']
+  PASS every listed case labelled 虚构演示: ['虚构演示', '虚构演示']
+  PASS lobby page text has no 非虚构案件 label
+  PASS case-detail requests before selection = 0 (observed 0, status [])
+  PASS URL after 进入案件 carries chosen fictional case CASE-2026-SYNTH-LILY-MARY-B (/#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B)
+  PASS header shows chosen case CASE-2026-SYNTH-LILY-MARY-B
+  PASS case-detail requests after click are all for chosen case CASE-2026-SYNTH-LILY-MARY-B (15 requests)
+  PASS chosen case detail returned 200
+  PASS no 4xx/5xx API responses after click: []
+  PASS entered page shows 示例数据（虚构） and no 非虚构案件 label
+  PASS no page errors ([])
+  PASS no external requests

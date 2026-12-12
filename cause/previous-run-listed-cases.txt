@@ -1,0 +1,14 @@
+previous formal run (evidence 202432bf), demo DB, listed cases per scenario:
+home seedDemo= True
+   CASE-2026-DEMO-LILY-MARY | 【虚构演示】星屿港 Lily 轮与 Mary 轮碰撞事故 | 虚构演示
+   CASE-2025-HAILI5-WANA17 | 广州港“10·25”海力5 / WAN HAI A17 碰撞事故 | 非虚构案件
+   CJK-2024-1230-YangZe22-VegaDream | 长江口深水航道“12·30”“YANGZE 22”轮与“VEGA DREAM”轮碰撞事故 | 非虚构案件
+lobby seedDemo= True
+   CASE-2026-DEMO-LILY-MARY | 【虚构演示】星屿港 Lily 轮与 Mary 轮碰撞事故 | 虚构演示
+   CASE-2025-HAILI5-WANA17 | 广州港“10·25”海力5 / WAN HAI A17 碰撞事故 | 非虚构案件
+   CJK-2024-1230-YangZe22-VegaDream | 长江口深水航道“12·30”“YANGZE 22”轮与“VEGA DREAM”轮碰撞事故 | 非虚构案件
+select seedDemo= True
+   CASE-2026-DEMO-LILY-MARY | 【虚构演示】星屿港 Lily 轮与 Mary 轮碰撞事故 | 虚构演示
+   CASE-2025-HAILI5-WANA17 | 广州港“10·25”海力5 / WAN HAI A17 碰撞事故 | 非虚构案件
+   CJK-2024-1230-YangZe22-VegaDream | 长江口深水航道“12·30”“YANGZE 22”轮与“VEGA DREAM”轮碰撞事故 | 非虚构案件
+   chosen: CASE-2025-HAILI5-WANA17
