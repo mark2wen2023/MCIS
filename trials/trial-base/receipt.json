@@ -1,0 +1,59 @@
+{
+ "label": "trial-base",
+ "root": "/workspace/mcis-import-hint-cand",
+ "head": "94d5e38c926fda232bb987b60fa9145e4bcf01a7",
+ "branch": "candidate/import-hint-scope-20261212",
+ "sandbox": "chromium_sandbox=True, no --no-sandbox",
+ "routing": "none (no page.route/context.route)",
+ "apiDoubles": false,
+ "directApiCalls": false,
+ "dbAccessByBrowserHarness": false,
+ "startUtc": "2026-12-12T02:06:06.301Z",
+ "checks": {
+  "fixture DB (seed_demo=False) contains exactly the fictional case CASE-2026-DEMO-LILY-MARY: ['CASE-2026-DEMO-LILY-MARY']": true
+ },
+ "failed": [],
+ "environment": {
+  "harnessPython": "3.13.5",
+  "servicePython": "/workspace/mcis-w11-lobby-edit-cand/service/.venv/bin/python",
+  "servicePythonVersion": "3.13.5",
+  "fastapi": "0.165.2",
+  "uvicorn": "0.55.0",
+  "playwrightPython": "1.65.2",
+  "chrome": "Google Chrome 157.0.8103.78",
+  "node": "v24.22.3",
+  "vite": "8.3.8",
+  "platform": "Linux-6.12.115+-x86_64-with-glibc2.41",
+  "sourceSha256": {
+   "web/src/tracks/TrackView.tsx": "575a78f1e1e780c492d50f0bb47b6a2c6c76fcf7096d97ce426673cc2f9db7a9",
+   "web/src/trackInput/TrackInputPanel.tsx": "51ec1940fbea8d9a0ef3ae9ec45b1da218150991abadbe9ca258ede7d55cc63a",
+   "web/src/pages/TrackPage.tsx": "13abc63ca94cfeca3c168e5cdb589ad05ef8b59796a02353d06c39bd8b74ac73",
+   "service/mcis_service/seed/lily_mary.py": "d622515171a244b24857692aef651473758e631ed8128d345d5fedf49db96cde"
+  },
+  "gitStatusTracked": []
+ },
+ "fixtureManifest": {
+  "seedDemo": false,
+  "fixture": [
+   "lily_mary.seed (CASE-2026-DEMO-LILY-MARY)"
+  ],
+  "casesInDbAfterFixture": [
+   {
+    "caseId": "CASE-2026-DEMO-LILY-MARY",
+    "title": "【虚构演示】星屿港 Lily 轮与 Mary 轮碰撞事故",
+    "isFictionalDemo": true
+   }
+  ],
+  "allFictional": true
+ },
+ "ports": {
+  "api": 57745,
+  "web": 54219,
+  "bind": "127.0.0.1",
+  "webServer": "vite dev"
+ },
+ "browserVersion": "157.0.8103.78",
+ "harnessError": "TimeoutError('Locator.click: Timeout 30000ms exceeded.\\nCall log:\\n  - waiting for locator(\"a[href=\\\\\"#/ships?case=CASE-2026-DEMO-LILY-MARY\\\\\"], a[href*=\\\\\"/ships?case=\\\\\"]\").first\\n')",
+ "exitCode": 2,
+ "endUtc": "2026-12-12T02:06:47.017Z"
+}

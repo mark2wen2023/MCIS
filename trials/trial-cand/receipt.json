@@ -1,0 +1,1730 @@
+{
+ "label": "trial-cand",
+ "root": "/workspace/mcis-import-hint-cand",
+ "head": "f59465c8895c2178d52c34932bb11bf560f81b8c",
+ "branch": "candidate/import-hint-scope-20261212",
+ "sandbox": "chromium_sandbox=True, no --no-sandbox",
+ "routing": "none (no page.route/context.route)",
+ "apiDoubles": false,
+ "directApiCalls": false,
+ "dbAccessByBrowserHarness": false,
+ "startUtc": "2026-12-12T02:08:12.026Z",
+ "checks": {
+  "fixture DB (seed_demo=False) contains exactly the fictional case CASE-2026-DEMO-LILY-MARY: ['CASE-2026-DEMO-LILY-MARY']": true,
+  "lobby lists only the fictional case: [{'caseId': 'CASE-2026-DEMO-LILY-MARY', 'title': '【虚构演示】星屿港 Lily 轮与 Mary 轮碰撞事故', 'kind': '虚构演示'}]": true,
+  "no 非虚构案件 label in lobby": true,
+  "entered fictional case CASE-2026-DEMO-LILY-MARY: 当前案件CASE-2026-DEMO-LILY-MARY星屿港 Lily 轮与 Mary 轮碰撞事故": true,
+  "third vessel registered via UI: '船舶已保存\\n\\n合成船 C（虚构，无航迹） · vessel_synth_c。刷新或重开本案件后仍可查看。\\n\\n继续新增'": true,
+  "track page vessel selector lists 3 vessels: ['Lily · vessel_lily', 'Mary · vessel_mary', '合成船 C（虚构，无航迹） · vessel_synth_c']": true,
+  "W10.2 import entry visible on track page: '＋ 导入明确语义 UTC CSV / 查看导入原件'": true,
+  "default vessel (with points) shows neither empty-vessel hint: []": true,
+  "selected empty vessel vessel_synth_c": true,
+  "CANDIDATE: empty vessel no longer shows 「本页未开放导入」": true,
+  "CANDIDATE: empty vessel shows scoped hint: ['本船没有已保存航迹点。新增船舶不会自动生成航迹；此处只读检查不提供导入，明确语义 UTC CSV 的首次输入请使用本页上方的独立输入面板（仅对调查组开放）。']": true,
+  "CANDIDATE: W10.2 import entry still visible for empty vessel": true,
+  "CANDIDATE: with import panel open, scoped hint shown and old hint absent": true,
+  "no page errors ([])": true,
+  "no external requests": true
+ },
+ "failed": [],
+ "environment": {
+  "harnessPython": "3.13.5",
+  "servicePython": "/workspace/mcis-w11-lobby-edit-cand/service/.venv/bin/python",
+  "servicePythonVersion": "3.13.5",
+  "fastapi": "0.165.2",
+  "uvicorn": "0.55.0",
+  "playwrightPython": "1.65.2",
+  "chrome": "Google Chrome 157.0.8103.78",
+  "node": "v24.22.3",
+  "vite": "8.3.8",
+  "platform": "Linux-6.12.115+-x86_64-with-glibc2.41",
+  "sourceSha256": {
+   "web/src/tracks/TrackView.tsx": "bfa4dca629690f88ab0f9693132403d120f135728f39db08f95211f1dbc01287",
+   "web/src/trackInput/TrackInputPanel.tsx": "51ec1940fbea8d9a0ef3ae9ec45b1da218150991abadbe9ca258ede7d55cc63a",
+   "web/src/pages/TrackPage.tsx": "13abc63ca94cfeca3c168e5cdb589ad05ef8b59796a02353d06c39bd8b74ac73",
+   "service/mcis_service/seed/lily_mary.py": "d622515171a244b24857692aef651473758e631ed8128d345d5fedf49db96cde"
+  },
+  "gitStatusTracked": []
+ },
+ "fixtureManifest": {
+  "seedDemo": false,
+  "fixture": [
+   "lily_mary.seed (CASE-2026-DEMO-LILY-MARY)"
+  ],
+  "casesInDbAfterFixture": [
+   {
+    "caseId": "CASE-2026-DEMO-LILY-MARY",
+    "title": "【虚构演示】星屿港 Lily 轮与 Mary 轮碰撞事故",
+    "isFictionalDemo": true
+   }
+  ],
+  "allFictional": true
+ },
+ "ports": {
+  "api": 55137,
+  "web": 39491,
+  "bind": "127.0.0.1",
+  "webServer": "vite dev"
+ },
+ "browserVersion": "157.0.8103.78",
+ "scenario": {
+  "storageBeforeNavigation": {
+   "cookies": 0
+  },
+  "listedCases": [
+   {
+    "caseId": "CASE-2026-DEMO-LILY-MARY",
+    "title": "【虚构演示】星屿港 Lily 轮与 Mary 轮碰撞事故",
+    "kind": "虚构演示"
+   }
+  ],
+  "lobbyTextContainsNonFictionalLabel": false,
+  "roleSelect": "Investigator",
+  "headerChipAfterEnter": "当前案件CASE-2026-DEMO-LILY-MARY星屿港 Lily 轮与 Mary 轮碰撞事故",
+  "vesselSavedText": "船舶已保存\n\n合成船 C（虚构，无航迹） · vessel_synth_c。刷新或重开本案件后仍可查看。\n\n继续新增",
+  "trackUrl": "/#/track",
+  "trackIntro": "读取已有点位、来源记录与时间分布。已存点不等于原始 AIS；下方已存航迹仅作只读技术检查。调查组可通过独立输入面板首次保存明确语义 UTC CSV；不编辑、清洗或启动仿真，不作责任认定。",
+  "vesselOptions": [
+   "Lily · vessel_lily",
+   "Mary · vessel_mary",
+   "合成船 C（虚构，无航迹） · vessel_synth_c"
+  ],
+  "importEntryVisible": true,
+  "importEntryText": "＋ 导入明确语义 UTC CSV / 查看导入原件",
+  "defaultVessel": {
+   "selectedVessel": "vessel_lily",
+   "statusTexts": [],
+   "oldHintPresent": false,
+   "newHintPresent": false,
+   "importEntryVisible": true,
+   "statsCount": "73",
+   "caseLabel": "虚构演示",
+   "tag": "default"
+  },
+  "emptyVessel": {
+   "selectedVessel": "vessel_synth_c",
+   "statusTexts": [
+    "本船没有已保存航迹点。新增船舶不会自动生成航迹；此处只读检查不提供导入，明确语义 UTC CSV 的首次输入请使用本页上方的独立输入面板（仅对调查组开放）。"
+   ],
+   "oldHintPresent": false,
+   "newHintPresent": true,
+   "importEntryVisible": true,
+   "statsCount": "0",
+   "caseLabel": "虚构演示",
+   "tag": "empty-vessel"
+  },
+  "emptyVesselPositions": {
+   "importButton": {
+    "top": 415,
+    "bottom": 452
+   },
+   "hint": {
+    "top": 940,
+    "bottom": 960
+   },
+   "viewportH": 1000
+  },
+  "importPanel": {
+   "title": "首次输入航迹",
+   "scopeText": "案件：【虚构演示】星屿港 Lily 轮与 Mary 轮碰撞事故 · CASE-2026-DEMO-LILY-MARY。仅给本案已登记、尚无航迹的单船首次保存，不覆盖或合并旧点。离开页面不会撤销已发送的保存，请重开本案核查。",
+   "targetVesselOptions": [
+    "请选择已登记船舶",
+    "Lily · vessel_lily",
+    "Mary · vessel_mary",
+    "合成船 C（虚构，无航迹） · vessel_synth_c"
+   ],
+   "oldHintStillPresent": false,
+   "newHintStillPresent": true,
+   "fileInputs": 1
+  },
+  "pageerrors": [],
+  "externalRequests": [],
+  "requests": [
+   {
+    "t": "2026-12-12T02:08:14.084Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/",
+    "resourceType": "document",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.091Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/@vite/client",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.092Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/main.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.092Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/@react-refresh",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.096Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/node_modules/.vite/deps/react.js?v=f65fde52",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.096Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/node_modules/.vite/deps/react-dom_client.js?v=d9fca8af",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.096Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/node_modules/.vite/deps/react-router-dom.js?v=9d918b13",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.096Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/styles.css",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.096Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/styles/w16.css",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.097Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/pages/CaseInfoPage.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.097Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/pages/AgentOverviewPage.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.097Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/pages/KnowledgePage.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.097Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/pages/TrackPage.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.097Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/pages/ShipsPage.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.097Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/pages/EnvironmentPage.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.097Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/pages/WhatIfPage.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.097Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/pages/SystemicPage.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.097Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/pages/HumanFactorsPage.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.097Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/pages/AccessPage.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.098Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/pages/LobbyPage.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.098Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/Layout.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.098Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/components/Toast.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.098Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/pages/EvidencePage.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.098Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/pages/Placeholder.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.098Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/pages/ColregPage.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.098Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/pages/InterviewPage.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.098Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/pages/RecommendationsPage.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.098Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/pages/ReportPage.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.099Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/routes.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.099Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/pages/AnalysisPage.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.099Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=f65fde52",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.104Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/node_modules/.vite/deps/react-KmrX6ZMc.js?v=32f23d01",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.136Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/api.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.136Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/caseMetadata/navigation.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.137Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/caseMetadata/model.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.137Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/caseMetadata/events.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.137Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/styles/w8-case-info.css",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.144Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/agents/api.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.145Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/agents/model.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.145Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/agentOverview/context.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.145Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/agentOverview/model.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.145Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/styles/w203.css",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.146Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/knowledge/api.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.146Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/knowledge/model.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.146Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/styles/w19.css",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.146Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/knowledgeArchive/Panel.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.146Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/knowledge/SuggestionPreview.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.146Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/cases/identity.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.146Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/vessels/CreateVesselPanel.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.146Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/vessels/model.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.147Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/styles/w9.css",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.147Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/packages/navigation.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.147Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/nomotoPreview/api.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.147Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/nomotoPreview/model.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.147Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/nomotoPreview/NomotoForm.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.147Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/styles/w14-nomoto.css",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.147Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/tracks/api.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.147Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/tracks/model.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.147Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/tracks/TrackView.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.147Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/trackInput/TrackInputPanel.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.148Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/styles/w10.css",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.148Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/tracks/navigation.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.148Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/bowtiePreview/api.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.148Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/bowtiePreview/model.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.148Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/bowtiePreview/BowtieForm.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.148Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/styles/w15-bowtie.css",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.148Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/environment/CreateObservationPanel.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.148Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/environment/model.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.148Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/styles/w9-environment.css",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.150Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/node_modules/.vite/deps/rolldown-runtime-SbdDWaPq.js?v=32f23d01",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.150Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/node_modules/.vite/deps/react-dom-DmpRhOy3.js?v=32f23d01",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.152Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/humanFactorsPreview/api.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.152Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/humanFactorsPreview/model.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.152Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/hfacsDrafts/Panel.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.152Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/humanFactorsPreview/RestForm.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.153Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/styles/w18-rest.css",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.153Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/accessWorkbench/api.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.153Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/accessWorkbench/AccessContent.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.153Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/styles/w17-access.css",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.153Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/cases/CreateCasePanel.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.153Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/cases/create.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.153Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/cases/model.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.153Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/styles/w8.css",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.153Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/packages/PackagePanel.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.153Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/packageIntake/PackageIntakePanel.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.154Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/packages/model.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.154Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/config.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.154Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/caseContext.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.156Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/@fs/workspace/mcis-w11-lobby-edit-cand/web/node_modules/vite/dist/client/env.mjs",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.158Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/colreg/ColregView.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.159Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/colreg/derive.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.159Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/hooks.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.159Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/styles/w6.css",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.159Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/recommendationReview/RecommendationReview.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.159Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/consultation/ConsultationPanel.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.159Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/components/Panel.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.160Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/format.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.160Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/interview/contentAccess.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.160Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/interview/InterviewView.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.160Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/interview/labels.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.161Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/interview/interview.css",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.161Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/interviewIntake/Panel.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.161Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/archiveProvenance/Provenance.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.161Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/agents/AgentReviewPanel.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.161Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/evidenceIntake/EvidenceIntakePanel.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.161Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/evidenceIntake/navigation.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.161Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/align/AlignPreviewPanel.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.161Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/components/EChart.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.161Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/cases/evidenceTime.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.162Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/reports/api.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.162Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/reports/ReportView.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.162Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/reportOutput/Panel.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.162Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/reports/types.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.166Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/analysis/AnalysisView.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.167Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/analysis/derive.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.167Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/analysis/analysis.css",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.168Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/knowledge/suggestionModel.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.169Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/knowledgeArchive/api.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.169Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/knowledgeArchive/model.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.169Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/styles/w19-archive.css",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.170Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/nomotoPreview/Result.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.173Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/bowtiePreview/Diagram.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.175Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/trackInput/api.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.175Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/trackInput/model.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.175Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/trackInput/history.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.175Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/styles/w10-input.css",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.175Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/hfacsDrafts/api.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.175Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/hfacsDrafts/model.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.176Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/styles/w18-hfacs.css",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.176Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/humanFactorsPreview/Result.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.176Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/accessWorkbench/model.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.181Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/packages/api.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.181Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/styles/w8-package.css",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.182Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/packageIntake/api.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.182Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/packageIntake/model.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.182Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/styles/w8-intake.css",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.185Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/colreg/ColregMatrix.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.185Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/colreg/ColregRuns.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.185Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/colreg/labels.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.185Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/recommendationReview/context.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.185Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/recommendationReview/model.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.185Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/styles/w74.css",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.186Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/consultation/model.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.186Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/consultation/RoundLifecycle.tsx",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.186Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/styles/w7.css",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.186Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/interviewIntake/api.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.186Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/interviewIntake/model.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.186Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/interviewIntake/locks.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.186Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/styles/w5-intake.css",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.186Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/styles/w20-agent.css",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.188Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/node_modules/.vite/deps/echarts.js?v=830e4bf8",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.189Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/align/model.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.189Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/styles/w4.css",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.189Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/evidenceIntake/history.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.189Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/evidenceIntake/api.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.189Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/evidenceIntake/model.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.189Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/styles/w4-intake.css",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.196Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/reportOutput/api.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.196Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/reportOutput/locks.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.196Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/styles/w16-output.css",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.292Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/reportOutput/strictJson.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.292Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/reportOutput/model.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.292Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/src/reportOutput/zip.ts",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.294Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/@fs/workspace/mcis-import-hint-cand/contracts/schemas/report.schema.json?import",
+    "resourceType": "script",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.514Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+    "resourceType": "fetch",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.514Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+    "resourceType": "fetch",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.601Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/api/v1/cases",
+    "resourceType": "fetch",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:14.601Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/api/v1/cases",
+    "resourceType": "fetch",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:16.438Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/access-policy",
+    "resourceType": "fetch",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:16.438Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+    "resourceType": "fetch",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:16.438Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence",
+    "resourceType": "fetch",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:16.439Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/custody:verify-chain",
+    "resourceType": "fetch",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:16.439Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/timeline",
+    "resourceType": "fetch",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:16.439Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/conflicts",
+    "resourceType": "fetch",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:16.439Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/tracks",
+    "resourceType": "fetch",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:16.439Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+    "resourceType": "fetch",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:16.439Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/access-policy",
+    "resourceType": "fetch",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:16.439Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+    "resourceType": "fetch",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:16.439Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence",
+    "resourceType": "fetch",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:16.439Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/custody:verify-chain",
+    "resourceType": "fetch",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:16.440Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/timeline",
+    "resourceType": "fetch",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:16.440Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/conflicts",
+    "resourceType": "fetch",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:16.440Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/tracks",
+    "resourceType": "fetch",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:16.531Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/cpa?stepSec=15",
+    "resourceType": "fetch",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:16.538Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/cpa?stepSec=15",
+    "resourceType": "fetch",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:16.649Z",
+    "phase": "lobby",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/evidence/EV-001/custody",
+    "resourceType": "fetch",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:17.896Z",
+    "phase": "ships-add-vessel",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+    "resourceType": "fetch",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:17.897Z",
+    "phase": "ships-add-vessel",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/vessels",
+    "resourceType": "fetch",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:17.897Z",
+    "phase": "ships-add-vessel",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+    "resourceType": "fetch",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:17.897Z",
+    "phase": "ships-add-vessel",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/vessels",
+    "resourceType": "fetch",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:18.127Z",
+    "phase": "ships-add-vessel",
+    "method": "POST",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/vessels",
+    "resourceType": "fetch",
+    "status": 201
+   },
+   {
+    "t": "2026-12-12T02:08:18.286Z",
+    "phase": "track-page",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+    "resourceType": "fetch",
+    "status": null
+   },
+   {
+    "t": "2026-12-12T02:08:18.286Z",
+    "phase": "track-page",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/vessels",
+    "resourceType": "fetch",
+    "status": null
+   },
+   {
+    "t": "2026-12-12T02:08:18.286Z",
+    "phase": "track-page",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/tracks",
+    "resourceType": "fetch",
+    "status": null
+   },
+   {
+    "t": "2026-12-12T02:08:18.287Z",
+    "phase": "track-page",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY",
+    "resourceType": "fetch",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:18.287Z",
+    "phase": "track-page",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/vessels",
+    "resourceType": "fetch",
+    "status": 200
+   },
+   {
+    "t": "2026-12-12T02:08:18.287Z",
+    "phase": "track-page",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-DEMO-LILY-MARY/tracks",
+    "resourceType": "fetch",
+    "status": 200
+   }
+  ]
+ },
+ "expect": "candidate",
+ "observation": {
+  "oldHintPresentForEmptyVessel": false,
+  "newHintPresentForEmptyVessel": true,
+  "importEntryVisibleForEmptyVessel": true,
+  "contradictionObserved": false
+ },
+ "exitCode": 0,
+ "endUtc": "2026-12-12T02:08:21.440Z"
+}

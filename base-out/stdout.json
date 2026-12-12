@@ -1,0 +1,79 @@
+{
+ "label": "formal-base",
+ "head": "94d5e38c926fda232bb987b60fa9145e4bcf01a7",
+ "exit": 0,
+ "failed": [],
+ "harnessError": null,
+ "listed": [
+  {
+   "caseId": "CASE-2026-DEMO-LILY-MARY",
+   "title": "【虚构演示】星屿港 Lily 轮与 Mary 轮碰撞事故",
+   "kind": "虚构演示"
+  }
+ ],
+ "role": "Investigator",
+ "saved": "船舶已保存\n\n合成船 C（虚构，无航迹） · vessel_synth_c。刷新或重开本案件后仍可查看。\n\n继续新增",
+ "intro": "读取已有点位、来源记录与时间分布。已存点不等于原始 AIS；下方已存航迹仅作只读技术检查。调查组可通过独立输入面板首次保存明确语义 UTC CSV；不编辑、清洗或启动仿真，不作责任认定。",
+ "options": [
+  "Lily · vessel_lily",
+  "Mary · vessel_mary",
+  "合成船 C（虚构，无航迹） · vessel_synth_c"
+ ],
+ "default": {
+  "selectedVessel": "vessel_lily",
+  "statusTexts": [],
+  "oldHintPresent": false,
+  "newHintPresent": false,
+  "importEntryVisible": true,
+  "statsCount": "73",
+  "caseLabel": "虚构演示",
+  "tag": "default"
+ },
+ "empty": {
+  "selectedVessel": "vessel_synth_c",
+  "statusTexts": [
+   "本船没有已保存航迹点。新增船舶不会自动生成航迹；本页未开放导入。"
+  ],
+  "oldHintPresent": true,
+  "newHintPresent": false,
+  "importEntryVisible": true,
+  "statsCount": "0",
+  "caseLabel": "虚构演示",
+  "tag": "empty-vessel"
+ },
+ "pos": {
+  "importButton": {
+   "top": 415,
+   "bottom": 452
+  },
+  "hint": {
+   "top": 940,
+   "bottom": 960
+  },
+  "viewportH": 1000
+ },
+ "panel": {
+  "title": "首次输入航迹",
+  "scopeText": "案件：【虚构演示】星屿港 Lily 轮与 Mary 轮碰撞事故 · CASE-2026-DEMO-LILY-MARY。仅给本案已登记、尚无航迹的单船首次保存，不覆盖或合并旧点。离开页面不会撤销已发送的保存，请重开本案核查。",
+  "targetVesselOptions": [
+   "请选择已登记船舶",
+   "Lily · vessel_lily",
+   "Mary · vessel_mary",
+   "合成船 C（虚构，无航迹） · vessel_synth_c"
+  ],
+  "oldHintStillPresent": true,
+  "newHintStillPresent": false,
+  "fileInputs": 1
+ },
+ "observation": {
+  "oldHintPresentForEmptyVessel": true,
+  "newHintPresentForEmptyVessel": false,
+  "importEntryVisibleForEmptyVessel": true,
+  "contradictionObserved": true
+ },
+ "expect": "base",
+ "writes": [
+  "POST /api/v1/cases/CASE-2026-DEMO-LILY-MARY/vessels -> 201"
+ ],
+ "api4xx": []
+}

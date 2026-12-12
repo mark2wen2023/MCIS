@@ -1,0 +1,14 @@
+{
+ "seedDemo": false,
+ "fixture": [
+  "lily_mary.seed (CASE-2026-DEMO-LILY-MARY)"
+ ],
+ "casesInDbAfterFixture": [
+  {
+   "caseId": "CASE-2026-DEMO-LILY-MARY",
+   "title": "【虚构演示】星屿港 Lily 轮与 Mary 轮碰撞事故",
+   "isFictionalDemo": true
+  }
+ ],
+ "allFictional": true
+}
