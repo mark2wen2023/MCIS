@@ -1,5 +1,8 @@
 """交付说明（FB-12）：给评审人先看的一页。它只把回执和定级结果读回来重述——结论和定级一致，数字能拿指纹回查，读不到的写明；不下新的结论。
-夹具是自检在一套很小的合成图上留下的输出（只用现场生成的合成图）。"""
+夹具是自检在一套很小的合成图上留下的输出（只用现场生成的合成图）。
+T38 续（Issue #107 评论 7660378544、7660818833）：只有阻塞的船壳回执（可附同图的分流）时没有可定级的模型，结论一栏直接写
+“本次提供的船壳运行未交出可定级模型，不作模型定级”，不再叫人去跑必然退出 4 的定级；有模型却没给定级目录的提醒照旧，
+别的回执混在一起给时不走这一支，定级结果和交付文件对不上的拒绝照旧。"""
 import hashlib
 import json
 import shutil
@@ -98,6 +101,8 @@ class DeliveryNoteTests(unittest.TestCase):
         self.assertIn("这一页不说能交付到哪一级", page)
         self.assertNotIn("这套成果定到", page)
         self.assertIn("没有定级结果，哪一级都不能说", page)
+        self.assertIn("交付以前先跑", page)                                   # 有模型却没给定级目录：提醒照旧（T38 续，Issue #107 评论 7660378544）
+        self.assertNotIn("未交出可定级模型", page)
         self.assertIn("weak_registration", page)                          # 回执里的弱项照列
 
     def test_grading_the_hull_alone_says_the_structure_class_was_not_evaluated(self):
@@ -135,6 +140,45 @@ class DeliveryNoteTests(unittest.TestCase):
         self.assertIn("scale_conflict: 图上没有带单位的文字。", page)
         self.assertNotIn("hull.glb", page)
         self.assertNotIn("坐标：契约", page)
+        # T38 续（Issue #107 评论 7660378544、7660818833）：只有阻塞的船壳回执时没有可定级的模型，不再叫人去跑必然退出 4 的定级
+        self.assertIn("**本次提供的船壳运行未交出可定级模型，不作模型定级。**保留阻塞回执和本说明；缺失证据见下文“出了什么”。", page)
+        self.assertNotIn("交付以前先跑", page)
+        self.assertNotIn("这一页不说能交付到哪一级", page)
+
+    def no_model_hull(self, name):
+        """一份阻塞的船壳回执（回执在、模型没有）。"""
+        hull = self.root / name
+        hull.mkdir()
+        rec = json.loads((self.work / "hull" / "receipt.json").read_text(encoding="utf-8"))
+        rec.update(status="blocked", asset=None, blocked=["no_view_registration: 没有一对基准线能让曲线对上型值表。"], weak=[])
+        (hull / "receipt.json").write_text(json.dumps(rec, ensure_ascii=False), encoding="utf-8")
+        return hull
+
+    def test_a_blocked_hull_with_the_routing_of_the_same_drawing_is_not_sent_to_grade_either(self):
+        """只给阻塞的船壳回执和同图的分流（真实宿主最终阻塞时的交付）：说明照实写没有可定级的模型，依据里引着这两份回执。"""
+        hull = self.no_model_hull("hull-no-model-route")
+        p, out = self.note("no-model-route", "--route", self.work / "route", "--hull", hull)
+        self.assertEqual((p.returncode, json.loads(p.stdout)["status"]), (0, "complete"), p.stdout + p.stderr)
+        page = self.page("no-model-route")
+        self.assertIn("**本次提供的船壳运行未交出可定级模型，不作模型定级。**", page)
+        self.assertIn("no_view_registration: 没有一对基准线能让曲线对上型值表。", page)
+        self.assertIn("没有定级结果，哪一级都不能说", page)
+        self.assertNotIn("交付以前先跑", page)
+        basis = json.loads((out / "说明依据.json").read_text(encoding="utf-8"))
+        self.assertEqual([(r["role"], r["file"]) for r in basis["files"]], [("船壳", "receipt.json"), ("分流", "routing.json")])
+        self.assertEqual(basis["files"][0]["sha256"], sha(hull / "receipt.json"), "说明引的回执就是给的那一份（手册里按这个核是哪一次失败）")
+        self.assertIs(basis["identity"]["checked"], False)
+
+    def test_a_blocked_hull_mixed_with_other_receipts_keeps_the_usual_reminder(self):
+        """阻塞的船壳回执和别的回执（读布置图）一起给时不走“未交出可定级模型”那一支：不把混在一起的几份回执推定成没有模型（Issue #107 评论 7660818833）。"""
+        hull = self.no_model_hull("hull-no-model-mixed")
+        p, _ = self.note("no-model-mixed", "--hull", hull, "--read", self.work / "read")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        page = self.page("no-model-mixed")
+        self.assertIn("这一页不说能交付到哪一级", page)
+        self.assertIn("交付以前先跑", page)
+        self.assertNotIn("未交出可定级模型", page)
+        self.assertIn("| 船壳 | 没有交出模型 | blocked | — | — |", page)
 
     def test_only_the_original_chain(self):
         p, _ = self.note("chain", "--run", self.work / "result")

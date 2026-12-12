@@ -7,6 +7,8 @@
                                   [--assembly <布置表路径的运行目录>] [--grade <定级目录>] [--run <原证据链分步运行的输出目录>]
 
 先定级（grade_by_use.py），再写这份说明：给了定级目录时，这一页的结论和定级一致。
+只有阻塞回执、没有模型时不用定级：只给了阻塞的船壳回执（可附同图的分流），没有给装配、读图、原证据链的目录时，这一页直接写
+“本次提供的船壳运行未交出可定级模型”。它不从这一份回执推断整个任务没有成功过——重试成功过的，要拿实际成功的那个目录去定级、出说明，不拿失败的回执代替。
 只给船壳定级（没有装配）时结构功能不评：这一页写“没评”，不写成没过，更不写成都过了。
 输出：交付说明.md、说明依据.json、SHA256SUMS。
 退出码：0 写出来了；2 参数写错（一份成果都没给、输出目录已存在）；4 要读的文件缺了或读不了、不是合法的 JSON（含 NaN/Infinity），
@@ -225,6 +227,9 @@ def build(a):
         said += [f"{label}：{graded[key]['level_name']}。" for key, label in (("hull", "船壳"), ("assembly", "船壳＋装配")) if graded.get(key)]   # 只给船壳定级时装配是空值
         said.append(verdict("structure", failed))
         L += [" ".join(said), "", f"定级的退出码是 {cell(g.get('exit'))}（缺省要求科学几何；10 是没达到，不是程序失败）。", ""]
+    elif hull and hull.get("status") == "blocked" and hull.get("asset") is None and not (a.assembly or a.read or a.run or a.grade):
+        # 只有阻塞的船壳回执（可附分流）：没有可定级的模型，不叫人去跑必然退出 4 的定级；别的回执混在一起给时不走这一支（T38 续，Issue #107 评论 7660378544、7660818833）
+        L += ["**本次提供的船壳运行未交出可定级模型，不作模型定级。**保留阻塞回执和本说明；缺失证据见下文“出了什么”。", ""]
     else:
         L += ["**这一页不说能交付到哪一级：没有给定级目录。**交付以前先跑 `python scripts/grade_by_use.py`（安装后 `ship-reconstruction grade`），"
               "再带着定级目录重写这份说明。", ""]

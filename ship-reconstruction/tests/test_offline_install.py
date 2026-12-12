@@ -124,7 +124,13 @@ class InstallerTests(unittest.TestCase):
         self.assertTrue(all(r["runtime_verified"] is False and r["level"] == "filesystem" for r in result["registration_order"]))   # 文件系统上的登记，不叫“发现”“生效”
         self.assertNotIn("discovery", result)
         for where in (".agents/skills", ".claude/skills", ".zcode/skills"):
-            self.assertIn(str(self.pkg.manual / "SKILL.md"), (self.project / where / "ship-reconstruction" / "SKILL.md").read_text(encoding="utf-8"))
+            entry = (self.project / where / "ship-reconstruction" / "SKILL.md").read_text(encoding="utf-8")
+            self.assertIn(str(self.pkg.manual / "SKILL.md"), entry)
+            # T38 续（Issue #107 评论 7657749268、7659463222、7659814186）：长手册分段读；最终阻塞、没有模型时不要求定级；交付从交付根核验、保留原分项清单
+            self.assertIn("手册较长，先定位当前任务的小节，读取截断时按需分段，不要反复整篇加载。", entry)
+            self.assertIn("- 有模型时交付以前按用途定级（`grade`），按定到的那一级说；最终阻塞且无模型、无成功运行时按手册生成阻塞说明（`note`），不造空定级、不计建模成功。\n", entry)
+            self.assertIn(f"- 交付前按 `{self.pkg.manual / 'references' / 'use-classes.md'}` 的“交付目录怎么摆、怎么核”从交付根核验，保留工具生成的原分项清单，不自行重写。\n", entry)
+            self.assertNotIn("- 交付以前按用途定级（`grade`），按定到的那一级说。", entry, "无条件的“交付以前定级”那一条已经换掉")
         self.assertFalse(self.home.joinpath(".hermes", ".qoder").exists())
         self.assertEqual(result["selftest_exit"], 0)
         self.assertTrue(Path(result["log"]).is_file())
