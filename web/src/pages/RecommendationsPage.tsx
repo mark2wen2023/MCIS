@@ -276,7 +276,7 @@ function ConsultationTable({ rounds }: { rounds: ConsultationRound[] }) {
       <div style={{ padding: '8px 10px' }}>
         {rounds.map((r) => (
           <div key={r.roundNo} className="p6-note">
-            第 {r.roundNo} 轮 · {r.draftVersion} · 发出 {toLocal(r.openedUtc)} · 期限 {toLocal(r.deadlineUtc)}
+            第 {r.roundNo} 轮 · {r.draftVersion} · 登记 {toLocal(r.openedUtc)} · 期限 {toLocal(r.deadlineUtc)}
             {r.isClosed ? ' · 已关闭' : ` · 剩余 ${r.daysRemaining} 天${r.allReplied ? ' · 各方均已回复' : ''}`}
           </div>
         ))}
