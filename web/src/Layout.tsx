@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useLocation, useSearchParams } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useMatch, useSearchParams } from 'react-router-dom'
 import { api, CASE_ID, getOperator, getRole, setIdentity } from './api'
 import { onCaseMetadataChanged } from './caseMetadata/events'
 import { ROUTES } from './routes'
@@ -22,7 +22,7 @@ export function Layout() {
   const [online, setOnline] = useState<boolean | null>(null)
   const loc = useLocation()
   const [params] = useSearchParams()
-  const onLobby = loc.pathname.endsWith('/lobby')
+  const onLobby = useMatch('/lobby') !== null
   const onAnalysis = loc.pathname.endsWith('/analysis') // W12：分析页也按 ?case= 显示当前案件
   const caseId = caseForLocation(loc.pathname, params.toString(), CASE_ID)
   useEffect(() => onCaseMetadataChanged(caseId, () => { if (!onLobby) setCaseRevision(n => n + 1) }), [caseId, onLobby])
