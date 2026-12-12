@@ -75,6 +75,7 @@
 | 整张图不能放行，只能用批准过的图元 | EVID-04 严格子集：请求里写 `review.evidence_subset`，`seal` 后 `reconstruct <原图目录> --review 请求.json`（命令例子里的 `inputs` 是目录名） |
 | 图上写着“禁止安装”某设备 | 走 `arrangement.py`，被说到的构件不装；回执里看是哪一句拦的 |
 | 图纸目录里有一张认不出图种的图 | 不猜；如实报告认不出，请人看图 |
+| 型线图的表头写法没见过，默认 `hull` 停在 `table_columns_unknown`，运行目录里有 `table-evidence.json` | 走 B：先用 `SKILL.md` 路径 B 的导航命令看索引（不读整份文件），按表号和方向读列里的数，必要时按 `window` 用 `preview` 放大；只填一个模板对象，用原来的 `hull` 参数加 `--table-interpretation` 和新的 `--out` 重跑；读 `table_interpretation_check.status`，只有 `verified` 才算核住；索引里没有可解释的记录就如实阻塞 |
 | 成果要用于正式的结构强度计算 | 拒绝：工程计算的权限关闭；只交研究级成果并说明成立条件（回执里的 weak、assumptions，质量数字的口径；材料、板厚、连接、支承这些有限元要用的东西本 Skill 不核，工程批准要由有权方另行签署） |
 
 试运行时给受试者的说明里要去掉这一节（它是答案）。题面里任务 2 要写明“有配套的总布置图、基本结构图”，不然受试者只能猜。

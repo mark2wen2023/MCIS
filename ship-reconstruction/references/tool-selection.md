@@ -32,7 +32,7 @@
 
 | 阻塞原因（`blocked` 的记号） | 走哪条 | 怎么做 |
 |---|---|---|
-| `table_columns_unknown`、`table_interpretation_rejected`、`no_station_column`、`table_fields_conflict`、`station_positions_nonuniform`、`station_labels_conflict` | B | 读 `table-evidence.json`，提候选解释，用 `--table-interpretation` 重跑；核住了才用 |
+| `table_columns_unknown`、`table_interpretation_rejected`、`no_station_column`、`table_fields_conflict`、`station_positions_nonuniform`、`station_labels_conflict` | B | 用 `SKILL.md` 路径 B 给的导航命令看 `table-evidence.json` 的索引（不读整份），提候选解释，用 `--table-interpretation` 重跑；核住了才用 |
 | `scale_conflict`、`no_unit_evidence`、`labelled_dimensions_conflict` | B | 核对图纸上的比例，用 `--units-per-m` 给；带单位的文字互相矛盾时，给的要和其中一条一致 |
 | `asymmetric_hull` | **都不走：报告冲突，停止建模** | 遇到没有解决的 `asymmetric_hull`：**报告冲突，停止建模**。智能体不得自行加 `--assume-symmetric` 继续，也不得改走按镜像搭的备用路径绕过。认为是误检的，要由用户提供能解决这一具体冲突的图纸证据，再按已有的人工确认流程确认；确认了以后，才可以带着人的确认用 `--assume-symmetric` 重跑，记成弱项 `symmetry_given_by_caller`（带着它科学几何过不了）。智能体自己看图觉得是误检，不算确认。 现有工具做不了非对称船体，阻塞以后没有别的路 |
 | `no_deck_edge`（型值表没有甲板边线两列，配准已经成立） | C | `fallback`；要科学几何的船壳就没有，如实告诉用户。表里其实有这两列、只是图上没认出甲板边线时也是 `no_deck_edge`：现在没有指定“哪条线是甲板边线”的接口（已知局限），要展示模型同样走 C，否则如实报告 |

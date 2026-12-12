@@ -182,7 +182,28 @@ python -m unittest discover -s tests
 
 三条路的精度、覆盖率、假设和限制并排写在[型线图整船路径](references/lines-plan.md)的“备用几何建模路径”一节。每条阻塞原因该走哪条，完整的对照表见[算法选择指南](references/tool-selection.md)。
 
-型值表的表头写法没见过、站号文字不是数字时，这条路径**如实阻塞**，不猜各列的含义——也不要靠往关键词表里加词、或凭结果反推去“修”。这时用候选解释接口：先看运行目录里的 `table-evidence.json`（随时可以用 `--table-evidence-only` 只导出它），里面有表格文字、每列的数字、自动认出的含义和一份照着填的模板；由**你**提出候选解释——每列是什么（`bl`、`wl 300`、`buttock 500`、`bottom`、`deck half`、`deck height`）、站号是哪列哪行、数字的倍数——用 `--table-interpretation` 交给流程。每一条候选解释都由流程拿图纸曲线、剖面、尺寸、单位证据核验，记录在回执的 `table_interpretation_check` 里：核住了（`verified`）模型照常定级，假设里照记“含义来自调用方，要人看图确认”；没核住（`not_verified`）记弱项 `table_interpretation_unverified`，带着没过的数字——读 `table-vs-model.csv` 看哪几格差得多，提出修正后的候选再试；几种都核不住就如实向人报告卡在哪几列，提出最少的人工确认需求。不替人确认表头的意思，不把没核住的说成核住了。
+型值表的表头写法没见过、站号文字不是数字时，这条路径**如实阻塞**，不猜各列的含义——也不要靠往关键词表里加词、或凭结果反推去“修”。这时用候选解释接口：先看运行目录里的 `table-evidence.json`（随时可以用 `--table-evidence-only` 只导出它），里面有表格文字、每列的数字、自动认出的含义和一份照着填的模板。
+
+**`table-evidence.json` 先看导航，不读整份。** 它的顶层是按表排列的数组，每一项是一张表的一种读法：`表序号` 是第几张表（不是数组下标——正着读不像型值表的表，后面紧跟着一条同一 `表序号`、`转置` 为真的转置读法）；`图纸坐标范围` 是这张表在图纸上的位置；`各列` 是每一列的列号、表头文字、数字格数、数字自上而下、自动认出的含义、参数；`候选解释模板` 是照着填的模板。整份文件里还有数字矩阵和每格的图元句柄，有几十 KB。先用下面这条只读命令把它压成一张索引（只用标准库，哪个 Python 3 都行，不依赖本 Skill 的虚拟环境；`python` 写的是你执行其它命令用的那个解释器，本机只有 `python3` 时就写 `python3`；`RUN` 换成那次运行的输出目录）：
+
+```sh
+RUN=<运行目录>
+python -c 'import json,sys; e=json.load(open(sys.argv[1],encoding="utf-8")); keys=("列","表头文字","数字格数","自动认出的含义","参数"); print(json.dumps([dict(table=x["表序号"],transposed=x["转置"],window=x["图纸坐标范围"],columns=[{k:c[k] for k in keys} for c in x["各列"]],template=x["候选解释模板"]) for x in e if 1<=x["表序号"]<=4],ensure_ascii=False,separators=(",",":")))' "$RUN/table-evidence.json"
+```
+
+索引每条带着 `table`（表序号）、`transposed`（是不是转置读法）、`window`（图纸坐标范围）、`columns`（各列的原表头和自动认出的含义，`unknown` 是没认出来）和 `template`（照着填的模板）。候选解释接口只收第 1—4 张表，索引也只列这四张。要判断某一列是半宽还是高度、数大概是什么单位，按表号和方向只读那一列自上而下的数：
+
+```sh
+python -c 'import json,sys; e=json.load(open(sys.argv[1],encoding="utf-8")); t=int(sys.argv[2]); tr=sys.argv[3].lower()=="true"; xs=[x for x in e if x["表序号"]==t and x["转置"]==tr]; sys.exit("没有表序号 %s、转置 %s 的记录" % (t, tr)) if not xs else print(json.dumps({str(c["列"]):c["数字自上而下"] for c in xs[0]["各列"]},ensure_ascii=False))' "$RUN/table-evidence.json" <表序号> <true|false>
+```
+
+然后照原样走三步，一步不省：
+
+1. **看原始的东西。** 上两条命令给出的是原表头和数；拿不准时按 `window` 用 `preview --window` 放大看图。
+2. **只填一个模板对象。** 挑一条记录，把它的 `template` 原样抄出来（`table`、`transposed` 不动），`columns` 里把 `unknown` 换成你从图纸证据认定的含义（写法见这一项的 `候选解释怎么写`），站号列不对就改 `station_column`，或者改用 `stations`；存成一个 JSON 文件。**不要把索引本身交给接口，也不要自动填表。**
+3. **重跑，读核验结果。** 原图和失败现场不动；用和失败那次一样的 `hull` 参数，加上 `--table-interpretation <解释.json>` 和新的 `--out` 重跑，读 `receipt.json` 的 `table_interpretation_check.status`：只有 `verified` 算候选解释核住了；`not_verified`、`table_interpretation_rejected` 都不算。索引里没有可解释的记录（例如 `columns` 是空的）就如实阻塞，向人要表头的含义。
+
+由**你**提出候选解释——每列是什么（`bl`、`wl 300`、`buttock 500`、`bottom`、`deck half`、`deck height`）、站号是哪列哪行、数字的倍数——用 `--table-interpretation` 交给流程。每一条候选解释都由流程拿图纸曲线、剖面、尺寸、单位证据核验，记录在回执的 `table_interpretation_check` 里：核住了（`verified`）模型照常定级，假设里照记“含义来自调用方，要人看图确认”；没核住（`not_verified`）记弱项 `table_interpretation_unverified`，带着没过的数字——读 `table-vs-model.csv` 看哪几格差得多，提出修正后的候选再试；几种都核不住就如实向人报告卡在哪几列，提出最少的人工确认需求。不替人确认表头的意思，不把没核住的说成核住了。
 
 读表有两条路径：自动读得出就直接建模；读不出或读得可疑时走候选解释接口。自动读法认得这些（表头文字只在一处解释，历史链 S2 读表也从这里取）：站号和纵向位置并存时纵向位置不当站号，逐站核它和站号成不成等距（不成等距阻塞 `station_positions_nonuniform`），并当比例的一条带单位的证据（和图上站线格对不上记弱项 `station_positions_mismatch`）；水线表头把编号和带单位的高度写在一起（`WL1 0.750m`）时读成高度；重复的表头数一致就合并、数矛盾就不取数（弱项 `table_fields_conflict`）。核过的型值表导出成标准化数据 `offset-observations.json`（米、逐格带原文和图元句柄；`waterlines` 是历史链 `reconstruct`／`geometry.build_shell` 用的行格式）。认不出的写法、读法的实测和已知限制见[型线图整船路径](references/lines-plan.md)的“自动读法认得什么、不认得什么”。
 
@@ -256,7 +277,7 @@ RC2 使用行主序 4×4 矩阵。单位换算由单位声明单独描述。单�
 
 阻塞（退出码 4）时不要停下来等人，也不要换一条路绕过去，按下面七步自己走一遍。每一步都落在文件上，走通了就接着建模、定级、交付；走不通就如实报告。
 
-1. **拿到具体的失败原因和中间结果。** 读 `receipt.json` 的 `blocked`（每一句写着是哪一项、差多少）和 `weak`。型值表读不通时运行目录里有 `table-evidence.json`：表格文字（行号自上而下、列号自左向右）、每列的数字、自动认出的含义、一份照着填的候选解释模板、这张表在图纸坐标里的位置。阻塞原因里带着 `table_columns_unknown`，说明表里有数字的含义没定下来、模型没用这些列——那多半是根因；`table_fields_conflict` 是重复的表头数互相矛盾，`station_positions_nonuniform` 是纵向位置和站号不成等距。文件里还有每列表头的读法（`表头读法`：编号、带单位的数、否决了的读法）、没当站号列用的候选和原因（`没当站号列用的`）、各站的纵向位置（`纵向坐标`）、重复而矛盾的格、每格的图元句柄（`每格句柄`）。没有这个文件时用 `--table-evidence-only` 只导出它。
+1. **拿到具体的失败原因和中间结果。** 读 `receipt.json` 的 `blocked`（每一句写着是哪一项、差多少）和 `weak`。型值表读不通时运行目录里有 `table-evidence.json`：表格文字（行号自上而下、列号自左向右）、每列的数字、自动认出的含义、一份照着填的候选解释模板、这张表在图纸坐标里的位置。阻塞原因里带着 `table_columns_unknown`，说明表里有数字的含义没定下来、模型没用这些列——那多半是根因；`table_fields_conflict` 是重复的表头数互相矛盾，`station_positions_nonuniform` 是纵向位置和站号不成等距。文件里还有每列表头的读法（`表头读法`：编号、带单位的数、否决了的读法）、没当站号列用的候选和原因（`没当站号列用的`）、各站的纵向位置（`纵向坐标`）、重复而矛盾的格、每格的图元句柄（`每格句柄`）。**不要读整份**（几十 KB）：用上面“读型线图出整船”里路径 B 给的两条只读命令先看索引、再按列读数。没有这个文件时用 `--table-evidence-only` 只导出它。
 2. **看原始的东西，不看结论。** `table-evidence.json` 里的数字矩阵和表头原文；`identification.json` 里认出身份的线（带图元句柄）。需要看图时出预览：`python scripts/preview.py <图> --out <新目录> [--window x0 y0 x1 y1]`（安装后 `ship-reconstruction preview …`）出 `preview.png` 和 `preview.json`——先看全图，再按表格的图纸坐标范围放大看表头。预览里英文、数字直接画出来，中文是蓝框加编号，内容在 `preview.json` 的 `texts` 里。预览只用来看，不用来量尺寸。
 3. **提出替代的语义解释。** 根据表头文字的意思、每列数字的变化规律（平底边线、各条水线的半宽由下往上变大、甲板边线、船底高度、纵剖高度）和图上看到的位置，判断每一列是什么、站号是哪列哪行、方向朝哪、数字是不是别的单位。分清四样：站号是没有量纲的编号，纵向位置是带单位的坐标（候选解释里写 `x m`，不当站号）；水线编号和水线高度（`WL1 0.750m` 是编号 1、高度 0.75 米，`wl 750`）；隔着空白的几个数字是不是一个数；重复的表头以哪一列为准（另一列写 `unknown`）。拿不准的可以先按最像的来，多提几个候选。
 4. **让确定性工具核验。** 把候选解释写成 `offset-interpretation/1`，用 `--table-interpretation` 重跑（新的输出目录）。读回执的 `table_interpretation_check`：`verified` 是核住了；`not_verified` 带着没过的数字（型值表对网格、画了的剖面对模型、留一法、带单位的尺寸文字）；`table_interpretation_rejected` 是解释套不上表（哪一项不对写在话里）。工具说没核住就是没核住，不要绕过它。
