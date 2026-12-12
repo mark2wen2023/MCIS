@@ -30,6 +30,8 @@
 | B 语义解释、替代配准以后重新建模 | 缺的是“读法”或一个只有调用方能给的数：提候选解释（`--table-interpretation`）、给比例（`--units-per-m`），重跑 A | 同 A；候选解释要经工具核验（`table_interpretation_check` 是 `verified`），调用方给的比例记一条弱项 |
 | C 备用几何工具，研究级降级 | 高精度路径拼不出剖面、搭不出网格时，拿型值表里格子齐全的一块搭表域模型 | **只覆盖表域的局部几何，不是完整的整船船壳**。一律 `partial`，弱项以 `fallback_` 开头，定级最多到视觉展示；放行不只看水密，依据是核过的表域和图上的边界证据，没建的格、覆盖范围、假设都在回执里；不在格子之间加密细分去顶替缺的证据。精度、覆盖率、假设和限制见[型线图整船路径](lines-plan.md)的“备用几何建模路径” |
 
+**先读 `blocked` 的全部条目，不以第一条决定终止。** 若 `no_view_registration` 与 `table_columns_unknown` 并存，可先按 B 查阅原图与 `table-evidence.json`，只有存在可核验的候选解释才在新目录重跑 A；不能将未配准当作允许 C 的条件。若仍未配准、解释未 `verified` 或另有未解决的硬阻断，则保持阻塞，不交付成功模型；已知非对称冲突仍按原人工确认规定处理。并存时回执里 `no_view_registration` 写在前面、`table_columns_unknown` 跟在后面，被指成根因的是后面那一条（它的话里写着“上面那条阻塞（no_view_registration）多半由此而来”）：只看第一条、照下表把它归成“都做不了”就停，会把能靠 B 恢复的图误判成终止。几条阻塞原因一起出现时先处理哪一条，见 `SKILL.md`“自动读图失败时：自己恢复的七步”的第 1 步；B 无法核验时保留失败的回执和运行目录，按 `SKILL.md`“交付以前：按用途定级”里“没有交出模型（阻塞）时也写交付说明”用工具生成阻塞说明，不试 C。
+
 | 阻塞原因（`blocked` 的记号） | 走哪条 | 怎么做 |
 |---|---|---|
 | `table_columns_unknown`、`table_interpretation_rejected`、`no_station_column`、`table_fields_conflict`、`station_positions_nonuniform`、`station_labels_conflict` | B | 用 `SKILL.md` 路径 B 给的导航命令看 `table-evidence.json` 的索引（不读整份），提候选解释，用 `--table-interpretation` 重跑；核住了才用 |

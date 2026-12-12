@@ -180,6 +180,8 @@ python -m unittest discover -s tests
 
 **`asymmetric_hull` 不在 B 里。** 遇到没有解决的 `asymmetric_hull`：**报告冲突，停止建模**。智能体不得自行加 `--assume-symmetric` 继续，也不得改走按镜像搭的备用路径绕过。认为是误检的，要由用户提供能解决这一具体冲突的图纸证据，再按已有的人工确认流程确认；确认了以后，才可以带着人的确认用 `--assume-symmetric` 重跑，记成弱项 `symmetry_given_by_caller`（带着它科学几何过不了）。智能体自己看图觉得是误检，不算确认。
 
+**`blocked` 的全部条目都要读，不以第一条决定终止。** 两条一起来时——回执里 `no_view_registration` 写在前面、后面跟着 `table_columns_unknown`——后面那条的话里写着“上面那条阻塞（no_view_registration）多半由此而来”，被指成根因的是它：可先按 B 查阅原图与 `table-evidence.json`，只有存在可核验的候选解释才在新目录重跑 A；未配准不是允许 C 的条件。若仍未配准、解释没核住（`verified`）或另有没解决的硬阻断，就保持阻塞、不交出模型：保留失败的回执，按下面“交付以前：按用途定级”里“没有交出模型（阻塞）时也写交付说明”用工具写说明。已知非对称冲突仍按上面 `asymmetric_hull` 那一段处理。几条阻塞原因一起出现时先处理哪一条，见下面“自动读图失败时：自己恢复的七步”第 1 步；完整的对照见[算法选择指南](references/tool-selection.md)里阻塞原因表前面的那一段。
+
 三条路的精度、覆盖率、假设和限制并排写在[型线图整船路径](references/lines-plan.md)的“备用几何建模路径”一节。每条阻塞原因该走哪条，完整的对照表见[算法选择指南](references/tool-selection.md)。
 
 型值表的表头写法没见过、站号文字不是数字时，这条路径**如实阻塞**，不猜各列的含义——也不要靠往关键词表里加词、或凭结果反推去“修”。这时用候选解释接口：先看运行目录里的 `table-evidence.json`（随时可以用 `--table-evidence-only` 只导出它），里面有表格文字、每列的数字、自动认出的含义和一份照着填的模板。
