@@ -16,7 +16,7 @@ export function PackageIntakePanel({who,onImported}:{who:string;onImported:()=>v
   const [open,setOpen]=useState(false)
   useEffect(()=>onPackageNavigation(()=>setOpen(false)),[])
   if(!canUsePackages(who.split('\n')[0]!))return null
-  return <section className="w85-intake" aria-label="基础资料包首次导入"><h2>基础资料包首次导入</h2><p>仅新建案件，不覆盖已有案号。支持案件、船舶、航迹、环境、证据登记、流转及审计来源和默认权限。1.1.0额外支持HFACS扩展；1.2.0仅在完整依赖与权限检查通过后恢复笔录、报告全部版本和审核、历史回执与来源包。1.3.0额外保存航迹导入只读历史索引；含W10资料的旧1.0/1.1/1.2包不支持直接恢复，请保留原包，不删除原数据或自动重提交。其他非空业务模块或未知内容将整包拒绝，不静默丢弃。不是通用案件恢复或全系统备份。默认Investigator不具备1.2.0/1.3.0原文恢复权限，本界面不会提升权限。</p><button type="button" aria-expanded={open} onClick={()=>setOpen(x=>!x)}>{open?'关闭导入':'选择基础资料包'}</button>{open&&<IntakeForm who={who} onImported={onImported}/>}</section>
+  return <section className="w85-intake" aria-label="基础资料包首次导入"><h2>基础资料包首次导入</h2><p>仅新建案件，不覆盖已有案号。支持案件、船舶、航迹、环境、证据登记、流转及审计来源和默认权限。1.1.0额外支持HFACS扩展；1.2.0仅在完整依赖与权限检查通过后恢复笔录、报告全部版本和审核、历史回执与来源包。1.3.0额外保存航迹导入只读历史索引；含W10资料的旧1.0/1.1/1.2包不支持直接恢复，请保留原包，不删除原数据或自动重提交。时间线、时间冲突、避碰分析、智能体草稿、安全建议和征求意见仅在匹配的工作记录归档中恢复，并须通过各自关联校验。其他未知内容整包拒绝。不是通用案件恢复或全系统备份。默认Investigator不具备1.2.0/1.3.0原文恢复权限，本界面不会提升权限。</p><button type="button" aria-expanded={open} onClick={()=>setOpen(x=>!x)}>{open?'关闭导入':'选择基础资料包'}</button>{open&&<IntakeForm who={who} onImported={onImported}/>}</section>
 }
 function IntakeForm({who,onImported}:{who:string;onImported:()=>void}) {
   const [file,setFile]=useState<File|null>(null),[preview,setPreview]=useState<Preview|null>(null),[receipt,setReceipt]=useState<Receipt|null>(null)

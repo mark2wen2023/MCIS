@@ -368,7 +368,7 @@ def import_case(s: Session, blob_root: Path, data: bytes, operator: str, role: s
             for line in lines:
                 if not line.strip(): continue
                 event=json.loads(line)
-                if event.get('category') == 'Agent':
+                if not working_ok and event.get('category') == 'Agent':
                     try: incoming=json.loads(files.get('agents/drafts.json',b'[]'))
                     except (ValueError,UnicodeError): incoming=[]
                     matches=[d for d in incoming if isinstance(d,dict) and d.get('draftId')==event.get('entity_id',event.get('entityId'))] if isinstance(incoming,list) and event.get('entity_type',event.get('entityType'))=='agentDraft' else []
@@ -377,7 +377,7 @@ def import_case(s: Session, blob_root: Path, data: bytes, operator: str, role: s
     if any(name.casefold().startswith('testimony/') and name.casefold().endswith('.json') for name in files):
         raise problem(422, 'INTERVIEW_IMPORT_UNSUPPORTED', '此旧入口不支持恢复笔录及其访问策略')
     for name, raw in files.items():
-        if name.casefold() == 'agents/drafts.json':
+        if not working_ok and name.casefold() == 'agents/drafts.json':
             try: drafts = json.loads(raw.decode('utf-8-sig'))
             except (ValueError, UnicodeError): raise problem(422, 'BAD_PACKAGE', '草稿格式无效')
             if not isinstance(drafts, list) or any(not isinstance(d,dict) or draft_related(d) for d in drafts):
@@ -483,8 +483,9 @@ def import_case(s: Session, blob_root: Path, data: bytes, operator: str, role: s
         put_doc(s, TimelineEventRow, case_id, e["eventId"], e)
     for c in _load_json(files, "analysis/time-alignment.json", {}).get("conflicts", []):
         put_doc(s, ConflictRow, case_id, c["conflictId"], c)
-    if "analysis/colreg.json" in files:
-        put_doc(s, ColregAnalysisRow, case_id, "current", _load_json(files, "analysis/colreg.json", {}))
+    colreg = _load_json(files, "analysis/colreg.json", {})
+    if colreg:
+        put_doc(s, ColregAnalysisRow, case_id, "current", colreg)
     for rel in files:
         if rel.startswith("testimony/") and rel.endswith(".json"):
             iv = _load_json(files, rel, {})

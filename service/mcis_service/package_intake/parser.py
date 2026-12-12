@@ -235,12 +235,11 @@ def parse_package(data: bytes, *, validated_hfacs=None) -> ParsedPackage:
         for a in wdata['historicalArtifacts']:
             if not isinstance(a, dict) or not isinstance(a.get('relativePath'), str): fail('历史文件索引无效')
             allowed.add(a['relativePath'])
-    empty_sections = {"analysis/timeline.json": {"events": []}, "analysis/time-alignment.json": {"conflicts": []},
-                      "analysis/colreg.json": {}, "recommendations.json": [], "consultation/rounds.json": [], "agents/drafts.json": []}
-    for path, empty in empty_sections.items():
+    from ..working_records_archive.sections import EMPTY_SECTIONS
+    for path, empty in EMPTY_SECTIONS.items():
         if path in files:
-            if load(path) != empty:
-                fail(f"暂不支持非空业务内容：{path}")
+            if not has_working and load(path) != empty:
+                fail(f"基础案卷不支持非空业务内容：{path}")
             allowed.add(path)
     tracks = {}
     for path in files:
@@ -344,11 +343,13 @@ def parse_package(data: bytes, *, validated_hfacs=None) -> ParsedPackage:
     from ..evidence_intake.parser import PREFIX as intake_prefix
     if not has_working and any(intake_prefix in line for line in custody_lines):
         fail('旧包包含证据导入凭证但无历史禁用索引，不能恢复为活跃请求')
+    if not has_working and any(strict_json(line.encode()).get("category") == "Agent" for line in audit_lines):
+        fail("基础案卷不支持智能体审计")
     if has_working:
         from ..working_records_archive.validation import validate as validate_working
         with zipfile.ZipFile(io.BytesIO(data)) as outer_zip:
             outer_members = len(outer_zip.infolist())
-        working_archive = validate_working(files[working_path], cid, files, ei, audit_lines, custody_lines, outer_member_count=outer_members)
+        working_archive = validate_working(files[working_path], cid, files, ei, audit_lines, custody_lines, vessels=vi, outer_member_count=outer_members)
         if (manifest['packageVersion']=='1.3.0')!=(working_archive.data['version']==2):fail('外层版本与航迹历史扩展不匹配')
     summary = {"caseId": cid, "title": case["title"], "files": len(files), "vessels": len(vessels),
                "trackPoints": sum(map(len, tracks.values())), "observations": len(observations), "evidence": len(evidence),

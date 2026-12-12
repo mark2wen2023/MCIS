@@ -647,3 +647,11 @@ Add cross-view traceability regression on PR87head99b44f0, no runtime changes.
 Tests join original source/tickets/snapshot/citation/human tasks and preserve past
 unresolved labels; self-consistent identity claims cannot become approval.
 Scope tests_acceptance/EXPERTTRACE/SCOPE.md, synthetic opinions only, real0/HOLD.
+
+## 完整案件包：补齐现有业务记录往返（2026-12-12，独立候选，待验）
+
+沿用现有 .mcase 文件路径及 JSON 文档契约。在完整工作记录预检中核对非空
+时间线、时间冲突、避碰分析、安全建议、征求意见和已分类草稿；基础资料包、
+默认权限限制、引用校验、未知表及历史回执禁用规则不放宽。安全建议的原因
+节点标签和征求意见的草稿版本标签仍是历史登记，不升级为已验证因果/送达。
+不改 main、不部署；报表和物理执行不在改动范围。只以纯合成数据验证。

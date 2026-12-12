@@ -6,6 +6,10 @@ from ..db import put_doc
 from ..common.context import problem
 from ..reports.access import require_content
 from ..interviews.access import document as protect_interview,source as protect_source
+from ..agents.models import AgentDraftRow
+from ..timeline.models import TimelineEventRow, ConflictRow
+from ..colreg.models import ColregAnalysisRow
+from ..recommendations.models import RecommendationRow, ConsultationRoundRow
 from ..cases.models import CaseRow,TrackPointRow
 from ..interviews.models import InterviewRow
 from ..reports.models import ReportRow,ReportAuditRow
@@ -14,10 +18,15 @@ from ..manual_interviews.models import InterviewRequestReceiptRow
 from .models import ArchivedManualReceiptRow,ArchiveImportHistoryRow,ArchiveArtifactRow
 from .validation import PATH,FORMAT,MAX_BYTES,canonical,fail,sha
 
+BUSINESS_KEYS = (
+    (TimelineEventRow, 'eventId'), (ConflictRow, 'conflictId'), (ColregAnalysisRow, None),
+    (RecommendationRow, 'id'), (ConsultationRoundRow, 'roundNo'), (AgentDraftRow, 'draftId'),
+)
+
 ALLOWED_TABLES={'cases','vessels','track_points','evidence_items','custody_events','audit_events','environment_observations',
 'access_policies','interviews','investigation_reports','report_operation_snapshots','interview_request_receipts',
 'archived_manual_interview_receipts','archive_import_history','archive_historical_artifacts','package_intake_receipts',
-'track_local_receipts','hfacs_worksheets','hfacs_worksheet_audit','hfacs_worksheet_requests','hfacs_archived_requests'}
+'track_local_receipts','hfacs_worksheets','hfacs_worksheet_audit','hfacs_worksheet_requests','hfacs_archived_requests'} | {m.__tablename__ for m, _ in BUSINESS_KEYS}
 GLOBALS={'knowledge_cards','knowledge_audit','knowledge_archives','knowledge_audit_snapshots','knowledge_audit_snapshot_epoch','sqlite_sequence'}
 
 
@@ -78,6 +87,13 @@ def build(s,root,ctx,case_id):
     from ..package_intake.parser import strict_json
     from ..evidence_intake.parser import PREFIX
     full_access(s,ctx,case_id);reject_unsupported_tables(s,case_id)
+    from ..interviews.access import protect_package
+    protect_package(s, case_id, ctx.role)
+    for model, id_field in BUSINESS_KEYS:
+        for row in s.scalars(select(model).where(model.case_id == case_id)):
+            key = str(row.doc.get(id_field)) if id_field else 'current'
+            if row.key != key or (not id_field and not row.doc):
+                fail('本地业务记录标识无效，不能完整归档')
     c=s.scalars(select(CaseRow).where(CaseRow.case_id==case_id)).first()
     if c is None:raise problem(404,'CASE_NOT_FOUND','案件不存在')
     if 'incidentTimeUtc'not in c.doc or 'caseEpochUtc'not in c.doc:fail('案件时间基础字段缺失，不能构造可恢复包')
