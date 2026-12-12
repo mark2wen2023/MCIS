@@ -9,6 +9,7 @@
 ```sh
 python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> [--opts '<JSON>'] [--dx 0.1] [--oda <转换器>] [--bigfont <编码>] [--units-per-m 每米图纸单位]
                               [--table-interpretation '<offset-interpretation/1 的 JSON 或文件>'] [--table-evidence-only]
+python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> --fallback          # 备用几何建模路径，见下面“备用几何建模路径”
 ```
 
 - 输出目录必须是新的，并且在输入目录以外。
@@ -70,7 +71,7 @@ python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> [--opts '<JS
 | `no_view_registration` | 没有一对基准线能让半宽水线图、纵剖面图的曲线同时对上型值表 |
 | `no_unit_evidence` | 拿不出“图纸单位是多少米”的证据（图上没有带单位的文字，DXF 头也没有写单位） |
 | `scale_conflict` | 图按比例缩着画、说明文字里又不写单位：文件头按 1:1 理解的比例和型值表的数对图上曲线的比例对不上。不猜是几比几；话里写两头的数各是多少、型值表的数按米和按毫米各合多少，由人核对以后用 `--units-per-m` 给。调用方给的参数和图对不上时也是这一条 |
-| `no_deck_edge` | 半宽水线图或纵剖面图里没有认出甲板边线 |
+| `no_deck_edge` | 半宽水线图或纵剖面图里没有认出甲板边线。型值表里本来就没有甲板边线半宽、高度这两列（或缺一列）时也是这一条：配准已经成立（依据在 `registration.json`），可是高精度路径的剖面要从船底拼到甲板边线，拼不出来。不拿最高的水线顶替；这时走[备用几何建模路径](#备用几何建模路径fallbackt32) |
 | `station_without_section` | 列出哪几个站号拼不出剖面（取不到甲板边线的半宽或高度） |
 | `ring_without_section` | 站号自己都拼得出剖面，可是站号之间、或最后一站到首端之间有位置拼不出（图线抖动得厉害、首柱头认错了时会这样）：说清是哪一段，位置逐个列在 `rings_without_section` |
 | `drawing_unreadable` | 图读不进来：不是 DXF、截断了，或者 DWG 转不出 DXF（带着转换器说的话） |
@@ -79,12 +80,54 @@ python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> [--opts '<JS
 | `station_positions_nonuniform` | 型值表里的纵向位置和站号不成等距（按“位置 = 原点 + 站距 × 站号”逐站核，最远差多少毫米写在话里）。现在的搭法按等站距，对不上就不建模；这一列要不是每站的纵向位置，用候选解释把它写成 `unknown` |
 | `table_evidence_only` | 用了 `--table-evidence-only`：只导出了型值表的中间识别结果，没有建模 |
 | `table_interpretation_rejected` | 给的候选解释套不上这张表：哪一项不对写在话里（表序号越界、列号行号越界、含义的写法不认识、数不成数、站号没给够、几列是同一个含义） |
+| `fallback_no_complete_domain` | 只在备用路径上：型值表里找不出“至少两站、至少两层都印着数”的一块完整表域，历史链的船壳算法搭不出封闭的模型 |
+| `fallback_mesh_not_verified` | 只在备用路径上：表域模型的网格没有通过封闭核验（哪一项没过写在话里），不导出 GLB |
 
 `assumptions` 里逐条写着搭的时候用了哪些假设（例如梁拱的分布、首端收成一点）。
 
 回执 `summary.size_m` 是船壳包围盒的长、宽、高（米）。高是从基线到船壳最高点，含首尾的脊弧（舷升）和梁拱，比型深 D 大；拿它去对图签的型深对不上，不说明读错了。要正向核对型深，用型值表里甲板边线高度一列在舯部的数（`table-vs-model.csv` 里逐格列着表里的数和模型上的数），不用包围盒的高。
 
 **所有输出的 `engineering_approved`、`formal_calculation_authorized` 都是 false。研究状态不等于工程批准。**
+
+## 备用几何建模路径（`fallback`，T32）
+
+高精度路径走不完时用它：`lines_plan.py` 加 `--fallback`，或者安装以后的子命令 `ship-reconstruction fallback <型线图> --out <新目录>`（参数同 `hull`；`--dx`、`--opts` 是高精度路径的搭法开关，这条路上不用，回执里记着）。
+
+**它做什么。** 读图、配准、单位、纵向位置的核对和高精度路径是同一套。然后不再拼剖面，改用历史链现成的四个工具搭一个**表域模型**，一个都不改、也不另写一套船体重建算法：
+
+| 历史链的工具 | 在这条路上干什么 | 历史链里谁还在用 |
+|---|---|---|
+| `geometry.read_curves` | 把认出身份的线按配准换到船体坐标（米） | `reconstruct.py`、`curve_patch.py`、`surface_feedback.py` |
+| `geometry.build_shell` | 型值表的数落在网格格点上，搭半宽曲面；格子齐全才封盖 | `reconstruct.py`（请求包里人写的行和曲线规格）、`s3_closure.py` |
+| `geometry.quality` | 封闭、自交、是不是一整块 | 同上 |
+| `coordinate_contract.export_mesh` | 按坐标契约导出 GLB，写完回读核对 | 整船路径、历史链 |
+
+历史链要人先写请求包（每一格的行、每条曲线的规格）；这条路径把配准的结果自动写成同样的规格交给这四个工具。
+
+**表域模型是什么、不是什么。**
+
+- 是：型值表印着数的每一格（站 × 层）落在网格的格点上；格点之间沿船长、沿高度都是直线（每条水线是一道折角）；上下两头、首尾两端按表域封平。和历史链一样，封盖是**一个写明名字的研究假设**，不是船体的真实端点。
+- 不是型表面：甲板边线、梁拱、舷弧、首尾的形状、表里没有数的部分都没有建；船底只能一层层等高，搭不出往上翘的船底。**最多定到视觉展示。**
+- 表里的格有斜线、空格时只取格子齐全的一块（连续的站 × 连续的层，按覆盖的船体体积选最大的一块），其余格如实列成“没有建”。每一格的来源分开记：图上印的数（`drawing`）、空格按图上的线核过补的（`inferred_from_lines`，派生）、没有的。
+- 图上的曲线**不拿来补数、不拿来改数**，只拿来对：模型在覆盖范围里离图上的水线、剖面、纵剖线多远（量法同高精度路径的“图线落在模型上”），覆盖不到的点有多少；图上带单位的尺寸（船宽、型深、船长、梁拱）各差多少、够到几成。身份没定的线（同一列里有读数分得开的线，见 `registration.json` 的冲突）只当留出，不进建模。
+- 左右按型值表的半宽镜像（对称假设）。
+
+**三条路径的精度、覆盖率、假设和限制。**
+
+| | A 直接高精度（`hull`） | B 语义解释、替代配准后重新建模 | C 备用几何（`fallback`） |
+|---|---|---|---|
+| 什么时候用 | 图纸完整、表头认得出 | 高精度路径停在表头认不出（`table_columns_unknown`、`table_interpretation_*`）或配准、比例上：给出候选解释、比例或换一种读法以后重跑 `hull` | A、B 都走不完（例如型值表没有甲板边线两列，停在 `no_deck_edge`；或者拼不出剖面、网格没过核验） |
+| 模型是什么 | 光顺的型表面：剖面从船底拼到甲板边线，有梁拱、舷弧、首尾 | 同 A | 表域模型：格点就是型值表的数，格点之间是直线，两头封平 |
+| 覆盖率 | 整船（首柱头到船尾） | 同 A | 只到表域：合成图上船长的 75%–81%、型深的 69%–88%（三张图实测）；缺多少写在 `summary.domain` 和弱项里 |
+| 对图上的线（合成图上实测，不是精度承诺） | 各圈最大 10–77 毫米 | 同 A | 覆盖范围里水线最大 0.5–67 毫米、剖面最大 9–144 毫米（层与层之间是直线，圆舭处差得最多） |
+| 最多定到 | 科学几何（研究级） | 同 A | **视觉展示**：没有独立于型值表的网格，科学几何要的“型值表对网格”“留一法”核不了，`quality.json` 里不写这两栏 |
+| 假设 | 梁拱、舷弧、舭部半径、船尾外飘等，逐条在 `assumptions` | 同 A，另加“表按候选解释读” | 对称；两头封平是研究假设；格点之间是直线 |
+
+**输出。** `receipt.json`（状态 `partial`，退出码 10；`path` 是 `fallback`；弱项以 `fallback_` 开头）、`hull.glb`、`quality.json`（没有“型值表对网格”“留一法”）、`registration.json`（配准的依据、候选、冲突，带图元句柄）、`table-rows.json`（表域的每一格：站号、层、半宽、来源、句柄）。三个证据文件的指纹都绑在回执的 `evidence` 里。
+
+**弱项。** `fallback_table_domain`（每次都有）、`fallback_domain_cut`（表域比整张表小）、`fallback_inferred_cells`（表域里有派生补的格）、`fallback_columns_unused`（有列表域用不上：各站高度不同的平底边线、带舷弧的甲板边线）、`fallback_curves_not_used`、`fallback_curves_unreadable`；其余（`weak_registration`、`table_fields_conflict`、含义没定的列）同高精度路径。
+
+**候选解释在这条路上不记 `verified`。** 给了 `--table-interpretation` 时只核得了图上带单位的尺寸文字和每一列的见证线；`table_interpretation_check.status` 是 `not_verified`，弱项里有 `table_interpretation_unverified`。要核住候选解释，得让高精度路径走完。
 
 ## 表头认不出时：候选解释接口
 

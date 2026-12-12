@@ -6,7 +6,7 @@ This package runs the existing S2-S6 ship reconstruction pipeline without MCIS. 
 
 研究候选版，没有经过独立验收。原证据链（S2–S6）和 EVID-04 的算法没有改动；下面是它新增的东西。选路径的做法以 `SKILL.md` 开头的“先选路径”为准。
 
-- **轮包安装的环境里**，启动命令是 `ship-reconstruction <子命令>`，参数和 `SKILL.md` 里 `python scripts/<脚本>` 的写法相同：`route`、`hull`、`arrangement-read`、`arrangement-find`、`arrangement`、`grade`、`note` 是新增的路径；`reconstruct`、`plan`、`workflow`、`preflight`、`seal`、`run`、`verify` 是原有的。
+- **轮包安装的环境里**，启动命令是 `ship-reconstruction <子命令>`，参数和 `SKILL.md` 里 `python scripts/<脚本>` 的写法相同：`route`、`hull`、`fallback`、`arrangement-read`、`arrangement-find`、`arrangement`、`grade`、`note` 是新增的路径；`reconstruct`、`plan`、`workflow`、`preflight`、`seal`、`run`、`verify` 是原有的。
 - **自检**：`ship-reconstruction selftest --out <新目录>`（源码目录里是 `python scripts/selftest.py --out <新目录>`）。只用合成图，把原证据链和新增的各条路径各走一遍，每一步和已知的答案比；全过退出码 0。
 - **离线安装包**：`python packaging/build_package.py --wheel <轮包> --wheelhouse <平台>=<依赖轮包目录> --out <新目录>` 把轮包、依赖轮包、安装程序和手册打成一个包；使用者解压后一条命令安装并自检：`python3.13 install.py --venv <新环境>`。做法见 [离线安装与自检](packaging/offline-install-guide.md)。`scripts/install_env.py` 只建依赖环境，不装 Skill 本身。
 

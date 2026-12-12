@@ -67,6 +67,7 @@ python3.13 install.py --venv /绝对路径/一个还不存在的目录 --expect-
 |---|---|---|
 | `route` | `route_drawings.py` | 判图种、按任务给路径；认不出的图如实报 |
 | `hull` | `lines_plan.py` | 型线图 → 整船船壳（研究级）。比例拿不准时阻塞 `scale_conflict`，人核对后用 `--units-per-m` 给；网格没有通过封闭核验时不出模型（`mesh_not_verified`） |
+| `fallback` | `fallback.py` | 备用几何建模路径：高精度路径走不完时（例如型值表没有甲板边线两列，`hull` 停在 `no_deck_edge`）用历史链现成的船壳算法搭表域模型，最多定到视觉展示；参数同 `hull` |
 | `arrangement-read` | `arrangement_read.py` | 读布置图 → 候选布置表 |
 | `arrangement-find` | `arrangement_find.py` | 按位置、按字样找图元，给出句柄 |
 | `arrangement` | `arrangement.py` | 布置表 → 装配（船壳＋构件），逐个核来源 |

@@ -24,7 +24,7 @@ import shlex
 import subprocess
 
 # 登记入口里列出的子命令 → scripts/ 下的脚本（和 entrypoint.py 的 COMMANDS 一致）
-COMMANDS = ("route → route_drawings.py（判图种、分流）", "hull → lines_plan.py（型线图整船）", "arrangement-read → arrangement_read.py（读布置图）",
+COMMANDS = ("route → route_drawings.py（判图种、分流）", "hull → lines_plan.py（型线图整船）", "fallback → fallback.py（高精度路径走不完时的备用几何建模，最多定到视觉展示）", "arrangement-read → arrangement_read.py（读布置图）",
             "arrangement-find → arrangement_find.py（按位置找图元）", "arrangement → arrangement.py（布置表 → 装配）", "grade → grade_by_use.py（按用途定级）",
             "note → delivery_note.py（交付说明：给评审人的一页）", "preview → preview.py（图纸预览）", "identity → identity.py（报出这次安装的身份）",
             "reconstruct → research_workflow.py（只给原图的自动路径：出局部片体）", "plan → plan_drawings.py", "workflow → agent_workflow.py",

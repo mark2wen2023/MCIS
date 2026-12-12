@@ -4,6 +4,7 @@
 
 用法：
   python scripts/lines_plan.py <型线图.dxf|.dwg> --out <新目录> [--opts '<JSON>'] [--dx 0.1] [--oda <转换器>] [--bigfont <编码>] [--units-per-m 每米图纸单位]
+                                [--table-interpretation <候选解释>] [--fallback]
 
 输出（都在 --out 目录里；目录必须是输入目录以外的新目录）：
   receipt.json          状态、输入与转换的指纹、模型文件摘要、各项门槛的结论；units（图纸比例取自哪里、每条证据算出多少）、weak（弱项）、blocked（阻塞的原因）
@@ -19,6 +20,14 @@
 图纸的比例：优先用图上带单位的文字（站距、船宽、船长），其次标题栏的“比例 1:N”（要和型值表的数对图上曲线的比例核得上）；
 都没有时才只凭 DXF 头的单位（按模型空间 1:1 画理解，列为弱项 scale_from_header_only），而且先要和型值表的数对图上曲线的比例核得上——
 核不上就是图按比例缩着画的，不猜：阻塞 scale_conflict（退出码 4），说清两头的数各是多少。这时由人核对图纸，用 --units-per-m 把比例告诉工具。
+
+--fallback：备用几何建模路径（T32）；安装以后就是子命令 ship-reconstruction fallback（参数同 hull）。高精度路径走不完时用（例如型值表没有甲板边线两列，高精度路径停在 no_deck_edge）：读图、配准、单位、
+  纵向位置的核对和高精度路径是同一套，然后拿历史链现成的 geometry.read_curves、build_shell、quality 和坐标契约搭一个“表域模型”——
+  型值表印着数的每一格落在网格的格点上，格点之间是直线，上下两头、首尾两端按表域封平。它不是型表面：甲板边线、梁拱、舷弧、首尾的形状、
+  表里没有数的部分都没有建，最多定到视觉展示。格子齐全的最大一块才是表域，其余如实报成“没有建”；图上的水线、剖面、纵剖线和带单位的尺寸
+  只拿来对（模型离它们多远、覆盖到哪儿），不拿来补数、改数。多写出 registration.json（配准的依据、候选、冲突，带图元句柄）、
+  table-rows.json（表域的每一格和来源）；quality.json 里没有“型值表对网格”“留一法”这些科学几何要的数——表域模型的格点就是型值表的数，
+  没有独立于它的网格可核，所以它定不到科学几何。状态是 partial（退出码 10），弱项以 fallback_ 开头。
 
 --bigfont：有的 DWG→DXF 转换器把大字体（SHX 中文大字体）的字原样写成转义 \\M+nXXXX（XXXX 是这个字在大字体里的编码），
   不解开的话带中文的行表头、组表头认不出来。不给这个参数时按 gb18030、big5、cp932、cp949 依次试，取第一个能全部解开的，结果记在 receipt.json。
@@ -56,6 +65,7 @@ from coordinate_contract import contract, export_mesh           # noqa: E402
 from core.drawing_parser import fingerprint                     # noqa: E402
 from core.table_semantics import read_label                      # noqa: E402
 from geometry import hydro, quality                             # noqa: E402
+from linesplan import fallback as table_domain                                  # noqa: E402
 from linesplan.dxfio import Drawing                             # noqa: E402
 from linesplan.hull import COARSE_REL, Model, SectionGap, build          # noqa: E402
 from linesplan.lines import _witnesses, analyze, provisional_units, registration_evidence, scale_conflict_text, strength, strong, unit_evidence   # noqa: E402
@@ -202,12 +212,13 @@ def interpretation_check(q, lp, ue):
                 checks=checks, curves=curves, units=dict(units_per_m=k, basis=ue.get("basis")))
 
 
-def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None, interpretation=None, evidence_only=False):
+def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None, interpretation=None, evidence_only=False, fallback=False):
     """主流程。返回 (状态, 回执字典)。阻塞时回执里写原因。bigfont：图上大字体转义文字用的编码；不给就自己挑。
     units_per_m：调用方核对过图纸以后给的“每米多少图纸单位”（图上没有带单位的文字时用）；照样拿图核，记成调用方给的。
     interpretation：调用方（智能体）对型值表的候选解释（offset-interpretation/1）：站号列/逐行站号、各列含义、数字倍数。
     只替“表头认不出”的语义；对不对照样由图纸曲线、尺寸、单位证据核，核不过就阻塞。
-    evidence_only：只导出型值表的中间识别结果（table-evidence.json）就走，不建模——读不通表的时候先看这个。"""
+    evidence_only：只导出型值表的中间识别结果（table-evidence.json）就走，不建模——读不通表的时候先看这个。
+    fallback：走备用几何建模路径（见文件头的 --fallback），接在配准、单位、纵向位置核对以后。"""
     rec = dict(schema="lines-plan/1", skill_version=version(), engineering_approved=False, formal_calculation_authorized=False,
                source=dict(file=src.name, sha256=fingerprint(src)), opts=opts, dx_m=dx)
     blocked = []
@@ -286,7 +297,8 @@ def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None, interpretation=
         return stop(table_summary=ot.summary(), table_notes=ot.notes)
     snap = provisional_units(d, ot)
     lp = analyze(ot, d, snap=snap)
-    if not (lp.col("deck_y") and lp.col("deck_z")):               # 型值表里没有甲板边线的两列（或缺一列）：配准走的是不靠这两列的路，依据另存一份
+    reg = None
+    if fallback or not (lp.col("deck_y") and lp.col("deck_z")):   # 备用路径，或者型值表里没有甲板边线的两列（或缺一列）：配准的依据另存一份
         reg = registration_evidence(lp, snap=snap)
         dump(reg, out / "registration.json")
         rec["registration"] = dict(file="registration.json", sha256=fingerprint(out / "registration.json"), schema=reg["schema"],
@@ -306,6 +318,19 @@ def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None, interpretation=
             blocked.append("station_positions_nonuniform: " + pos["reason"] + "。现在的搭法按等站距（位置 = 站号 × 站距），和表里印的纵向位置对不上，没有建模。"
                            "这一列要不是每站的纵向位置，用 --table-interpretation 把它写成 unknown")
             return stop(table_summary=ot.summary(), notes=lp.notes + list(ot.notes))
+    if fallback:                                                 # 备用几何建模路径（T32）：高精度路径走不完时，拿历史链现成的船壳算法出表域模型
+        try:
+            weak, assumed, summary = fallback_run(d, ot, lp, ue, src, out, rec, reg, interpretation, unknown_cols)
+        except table_domain.Blocked as exc:
+            extra = {k: v for k, v in exc.extra.items() if k != "table_summary"}
+            blocked.append(exc.reason)
+            return stop(table_summary=ot.summary(), units=ue, notes=lp.notes, fallback=extra)
+        rec["units"] = dict(units_per_m=ue["units_per_m"], basis=ue["basis"], agree=ue["agree"],
+                            evidence=[dict(source=e["source"], raw=e["raw"], units_per_m=e["units_per_m"]) for e in ue["evidence"]])
+        rec["evidence"] = {n: fingerprint(out / n) for n in ("quality.json", "registration.json", "table-rows.json")}   # 证据文件绑到这一次运行
+        assumed.append(f"--dx、--opts 是高精度路径的搭法开关，备用路径没有用它们（这次给的是 --dx {dx:g}、{opts}）；表域模型的格点就是型值表的数，没有别的搭法")
+        rec.update(path="fallback", weak=weak, assumptions=assumed, summary=summary)
+        return "partial", rec, dict(path="fallback")
     if not (lp.col("deck_y") and lp.col("deck_z")):               # 表里就没有甲板边线两列：高精度路径的剖面要从船底拼到甲板边线，拼不出来。不拿最高的水线顶替
         blocked.append(no_deck_columns_text(lp))
         return stop(table_summary=ot.summary(), units=ue, notes=lp.notes)
@@ -543,6 +568,74 @@ def observations(ot, lp, M, src, rec, ue, q, quality_sha):
                 rows=rows, waterlines=waterlines)
 
 
+def fallback_interpretation_check(lp, ue):
+    """备用路径里候选解释核得了的那一部分：图上带单位的尺寸文字和采用的比例一致不一致（门槛同高精度路径），每一列在图上有几条见证线（只报不卡）。
+    核不了的那一部分如实列出：没有独立于型值表的网格。所以 status 一律是 not_verified，弱项里照例有 table_interpretation_unverified。"""
+    k = ue.get("units_per_m")
+    dims = [e for e in ue.get("evidence") or [] if e.get("units_per_m") and str(e.get("source", "")).startswith("图上文字“") and "旁证" not in e["source"]]
+    off = [e["source"] for e in dims if k and abs(e["units_per_m"] / k - 1) >= 0.01]
+    tol, wit = _witnesses(lp, lp.rest)
+    cols = lp.ot.columns
+    named = [c for c in cols if c.role not in ("station", "unknown", X)]
+    no_wit = [f"第 {c.index + 1} 列（{_role_word(c)}）" for c in named if not wit.get((c.role, c.param))]
+    checks = dict(
+        labelled_dimensions_agree=dict(value=f"{len(dims) - len(off)}/{len(dims)}", limit="全部一致（1% 以内）", passed=(not off) if dims else None,
+                                       note="图上带单位的尺寸文字（站距、船宽、船长、比例）各自算出的比例要和采用的一致" + ("；不一致的：" + "、".join(off) if off else "")),
+        columns_have_witness=dict(value=f"{len(named) - len(no_wit)}/{len(named)}", limit="只报不卡", passed=None,
+                                  note="型值表每一列在图上的见证线：读数和这一列印的数对得上的曲线" + ("；没有见证线的列：" + "、".join(no_wit) if no_wit else "")),
+        table_vs_mesh=dict(value=None, limit="型值表对网格的平均、最大毫米（交付分级科学几何的门槛）", passed=None,
+                           note="备用路径核不了：表域模型的格点就是型值表的数，没有独立于它的网格"),
+        loo=dict(value=None, limit="留一法的平均毫米", passed=None, note="备用路径核不了：表域模型不拿曲线建面，没有留一法"),
+        body_sections_mean=dict(value=None, limit="画了的剖面对模型的平均毫米", passed=None, note="备用路径不按剖面建面：画了的剖面只拿来对（quality.json 的“图上的线·对模型”）"))
+    return dict(status="not_verified", schema="offset-interpretation-check/1",
+                standard="交付分级 use-class-gates/1 里科学几何的数字门槛；备用路径只能核其中的图上带单位的尺寸文字，其余几项核不了，所以不记 verified",
+                checks=checks, units=dict(units_per_m=k, basis=ue.get("basis")),
+                note="候选解释在备用路径里没有通过完整的图纸证据核验：模型只在这种读法下成立，不能当作和图纸一致")
+
+
+def fallback_run(d, ot, lp, ue, src, out, rec, reg, interpretation, unknown_cols):
+    """备用几何建模路径（T32）的一次运行：接在高精度路径的前半段（读图、配准、单位、纵向位置的核对）后面，搭表域模型、对图上的线和带单位的尺寸、
+    写证据、按坐标契约导出。返回 (弱项, 假设, 摘要)；做不了时抛 table_domain.Blocked（原因带着已经查到的东西）。
+    reg 是已经写出去的配准证据：同一列里有读数分得开的线（身份没定）只当留出，不进建模。含义没定的列、重复而矛盾的格，照高精度路径的写法列为弱项。"""
+    flagged = {m["handle"] for v in ("plan", "prof") for m in (reg or {}).get("views", {}).get(v, {}).get("identified", []) if m["apart_sharers"]}
+    res = table_domain.model(d.doc, ot, lp, ue, src.name, flagged)
+    info = table_domain.export(out, res)
+    dump(table_domain.quality_report(res, rec), out / "quality.json")
+    dump(dict(schema="fallback-table-rows/1", engineering_approved=False, formal_calculation_authorized=False,
+              note="表域模型用的每一格：站号、层、半宽（米）、来源、图元句柄。不是成果文件。", rows=res["rows"]), out / "table-rows.json")
+    weak, assumed = table_domain.notes_and_weak(res, lp)
+    if unknown_cols:
+        weak.append(unknown_columns_text(unknown_cols, []))
+    if ot.conflicts:
+        groups = {}
+        for c in ot.conflicts:
+            groups.setdefault((c["role"], c["param"], tuple(c["columns"])), []).append(c)
+        said = "；".join(f"第 {'、'.join(map(str, k[2]))} 列都是“{name_of(k[0], k[1])}”，{len(cs)} 格（例如 {cs[0]['station']:g} 号站 {' 和 '.join(cs[0]['raw'])}）" for k, cs in groups.items())
+        weak.append(f"table_fields_conflict: 型值表里有 {len(ot.conflicts)} 格重复的表头、数却互相矛盾——{said}。这些格没有取数，表域也就缺这几个格；"
+                    "哪一列是对的用 --table-interpretation 写明")
+    if ot.duplicates:
+        same = {}
+        for d_ in ot.duplicates:
+            same[(d_["role"], d_["param"], tuple(d_["columns"]))] = same.get((d_["role"], d_["param"], tuple(d_["columns"])), 0) + 1
+        assumed.append("重复的表头、各格的数一致，合成了一列：" + "；".join(f"第 {'、'.join(map(str, k[2]))} 列都是“{name_of(k[0], k[1])}”（{n} 格）" for k, n in same.items()))
+    if interpretation is not None:
+        rec["table_interpretation_check"] = fallback_interpretation_check(lp, ue)
+        c = rec["table_interpretation_check"]["checks"]
+        weak.append("table_interpretation_unverified: 候选解释在备用路径里没有通过完整的图纸证据核验——核得了的：图上带单位的尺寸文字 "
+                    f"{c['labelled_dimensions_agree']['value']} 一致、{c['columns_have_witness']['value']} 的列有见证线；核不了的：型值表对网格、留一法、画了的剖面对模型"
+                    "（表域模型没有独立于型值表的网格）。表头文字到底是不是这个意思，要人看图确认")
+        assumed.append("型值表各列的含义来自调用方（智能体）给的候选解释，在备用路径里没有通过完整的图纸证据核验（见弱项 table_interpretation_unverified）：模型只在这种读法下成立。")
+    rec["asset"] = dict(file="hull.glb", sha256=info["sha256"], coordinates=info["coordinates"], vertex_max_error_m=info["vertex_max_error_m"])
+    dm, cv = res["domain"], res["curves_vs_model"]
+    summary = dict(path="fallback", size_m={k: round(v, 4) for k, v in res["size_m"].items()},
+                   domain=dict(x_range_m=dm["x_range_m"], z_range_m=dm["z_range_m"], n_stations=dm["n_stations"], n_levels=dm["n_levels"], cells=dm["cells"],
+                               whole_table_cells=dm["whole_table"]["cells"], 表域两头各差多少=dm["没建的高度"], 另有哪几块=dm["另有哪几块"]),
+                   curves_vs_model=cv["totals"], dimensions_vs_model=res["dimensions_vs_model"],
+                   mesh=dict(closed=res["qa"].get("closed_verified"), self_intersection_pairs=res["qa"].get("self_intersection_pairs"), vertices=int(len(res["mesh"].vertices))),
+                   volume_m3=round(float(res["qa"]["signed_volume_m3"]), 3))
+    return weak, assumed, summary
+
+
 def mesh_problem(qa):
     """网格为什么没通过“封闭、顶点流形、无自交”的核验：一句话，只说没过的那一项和数量（quality() 的结果）；通过了返回 None。"""
     if qa.get("closed_verified") is True:
@@ -612,7 +705,7 @@ def interpretation_arg(text):
     return v
 
 
-def main():
+def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("drawing", type=Path)
     p.add_argument("--out", type=Path, required=True)
@@ -626,9 +719,11 @@ def main():
                    help="型值表的候选解释（offset-interpretation/1 的 JSON 或存它的文件）：表头认不出时给 station_column（站号列，1 起）或 stations"
                         "（逐行站号）、columns（各列含义：\"bl\"、\"wl 300\"、\"buttock 500\"、\"bottom\"、\"deck half\"、\"deck height\"）、"
                         "cell_scale（表里的数字乘上它＝图纸单位）。照常拿图纸曲线、尺寸、单位证据核，核不过记弱项；解释用上了会核验并记录")
+    p.add_argument("--fallback", action="store_true",
+                   help="备用几何建模路径（T32）：高精度路径走不完时（例如停在 no_deck_edge）用历史链现成的船壳算法搭表域模型，最多定到视觉展示")
     p.add_argument("--table-evidence-only", action="store_true",
                    help="只把型值表的中间识别结果导出来（table-evidence.json：表格文字、每列的数字、自动认出的含义、照着填的候选解释模板），不建模；退出码 4")
-    a = p.parse_args()
+    a = p.parse_args(argv)                                     # argv：备用路径的入口（scripts/fallback.py）在前面加上 --fallback 以后原样转过来
     if a.oda and not Path(a.oda).expanduser().is_file():
         p.error(f"--oda 给的转换器不存在：{a.oda}")
     try:
@@ -651,7 +746,7 @@ def main():
     rec = dict(schema="lines-plan/1", engineering_approved=False, formal_calculation_authorized=False, opts=opts)
     try:
         status, rec, extra = run(src, out, opts, a.dx, a.oda, a.bigfont, units_per_m=a.units_per_m,
-                                 interpretation=a.table_interpretation, evidence_only=a.table_evidence_only)
+                                 interpretation=a.table_interpretation, evidence_only=a.table_evidence_only, fallback=a.fallback)
     except Exception as exc:                      # 失败也留下回执
         status = "failed"
         rec.update(status=status, error=dict(type=type(exc).__name__, message=str(exc), traceback=traceback.format_exc()))
