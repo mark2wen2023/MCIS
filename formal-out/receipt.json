@@ -1,0 +1,298 @@
+{
+ "label": "formal-production",
+ "root": "/workspace/mcis-w11-nodefault-cand",
+ "head": "ab9cf9ff46feea88fee5e441035320c5900355d2",
+ "branch": "candidate/w11-lobby-no-default-case-20261212",
+ "sandbox": "chromium_sandbox=True, no --no-sandbox",
+ "routing": "none (no page.route/context.route)",
+ "apiDoubles": false,
+ "directApiCalls": false,
+ "dbAccessByBrowserHarness": false,
+ "startUtc": "2026-12-12T01:46:46.230Z",
+ "checks": {
+  "product HEAD is ab9cf9f (ab9cf9ff46feea88fee5e441035320c5900355d2)": true,
+  "product tracked files unchanged": true,
+  "fixture DB contains exactly the two fictional cases: ['CASE-2026-DEMO-LILY-MARY', 'CASE-2026-SYNTH-LILY-MARY-B']": true,
+  "production build output web/dist/index.html exists": true,
+  "page served from production build via vite preview (hashed assets True, dev client loaded False, served bundle == dist True)": true,
+  "landed on #/lobby (/#/lobby)": true,
+  "lobby header shows 尚未选择": true,
+  "lobby lists exactly the two fictional cases: ['CASE-2026-DEMO-LILY-MARY', 'CASE-2026-SYNTH-LILY-MARY-B']": true,
+  "every listed case labelled 虚构演示: ['虚构演示', '虚构演示']": true,
+  "lobby page text has no 非虚构案件 label": true,
+  "case-detail requests before selection = 0 (observed 0, status [])": true,
+  "URL after 进入案件 carries chosen fictional case CASE-2026-SYNTH-LILY-MARY-B (/#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B)": true,
+  "header shows chosen case CASE-2026-SYNTH-LILY-MARY-B": true,
+  "case-detail requests after click are all for chosen case CASE-2026-SYNTH-LILY-MARY-B (8 requests)": true,
+  "chosen case detail returned 200": true,
+  "no 4xx/5xx API responses after click: []": true,
+  "entered page shows 示例数据（虚构） and no 非虚构案件 label": true,
+  "no page errors ([])": true,
+  "no external requests": true
+ },
+ "failed": [],
+ "environment": {
+  "harnessPython": "3.13.5",
+  "servicePython": "/workspace/mcis-w11-lobby-edit-cand/service/.venv/bin/python",
+  "servicePythonVersion": "3.13.5",
+  "fastapi": "0.165.2",
+  "uvicorn": "0.55.0",
+  "playwrightPython": "1.65.2",
+  "chrome": "Google Chrome 157.0.8103.78",
+  "node": "v24.22.3",
+  "vite": "8.3.8",
+  "platform": "Linux-6.12.115+-x86_64-with-glibc2.41",
+  "sourceSha256": {
+   "web/src/main.tsx": "5c6bcc3b0aaddb31157ce0e436849614a61a029acf292c9efc8bac262573111d",
+   "web/src/Layout.tsx": "4521bc99e619ee1739b5d39175232fe0c090f1f576f89f8acf4638d710e9d1d8",
+   "service/mcis_service/seed/lily_mary.py": "d622515171a244b24857692aef651473758e631ed8128d345d5fedf49db96cde",
+   "service/mcis_service/main.py": "2c21e58417fe208462921543762eaf3a9c81e9fd40238be44de50e5a9ff28d93"
+  },
+  "gitStatusTracked": []
+ },
+ "db": {
+  "dataDir": "/tmp/w11syn-rcmlskuh/db",
+  "dataDirFreshBeforeStart": true,
+  "ports": {
+   "api": 46251,
+   "web": 35437,
+   "bind": "127.0.0.1"
+  }
+ },
+ "fixtureManifest": {
+  "seedDemo": false,
+  "fixture": [
+   "lily_mary.seed (CASE-2026-DEMO-LILY-MARY)",
+   "case row copy of lily_mary.case_doc() -> CASE-2026-SYNTH-LILY-MARY-B"
+  ],
+  "casesInDbAfterFixture": [
+   {
+    "caseId": "CASE-2026-DEMO-LILY-MARY",
+    "title": "【虚构演示】星屿港 Lily 轮与 Mary 轮碰撞事故",
+    "isFictionalDemo": true
+   },
+   {
+    "caseId": "CASE-2026-SYNTH-LILY-MARY-B",
+    "title": "【虚构演示】合成对照案 B（Lily/Mary 虚构样本字段复制，仅用于区分选案）",
+    "isFictionalDemo": true
+   }
+  ],
+  "allFictional": true
+ },
+ "productionBuild": {
+  "distExists": true,
+  "distFiles": {
+   "assets/index-CwmIL_Ij.js": "917dd39b63bc7a9db38383d5271d875dd984caeb53317b42fa2dc075c8e059c8",
+   "assets/index-D5reRpCB.css": "1ef4e5ab6fe96a8e38dcaf7b82e7fa7378cb290079fc5cf80f42b96c82065395",
+   "favicon.svg": "61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66",
+   "icons.svg": "b45fa506195cfcdef406ba9f0c77b36ddc1a7c224040926ec70abc2fdea7b93a",
+   "index.html": "0a88b622bd28acceb126403f86bdf10dd17ea0b62dc4f82b982b039dc278805c"
+  }
+ },
+ "browserVersion": "157.0.8103.78",
+ "scenario": {
+  "listenersAttachedBeforeFirstNavigation": true,
+  "storageBeforeNavigation": {
+   "cookies": 0
+  },
+  "firstNavigation": "/",
+  "firstNavigationUtc": "2026-12-12T01:46:50.140Z",
+  "urlAfterLobbyReady": "/#/lobby",
+  "documentAndAssetsBeforeSelection": [
+   "GET / -> None [document]",
+   "GET /assets/index-CwmIL_Ij.js -> 200 [script]",
+   "GET /assets/index-D5reRpCB.css -> None [stylesheet]"
+  ],
+  "servedIndexHasHashedAssets": true,
+  "devClientLoaded": false,
+  "servedBundleEqualsDist": true,
+  "servedBundleSha256": "917dd39b63bc7a9db38383d5271d875dd984caeb53317b42fa2dc075c8e059c8",
+  "lobbyStatusText": [
+   "共 2 个案件"
+  ],
+  "headerChip": "案件大厅尚未选择—",
+  "listedCases": [
+   {
+    "caseId": "CASE-2026-DEMO-LILY-MARY",
+    "title": "【虚构演示】星屿港 Lily 轮与 Mary 轮碰撞事故",
+    "kind": "虚构演示"
+   },
+   {
+    "caseId": "CASE-2026-SYNTH-LILY-MARY-B",
+    "title": "【虚构演示】合成对照案 B（Lily/Mary 虚构样本字段复制，仅用于区分选案）",
+    "kind": "虚构演示"
+   }
+  ],
+  "lobbyTextContainsNonFictionalLabel": false,
+  "localStorageKeysAfterLobby": [],
+  "sessionStorageKeysAfterLobby": [],
+  "chosenCaseId": "CASE-2026-SYNTH-LILY-MARY-B",
+  "selectClickUtc": "2026-12-12T01:46:53.445Z",
+  "urlAfterEnter": "/#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B",
+  "headerChipAfterEnter": "当前案件CASE-2026-SYNTH-LILY-MARY-B合成对照案 B（Lily/Mary 虚构样本字段复制，仅用于区分选案）",
+  "enteredPageTextContainsNonFictionalLabel": false,
+  "enteredPageShowsFictionalBanner": true,
+  "summary": {
+   "before-selection": {
+    "total_requests": 4,
+    "api_requests": 1,
+    "case_list": 1,
+    "case_detail": 0,
+    "case_detail_status": [],
+    "case_detail_by_case": {
+     "CASE-2026-DEMO-LILY-MARY": 0,
+     "CASE-2026-SYNTH-LILY-MARY-B": 0
+    },
+    "case_detail_nonfictional": 0,
+    "api_paths": [
+     "GET /api/v1/cases -> no-response"
+    ]
+   },
+   "after-selection-click": {
+    "total_requests": 8,
+    "api_requests": 8,
+    "case_list": 0,
+    "case_detail": 8,
+    "case_detail_status": [
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200
+    ],
+    "case_detail_by_case": {
+     "CASE-2026-DEMO-LILY-MARY": 0,
+     "CASE-2026-SYNTH-LILY-MARY-B": 8
+    },
+    "case_detail_nonfictional": 0,
+    "api_paths": [
+     "GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/access-policy -> 200",
+     "GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B -> 200",
+     "GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/evidence -> 200",
+     "GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/custody:verify-chain -> 200",
+     "GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/timeline -> 200",
+     "GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/conflicts -> 200",
+     "GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/tracks -> 200",
+     "GET /api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B -> 200"
+    ]
+   }
+  },
+  "pageerrors": [],
+  "externalRequests": [],
+  "requests": [
+   {
+    "t": "2026-12-12T01:46:50.157Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/",
+    "resourceType": "document",
+    "status": null,
+    "pageHash": null
+   },
+   {
+    "t": "2026-12-12T01:46:50.177Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/assets/index-CwmIL_Ij.js",
+    "resourceType": "script",
+    "status": 200,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:46:50.177Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/assets/index-D5reRpCB.css",
+    "resourceType": "stylesheet",
+    "status": null,
+    "pageHash": ""
+   },
+   {
+    "t": "2026-12-12T01:46:50.402Z",
+    "phase": "before-selection",
+    "method": "GET",
+    "path": "/api/v1/cases",
+    "resourceType": "fetch",
+    "status": null,
+    "pageHash": "#/lobby"
+   },
+   {
+    "t": "2026-12-12T01:46:53.626Z",
+    "phase": "after-selection-click",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/access-policy",
+    "resourceType": "fetch",
+    "status": 200,
+    "pageHash": "#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B"
+   },
+   {
+    "t": "2026-12-12T01:46:53.626Z",
+    "phase": "after-selection-click",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B",
+    "resourceType": "fetch",
+    "status": 200,
+    "pageHash": "#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B"
+   },
+   {
+    "t": "2026-12-12T01:46:53.626Z",
+    "phase": "after-selection-click",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/evidence",
+    "resourceType": "fetch",
+    "status": 200,
+    "pageHash": "#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B"
+   },
+   {
+    "t": "2026-12-12T01:46:53.627Z",
+    "phase": "after-selection-click",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/custody:verify-chain",
+    "resourceType": "fetch",
+    "status": 200,
+    "pageHash": "#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B"
+   },
+   {
+    "t": "2026-12-12T01:46:53.627Z",
+    "phase": "after-selection-click",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/timeline",
+    "resourceType": "fetch",
+    "status": 200,
+    "pageHash": "#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B"
+   },
+   {
+    "t": "2026-12-12T01:46:53.627Z",
+    "phase": "after-selection-click",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/conflicts",
+    "resourceType": "fetch",
+    "status": 200,
+    "pageHash": "#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B"
+   },
+   {
+    "t": "2026-12-12T01:46:53.627Z",
+    "phase": "after-selection-click",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B/tracks",
+    "resourceType": "fetch",
+    "status": 200,
+    "pageHash": "#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B"
+   },
+   {
+    "t": "2026-12-12T01:46:53.627Z",
+    "phase": "after-selection-click",
+    "method": "GET",
+    "path": "/api/v1/cases/CASE-2026-SYNTH-LILY-MARY-B",
+    "resourceType": "fetch",
+    "status": 200,
+    "pageHash": "#/evidence?case=CASE-2026-SYNTH-LILY-MARY-B"
+   }
+  ]
+ },
+ "exitCode": 0,
+ "endUtc": "2026-12-12T01:46:56.590Z"
+}

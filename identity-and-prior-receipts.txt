@@ -1,0 +1,30 @@
+candidate HEAD after build+run: ab9cf9ff46feea88fee5e441035320c5900355d2
+branch: candidate/w11-lobby-no-default-case-20261212
+git status --porcelain:
+?? service/.venv
+remote candidate: ab9cf9ff46feea88fee5e441035320c5900355d2	refs/heads/candidate/w11-lobby-no-default-case-20261212
+remote main: 94d5e38c926fda232bb987b60fa9145e4bcf01a7	refs/heads/main
+dist ignored:
+web/.gitignore:11:dist	web/dist/index.html
+source sha256:
+5c6bcc3b0aaddb31157ce0e436849614a61a029acf292c9efc8bac262573111d  web/src/main.tsx
+4521bc99e619ee1739b5d39175232fe0c090f1f576f89f8acf4638d710e9d1d8  web/src/Layout.tsx
+existing receipts search: remote evidence branches mentioning ab9cf9f:
+    origin/evidence/archive-browser-grokbot-faf5520:REPORT.md:44:- 生产构建、多次重复运行稳定性：未验（单次运行）。
+    origin/evidence/clean-env-colleague-grokbot-b1394d1:REPORT.md:73:- 英文/PDF 输出；拒绝、故障、权限路径；生产构建；C# 核心；同事在他们自己机器上的实际运行。
+    origin/evidence/report-audit-readback-grokbot-aa1a6b9:REPORT.md:62:- 多次刷新/重开的稳定性、其他报告、PDF 和英文输出、拒绝/故障/权限路径、生产构建、C# 核心：未验（不在本次范围）。
+    origin/evidence/restored-docx-grokbot-88b4b84:REPORT.md:72:- C# 核心、生产构建、重复运行稳定性：未验。
+    origin/evidence/w102-grokbot-2990d29:REPORT.md:46:2. 进入航迹页时，开发模式下首批 3 个 GET（case/vessels/tracks）出现 `net::ERR_ABORTED` 后重发（共 12 条），与 React StrictMode 开发双挂载一致，未影响结果；生产构建未验。
+    origin/evidence/w102-grokbot-2990d29:REPORT.md:57:- C# 核心：本路径没有调用，未验。生产构建、重复运行稳定性：未验（单次正式运行）。
+    origin/evidence/w102-handoff-grokbot-c04d2ce:REPORT.md:60:- 生产构建、重复运行稳定性：未验（单次正式运行）。
+    origin/evidence/w102-rehandoff-grokbot-27a518b:REPORT.md:69:- 同船换版、重算、三维联动、W12：不在范围，未验。C# 核心本路径未调用，未验。生产构建、重复运行稳定性：未验。
+    origin/evidence/w11-combined-gate-grokbot-a80f62f:REPORT.md:56:原文关联、归档、另案写入、回放、真实数据、案件大厅入口、生产构建，以及布局浏览器脚本和 58/58 案号流程的单独重跑（按要求不重复）。
+    origin/evidence/w11-ecfc-case-context-grokbot-e9fe08e:REPORT.md:50:保存/预览/.NET、布局、原文关联、归档、回放、其他未在白名单里的路由、案件大厅切案、生产构建、移动端视口。
+    origin/evidence/w11-lobby-edit-grokbot-d994a10-r3:REPORT.md:48:- 成因（读源码）：`web/src/main.tsx` 的 index 路由 `<Navigate to="/lobby" replace />` 渲染在 `Layout` 之内，首次渲染 `Layout` 时 `loc.pathname` 为 `/`；`web/src/Layout.tsx` 第 25 行 `onLobby = loc.pathname.endsWith('/lobby')` 在 `/` 上为 false，`caseId` 回落为 `CASE_ID`（`web/src/api.ts` 默认 `CASE-2026-DEMO-LILY-MARY`），第 29–47 行的 effect 因此发起 `GET /cases/<默认案>`；`<StrictMode>` 下开发模式 effect 执行两次，解释了 2 次请求。生产构建是否只有 1 次：未验。
+    origin/evidence/w11-lobby-edit-grokbot-d994a10-r3:REPORT.md:54:- 默认案探测在生产构建下的次数、库里存在该案时的行为：未验。
+  origin/evidence/w11-lobby-no-default-case-grokbot-ab9cf9f 202432bf1d2922a2dfc63cb222ab665698aa7632 production-build mentions:
+    origin/evidence/w11-lobby-no-default-case-grokbot-ab9cf9f:REPORT.md:56:- 生产构建（vite build + preview，非 StrictMode）下的行为。
+  origin/evidence/w11-lobby-pure-synthetic-select-grokbot-ab9cf9f b637d733b99f7352601b036827a98f3a92048ce0 production-build mentions:
+    origin/evidence/w11-lobby-pure-synthetic-select-grokbot-ab9cf9f:REPORT.md:48:- 生产构建（vite build + preview）下的行为。
+    origin/evidence/w11-neutral-lobby-grokbot-9cf3f89:REPORT.md:49:- 生产构建（非 StrictMode）下的行为、库里真有默认演示案时的行为、未知 hash 路由（如 `/#/nope`）的重定向：本工装不覆盖，未验。Dot 说明的 4 个隔离前端检查（合成替身）不计入本报告。
+#106 comments after 7641418624 checked before run: none

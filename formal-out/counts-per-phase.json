@@ -1,0 +1,35 @@
+{
+ "before-selection": {
+  "total_requests": 4,
+  "api_requests": 1,
+  "case_list": 1,
+  "case_detail": 0,
+  "case_detail_status": [],
+  "case_detail_by_case": {
+   "CASE-2026-DEMO-LILY-MARY": 0,
+   "CASE-2026-SYNTH-LILY-MARY-B": 0
+  },
+  "case_detail_nonfictional": 0
+ },
+ "after-selection-click": {
+  "total_requests": 8,
+  "api_requests": 8,
+  "case_list": 0,
+  "case_detail": 8,
+  "case_detail_status": [
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200
+  ],
+  "case_detail_by_case": {
+   "CASE-2026-DEMO-LILY-MARY": 0,
+   "CASE-2026-SYNTH-LILY-MARY-B": 8
+  },
+  "case_detail_nonfictional": 0
+ }
+}
