@@ -313,8 +313,6 @@ def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None, interpretation=
         return stop(table_summary=ot.summary(), table_notes=ot.notes)
     snap = provisional_units(d, ot)
     lp = analyze(ot, d, snap=snap)
-    if getattr(lp, "lattice", None) is not None:          # 配准认定的站线格自己的单位证据（T36）：全局那一个可能取到型值表自己的列线，换出来的单位不对
-        snap = provisional_units(d, ot, lp.lattice) or snap
     lp.asymmetry = asym = asymmetry_evidence(lp)               # 左右舷的证据（T33）：注记、另一侧的线、两侧都画的剖面。两条路径都是按镜像搭的，动手以前先看
     if assume_symmetric:
         lp.symmetry_declared = True

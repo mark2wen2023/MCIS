@@ -194,6 +194,20 @@ class RejectionReasons(unittest.TestCase):
         out, tr = self.go(Y, cols=self.NO_HEIGHT, snap=1000.0, s_fixed=1000.0)
         self.assertEqual((out, tr[0]["scales"], tr[0]["n_matched"]), ([], [1000.0], [0]), "共同的比例过了，按它认，一条线都对不上：不留候选")
 
+    def test_rounding_the_scale_uses_the_unit_evidence_the_caller_names(self):
+        """比例的候选按一份单位证据给，回归出来的比例取整按调用方指定的那一份（可以不是同一个）。表里的数比曲线差千分之四，回归出来的比例是 996 上下：
+        取整的那一份是 750 时它不是 750 的整数次方，不取整；是 1000 时取整成 1000。以前配准成立的图走的是前一种以前的取法，比例一步不差。"""
+        Y = np.array([self.A, self.B, self.C]) * 1000.0
+        cols = [("wl", 500.0, self.A * 1.004), ("wl", 1000.0, self.B * 1.004), ("wl", 1500.0, self.C * 1.004)]
+        out, _ = self.go(Y, cols=cols, snap=1000.0, snap_to=750.0)
+        out2, _ = self.go(Y, cols=cols, snap=1000.0, snap_to=1000.0)
+        out3, _ = self.go(Y, cols=cols, snap=1000.0)
+        self.assertEqual((len(out), len(out2), len(out3)), (1, 1, 1))
+        self.assertNotAlmostEqual(out[0]["s_t"], 1000.0, places=3, msg="按 750 取整：996 不是它的整数次方，留着回归出来的比例")
+        self.assertAlmostEqual(out[0]["s_t"] * 1.004 / 1000.0, 1.0, places=9)
+        self.assertAlmostEqual(out2[0]["s_t"], 1000.0, places=9, msg="按 1000 取整：离 1000 不到 1.5%，取整成 1000")
+        self.assertEqual(out3[0]["s_t"], out2[0]["s_t"], "不指定时取整也按 snap")
+
     def test_zero_rows_with_unit_seeds_that_do_not_match_the_plan(self):
         """没有参照列、一对候选都没有，带单位的文字给出的比例又都和半宽水线图的比例不相近：记下试过哪些比例，原因是两个视图没有共同的比例。"""
         out, tr = self.go(np.array([self.A, self.B, self.C]) * 1000.0, cols=self.NO_HEIGHT, snap=1000.0, s_fixed=730.0)

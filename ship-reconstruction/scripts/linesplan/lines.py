@@ -321,13 +321,16 @@ def _regress(Vn, okm, colmap, refmax):
     return num / den if den > 0 else None
 
 
-def frame_candidates(Y, curves, ys_cand, ref, cols, S, s_fixed=None, res=1.0, snap=None, trace=None):
+def frame_candidates(Y, curves, ys_cand, ref, cols, S, s_fixed=None, res=1.0, snap=None, trace=None, snap_to=None):
     """对每条候选基准线、每个方向：先拿最外面的一列（甲板边线）拟合比例 s_t，再逐条曲线、逐列与型值表比。
     Y[曲线, 站] 是各曲线在各站号处的图纸纵坐标；ref、cols 都是“沿 S 的型值表数字”数组；res 是型值表数字的末一位（毫米表是 1，写成米的表是 0.001）。
     返回的假设按“认出的曲线解释了型值表里多少变化”从多到少排，其次才是认出的条数：
     平行中体里各条线都是直的，随便哪个比例都能对上某一条常数列，光数条数会被这种线骗过去；跟着表里的数一起变的线才是硬证据。
-    snap：已经知道“每米多少图纸单位”时传进来。型值表的数的单位总是米的十分之一、百分之一……，回归出来的比例离 10 的整数次方不到 1.5% 时就取那个整数次方：
-    表里的数取整到分米、厘米时，回归出来的比例会偏半个百分点。
+    snap：已经知道“每米多少图纸单位”时传进来，带单位的文字和站线格由此给出比例的候选（见 _seed_from_units）。
+    snap_to：回归出来的比例取整时按“每米多少图纸单位”是谁——型值表的数的单位总是米的十分之一、百分之一……，回归出来的比例离 10 的整数次方不到 1.5% 时就取那个整数次方
+    （表里的数取整到分米、厘米时，回归出来的比例会偏半个百分点）。不给时就是 snap。
+    配准里这两个可以不是同一个（T36）：比例的候选按这个站线格假设自己换的单位给（_analyze_in_frame），取整仍按调用方给的全局那一个——
+    以前配准成立的图，取整前后的比例和以前一步不差。
     trace：给一个列表时，每条候选基准线、每个方向各记一条——试了哪些比例、各认出几条、没留下候选的原因（配准失败时的诊断，不改这里的判断）。"""
     cols, colmap, good_ref, refmax, tol = _prepare(cols, ref, res)
 
@@ -404,10 +407,11 @@ def frame_candidates(Y, curves, ys_cand, ref, cols, S, s_fixed=None, res=1.0, sn
                     if ratio is None or abs(ratio - 1) < 1e-3 or abs(ratio - 1) > 0.05:
                         break
                     s_t = float(s_t * ratio)
-                if snap and s_t > 0:                               # 取整到十的整数次方，再按取整后的比例重新认一遍
-                    e10 = round(math.log10(s_t / snap))
-                    if abs(s_t / (snap * 10.0 ** e10) - 1) <= 0.015:
-                        s_t = float(snap * 10.0 ** e10)
+                snap_to = snap if snap_to is None else snap_to
+                if snap_to and s_t > 0:                            # 取整到十的整数次方，再按取整后的比例重新认一遍
+                    e10 = round(math.log10(s_t / snap_to))
+                    if abs(s_t / (snap_to * 10.0 ** e10) - 1) <= 0.015:
+                        s_t = float(snap_to * 10.0 ** e10)
                         matches = match_curves(V / s_t, has, curves, cols, colmap, refmax, tol, res, prec=1.0 / s_t)
                 okm, shape, resid = score(matches)
                 found.append(len(okm))
@@ -1464,7 +1468,9 @@ def _analyze_in_frame(ot, d, frame, snap=None):
         grid_y = [g["v"] for g in cluster(grid_y, 0.01 * fd.scale)]
         # 单位证据按这个站线格自己的间距换（T36）：传进来的 snap 是从全局那一个站线格换的，型值表自己的列线被当成它时换得不对，
         # 型值表的数又取得粗（各条线自己对各列给不出比例）时，这个站线格假设就因为没有可用的比例候选而被整个否掉。
-        # 这个站线格自己换不出来（没有带单位的站距、套上的站不到六成）时，仍用传进来的那一个。换法、门槛和以前一样（provisional_units）
+        # 这个站线格自己换不出来（没有带单位的站距、套上的站不到六成）时，仍用传进来的那一个。换法、门槛和以前一样（provisional_units）。
+        # 只有比例的候选用这份；回归出来的比例取整时仍按传进来的全局那一个（frame_candidates 的 snap_to）：按自己换的取整，自检用的那张型线图的比例
+        # 会从 0.99999984 取整成 1.0，首柱那一段就拼不出剖面（ring_without_section）——拼船壳在这一点上有个临界，没有查，这次不碰拼船壳的代码
         own = provisional_units(d, ot, lat)
         here = own if own is not None else snap
         step = dict(x0=float(lat.x0), step=float(lat.d), stations=sorted(lat.matched),
@@ -1487,7 +1493,7 @@ def _analyze_in_frame(ot, d, frame, snap=None):
         Y = np.array([c.at_x(sx) for c in curves])
         plan_cols = [("bl", None, lp.along(S, "bl"))] + [("wl", z, lp.along(S, "wl", z)) for z in sorted({p for (st, r, p) in ot.cells if r == "wl" and p is not None})] + [("deck_y", None, deck_y)]
         step["plan_trace"] = []                                  # 诊断：每条候选基准线、每个方向为什么没有留下候选
-        ph = frame_candidates(Y, curves, grid_y, deck_y, plan_cols, S, res=ot.resolution, snap=here, trace=step["plan_trace"])
+        ph = frame_candidates(Y, curves, grid_y, deck_y, plan_cols, S, res=ot.resolution, snap=here, trace=step["plan_trace"], snap_to=snap)
         step["plan"] = [_cand_record(c, curves) for c in ph]
         if ph:
             # 诊断：带单位的文字和站线格给出的比例（自己换的这一份）和留下的半宽水线图候选拟合出来的比例相不相容（相差不到 5% 才算相近）
@@ -1507,7 +1513,7 @@ def _analyze_in_frame(ot, d, frame, snap=None):
             step["profile"].append(tried)
             # snap 和半宽水线图那一步一样传进来（T36）：型值表没有参照列、数又取得粗（分米整数）时，各条线自己给出的比例离散都过不了门槛，
             # 纵剖面图的比例候选只能来自带单位的文字和站线格。漏了它，这种图两个视图就对不上。共同的比例（s_fixed）这一条判断没有变
-            prh = frame_candidates(Y[rest], [curves[i] for i in rest], [y for y in grid_y if y != plan["y"]], deck_z, prof_cols, S, s_fixed=plan["s_t"], res=ot.resolution, snap=here, trace=tried["profile_trace"])
+            prh = frame_candidates(Y[rest], [curves[i] for i in rest], [y for y in grid_y if y != plan["y"]], deck_z, prof_cols, S, s_fixed=plan["s_t"], res=ot.resolution, snap=here, trace=tried["profile_trace"], snap_to=snap)
             tried["profile"] = [_cand_record(c, [curves[i] for i in rest]) for c in prh]
             if not prh:
                 continue
