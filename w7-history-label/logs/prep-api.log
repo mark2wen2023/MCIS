@@ -1,0 +1,19 @@
+INFO:     Started server process [646724]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:51417 (Press CTRL+C to quit)
+INFO:     127.0.0.1:52160 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52164 - "POST /api/v1/cases HTTP/1.1" 201 Created
+INFO:     127.0.0.1:52172 - "POST /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE/consultation/rounds HTTP/1.1" 201 Created
+INFO:     127.0.0.1:52176 - "POST /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE/consultation/rounds/1/replies HTTP/1.1" 201 Created
+INFO:     127.0.0.1:52190 - "POST /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE/consultation/rounds/1:close HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52204 - "POST /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE/consultation/rounds HTTP/1.1" 201 Created
+INFO:     127.0.0.1:52214 - "POST /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE/consultation/rounds/2/replies HTTP/1.1" 201 Created
+INFO:     127.0.0.1:52230 - "POST /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE/consultation/rounds/2:close HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52232 - "GET /api/v1/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52238 - "GET /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE/consultation/rounds HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52246 - "GET /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE/audit?category=Consultation HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [646724]

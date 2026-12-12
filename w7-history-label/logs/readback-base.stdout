@@ -1,0 +1,37 @@
+{
+  "label": "base",
+  "repo": "/workspace/mcis-w7-history-label-base",
+  "head": "b2ecb50b32b721c9f171b74ecd576691c0048b94",
+  "recommendationsPageBlob": "acc6a5f9f6906131c14b04942f718048722e25da",
+  "MCIS_SEED_DEMO": "0",
+  "listen": [
+    "http://127.0.0.1:40017",
+    "http://127.0.0.1:46761"
+  ],
+  "listeners": [
+    "LISTEN 0      511        127.0.0.1:46761      0.0.0.0:*    users:((\"MainThread\",pid=647019,fd=20))  ",
+    "LISTEN 0      2048       127.0.0.1:40017      0.0.0.0:*    users:((\"python\",pid=647014,fd=15))      "
+  ],
+  "browserVersion": "157.0.8103.78",
+  "historyNotes": [
+    "第 1 轮 · SYN-DEADLINE-1 · 发出 12-12 11:27 · 期限 01-11 11:27 · 已关闭",
+    "第 2 轮 · SYN-DEADLINE-2 · 发出 12-12 11:27 · 期限 01-26 11:27 · 已关闭",
+    "MSC.255(84) 第 13 章：草案征求意见默认 30 天；非“采纳”的处理须写反馈理由。"
+  ],
+  "roundOptions": [
+    "第 1 轮 · SYN-DEADLINE-1 · 已关闭",
+    "第 2 轮 · SYN-DEADLINE-2 · 已关闭"
+  ],
+  "caseHeader": [],
+  "pageMentionsCase": true,
+  "pageMentionsDemoNames": [],
+  "chromeMainProcesses": [
+    "647088 /opt/google/chrome/chrome --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-proxy-server --user-data-dir=/tmp/playwright_chromiumdev_profile-l9nkid --remote-debugging-pipe --no-startup-window --noerrdialogs --ozone-platform=headless --ozone-override-screen-size=800,600 --use-angle=swiftshader-webgl",
+    "647095 /opt/google/chrome/chrome_crashpad_handler --monitor-self --monitor-self-annotation=ptype=crashpad-handler --user-stream-region=6,65568 --database=/home/box/.config/google-chrome/Crash Reports --url=https://clients2.google.com/cr/report --annotation=channel= --annotation=lsb-release=Debian GNU/Linux 13 (trixie) --annotation=plat=Linux --annotation=prod=Chrome_Linux --annotation=ver=157.0.8103.78 --initial-client-fd=9 --shared-client-connection",
+    "647098 /opt/google/chrome/chrome_crashpad_handler --no-periodic-tasks --monitor-self-annotation=ptype=crashpad-handler --database=/home/box/.config/google-chrome/Crash Reports --url=https://clients2.google.com/cr/report --annotation=channel= --annotation=lsb-release=Debian GNU/Linux 13 (trixie) --annotation=plat=Linux --annotation=prod=Chrome_Linux --annotation=ver=157.0.8103.78 --initial-client-fd=4 --shared-client-connection"
+  ],
+  "chromeNoSandboxSeen": false,
+  "writesDuringReadback": [],
+  "offOriginRequests": [],
+  "requestCount": 186
+}

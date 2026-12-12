@@ -1,0 +1,83 @@
+{
+  "method": "official loopback HTTP API (fixture preparation only)",
+  "MCIS_SEED_DEMO": "0",
+  "steps": [
+    [
+      "POST /api/v1/cases",
+      201
+    ],
+    [
+      "POST rounds (default 30)",
+      201
+    ],
+    [
+      "POST rounds/1/replies",
+      201
+    ],
+    [
+      "POST rounds/1:close",
+      200
+    ],
+    [
+      "POST rounds (declared 45)",
+      201
+    ],
+    [
+      "POST rounds/2/replies",
+      201
+    ],
+    [
+      "POST rounds/2:close",
+      200
+    ],
+    [
+      "GET /api/v1/cases",
+      200
+    ],
+    [
+      "GET rounds",
+      200
+    ],
+    [
+      "GET audit",
+      200
+    ]
+  ],
+  "caseIds": [
+    "SYN-W7-CHROMIUM-DEADLINE"
+  ],
+  "rounds": [
+    {
+      "roundNo": 1,
+      "draftVersion": "SYN-DEADLINE-1",
+      "openedUtc": "2026-12-12T03:27:56Z",
+      "deadlineUtc": "2027-01-11T03:27:56Z",
+      "isClosed": true,
+      "isAgreedDeadline": false
+    },
+    {
+      "roundNo": 2,
+      "draftVersion": "SYN-DEADLINE-2",
+      "openedUtc": "2026-12-12T03:27:56Z",
+      "deadlineUtc": "2027-01-26T03:27:56Z",
+      "isClosed": true,
+      "isAgreedDeadline": true
+    }
+  ],
+  "intervalDays": [
+    30,
+    45
+  ],
+  "auditOpen": [
+    "草案=SYN-DEADLINE-1；各方=虚构相关方；期限=2027-01-11T03:27:56Z（默认 30 天）",
+    "草案=SYN-DEADLINE-2；各方=虚构相关方；期限=2027-01-26T03:27:56Z（标记商定 45 天）"
+  ],
+  "auditActions": [
+    "consultation.open",
+    "consultation.reply",
+    "consultation.close",
+    "consultation.open",
+    "consultation.reply",
+    "consultation.close"
+  ]
+}

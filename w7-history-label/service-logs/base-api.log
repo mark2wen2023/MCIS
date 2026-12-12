@@ -1,0 +1,32 @@
+INFO:     Started server process [647014]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:40017 (Press CTRL+C to quit)
+INFO:     127.0.0.1:34502 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34526 - "GET /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34518 - "GET /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE/access-policy HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34552 - "GET /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE/audit?category=Consultation&order=desc&limit=6 HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:34576 - "GET /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34564 - "GET /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE/access-policy HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34584 - "GET /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE/audit?category=Consultation&order=desc&limit=6 HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:34600 - "GET /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34608 - "GET /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE/access-policy HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34620 - "GET /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34636 - "GET /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE/access-policy HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34614 - "GET /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE/audit?category=Consultation&order=desc&limit=6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34648 - "GET /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34534 - "GET /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE/recommendations:board HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:34650 - "GET /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE/audit?category=Consultation&order=desc&limit=6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34664 - "GET /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE/recommendations:board HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:34654 - "GET /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34672 - "GET /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE/recommendations:board HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34688 - "GET /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE/consultation/rounds HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34692 - "GET /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE/recommendations:board HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34540 - "GET /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE/audit?category=SafetyRec&order=desc&limit=14 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34706 - "GET /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE/audit?category=SafetyRec&order=desc&limit=14 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34712 - "GET /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE/audit?category=SafetyRec&order=desc&limit=14 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34726 - "GET /api/v1/cases/SYN-W7-CHROMIUM-DEADLINE/audit?category=SafetyRec&order=desc&limit=14 HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [647014]
