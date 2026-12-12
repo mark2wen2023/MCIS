@@ -144,7 +144,10 @@ class Model:
                 self._tcol[(role, param)] = Fn(sts, [self.table[(st, role, param if role not in ("wl", "buttock") else self._raw(param))] for st in sts], "", "型值表")
         self.wls = sorted({self._m(p) for (st, r, p) in self.table if r == "wl"})
         self.pair_raw = {}                                    # 各个项目在图上的写法（英文图上与回执里的中文名不同）
-        self.pairs = {n: (v, un) for n, v, un, _ in pair_labels(lp.fd.texts, raw=self.pair_raw)}
+        # 和其余带单位的文字对不上、又和型值表的数对图上曲线的比例不符的那几处文字（弱项 labelled_dimension_outlier）：不让搭法用到它们
+        # （印着的船宽、站距、型深在这里是有用的，例如梁拱怎么沿船宽分布）；没有这种文字时和原来一样
+        bad = getattr(lp, "label_outliers", ())
+        self.pairs = {n: (v, un) for n, v, un, _ in pair_labels([t for t in lp.fd.texts if t["handle"] not in bad] if bad else lp.fd.texts, raw=self.pair_raw)}
         self.camber = self._length("最大梁拱", "梁拱")
         self.breadth = self._length("船宽", "型宽")
         self.depth = self._length("型深")

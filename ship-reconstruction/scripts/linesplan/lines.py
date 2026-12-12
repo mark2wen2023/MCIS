@@ -1599,8 +1599,9 @@ def unit_evidence(d, lp, given=None):
     head_k = float(np.median(by_head)) if by_head else None
     given = float(given) if given else None
     k, problem = text_k, None
-    if given is not None:                                             # 调用方给的：和图核；图上有带单位的文字时还要和它一致
-        if table_power(given, lp.s_t) is None or (text_k is not None and abs(text_k / given - 1) >= 0.02):
+    if given is not None:                                             # 调用方给的：和图核；图上有带单位的文字时还要和它一致（文字互相矛盾时：和其中的一条一致就行，见 label_conflicts）
+        if table_power(given, lp.s_t) is None or (text_k is not None and abs(text_k / given - 1) >= 0.02
+                                                  and not any(abs(kk / given - 1) < 0.02 for kk in by_text)):
             problem = "scale_conflict"
         else:
             k = given
@@ -1616,7 +1617,8 @@ def unit_evidence(d, lp, given=None):
     if k is None:
         basis = None
     elif given is not None:
-        basis = (f"图上带单位的文字（调用方用 --units-per-m 给的每米 {given:g} 个图纸单位和它一致）" if text_k is not None else
+        basis = (f"图上带单位的文字（调用方用 --units-per-m 给的每米 {given:g} 个图纸单位和它一致）" if text_k is not None and abs(text_k / given - 1) < 0.02 else
+                 "调用方给定（图上带单位的文字互相矛盾，调用方给的和其中的一条一致；已核过它和型值表的数对图上曲线的比例相符）" if text_k is not None else
                  "调用方给定（图上没有带单位的文字；已核过它和型值表的数对图上曲线的比例相符）")
     elif text_k is not None:
         basis = notes[0] if len(notes) == len(by_text) else "图上带单位的文字"
@@ -1628,6 +1630,135 @@ def unit_evidence(d, lp, given=None):
     return dict(units_per_m=k, agree=f"{agree}/{len(vals)} 条带单位的证据一致" if k else None, basis=basis, problem=problem, mismatch=mismatch,
                 conflict=None if problem != "scale_conflict" else dict(header=head_k, text=text_k, given=given, table_per_drawing=lp.s_t),
                 table_per_drawing=lp.s_t, label_per_drawing=getattr(lp, "lab_f", None), label_evidence=getattr(lp, "label_evidence", None), evidence=ev)
+
+
+LABEL_DEV = 0.01            # 图上带单位的文字各自算出的比例和采用值相差不到 1% 算一致（同 unit_evidence 的“一致”）
+STATION_LABEL_X = 0.3       # 站号文字挨着站线：离那根线的横向距离不到站距的这么多
+STATION_LABEL_Y = 0.5       # 同上：和站线上下范围相差不到站距的这么多
+STATION_LABEL_MIN = 3       # 至少这么多站号文字才下结论；少数错位要到这么多个、又比对得上的多，才算站线格的编号错了
+STATION_LINE_X = 0.01       # 站线格里的线：离站线的横向距离不到站距的这么多（同 collect_curves 认格子线）
+WL_LABEL_TOL = 0.02         # 表头的水线数对长横线：相差不到相邻两条水线间距的 2% 算对上（同 label_units 里数长横线）
+WL_LABEL_HALF = 0.5         # 贴着水线画的标注：和一条长横线差不多同高——相差不到相邻两条水线间距的这么多
+WL_LABEL_XH = 3             # 同上：横向在线的两头各放宽这么多倍字高
+WL_LONG_LINE = 0.9          # 长横线：盖住站线格总长（两头各放宽 WL_MARGIN）的这么多（同 _analyze_in_frame 里 grid_y 的取法）
+WL_BAND = 1.05              # 贴着水线画的标注只看纵剖面图上下范围以内的：到 view_height 的这么多倍（同 registration_evidence）
+WL_MARGIN = 0.05            # 站线格总长两头各放宽的比例（同 _analyze_in_frame）
+P_EVIDENCE_NAME = re.compile(r"^图上文字[“\"]([^”\"]+)")
+
+
+def label_conflicts(ue, lp, given=None):
+    """图上带单位的文字各自算出的比例对不对得上（QA-08C：印的船宽、站距和图对不上；船长印了两遍、数不一样）。
+    unit_evidence 取中位数，只报“几条里几条一致”：少数对不上的被多数压掉，不留痕迹。这里把对不上的逐条列出来，看两条独立证据分不分得出来：
+      对不上的各条和“型值表的数对图上曲线的比例”（table_power）不符、采用值和它相符——是这几条文字印错了，记弱项 labelled_dimension_outlier；
+      分不出来（对不上的和型值表的比例也相符，或者型值表的比例对谁都不符，或者对不上的就是仅有的几条）——两条建模路径都不建模（labelled_dimensions_conflict）；
+      调用方用 --units-per-m 给了比例——按调用方给的算，记弱项 labelled_dimensions_resolved_by_caller。
+    型值表里“纵向位置”那一列不在这里判：它和站线格对不上另有判定（弱项 station_positions_mismatch），不再按文字互相矛盾拦一次。
+    都一致、或者拿不到比例时返回 None（回执和以前一样）。"""
+    k = ue.get("units_per_m")
+    items = [e for e in ue.get("evidence") or [] if e.get("units_per_m") and str(e.get("source", "")).startswith("图上文字") and "旁证" not in e["source"]
+             and not e["source"].startswith("图上文字“纵向位置”")]
+    off = [e for e in items if k and abs(e["units_per_m"] / k - 1) >= LABEL_DEV]
+    if not k or not off:
+        return None
+    table_ok = table_power(k, lp.s_t) is not None
+    rows = [dict(name=m.group(1) if (m := P_EVIDENCE_NAME.match(e["source"])) else e["source"], raw=e["raw"], units_per_m=e["units_per_m"], handle=e.get("handle"),
+                 agrees_with_table=bool(table_power(e["units_per_m"], lp.s_t) is not None)) for e in off]
+    status = "resolved_by_caller" if given is not None else "outlier" if table_ok and all(not r["agrees_with_table"] for r in rows) else "conflict"
+    return dict(schema="labelled-dimension-conflicts/1", status=status, adopted_units_per_m=k, agree=ue.get("agree"),
+                table_agrees_with_adopted=table_ok, n=len(items), off=rows)
+
+
+def station_labels(lp, table_handles):
+    """图上印在站线旁边的站号文字和站线格对不对得上（QA-08C：站号标错位）。站线格是按长竖线的间距找的，不读这些文字。
+    这里只看挨着站线的数字文字（数是型值表里的站号、不在表里）：写着站号 s 的，就应当挨着 s 号站的那根线。
+    错位的占到多数——多半是站线格的编号错了位（或者表和图用的是两套站号）：如实阻塞（station_labels_conflict）；
+    少数几个——只是那几个字印错了位，记下来（模型不用这些文字，模型不变）。
+    图上没有这种文字、不到三个、或者都对得上时返回 None（回执和以前一样）。"""
+    lat, d = lp.lattice, abs(lp.lattice.d)
+    st = np.array(sorted(lp.ot.stations()))
+    ext = defaultdict(list)
+    for x, ya, yb, h in lp.fd.vlines:
+        for s_, gx in lat.matched.items():
+            if abs(x - gx) <= STATION_LINE_X * d:
+                ext[s_].append((min(ya, yb), max(ya, yb)))
+    rows = []
+    for t in lp.fd.texts:
+        s_ = str(_g(t, "text")).strip()
+        if _g(t, "handle") in table_handles or not is_number(s_):
+            continue
+        v = float(s_)
+        if not np.any(np.isclose(st, v, atol=1e-9)):
+            continue
+        x, y = _g(t, "x"), _g(t, "y")
+        near = [a for a, ex in ext.items() if abs(x - lat.x(a)) <= STATION_LABEL_X * d
+                and any(ya - STATION_LABEL_Y * d <= y <= yb + STATION_LABEL_Y * d for ya, yb in ex)]
+        if near:
+            rows.append((v, min(near, key=lambda a: abs(x - lat.x(a))), _g(t, "handle")))
+    off = [dict(label=v, beside_station=a, handle=h) for v, a, h in rows if not np.isclose(a, v, atol=1e-9)]
+    if len(rows) < STATION_LABEL_MIN or not off:
+        return None
+    return dict(schema="station-labels/1", status="conflict" if len(off) >= STATION_LABEL_MIN and len(off) > len(rows) - len(off) else "misplaced",
+                n=len(rows), on=len(rows) - len(off), off=off)
+
+
+def wl_header_lines(lp):
+    """表头的水线数和纵剖面图里画成贯通线的那些水线对不对得上（QA-08C：水线高度标错位）。
+    label_units 只数“有几条表头的数对得上长横线”，拿来定表头数字的单位；单个数写错位，对上的条数只少一条，分不出来。
+    这里逐列核：纵剖面图里至少两条水线画成了长横线时，别的表头数也应当各有一条同一高度的线；没有的记下来（弱项 wl_header_unmatched）——
+    可能是表头的数写错了位，也可能这条水线没有画成贯通线，分不出；这一列的数在模型里按表头的高度放，没有别的核对。
+    核不了（没有长横线、表头数字的单位没定）、都对得上时返回 None（回执和以前一样）。"""
+    lab, prof, ot = getattr(lp, "lab_f", None), lp.prof, lp.ot
+    v = np.array(sorted({p for (st, r, p) in ot.cells if r == "wl" and p is not None}), float)
+    lines = np.array(sorted(set(round(g, 6) for g in lp.grid_y)))
+    if not lab or prof is None or len(v) < 2 or not len(lines):
+        return None
+    step = float(np.median(np.diff(v)))
+    hit = [bool(np.min(np.abs(lines - (prof["y"] + prof["sign"] * lab * x))) <= WL_LABEL_TOL * lab * step) for x in v]
+    if sum(hit) < 2 or all(hit):
+        return None
+    off = []
+    for x, ok in zip(v, hit):
+        if not ok:
+            col = next((c for c in ot.columns if c.role == "wl" and c.param == x), None)
+            off.append(dict(header=col.label if col else None, number=x, height_in_table_units=x * lab / lp.s_t,
+                            handle=[h for ri in ot.header_rows for h in (ot.t.handles(ri, col.index) if col else [])]))
+    return dict(schema="wl-header-lines/1", drawn=int(sum(hit)), of=int(len(v)), unmatched=off)
+
+
+P_WL_LABEL = re.compile(r"^(\d+(?:\.\d+)?)\s*WL$", re.I)
+
+
+def wl_labels(lp, table_handles):
+    """贴着纵剖面图里水线画的标注（“1500WL”，不是表头）和它贴着的那条线对不对得上（QA-08C：水线高度标错位）。这些标注不进模型，
+    写错了位不影响模型；可这是图纸自己矛盾的地方，记下来（回执 wl_labels，不下弱项）。
+    只看纵剖面图上下范围以内、贴着长横线（和线差不多同高、横向在线的范围内）、数又是表头里有的水线数的标注：它贴着的那条线，
+    按纵剖面图的基准线量出来的高度应当等于它写的数。都对得上、或者核不了时返回 None（回执和以前一样）。"""
+    lab, prof = getattr(lp, "lab_f", None), lp.prof
+    v = np.array(sorted({p for (st, r, p) in lp.ot.cells if r == "wl" and p is not None}), float)
+    if not lab or prof is None or len(v) < 2 or not len(lp.grid_y):
+        return None
+    step = float(np.median(np.diff(v)))
+    S = sorted(lp.lattice.matched)
+    lo, hi = sorted((float(lp.lattice.x(S[0])), float(lp.lattice.x(S[-1]))))
+    need = WL_LONG_LINE * ((hi - lo) * 1.1)                       # 长横线：同 _analyze_in_frame 里 grid_y 的取法
+    band = sorted((prof["y"], prof["y"] + prof["sign"] * view_height(lp, S, "prof", lp.s_t) * WL_BAND))
+    longs = [(y, x0, x1) for y, x0, x1, h in lp.fd.hlines
+             if min(x1, hi + WL_MARGIN * (hi - lo)) - max(x0, lo - WL_MARGIN * (hi - lo)) >= need]
+    off = []
+    for t in lp.fd.texts:
+        m = P_WL_LABEL.match(str(_g(t, "text")).replace(" ", ""))
+        if not m or _g(t, "handle") in table_handles or not np.any(np.isclose(v, float(m.group(1)), atol=1e-9)):
+            continue
+        x, y = _g(t, "x"), _g(t, "y")
+        if not (band[0] - WL_LABEL_HALF * lab * step <= y <= band[1] + WL_LABEL_HALF * lab * step):
+            continue
+        near = [l for l in longs if abs(l[0] - y) <= WL_LABEL_HALF * lab * step and l[1] - WL_LABEL_XH * _g(t, "h") <= x <= l[2] + WL_LABEL_XH * _g(t, "h")]
+        if not near:
+            continue
+        line = min(near, key=lambda l: abs(l[0] - y))
+        if abs(line[0] - (prof["y"] + prof["sign"] * lab * float(m.group(1)))) > WL_LABEL_TOL * lab * step:
+            off.append(dict(text=str(_g(t, "text")).strip(), number=float(m.group(1)), line_number=prof["sign"] * (line[0] - prof["y"]) / lab, handle=_g(t, "handle")))
+    return dict(schema="wl-labels/1", misplaced=off) if off else None
 
 
 def scale_conflict_text(conflict):

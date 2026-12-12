@@ -77,6 +77,7 @@ class SemanticLayerOnTheWholeShipPath(unittest.TestCase):
         self.assertEqual(len(weak), 1, rec.get("weak"))
         self.assertIn(f"每站 {self.dx * 1000:g} 米", weak[0])
         self.assertIn(f"每站 {self.dx:g} 米", weak[0])
+        self.assertNotIn("labelled_dimensions", rec, "纵向位置一列另有判定（弱项 station_positions_mismatch），不再按带单位的文字互相矛盾阻塞")
 
     def test_the_standardized_offsets_feed_the_historical_hull_builder(self):
         """两条路径共用一份数据：整船路径核过的型值表导出的 offset-observations.json，历史链的船壳算法直接拿去搭。"""

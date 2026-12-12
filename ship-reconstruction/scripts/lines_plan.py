@@ -72,7 +72,7 @@ from geometry import hydro, quality                             # noqa: E402
 from linesplan import fallback as table_domain                                  # noqa: E402
 from linesplan.dxfio import Drawing                             # noqa: E402
 from linesplan.hull import COARSE_REL, Model, SectionGap, build          # noqa: E402
-from linesplan.lines import _witnesses, analyze, asymmetry_evidence, provisional_units, registration_evidence, scale_conflict_text, strength, strong, unit_evidence   # noqa: E402
+from linesplan.lines import _witnesses, analyze, asymmetry_evidence, label_conflicts, provisional_units, registration_evidence, scale_conflict_text, station_labels, strength, strong, unit_evidence, wl_header_lines, wl_labels   # noqa: E402
 from linesplan.metrics import MeshAccess, table_check           # noqa: E402
 from linesplan.report import ModelAccess, drawing_lines, dump, measure   # noqa: E402
 from linesplan.table import INTERPRETATION_SCHEMA, UNKNOWN, X, _sensible, apply_interpretation, find_tables, is_number, parse_offset_table, read_offset_table, station_positions_of, transposed   # noqa: E402
@@ -331,6 +331,27 @@ def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None, interpretation=
             blocked.append("station_positions_nonuniform: " + pos["reason"] + "。现在的搭法按等站距（位置 = 站号 × 站距），和表里印的纵向位置对不上，没有建模。"
                            "这一列要不是每站的纵向位置，用 --table-interpretation 把它写成 unknown")
             return stop(table_summary=ot.summary(), notes=lp.notes + list(ot.notes))
+    handles = {tx.handle for t in tabs for v in t.texts.values() for tx in v}
+    lc = label_conflicts(ue, lp, given=units_per_m)             # 图上带单位的文字逐条对（QA-08C）：分不出哪一条对的矛盾，两条建模路径都不建模
+    sl = station_labels(lp, handles)                            # 印在站线旁边的站号文字对站线格
+    wl = wl_header_lines(lp)                                    # 表头的水线数对纵剖面图里的长横线
+    wl_lab = wl_labels(lp, handles)                             # 贴着水线画的标注对它贴着的那条线（只记，模型不用这些标注）
+    if lc:
+        rec["labelled_dimensions"] = lc
+        if lc["status"] == "conflict":
+            blocked.append(labelled_dimensions_text(lc))
+            return stop(table_summary=ot.summary(), units=ue, notes=lp.notes)
+        lp.label_outliers = {h for r in lc["off"] for h in (r["handle"] if isinstance(r["handle"], (list, tuple)) else [r["handle"]]) if h}   # 高精度路径的搭法不用这几处文字
+    if sl:
+        rec["station_labels"] = sl
+        if sl["status"] == "conflict":
+            blocked.append(station_labels_text(sl))
+            return stop(table_summary=ot.summary(), units=ue, notes=lp.notes)
+    if wl:
+        rec["wl_header_lines"] = wl
+    if wl_lab:
+        rec["wl_labels"] = wl_lab
+    extra_weak = ([labelled_dimensions_text(lc)] if lc and lc["status"] != "conflict" else []) + ([wl_header_text(wl)] if wl else [])
     if fallback:                                                 # 备用几何建模路径（T32）：高精度路径走不完时，拿历史链现成的船壳算法出表域模型
         try:
             weak, assumed, summary = fallback_run(d, ot, lp, ue, src, out, rec, reg, interpretation, unknown_cols)
@@ -338,6 +359,7 @@ def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None, interpretation=
             extra = {k: v for k, v in exc.extra.items() if k != "table_summary"}
             blocked.append(exc.reason)
             return stop(table_summary=ot.summary(), units=ue, notes=lp.notes, fallback=extra)
+        weak = weak + extra_weak
         rec["units"] = dict(units_per_m=ue["units_per_m"], basis=ue["basis"], agree=ue["agree"],
                             evidence=[dict(source=e["source"], raw=e["raw"], units_per_m=e["units_per_m"]) for e in ue["evidence"]])
         rec["evidence"] = {n: fingerprint(out / n) for n in ("quality.json", "registration.json", "table-rows.json")}   # 证据文件绑到这一次运行
@@ -404,7 +426,7 @@ def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None, interpretation=
         for st, n, tv, mv, dd in table_check(acc, M, bl=False)[1]:
             w.writerow([st, n, f"{tv:.4f}", "" if mv is None else f"{mv:.4f}", "" if mv is None else f"{dd:+.1f}"])
     # ---- 门槛 ----
-    weak, camber_note = [], None
+    weak, camber_note = list(extra_weak), None
     if not strong(lp):
         weak.append(f"weak_registration: 三个视图认出的线不够多（共 {strength(lp)} 条），或横剖线图没对上")
     nums = [abs(v[0]) for v in ot.cells.values() if v[0] is not None]
@@ -416,7 +438,8 @@ def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None, interpretation=
                     "如果图是按比例缩着画的，整船会按同样的倍数缩放；请用 --dx 以外的办法核对主尺度，或补一份带比例的说明")
     if (ue.get("basis") or "").startswith("调用方给定"):
         weak.append(f"scale_given_by_caller: 每米 {ue['units_per_m']:g} 个图纸单位是调用方核对图纸以后用 --units-per-m 给的，不是从图上读出来的"
-                    "（图上没有带单位的文字）。已核过它和型值表的数对图上曲线的比例相符；这个数对不对，要人看图纸确认")
+                    + ("（图上没有带单位的文字）" if "图上没有带单位的文字" in ue["basis"] else "（图上带单位的文字互相矛盾）")
+                    + "。已核过它和型值表的数对图上曲线的比例相符；这个数对不对，要人看图纸确认")
     if ue.get("mismatch"):
         weak.append(f"scale_table_mismatch: 图上带单位的文字给出每米 {ue['mismatch']['units_per_m']:g} 个图纸单位，可型值表的数对图上曲线是每个数 "
                     f"{ue['mismatch']['table_per_drawing']:g} 个图纸单位，不是十进的米制关系（型值表的数是毫米、厘米、米时应当是）："
@@ -697,6 +720,37 @@ def tumblehome(M, tol=5e-3):
         if deck is not None and below and max(below) > deck + tol:
             out.append(float(st))
     return out
+
+
+def labelled_dimensions_text(lc):
+    """带单位的文字互相矛盾时的话：阻塞（conflict）和弱项（outlier／resolved_by_caller）共用，照 status 说清楚。"""
+    said = "；".join(f"“{r['name']}” {r['raw'].split('；')[0]}——按它算每米 {r['units_per_m']:g} 个图纸单位"
+                    + (f"（文字的句柄 {'、'.join(r['handle'])}）" if isinstance(r.get("handle"), (tuple, list)) and len(r["handle"]) > 1 else "")
+                    for r in lc["off"])
+    rest = lc["n"] - len(lc["off"])
+    if lc["status"] == "conflict":
+        return (f"labelled_dimensions_conflict: 图上带单位的文字互相矛盾，分不出哪一条对——{said}。"
+                + (f"其余 {rest} 条给出同一个比例，可是对不上的这几条和型值表的数对图上曲线的比例也相符（或者它对谁都不符），没有独立的证据判哪一条对。" if rest
+                   else "图上只有这几条带单位的文字，没有别的证据可判。")
+                + "没有建模。请核对图纸：改正写错的文字，或者核过以后用 --units-per-m 给出每米多少图纸单位")
+    if lc["status"] == "resolved_by_caller":
+        return (f"labelled_dimensions_resolved_by_caller: 图上带单位的文字互相矛盾——{said}；每米 {lc['adopted_units_per_m']:g} 个图纸单位是调用方核过图纸以后用 --units-per-m 给的，"
+                "不是从图上读出来的。对不上的文字留着（回执 labelled_dimensions），请核对")
+    return (f"labelled_dimension_outlier: 图上带单位的文字有 {len(lc['off'])} 条和其余的对不上——{said}；采用每米 {lc['adopted_units_per_m']:g} 个图纸单位"
+            f"（其余 {rest} 条一致，型值表的数对图上曲线的比例也和它相符、和对不上的这几条不符）。对不上的文字没有用来定比例，高精度路径的搭法也不读它们（模型按其余几条搭）；请核对图纸上的这一处")
+
+
+def station_labels_text(sl):
+    r = sl["off"][0]
+    return (f"station_labels_conflict: 图上印在站线旁边的站号文字有 {len(sl['off'])} 个都挨着别的站的线（例如写着 {r['label']:g} 的挨着 {r['beside_station']:g} 号站的线，"
+            f"句柄 {r['handle']}），对得上的只有 {sl['on']} 个——多半是站线格的编号错了位，或者型值表和图用的是两套站号。没有建模。"
+            "请对照图纸核对站号；型值表读得不对时用 --table-interpretation 写明")
+
+
+def wl_header_text(wl):
+    said = "、".join(f"{r['header'] or format(r['number'], 'g') + 'WL'}（句柄 {r['handle'][0] if r['handle'] else None}）" for r in wl["unmatched"])
+    return (f"wl_header_unmatched: 表头有 {len(wl['unmatched'])} 个水线数在纵剖面图里没有同一高度的长横线（{said}；表头的数里 {wl['drawn']} 个有）。"
+            "可能是表头的数写错了位，也可能这条水线没有画成贯通线，分不出；这一列的数在模型里按表头的高度放，没有别的核对。请对照图纸")
 
 
 def no_deck_columns_text(lp):
