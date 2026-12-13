@@ -16,6 +16,7 @@
 
 日志：每一步的说明、命令、标准输出、标准错误都写进日志文件（缺省是环境目录旁边的 <环境目录>.install.log）。装不上、自检不过，都看它。
 日志在安装包核过以后才建。核的是没改动过的解压件：环境目录、日志放在包目录外面最稳妥——放在包目录里面也行，可装过以后那个目录里多了文件，就不再是原包了。
+日志不能指到包里已有的文件上（清单上的文件和清单自己，比如安装程序自己）：包核过以后再往里写，刚验过的文件就变了。指到了就停，退出码 2，原件没有动、什么都没有建；换成包目录外面的路径，或者包目录里的新文件名。
 装不上时已经建出来的目录和日志都保留；重试要换一个新的环境路径。不需要联网，不改动这个包以外的任何已有安装；
 登记只写新文件，那个位置上已经有内容不同的文件就不动它。
 
@@ -134,6 +135,27 @@ def check_args(a):
         raise Stop(2, "参数不对，什么都还没做：\n- " + "\n- ".join(said))
     log = Path(a.log).absolute() if a.log else venv.with_name(venv.name + ".install.log")
     return venv, out, project, agents, log
+
+
+def log_is_a_package_file(root, log):
+    """--log 指到包里已有的文件上了吗：清单上的每个文件和清单自己都算。按解析以后的路径比（.. 和符号链接都算进去）；
+    日志已经存在的，再比一比是不是同一个文件（硬链接、大小写写得不一样的写法）。日志还不存在，也不是哪个文件的别名，就是没撞上。"""
+    try:
+        target = log.resolve()                                   # 还不存在的这一段按字面折叠（.. 算进去）；已经存在的跟着符号链接走
+    except OSError:                                              # 符号链接成环这一类：留给 open_log 去报“日志写不了”
+        return False
+    try:
+        mine = log.stat()
+    except OSError:
+        mine = None                                              # 日志还不存在：只比路径
+    for path in [root / "SHA256SUMS"] + [root / name for _, name in VP.read_sums(root)]:
+        try:
+            theirs = path.stat()
+        except OSError:
+            continue
+        if target == path.resolve() or (mine is not None and (mine.st_dev, mine.st_ino) == (theirs.st_dev, theirs.st_ino)):
+            return True
+    return False
 
 
 def open_log(log):
@@ -266,6 +288,9 @@ def main(argv=None):
         venv, out, project, agents, log_path = check_args(a)
         result.update(venv=str(venv), log=str(log_path))
         info, key = integrity(root, a)
+        if log_is_a_package_file(root, log_path):               # 包核过以后才建日志；日志不能落在刚验过的文件上
+            raise Stop(2, f"--log 指到了安装包里已有的文件上：{log_path}。包核过以后再往里写日志，刚验过的这个文件就变了。"
+                         "换一个包目录外面的路径，或者包目录里的新文件名；原件没有动，什么都没有建，日志也没有建")
         open_log(log_path)
         log = Log(log_path)
         log.note(f"开始：安装包 {root}；包指纹 {info['fingerprint']}" + ("；和外面给的对上了" if info["fingerprint_checked"] else "；没有给 --expect-fingerprint，只核了包内的清单"), show=True)

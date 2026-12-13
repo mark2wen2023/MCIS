@@ -426,6 +426,40 @@ class InstallerTests(unittest.TestCase):
         self.assertIn("摘要不符", err)
         self.assertFalse(self.venv.parent.exists())
 
+    def test_a_log_that_is_an_existing_package_file_is_refused_and_nothing_changes(self):
+        """--log 指到包里已有的文件上（清单上的文件、清单自己；经符号链接、带 .. 的写法、大小写不同的写法都一样）：包核过以后再往里写日志，
+        刚验过的字节就变了（指到安装用的源码上，安装还会失败）。拒绝，退出码 2；包里的文件和清单一个字节不变；环境、日志都没有建。
+        包里的新日志照旧可用。（Issue #107 评论 7679481210）"""
+        def tree():
+            return {f.relative_to(self.pkg.root).as_posix(): sha(f) for f in self.pkg.root.rglob("*") if f.is_file()}
+        before, fingerprint = tree(), VP.fingerprint(self.pkg.root)
+        outside = self.base / "outside"
+        outside.mkdir()
+        link = outside / "looks-new.log"
+        link.symlink_to(self.pkg.root / "verify_package.py")
+        cases = [self.pkg.root / "verify_package.py", self.pkg.root / "SHA256SUMS", self.pkg.root / "offline_install.py",
+                 self.pkg.root / "ship-reconstruction" / "packaging" / "register_agent.py", self.pkg.wheel,
+                 link, self.pkg.root / "logs" / ".." / "verify_package.py"]
+        odd_case = self.pkg.root / "VERIFY_PACKAGE.PY"
+        if odd_case.exists():                                    # 大小写不敏感的文件系统上，这是同一个文件的另一种写法
+            cases.append(odd_case)
+        for log in cases:
+            with self.subTest(log=str(log)):
+                code, result, text, err = self.run_main("--no-selftest", "--log", str(log), "--expect-fingerprint", fingerprint)
+                self.assertEqual((code, result["status"], result["exit"]), (2, "stopped", 2), text + err)
+                self.assertIn("--log 指到了安装包里已有的文件上", err)
+                self.assertNotIn("Traceback", err)
+                self.assertEqual(tree(), before)                 # 包里的文件和清单一个字节没变，也没有多出文件
+                self.assertEqual(VP.verify(self.pkg.root)["fingerprint"], fingerprint)
+                self.assertFalse(self.venv.parent.exists())      # 环境没有建
+        self.assertTrue(link.is_symlink())                       # 符号链接没有被当成日志写过，也没有被换成别的
+        self.assertEqual(os.readlink(link), str(self.pkg.root / "verify_package.py"))
+        code, result, text, err = self.run_main("--no-selftest", "--log", str(self.pkg.root / "logs" / "install.log"))     # 包里的新日志照旧可用
+        self.assertEqual((code, result["status"]), (0, "ok"), text + err)
+        after = tree()
+        self.assertEqual({k: v for k, v in after.items() if k in before}, before)
+        self.assertEqual(sorted(set(after) - set(before)), ["logs/install.log"])
+
     def test_the_package_verifier_standalone(self):
         p = subprocess.run([sys.executable, str(self.pkg.root / "verify_package.py"), str(self.pkg.root)], capture_output=True, text=True)
         self.assertEqual(p.returncode, 0, p.stderr)
