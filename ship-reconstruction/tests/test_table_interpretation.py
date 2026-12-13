@@ -161,6 +161,34 @@ class CandidateInterpretation(unittest.TestCase):
         self.assertEqual((self.root / "given" / "hull.glb").read_bytes(), self.base_hull)
         self.assert_verified(rec)
 
+    def test_row_by_row_stations_do_not_stand_in_for_the_station_column(self):
+        """逐行给了 stations、也给了各列的含义，可没说站号是哪一列（T41 续三）：照旧拒绝，话里不再要一个已经给了的 stations，
+        说清 stations 只定逐行的站号值、不定站号列——图上有站号列（格子是文字也算）就同时给 station_column，没有就不支持、不要猜列号。
+        判断和门槛没有变：加上站号列号就是上一条的用法，核得住；站号格子里是数字、自动读法自己认得出站号列的图，不给 station_column 照收
+        （拒绝只发生在站号列定不下来的时候）。"""
+        spots, rows = self.station_texts(self.src)
+        retitle_at(self.src, self.root / "sta.dxf", [(x, y, f"{v}号") for x, y, v in spots])
+        given = spec(stations=rows)
+        del given["station_column"]
+        code, line, rec = run_cli(self.root / "sta.dxf", self.root / "nocol", ["--table-interpretation", json.dumps(given)])
+        self.assertEqual((code, rec["status"]), (4, "blocked"))
+        said = [b for b in rec["blocked"] if b.startswith("table_interpretation_rejected")]
+        self.assertEqual(len(said), 1, rec["blocked"])
+        for text in ("columns 非空时必须确定实际站号列", "已给 stations 只确定逐行站号值，不确定站号列", "请同时给 station_column",
+                     "当前接口不支持逐行 stations 与非空 columns 并用", "不要猜列号"):
+            self.assertIn(text, said[0])
+        self.assertNotIn("或 stations", said[0])
+        self.assertFalse((self.root / "nocol" / "hull.glb").exists())
+        code, line, rec = run_cli(self.root / "sta.dxf", self.root / "withcol", ["--table-interpretation", json.dumps(spec(stations=rows))])
+        self.assertIn(rec["status"], ("partial", "complete"), rec.get("blocked"))
+        self.assert_verified(rec)
+        _, numeric = self.station_texts(self.src)
+        known = spec(stations=numeric)
+        del known["station_column"]
+        code, line, rec = run_cli(self.src, self.root / "known", ["--table-interpretation", json.dumps(known)])
+        self.assertIn(rec["status"], ("partial", "complete"), rec.get("blocked"))
+        self.assert_verified(rec)
+
     def test_a_wrong_interpretation_is_not_verified_and_says_why(self):
         """站号反着给（0 号站说成 4 号）：核验记录是 not_verified，弱项 table_interpretation_unverified 带着没过的数字；
         出的模型和原表不同；各列的见证线照记。核不住的解释不能悄悄当成核住了。"""

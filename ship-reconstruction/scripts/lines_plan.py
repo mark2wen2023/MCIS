@@ -170,8 +170,9 @@ def table_evidence_of(t, index=1):
                               表头行=[nr - r for r in ot.header_rows], 说明=list(ot.notes)),
                 候选解释怎么写="照“候选解释模板”填：各列的含义写 bl（平底边线半宽）、wl 高度（水线，高度按表头的数）、buttock 半宽（纵剖线，按表头的数）、"
                               "bottom（船底高度）、deck half（甲板边线半宽）、deck height（甲板边线高度）、x m（每站的纵向坐标，不当站号、不当型值）、unknown；"
-                              "站号列写 station_column，"
-                              "站号文字不是数字时改用 stations（行号 → 站号）；表里的数不是十进的米制时给 cell_scale。用 --table-interpretation 交给流程核验",
+                              "站号列写 station_column；站号文字不是数字时再给 stations（行号 → 站号），它只定每一行的站号值、不定站号列——"
+                              "图上有站号列（格子是文字也算）就同时写 station_column，没有站号列时 stations 不能和 columns 并用；"
+                              "表里的数不是十进的米制时给 cell_scale。用 --table-interpretation 交给流程核验",
                 候选解释模板=template)
 
 

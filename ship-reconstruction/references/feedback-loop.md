@@ -59,7 +59,7 @@
 | 布置表路径 | `python -m unittest discover -s tests -p 'test_arrangement*.py'` |
 | 分流工具 | `python -m unittest discover -s tests -p 'test_route_drawings.py'` |
 | 任何脚本 | 全部单测；冻结基准 `python benchmarks/check.py --out <安装目录以外的新目录>` |
-| 按用途定级（`scripts/grade_by_use.py`） | `python -m unittest discover -s tests -p 'test_grade_by_use.py'`；改了门槛的，再把合成套件 47 个变体的运行目录重新定级一遍，记下哪些变体换了级别 |
+| 按用途定级（`scripts/grade_by_use.py`） | `python -m unittest discover -s tests -p 'test_grade_by_use.py'`；换了门槛或修改定级工具的，再把当前合成套件的全部变体的既有运行目录重新定级一遍，记下哪些变体换了级别 |
 | 说明文档、SKILL.md | 让一个没参与写的智能体按说明选一遍路径（第七节） |
 
 ## 七、怎么试“没参与研发的智能体能不能选对路径”（试运行级）

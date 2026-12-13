@@ -202,7 +202,7 @@ python -c 'import json,sys; e=json.load(open(sys.argv[1],encoding="utf-8")); t=i
 然后照原样走三步，一步不省：
 
 1. **看原始的东西。** 上两条命令给出的是原表头和数；拿不准时按 `window` 用 `preview --window` 放大看图。
-2. **只填一个模板对象。** 挑一条记录，把它的 `template` 原样抄出来（`table`、`transposed` 不动），`columns` 里把 `unknown` 换成你从图纸证据认定的含义（写法见这一项的 `候选解释怎么写`），站号列不对就改 `station_column`，或者改用 `stations`；存成一个 JSON 文件。**不要把索引本身交给接口，也不要自动填表。**
+2. **只填一个模板对象。** 挑一条记录，把它的 `template` 原样抄出来（`table`、`transposed` 不动），`columns` 里把 `unknown` 换成你从图纸证据认定的含义（写法见这一项的 `候选解释怎么写`），站号列不对就改 `station_column`。自动读法认不出站号列时（站号格子里是文字，不是数字），模板里换成了 `stations`：填好它，再自己加上 `station_column`（那一列的列号），两个一起给——`stations` 只定每一行的站号值，不定站号列，而定不下来站号列时 `columns` 不能非空。图上没有可核验的站号列，就不支持逐行站号值和列解释并用。不猜列号，不为通过而指定虚假的站号列，也不为通过删掉必要的列解释；做不了就如实向人报告。存成一个 JSON 文件。**不要把索引本身交给接口，也不要自动填表。**
 3. **重跑，读核验结果。** 原图和失败现场不动；用和失败那次一样的 `hull` 参数，加上 `--table-interpretation <解释.json>` 和新的 `--out` 重跑，读 `receipt.json` 的 `table_interpretation_check.status`：只有 `verified` 算候选解释核住了；`not_verified`、`table_interpretation_rejected` 都不算。索引里没有可解释的记录（例如 `columns` 是空的）就如实阻塞，向人要表头的含义。
 
 由**你**提出候选解释——每列是什么（`bl`、`wl 300`、`buttock 500`、`bottom`、`deck half`、`deck height`）、站号是哪列哪行、数字的倍数——用 `--table-interpretation` 交给流程。每一条候选解释都由流程拿图纸曲线、剖面、尺寸、单位证据核验，记录在回执的 `table_interpretation_check` 里：核住了（`verified`）模型照常定级，假设里照记“含义来自调用方，要人看图确认”；没核住（`not_verified`）记弱项 `table_interpretation_unverified`，带着没过的数字——读 `table-vs-model.csv` 看哪几格差得多，提出修正后的候选再试；几种都核不住就如实向人报告卡在哪几列，提出最少的人工确认需求。不替人确认表头的意思，不把没核住的说成核住了。
@@ -336,5 +336,5 @@ RC2 使用行主序 4×4 矩阵。单位换算由单位声明单独描述。单�
 | 判图种、分流 | `python -m unittest discover -s tests -p 'test_route_drawings.py'` |
 | 合成套件用 `python -I` 起子进程，隔离模式不看 `PYTHONDONTWRITEBYTECODE`：跑过以后源码树里会多出 `__pycache__`（不进仓库）。其余入口设了 `PYTHONDONTWRITEBYTECODE=1` 就不写 |
 | 任何脚本 | 全部单测 `python -m unittest discover -s tests`；冻结基准 `python benchmarks/check.py --out <安装目录以外的新目录>`（它退出码 4 在冻结基线上就有，回归时看 `operational-metrics.json` 的数字与基线是否逐数相同） |
-| 按用途定级（`scripts/grade_by_use.py`） | `python -m unittest discover -s tests -p 'test_grade_by_use.py'`；改了门槛的，再把合成套件 44 个变体的运行目录重新定级一遍，记下哪些变体换了级别 |
+| 按用途定级（`scripts/grade_by_use.py`） | `python -m unittest discover -s tests -p 'test_grade_by_use.py'`；换了门槛或修改定级工具的，再把当前合成套件的全部变体的既有运行目录重新定级一遍，记下哪些变体换了级别（`--hull` 给既有运行目录，`--out` 给它以外的新目录；不重新生成图、不重建模型） |
 | 这份说明和 `references/` | 先跑 `python -m unittest discover -s tests -p 'test_docs.py'`（紧挨着的重复行、没有表头的表格行、断掉的相对链接）；再让一个没参与写的智能体只看说明选一遍路径，如实记结果（做法见[反馈修正策略](references/feedback-loop.md)末尾） |

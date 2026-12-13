@@ -876,7 +876,7 @@ def apply_interpretation(ot, spec):
             if not 1 <= ci <= nc:
                 raise ValueError(f"columns 里的列号 {ci} 越界（这张表 1 到 {nc} 列）")
         if ot.station_col is None:
-            raise ValueError("columns 给了每列的含义，可站号列没有定（给 station_column 或 stations）")
+            raise ValueError('columns 非空时必须确定实际站号列；已给 stations 只确定逐行站号值，不确定站号列。若图上有可核验的站号列（文字也可以），请同时给 station_column；若没有，当前接口不支持逐行 stations 与非空 columns 并用，不要猜列号')
         ot.columns = []
         for ci in range(nc):
             label = " ".join(t.value(ri, ci) for ri in ot.header_rows if not _is_group_title(t.value(ri, ci))).strip()
