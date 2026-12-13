@@ -15,9 +15,11 @@ from pathlib import Path
 SKILL = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SKILL / "scripts"))
 import grade_by_use as G                                              # noqa: E402
+import delivery_note as N                                              # noqa: E402
 
 FULL = (("--route", "route"), ("--hull", "hull"), ("--read", "read"), ("--assembly", "assembly"), ("--grade", "grade"), ("--run", "result"))
 SECTIONS = ("## 结论：定到哪一级", "## 出了什么", "## 依据是什么", "## 哪里弱", "## 哪里要人看", "## 不能用来做什么")
+UNLINKED = "- **分流记录未能与此船壳原图指纹关联，不作为其恢复依据**"
 
 
 def sha(path):
@@ -168,6 +170,13 @@ class DeliveryNoteTests(unittest.TestCase):
         self.assertEqual([(r["role"], r["file"]) for r in basis["files"]], [("船壳", "receipt.json"), ("分流", "routing.json")])
         self.assertEqual(basis["files"][0]["sha256"], sha(hull / "receipt.json"), "说明引的回执就是给的那一份（手册里按这个核是哪一次失败）")
         self.assertIs(basis["identity"]["checked"], False)
+        # 已关联、没被初筛拦住的正向（T40 续，Issue #109 评论 7663272984）：自检里真实的同图分流，对上的那一行就是船壳回执记的那张原图
+        routing = json.loads((self.work / "route" / "routing.json").read_text(encoding="utf-8"))
+        source = json.loads((hull / "receipt.json").read_text(encoding="utf-8"))["source"]
+        row = next(r for r in routing["drawings"] if r["sha256"] == source["sha256"])
+        self.assertEqual((row["file"], row["kind"]), (source["file"], "lines"))
+        for said in ("未能与此船壳原图指纹关联", "初筛受阻", "船壳回执记录的结果", "船壳回执记录的解释核验", "`None`"):
+            self.assertNotIn(said, page)                                 # 关联上了、分流没拦这张图：不写未关联，也不写成初筛受阻以后的恢复
 
     def test_a_blocked_hull_mixed_with_other_receipts_keeps_the_usual_reminder(self):
         """阻塞的船壳回执和别的回执（读布置图）一起给时不走“未交出可定级模型”那一支：不把混在一起的几份回执推定成没有模型（Issue #107 评论 7660818833）。"""
@@ -249,7 +258,8 @@ class DeliveryNoteTests(unittest.TestCase):
         return d
 
     def test_a_routing_reason_about_the_whole_set_is_not_printed_as_None(self):
-        """T40（Issue #109 评论 7654244959）：分流给整套图说的话没有文件名，以前在说明里印成 `None`。"""
+        """T40（Issue #109 评论 7654244959）：分流给整套图说的话没有文件名，以前在说明里印成 `None`。
+        这份手造的分流里没有 `drawings`，和这份船壳对不上原图指纹：它同时是“缺关联”的对照——整套原因照留，可不拿它当这份船壳的恢复依据（T40 续）。"""
         route = self.routing("route-set", cannot=[dict(drawing=None, why="这套图里没有认得出的型线图，走不了型线图整船路径。原证据链的自动路径只出带证据的局部片体，不是整船")],
                              weak=["no_lines_drawing: 没有型线图，出不了整船船壳"])
         p, _ = self.note("note-set", "--route", route, "--hull", self.work / "hull")
@@ -258,12 +268,17 @@ class DeliveryNoteTests(unittest.TestCase):
         self.assertIn("整套图纸：这套图里没有认得出的型线图，走不了型线图整船路径", page)
         self.assertNotIn("`None`", page)
         self.assertIn("no_lines_drawing: 没有型线图，出不了整船船壳", page)          # 原分流回执原样保留
+        self.assertIn(UNLINKED + "：分流回执里没有原图指纹和它相同的行（不按文件名认）。下面的分流事项原样保留，不用来解释这份船壳是怎么来的。", page)
+        self.assertIn("- 分流时报的事（2 条）：", page)
+        for said in ("初筛受阻", "船壳回执记录的结果", "船壳回执记录的解释核验"):
+            self.assertNotIn(said, page)                                 # 对不上这张图，整套的“没有型线图”就不算拦过它
 
-    def test_the_screening_and_what_came_after_are_told_apart(self):
-        """T40：初筛把船壳所依据的那张图判成认不出图种，后来带着候选解释重跑。原分流回执留着，另外分别写明初筛受阻和随后的解释核验结果。"""
+    def test_the_screening_and_the_hull_receipt_are_told_apart(self):
+        """T40：初筛把船壳所依据的那张图判成认不出图种，船壳回执记录的这一路还是跑了。原分流回执留着，另外分别写明初筛受阻和这份船壳回执的结果。
+        两份回执谁先谁后，回执里没有记，说明里不断言先后（T40 续）。"""
         rec = json.loads((self.work / "hull" / "receipt.json").read_text(encoding="utf-8"))
         name, said = rec["source"]["file"], "文字里有图种词，但图上既没有认得出的型值表，也没有两头标着 BL 或 CL 的肋位刻度尺"
-        route = self.routing("route-unknown", drawings=[dict(file=name, kind="unknown", kind_name="认不出图种", agreement="none", notes=[said])],
+        route = self.routing("route-unknown", drawings=[dict(file=name, sha256=rec["source"]["sha256"], kind="unknown", kind_name="认不出图种", agreement="none", notes=[said])],
                              cannot=[dict(drawing=name, why=f"认不出图种：{said}。先看图；或者走原证据链的调查")], weak=[f"kind_unknown: {name} 认不出图种"])
         check = dict(status="verified", checks=dict(table_vs_mesh_mean=dict(value=1.25), table_vs_mesh_max=dict(value=3.5)))
         given = dict(table_interpretation=dict(table=1, transposed=False, columns={}), table_interpretation_check=check)
@@ -272,7 +287,11 @@ class DeliveryNoteTests(unittest.TestCase):
         page = self.page("note-verified")
         self.assertIn("- 初筛受阻时分流报的事（原分流回执，原样保留）（2 条）：", page)
         self.assertIn(f"`{name}`：认不出图种：{said}。先看图；或者走原证据链的调查", page)
-        self.assertIn("**随后的解释核验**：交付的船壳出自后来带着调用方（智能体）候选解释的那次重跑，`table_interpretation_check.status` 是 `verified`——已拿图纸核住", page)
+        self.assertIn("**本次提供的船壳回执记录的解释核验**：交付的船壳出自这份船壳回执记录的那次重跑，带着调用方（智能体）的候选解释，"
+                      "`table_interpretation_check.status` 是 `verified`——已拿图纸核住", page)
+        self.assertNotIn(UNLINKED, page)
+        for said in ("随后", "后来", "当时"):
+            self.assertNotIn(said, page.split("## 哪里弱")[1].split("## 哪里要人看")[0])     # 不凭两份回执断言先后
         self.note("note-not-verified", "--route", route, "--hull", self.hull_like("hull-not-verified", **dict(given, table_interpretation_check=dict(check, status="not_verified"))))
         weak_part = self.page("note-not-verified").split("## 哪里弱")[1].split("## 哪里要人看")[0]
         self.assertIn("`table_interpretation_check.status` 是 `not_verified`——没有通过图纸证据的核验", weak_part)
@@ -281,19 +300,83 @@ class DeliveryNoteTests(unittest.TestCase):
                                                                            blocked=["no_view_registration: 没有一对基准线能让两个视图同时对上型值表。"], weak=[]))
         page = self.page("note-blocked")
         self.assertIn("- 初筛受阻时分流报的事（原分流回执，原样保留）", page)
-        self.assertIn("- **随后的结果**：船壳这一路后来跑了，最终阻塞、没有交出模型", page)
+        self.assertIn("- **本次提供的船壳回执记录的结果**：这一份船壳回执记录的是阻塞、没有交出模型", page)
 
-    def test_a_routing_that_did_not_screen_out_the_hull_drawing_keeps_the_plain_title(self):
-        """分流只对别的图说过做不了、没有拦船壳所依据的那张图：照旧写“分流时报的事”，不加初筛和随后结果那两句。"""
+    def test_a_routing_record_that_only_knows_another_drawing_is_not_linked_to_the_hull(self):
+        """分流回执里只有另一张图：和这份船壳对不上原图指纹。照旧写“分流时报的事”，另写明未能关联、不作为恢复依据；
+        不加初筛受阻和船壳回执结果那两句（T40 续）。"""
         route = self.routing("route-other", drawings=[dict(file="notes.dxf", kind="unknown", kind_name="认不出图种", notes=[])],
                              cannot=[dict(drawing="notes.dxf", why="认不出图种：没有认得出的型值表，没有肋位刻度尺，文字里也没有图种词。先看图；或者走原证据链的调查")],
                              weak=["kind_unknown: notes.dxf 认不出图种"])
         p, _ = self.note("note-other", "--route", route, "--hull", self.work / "hull")
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         page = self.page("note-other")
+        self.assertIn(UNLINKED, page)
         self.assertIn("- 分流时报的事（2 条）：", page)
         self.assertIn("`notes.dxf`：认不出图种", page)
-        for said in ("初筛受阻", "随后的结果", "随后的解释核验", "`None`"):
+        for said in ("初筛受阻", "船壳回执记录的结果", "船壳回执记录的解释核验", "`None`"):
+            self.assertNotIn(said, page)
+
+    def test_two_different_drawings_with_the_same_file_name_are_not_joined_into_one_recovery(self):
+        """T40 续（Issue #109 评论 7658463801、7659016250）：另一套图的分流回执和这份船壳的原图都叫 `input.dxf`，以前按文件名把它们串成同一次恢复。
+        现在按原图指纹对：对不上，就写未能关联，不写初筛受阻，也不写船壳回执的结果。"""
+        rec = json.loads((self.work / "hull" / "receipt.json").read_text(encoding="utf-8"))
+        route = self.routing("route-same-name", drawings=[dict(file="input.dxf", sha256="0" * 64, dxf_sha256="1" * 64, kind="unknown", kind_name="认不出图种", notes=[])],
+                             cannot=[dict(drawing="input.dxf", why="认不出图种：没有认得出的型值表，没有肋位刻度尺，文字里也没有图种词。先看图；或者走原证据链的调查")],
+                             weak=["kind_unknown: input.dxf 认不出图种"])
+        hull = self.hull_like("hull-same-name", source=dict(rec["source"], file="input.dxf"))
+        p, _ = self.note("note-same-name", "--route", route, "--hull", hull)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        page = self.page("note-same-name")
+        self.assertIn(UNLINKED + "：分流回执里没有原图指纹和它相同的行（不按文件名认）。", page)
+        self.assertIn("`input.dxf`：认不出图种", page)
+        for said in ("初筛受阻", "船壳回执记录的结果", "船壳回执记录的解释核验"):
+            self.assertNotIn(said, page)
+
+    def test_linking_a_routing_record_to_a_hull_has_three_states(self):
+        """T40 续：`screened_out` 的三态。None 是未关联，True 是对上了、分流说过做不了，False 是对上了、分流没这么说。只用转换前原件的摘要，不用转换后 DXF 的摘要。"""
+        rec = json.loads((self.work / "hull" / "receipt.json").read_text(encoding="utf-8"))
+        want = rec["source"]["sha256"]
+        row = lambda **changes: dict(dict(file="input.dxf", sha256=want, dxf_sha256="2" * 64, kind="lines", kind_name="型线图"), **changes)
+        route = lambda drawings=(), weak=(): dict(drawings=list(drawings), weak=list(weak))
+        self.assertIsNone(N.screened_out(None, rec))                                   # 没有分流回执
+        self.assertIsNone(N.screened_out(route([row()]), None))                         # 没有船壳回执
+        self.assertIsNone(N.screened_out(route([row()]), dict(rec, source=dict(rec["source"], sha256=""))))   # 船壳回执没记原图指纹
+        self.assertIsNone(N.screened_out(route([row()]), {k: v for k, v in rec.items() if k != "source"}))
+        self.assertIsNone(N.screened_out(route([row(sha256=None)]), rec))               # 分流行没记原图指纹
+        self.assertIsNone(N.screened_out(route([dict(file="input.dxf", kind="unknown")]), rec))
+        self.assertIsNone(N.screened_out(route([row(sha256="0" * 64, dxf_sha256=want, kind="unknown")]), rec))   # 转换后 DXF 的摘要相同不算对上
+        self.assertIsNone(N.screened_out(route([row(sha256="0" * 64)]), rec))           # 没有指纹相同的行
+        self.assertIsNone(N.screened_out(route([row(), row(kind="unknown")], ["no_lines_drawing: 没有型线图，出不了整船船壳"]), rec))   # 对上的几行图种矛盾
+        self.assertIs(N.screened_out(route([row(kind="unknown")]), rec), True)          # 对上了、认不出图种
+        self.assertIs(N.screened_out(route([row(kind="unreadable", dxf_sha256="3" * 64)], ["no_lines_drawing: 没有型线图，出不了整船船壳"]), rec), True)   # 对上了行，整套的“没有型线图”才算拦过它
+        self.assertIs(N.screened_out(route([row(kind="unreadable")]), rec), False)   # 对上了行、整套也没说没有型线图
+        self.assertIs(N.screened_out(route([row()], ["no_lines_drawing: 没有型线图，出不了整船船壳"]), rec), True)
+        self.assertIs(N.screened_out(route([row()], ["kind_unknown: notes.dxf 认不出图种"]), rec), False)   # 对上了、分流没拦这张图
+        self.assertIs(N.screened_out(route([row(), row(file="copy.dxf")], ["kind_unknown: notes.dxf 认不出图种"]), rec), False)   # 同一张图在两行里
+        self.assertIs(N.screened_out(route([row(kind="unreadable")]), rec), False)
+
+    def test_a_whole_set_reason_counts_only_after_a_row_is_linked(self):
+        """T40 续：分流说整套图里没有认得出的型线图，而它的 `drawings` 里有一行和这份船壳的原图指纹相同（那一行读不了）——对上了行，这才算拦过这张图。"""
+        rec = json.loads((self.work / "hull" / "receipt.json").read_text(encoding="utf-8"))
+        route = self.routing("route-linked-set", drawings=[dict(file=rec["source"]["file"], sha256=rec["source"]["sha256"], kind="unreadable", kind_name="读不了", why="不是 DXF")],
+                             cannot=[dict(drawing=None, why="这套图里没有认得出的型线图，走不了型线图整船路径。原证据链的自动路径只出带证据的局部片体，不是整船")],
+                             weak=["drawing_unreadable", "no_lines_drawing: 没有型线图，出不了整船船壳"])
+        p, _ = self.note("note-linked-set", "--route", route, "--hull", self.work / "hull")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        page = self.page("note-linked-set")
+        self.assertIn("- 初筛受阻时分流报的事（原分流回执，原样保留）", page)
+        self.assertIn("**本次提供的船壳回执记录的结果**：交付的船壳出自这份船壳回执记录的那次型线图路径运行，没有用候选解释", page)
+        self.assertNotIn(UNLINKED, page)
+
+    def test_a_routing_record_given_alone_neither_claims_a_link_nor_fails(self):
+        """T40 续：只给分流回执（没有船壳回执可对）：照常出说明、列出分流事项，不写未能关联，也不报错。"""
+        route = self.routing("route-alone", drawings=[dict(file="notes.dxf", kind="unknown", kind_name="认不出图种", notes=[])], weak=["kind_unknown: notes.dxf 认不出图种"])
+        p, _ = self.note("note-alone", "--route", route)
+        self.assertEqual((p.returncode, json.loads(p.stdout)["status"]), (0, "complete"), p.stdout + p.stderr)
+        page = self.page("note-alone")
+        self.assertIn("kind_unknown: notes.dxf 认不出图种", page)          # 分流的弱项原样列出（弱项是不带文件名字段的字符串）
+        for said in (UNLINKED, "初筛受阻", "船壳回执记录的结果", "船壳回执记录的解释核验"):
             self.assertNotIn(said, page)
 
 

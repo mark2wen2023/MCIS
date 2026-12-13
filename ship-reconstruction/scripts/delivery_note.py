@@ -157,30 +157,43 @@ def route_item(x):
     return f"`{x['drawing']}`：{x.get('why')}" if x.get("drawing") else f"整套图纸：{x.get('why')}"
 
 
+def same_drawing_rows(route, hull):
+    """分流回执的 `drawings` 里和这份船壳是同一张原图的那几行：原图指纹（转换前原件的摘要，分流行记在 `sha256`、船壳回执记在 `source.sha256`）相同。
+    不凭文件名：两张不同的图可以同名（都是 `input.dxf`），同一个名字也可能是另一套图里的。哪一边没有原图指纹，就是 None（T40 续）。"""
+    want = (hull.get("source") or {}).get("sha256") if isinstance(hull, dict) else None
+    if not route or not (isinstance(want, str) and want):
+        return None
+    return [d for d in route.get("drawings") or [] if isinstance(d, dict) and isinstance(d.get("sha256"), str) and d["sha256"] == want]
+
+
 def screened_out(route, hull):
     """初筛时分流对船壳所依据的那张图说过做不了：把它判成认不出图种，或者说这套图里没有认得出的型线图。
-    没有分流回执、对不上是哪张图、分流没这么说，都返回 False（T40）。"""
-    if not route or not isinstance(hull, dict):
-        return False
-    name = (hull.get("source") or {}).get("file") or ""
-    rows = [d for d in route.get("drawings") or [] if isinstance(d, dict) and name and d.get("file") == name]
-    if any(d.get("kind") == "unknown" for d in rows):
+    先按原图指纹对上是哪张图（见 same_drawing_rows），对上了才看分流对它说过什么。
+    None 是未关联：没有分流回执或船壳回执、哪一边缺原图指纹、没有指纹相同的那一行、对上的那几行图种互相矛盾。
+    True 是对上了、分流说过做不了：对上的那几行里有一行认不出图种，或者（对上了行以后）分流说这套图里没有认得出的型线图。False 是对上了、分流没这么说（T40、T40 续）。"""
+    hit = same_drawing_rows(route, hull)
+    if not hit:
+        return None
+    kinds = {d.get("kind") for d in hit}
+    if len(kinds) != 1:
+        return None
+    if "unknown" in kinds:
         return True
     return any(isinstance(w, str) and w.startswith("no_lines_drawing") for w in route.get("weak") or [])
 
 
 def after_screening(hull, g):
-    """初筛认不出这张图、船壳这一路后来还是跑了：“哪里弱”里接在分流回执后面的一条——交付的船壳出自哪一次运行，候选解释核没核住。
-    只说回执里写着的（T40）。"""
+    """初筛认不出这张图、船壳回执记录的这一路还是跑了：“哪里弱”里接在分流回执后面的一条——交付的船壳出自哪一次运行，候选解释核没核住。
+    只说回执里写着的；两份回执谁先谁后，回执里没有记，这里不断言（T40、T40 续）。"""
     if hull.get("asset") is None:
-        return "- **随后的结果**：船壳这一路后来跑了，最终阻塞、没有交出模型（原因见“出了什么”）；初筛的结论和这次的回执都留着。"
+        return "- **本次提供的船壳回执记录的结果**：这一份船壳回执记录的是阻塞、没有交出模型（原因见“出了什么”）；初筛的结论和这份回执都留着。"
     chk = interpretation_check(hull, g)
     if chk is None:
-        return "- **随后的结果**：交付的船壳出自后来的一次型线图路径运行，没有用候选解释；上面初筛的结论是当时按自动读法下的。"
+        return "- **本次提供的船壳回执记录的结果**：交付的船壳出自这份船壳回执记录的那次型线图路径运行，没有用候选解释；上面初筛的结论是按自动读法下的。"
     if chk["status"] == "verified":
-        return ("- **随后的解释核验**：交付的船壳出自后来带着调用方（智能体）候选解释的那次重跑，`table_interpretation_check.status` 是 `verified`——已拿图纸核住；"
-                "上面初筛认不出这张图，是当时按自动读法、没有候选解释时下的结论。")
-    return ("- **随后的解释核验**：交付的船壳出自后来带着调用方（智能体）候选解释的那次重跑，`table_interpretation_check.status` 是 `not_verified`——"
+        return ("- **本次提供的船壳回执记录的解释核验**：交付的船壳出自这份船壳回执记录的那次重跑，带着调用方（智能体）的候选解释，`table_interpretation_check.status` 是 `verified`——已拿图纸核住；"
+                "上面初筛认不出这张图，是按自动读法、没有候选解释时下的结论。")
+    return ("- **本次提供的船壳回执记录的解释核验**：交付的船壳出自这份船壳回执记录的那次重跑，带着调用方（智能体）的候选解释，`table_interpretation_check.status` 是 `not_verified`——"
             "没有通过图纸证据的核验，模型只在这种读法下成立，不能当作和图纸一致。")
 
 
@@ -316,10 +329,17 @@ def build(a):
         L += listed("说不清拦谁的安装文字", asm.get("unresolved_notes") or [], "装配回执 `receipt.json` 的 `unresolved_notes`",
                     text=lambda x: f"“{x.get('clause')}”（{x.get('kind_name')}）说不到具体构件" if isinstance(x, dict) else x)
     if route:
-        # 分流是初筛：它认不出这张图、后来船壳这一路还是跑了的时候，原分流回执原样留着，另外写明后来的结果（T40）
-        L += listed("初筛受阻时分流报的事（原分流回执，原样保留）" if screened_out(route, hull) else "分流时报的事",
+        # 分流是初筛。先按原图指纹看这份分流回执和这份船壳对不对得上：对不上就不拿它当这份船壳的恢复依据，只把分流事项原样列出（T40 续）；
+        # 对上了、它认不出这张图而船壳回执记录的这一路还是跑了的时候，原分流回执原样留着，另外写明船壳回执的结果（T40）
+        screened = screened_out(route, hull)
+        if screened is None and hull:
+            hit = same_drawing_rows(route, hull)
+            why = ("船壳回执里没有记原图指纹" if hit is None else "分流回执里没有原图指纹和它相同的行（不按文件名认）" if not hit
+                   else "原图指纹相同的那几行图种互相矛盾")
+            L.append(f"- **分流记录未能与此船壳原图指纹关联，不作为其恢复依据**：{why}。下面的分流事项原样保留，不用来解释这份船壳是怎么来的。")
+        L += listed("初筛受阻时分流报的事（原分流回执，原样保留）" if screened else "分流时报的事",
                     [route_item(x) for x in (route.get("weak") or []) + (route.get("cannot") or [])], "分流回执 `routing.json` 的 `weak` 和 `cannot`")
-        if screened_out(route, hull):
+        if screened:
             L.append(after_screening(hull, g))
     L.append("")
 
