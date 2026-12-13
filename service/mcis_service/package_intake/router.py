@@ -73,6 +73,8 @@ async def read_body(request, commit=False):
 def describe(parsed, data):
     case_id = parsed.case['caseId']
     if not SAFE_ID.fullmatch(case_id): raise problem(422, 'CASE_ID', '本切片要求安全案件编号')
+    scope = ('支持通过校验的工作记录、历史关联和已登记原件；未知内容不恢复。'
+             if parsed.working_archive else '仅基础资料及明确支持的HFACS完整扩展；其他业务模块不在范围。')
     return {'profile': PROFILE, 'caseId': case_id, 'title': parsed.case['title'],
             'sourceSha256': hashlib.sha256(data).hexdigest(), 'byteLength': len(data),
             'packageVersion': parsed.manifest['packageVersion'],
@@ -81,7 +83,7 @@ def describe(parsed, data):
             'counts': {'vessels': len(parsed.vessels), 'tracks': len(parsed.tracks),
                        'environment': len(parsed.observations), 'evidence': len(parsed.evidence),
                        'custodyEvents': len(parsed.custody_lines), 'auditEvents': len(parsed.audit_lines)},
-            'warnings': ['仅基础资料及明确支持的HFACS完整扩展；其他业务模块不在范围。', '历史回执仅归档，不恢复活跃重放；原请求摘要无法由现存文档重算。', '本地角色头不是生产身份认证；旧读器不保证保留扩展。']}
+            'warnings': [scope, '历史回执仅归档，不恢复活跃重放；原请求摘要无法由现存文档重算。', '本地角色头不是生产身份认证；旧读器不保证保留扩展。']}
 
 
 def root_path(ctx):

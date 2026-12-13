@@ -85,9 +85,9 @@ def uri(href,page,params):
     if len(dict(pairs))!=len(pairs) or dict(pairs)!=params:fail('来源链接与原始对象关联不一致')
 
 
-def citations(d,case_id,evidence,interviews):
+def citations(d,case_id,evidence,interviews,business_refs):
     if isinstance(d,list):
-        for v in d:citations(v,case_id,evidence,interviews)
+        for v in d:citations(v,case_id,evidence,interviews,business_refs)
     elif isinstance(d,dict):
         if 'citations'in d:
             for c in d['citations']:
@@ -106,13 +106,18 @@ def citations(d,case_id,evidence,interviews):
                         iv=interviews.get(rid)
                         if iv is None or sum(x.get('statementId')==ident for x in iv.get('crossChecks',[]))!=1:fail()
                 elif kind in ('colreg-check','recommendation','whatif','systemic'):
-                    if reg=='registered':fail('报告含未支持模块的已登记来源，不能局部恢复')
+                    if reg=='registered' and ident not in business_refs.get(kind, set()):
+                        fail('报告引用的已登记来源未纳入归档')
                     if kind=='recommendation':
                         uri(c['href'],'recs',{'case':case_id,'id':ident})
                         if ref!='recommendations/'+ident:fail()
                     elif kind=='colreg-check':
-                        q=dict(parse_qsl(c['href'].partition('?')[2]));text(q.get('run'))
-                        uri(c['href'],'colreg',{'case':case_id,'check':ident,'run':q['run']})
+                        q=dict(parse_qsl(c['href'].partition('?')[2]))
+                        params={'case':case_id,'check':ident}
+                        if 'run' in q:
+                            if reg=='registered':fail('报告引用特定避碰计算版本，当前仅支持无版本的当前分析')
+                            params['run']=text(q['run'])
+                        uri(c['href'],'colreg',params)
                         if ref!='colreg/current/checks/'+ident:fail()
                     else:
                         page='analysis'if kind=='whatif'else'systemic';placeholder='W14'if kind=='whatif'else'W15'
@@ -126,7 +131,7 @@ def citations(d,case_id,evidence,interviews):
                             uri(c['href'],page,{'case':case_id,key:q[key]})
                 else:fail()
         for k,v in d.items():
-            if k!='citations':citations(v,case_id,evidence,interviews)
+            if k!='citations':citations(v,case_id,evidence,interviews,business_refs)
 
 
 def report_graph(reports):
@@ -380,7 +385,7 @@ def import_history(data,files,evidence,custody_lines,case_id,art):
             if h is None or h['metadata']['custodySeq']!=e['seq']:fail('证据登记历史缺少禁用凭证索引')
 
 
-def validate(raw,case_id,files,evidence,audit_lines,custody_lines,*,outer_member_count=None):
+def validate(raw,case_id,files,evidence,audit_lines,custody_lines,*,vessels,outer_member_count=None):
     from ..package_intake.parser import strict_json
     if len(raw)>MAX_BYTES:fail('工作记录成员超过16MiB','ARCHIVE_BUDGET',413)
     data=strict_json(raw);exact(data,KEYS)
@@ -422,7 +427,9 @@ def validate(raw,case_id,files,evidence,audit_lines,custody_lines,*,outer_member
             for ref in cc.get('evidenceIds',[]):
                 if ref not in evidence:fail()
     report_graph(reports);snapshots(data['reportSnapshots'],reports,audit_lines,case_id)
-    for coll in (data['reports'],data['reportSnapshots']):citations(coll,case_id,evidence,interviews)
+    from .sections import validate_sections
+    refs = validate_sections(files, case_id, evidence, vessels, interviews, audit_lines, strict_json, fail)
+    for coll in (data['reports'],data['reportSnapshots']):citations(coll,case_id,evidence,interviews,refs)
     manual_receipts(data['manualReceipts'],case_id)
     art=inspect_historical_packages(data,files,case_id,outer_member_count)
     import_history(data,files,evidence,custody_lines,case_id,art)
@@ -430,7 +437,4 @@ def validate(raw,case_id,files,evidence,audit_lines,custody_lines,*,outer_member
     track_entries=collect(files,case_id)
     saved_tracks=[h for h in data['importHistory']if h['kind']=='track-intake']
     if bool(track_entries)!=(data['version']==2)or canonical(sorted(track_entries,key=lambda x:x['key']))!=canonical(sorted(saved_tracks,key=lambda x:x['key'])):fail('航迹历史索引缺失或不一致')
-    for line in audit_lines:
-        e=strict_json(line.encode())
-        if e.get('category')=='Agent':fail('不支持智能体审计与草稿状态的局部归档')
     return ValidatedArchive(raw,data)
