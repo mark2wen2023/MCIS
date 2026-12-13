@@ -404,6 +404,96 @@
     {
       "protocol": "http",
       "method": "GET",
+      "path": "/api/v1/cases/{case_id}/ecfc/audit",
+      "endpoint": "mcis_service.ecfc_drafts.router.audit_history",
+      "declaredContext": true,
+      "scope": "case",
+      "operation": "read",
+      "rationale": "W11 ECFC draft audit summary read; existing ECFC permission snapshot; no audit write observed in handler."
+    },
+    {
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/v1/cases/{case_id}/ecfc/context",
+      "endpoint": "mcis_service.ecfc_drafts.router.context",
+      "declaredContext": true,
+      "scope": "case",
+      "operation": "read",
+      "rationale": "W11 ECFC context read (registered source metadata only); existing ECFC permission snapshot."
+    },
+    {
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/v1/cases/{case_id}/ecfc/draft",
+      "endpoint": "mcis_service.ecfc_drafts.router.get_draft",
+      "declaredContext": true,
+      "scope": "case",
+      "operation": "read",
+      "rationale": "W11 ECFC saved draft read; existing ECFC permission snapshot."
+    },
+    {
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/v1/cases/{case_id}/ecfc/edge-excerpts:read",
+      "endpoint": "mcis_service.ecfc_drafts.sources.read",
+      "declaredContext": true,
+      "scope": "case",
+      "operation": "write",
+      "rationale": "W11 explicit edge excerpt read: returns registered source content but appends a custody Access record on success; not a pure read."
+    },
+    {
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/v1/cases/{case_id}/ecfc/edge-sources",
+      "endpoint": "mcis_service.ecfc_drafts.sources.listing",
+      "declaredContext": true,
+      "scope": "case",
+      "operation": "read",
+      "rationale": "W11 edge-source association metadata list; no excerpt content, no audit write."
+    },
+    {
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/v1/cases/{case_id}/ecfc/edge-sources",
+      "endpoint": "mcis_service.ecfc_drafts.sources.register",
+      "declaredContext": true,
+      "scope": "case",
+      "operation": "write",
+      "rationale": "W11 registers an edge-source association and appends an audit event; not a read."
+    },
+    {
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/v1/cases/{case_id}/ecfc/edge-sources/{association_id}/revoke",
+      "endpoint": "mcis_service.ecfc_drafts.sources.revoke",
+      "declaredContext": true,
+      "scope": "case",
+      "operation": "write",
+      "rationale": "W11 revokes an edge-source association and appends an audit event; not a read."
+    },
+    {
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/v1/cases/{case_id}/ecfc/preview",
+      "endpoint": "mcis_service.ecfc_drafts.router.preview",
+      "declaredContext": true,
+      "scope": "case",
+      "operation": "write",
+      "rationale": "W11 ECFC structural preview via local core; requires draft write permission, persists nothing; classified write like other POST previews."
+    },
+    {
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/v1/cases/{case_id}/ecfc/save",
+      "endpoint": "mcis_service.ecfc_drafts.router.save",
+      "declaredContext": true,
+      "scope": "case",
+      "operation": "write",
+      "rationale": "W11 ECFC draft save: writes graph, revision audit and request receipt; not a read."
+    },
+    {
+      "protocol": "http",
+      "method": "GET",
       "path": "/api/v1/cases/{case_id}/environment-observations",
       "endpoint": "mcis_service.environment.router.get_observations",
       "declaredContext": true,
