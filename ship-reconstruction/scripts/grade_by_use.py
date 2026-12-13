@@ -509,7 +509,7 @@ def gate_scientific(hull, g):
         item("displacement_vs_drawing", not malformed and (worst is None or worst <= g["displacement_pct"]),
              dict(count=len(malformed), ids=malformed[:20]) if malformed else None if worst is None else round(worst, 4), g["displacement_pct"],
              "图上写了排水量，可质量报告里这些载重情况的差百分比不成数（NaN/Infinity、布尔、别的类型都不行），不能装作没写" if malformed
-             else "图上没写排水量，没比" if worst is None else "%；各载重情况的排水体积对图上写的数，取最差的一个"),
+             else "图上没写排水量，没比" if worst is None else "%；各载重情况的排水体积对图上写的数，取最差的一个（按水密度 1.000 t/m³ 将模型浸没体积换算为质量再比，比较结果仅在此假设下成立）"),
         item("no_blocking_weak", not blocking, blocking, [], "弱项里只能有允许带着假设的那几种；没见过的弱项也算卡"),
     ]
     report = dict(body_sections_max_mm=b.get("最大毫米"), body_sections_within_10mm=b.get("不到10毫米的剖面"), body_sections_drawn=b.get("剖面条数"),

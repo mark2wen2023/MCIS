@@ -24,9 +24,11 @@ sys.path.insert(0, str(SKILL / "scripts"))
 sys.path.insert(0, str(SKILL / "benchmarks" / "lines-plan"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import grade_by_use as G                                             # noqa: E402
+import delivery_note as N                                            # noqa: E402
 import lines_plan as cli                                              # noqa: E402
 from synth_lines_plan import CASES, Form, build                        # noqa: E402
 from test_arrangement import Fixtures, complete_plan, run_cli, write_json   # noqa: E402
+from test_lines_plan import without_displacement_figures               # noqa: E402
 
 TINY = Form(name="tiny", L=8.0, B=2.4, D=1.0, n=4, stations=[0, 1, 2, 3, 4], wls=[0.3, 0.6, 0.9], buttocks=[0.5, 1.0],
             aft_body=1.0, fore_body=3.0, bow_overhang=0.4, bilge=0.15, camber=0.03, sheer_aft=0.02, sheer_fwd=0.04,
@@ -246,6 +248,25 @@ class HullOnly(Base):
         self.assertEqual(line["level"], "scientific")
         item = [x for x in load(out / "grading.json")["classes"]["scientific"] if x["name"] == "displacement_vs_drawing"][0]
         self.assertEqual((item["passed"], item["actual"], item["note"]), (True, None, "图上没写排水量，没比"))
+
+    def test_a_compared_displacement_item_names_the_density_premise(self):
+        """T42（Issue #108 评论 7657750156、7658046001）：比过排水体积和图上写的吨数，说明里要写明换算的水密度；恰为 0% 也是比过。
+        没比的、写成不成数的（证据坏）两种说明照旧，不带这一句。过没过只看差百分比，不看这句话。"""
+        def item_of(tag, quality):
+            code, line, out = grade(self.root, hull_run(self.root, name="hull-" + tag, quality=quality), where="out-" + tag)
+            return line, [x for x in load(out / "grading.json")["classes"]["scientific"] if x["name"] == "displacement_vs_drawing"][0]
+        line, item = item_of("compared", GOOD)
+        self.assertEqual((line["level"], item["passed"], item["actual"], item["limit"]), ("scientific", True, 0.05, 1.0))
+        self.assertTrue(item["note"].startswith("%；各载重情况的排水体积对图上写的数，取最差的一个（"), item["note"])
+        self.assertIn("按水密度 1.000 t/m³ 将模型浸没体积换算为质量再比，比较结果仅在此假设下成立", item["note"])
+        for tag, v, passed in (("zero", 0.0, True), ("over", 1.5, False)):
+            line, item = item_of(tag, changed(GOOD, **{"排水体积.A级.差百分比": v}))
+            self.assertEqual((item["passed"], item["actual"]), (passed, v), "恰为 0% 也是比过；超了门槛也是比过，门槛不变")
+            self.assertIn("1.000 t/m³", item["note"])
+        for tag, q in (("empty", changed(GOOD, 排水体积={})), ("none", changed(GOOD, **{"排水体积.A级.差百分比": None})),
+                       ("bool", changed(GOOD, **{"排水体积.A级.差百分比": True}))):
+            line, item = item_of(tag, q)
+            self.assertNotIn("t/m³", item["note"], item["note"])
 
     def test_weak_items_that_carry_assumptions_are_allowed_and_others_block(self):
         cases = ((("bilge_assumed: 甲", "stern_flat: 乙", "no_camber: 丙"), True), (("weak_registration: 甲",), False), (("coarse_table: 甲",), False),
@@ -666,6 +687,40 @@ class EndToEnd(Fixtures, Base):
             self.assertEqual(items[name]["actual"], q[group][key], name)
         self.assertTrue(all(items[n]["passed"] for n in ("table_vs_mesh_mean", "table_vs_mesh_max", "body_sections_mean", "loo_mean")))
         self.assertEqual(load(out / "assumptions.json")["hull"]["assumptions"], rec["assumptions"])
+
+    def test_the_density_premise_of_the_displacement_comparison_travels_with_the_result(self):
+        """T42：这张小图印了排水量，比过。换算的水密度在回执假设的首条，假设清单、定级说明和交付说明里都看得到；
+        定到的级别和弱项只看原来的数，不因为多这一句而变。"""
+        src, _ = build(TINY, {}, out=self.root / "gen", name="tiny")
+        code, line, rec = lines_plan_cli(src, self.root / "hull", ring_n=24)
+        self.assertTrue(all(v["差百分比"] is not None for v in rec["summary"]["displacement"].values()))
+        self.assertEqual(rec["assumptions"][0], cli.DISPLACEMENT_ASSUMPTION)
+        code, line, out = grade(self.root, self.root / "hull")
+        self.assertEqual((code, line["level"]), (10, "display"))
+        self.assertEqual(failed(out, "scientific"), ["no_blocking_weak"])
+        self.assertEqual(load(out / "assumptions.json")["hull"]["assumptions"][0], cli.DISPLACEMENT_ASSUMPTION)
+        item = [x for x in load(out / "grading.json")["classes"]["scientific"] if x["name"] == "displacement_vs_drawing"][0]
+        self.assertIn("1.000 t/m³", item["note"])
+        self.assertIn("1.000 t/m³", (out / "grading.md").read_text(encoding="utf-8"))
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(N.main(["--out", str(self.root / "note"), "--grade", str(out), "--hull", str(self.root / "hull")]), 0, buf.getvalue()[-300:])
+        self.assertIn(cli.DISPLACEMENT_ASSUMPTION, (self.root / "note" / "交付说明.md").read_text(encoding="utf-8"))
+
+    def test_a_drawing_without_displacement_figures_adds_no_premise_anywhere(self):
+        """图上没写排水量：回执假设、假设清单、定级说明、交付说明里都没有这一句，定级表里照旧写“没比”。"""
+        src, _ = build(TINY, {}, out=self.root / "gen", name="tiny")
+        plain = self.root / "tiny-without-displacement.dxf"
+        self.assertGreaterEqual(without_displacement_figures(src, plain), 2)
+        code, line, rec = lines_plan_cli(plain, self.root / "hull", ring_n=24)
+        self.assertIn(line["status"], ("partial", "complete"), rec.get("blocked"))
+        self.assertTrue(all(v["差百分比"] is None for v in rec["summary"]["displacement"].values()))
+        self.assertNotIn(cli.DISPLACEMENT_ASSUMPTION, rec["assumptions"])
+        code, line, out = grade(self.root, self.root / "hull")
+        item = [x for x in load(out / "grading.json")["classes"]["scientific"] if x["name"] == "displacement_vs_drawing"][0]
+        self.assertEqual((item["passed"], item["note"]), (True, "图上没写排水量，没比"))
+        self.assertNotIn("t/m³", (out / "grading.md").read_text(encoding="utf-8"))
+        self.assertNotIn("水密度", json.dumps(load(out / "assumptions.json"), ensure_ascii=False))
 
     def test_the_standard_synthetic_ship_is_scientific_geometry(self):
         src, _ = build(CASES["boxy"], {}, out=self.root / "gen", name="boxy")

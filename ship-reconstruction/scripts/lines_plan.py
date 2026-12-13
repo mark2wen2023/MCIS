@@ -227,6 +227,15 @@ def interpretation_check(q, lp, ue):
                 checks=checks, curves=curves, units=dict(units_per_m=k, basis=ue.get("basis")))
 
 
+DISPLACEMENT_ASSUMPTION = "排水量对图比较按水密度 1.000 t/m³ 将模型浸没体积换算为质量；比较结果仅在此假设下成立。"
+
+
+def displacement_compared(q):
+    """排水体积和图上写的吨数比过没有（T42）：有一个载重情况的差百分比不是空就算比过（恰为 0% 也算）；图上没写、或者这一项不成形，就是没比。"""
+    d = q.get("排水体积") if isinstance(q, dict) else None
+    return isinstance(d, dict) and any(isinstance(v, dict) and v.get("差百分比") is not None for v in d.values())
+
+
 def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None, interpretation=None, evidence_only=False, fallback=False, assume_symmetric=False):
     """主流程。返回 (状态, 回执字典)。阻塞时回执里写原因。bigfont：图上大字体转义文字用的编码；不给就自己挑。
     units_per_m：调用方核对过图纸以后给的“每米多少图纸单位”（图上没有带单位的文字时用）；照样拿图核，记成调用方给的。
@@ -546,6 +555,9 @@ def run(src, out, opts, dx, oda, bigfont=None, units_per_m=None, interpretation=
             same[(d["role"], d["param"], tuple(d["columns"]))] += 1
         fixed_notes.append("重复的表头、各格的数一致，合成了一列：" + "；".join(f"第 {'、'.join(map(str, k[2]))} 列都是“{name_of(k[0], k[1])}”（{n} 格）" for k, n in same.items()))
     rec.update(assumptions=[n for n in (M.notes + lp.notes)] + fixed_notes + interpretation_notes + ([camber_note] if camber_note else []), weak=weak)
+    if displacement_compared(q):
+        # 比过排水体积和图上写的吨数：体积是按水密度换算成质量再比的，这个前提随成果写进假设；放首条是不被交付说明的条数上限截掉
+        rec["assumptions"].insert(0, DISPLACEMENT_ASSUMPTION)
     rec["summary"] = dict(
         table_vs_mesh=dict(mean_mm=q["型值表_对网格"]["平均毫米"], max_mm=q["型值表_对网格"]["最大毫米"], cells=q["型值表_对网格"]["比了的格数"]),
         body_sections=dict(mean_mm=q["横剖线图剖面"]["平均毫米"], max_mm=q["横剖线图剖面"]["最大毫米"], within_10mm=q["横剖线图剖面"]["不到10毫米的剖面"]),

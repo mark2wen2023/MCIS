@@ -314,5 +314,69 @@ class LinesPlanCliTests(unittest.TestCase):
         self.assertEqual(rec["schema"], "lines-plan/1")
 
 
+def without_displacement_figures(src, dst):
+    """把图上写的排水量（“A级:Vk=…t”）从一张合成图里拿掉，另存：图上没写吨数，排水体积那一项就是“没比”。"""
+    doc = ezdxf.readfile(src)
+    gone = 0
+    for e in list(doc.modelspace().query("TEXT MTEXT")):
+        if "Vk=" in (e.plain_text() if e.dxftype() == "MTEXT" else e.dxf.text):
+            doc.modelspace().delete_entity(e)
+            gone += 1
+    doc.saveas(dst)
+    return gone
+
+
+class DisplacementPremiseTests(unittest.TestCase):
+    """T42（Issue #108 评论 7657750156、7658046001）：比了排水体积和图上写的吨数，换算用的水密度是前提，写在回执假设的首条；
+    图上没写吨数（没比）就不加，不凭空加假设。比较值本身不变。只用合成的 boxy 船型。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.temp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.temp.cleanup)
+        cls.root = Path(cls.temp.name)
+        cls.opts = dict(cli.DEFAULT_OPTS, ring_n=24)                  # 圈上的点少一些：这里只看回执，网格搭得快
+        cls.src, _ = build(CASES["boxy"], None, out=cls.root / "gen", name="boxy")
+        cls.plain = cls.root / "boxy-without-displacement.dxf"
+        cls.removed = without_displacement_figures(cls.src, cls.plain)
+
+    def pipeline(self, src, tag):
+        out = self.root / "run" / tag
+        out.mkdir(parents=True, exist_ok=True)                         # run() 不管建目录（main() 管）
+        with contextlib.redirect_stdout(io.StringIO()):
+            status, rec, extra = cli.run(src, out, self.opts, 0.4, None)
+        return status, rec, extra, out
+
+    def test_a_compared_displacement_puts_the_premise_first(self):
+        status, rec, extra, out = self.pipeline(self.src, "compared")
+        self.assertIn(status, ("partial", "complete"), rec.get("blocked"))
+        q = extra["q"]["排水体积"]
+        self.assertTrue(q and all(v["差百分比"] is not None for v in q.values()), "这张图印了排水量，比过")
+        self.assertEqual(rec["summary"]["displacement"], q)            # 比较的数原样进摘要，没有改
+        self.assertEqual(rec["assumptions"][0], cli.DISPLACEMENT_ASSUMPTION)
+        self.assertEqual(rec["assumptions"].count(cli.DISPLACEMENT_ASSUMPTION), 1)
+        self.assertIn("水密度 1.000 t/m³", rec["assumptions"][0])
+
+    def test_a_drawing_without_displacement_figures_gets_no_premise(self):
+        self.assertGreaterEqual(self.removed, 2, "图上至少印了两个载重情况的排水量")
+        status, rec, extra, out = self.pipeline(self.plain, "uncompared")
+        self.assertIn(status, ("partial", "complete"), rec.get("blocked"))
+        q = extra["q"]["排水体积"]
+        self.assertTrue(q and all(v["差百分比"] is None and v["图上吨"] is None for v in q.values()), q)
+        self.assertNotIn(cli.DISPLACEMENT_ASSUMPTION, rec["assumptions"])
+        self.assertFalse(any("水密度" in a for a in rec["assumptions"]), rec["assumptions"])
+
+    def test_exactly_zero_still_counts_as_compared(self):
+        """差百分比恰为 0 也是比过；空的才是没比。这一项不成形（不是字典）也不算比过，不给它加假设。"""
+        row = lambda v: dict(差百分比=v)
+        self.assertTrue(cli.displacement_compared(dict(排水体积={"A级 吃水2.6米": row(0.0), "B级 吃水2.8米": row(None)})))
+        self.assertTrue(cli.displacement_compared(dict(排水体积={"A级 吃水2.6米": row(-0.01)})))
+        self.assertFalse(cli.displacement_compared(dict(排水体积={"A级 吃水2.6米": row(None)})))
+        self.assertFalse(cli.displacement_compared(dict(排水体积={})))
+        self.assertFalse(cli.displacement_compared(dict(排水体积={"A级 吃水2.6米": "不成形"})))
+        self.assertFalse(cli.displacement_compared(dict()))
+        self.assertFalse(cli.displacement_compared(None))
+
+
 if __name__ == "__main__":
     unittest.main()
