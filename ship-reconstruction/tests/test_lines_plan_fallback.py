@@ -105,6 +105,10 @@ class FallbackPath(unittest.TestCase):
         p = subprocess.run([sys.executable, str(SKILL / "entrypoint.py"), "grade", "--hull", str(self.nodeck), "--out", str(out)], capture_output=True, text=True)
         g = json.loads(p.stdout)
         self.assertEqual((g["level"], g["passed"]["display"], g["passed"]["scientific"]), ("display", True, False))
+        # 表域模型不量排水体积：这一项记未比较，原因只说质量报告里没有可用的比较结果，不断言图上没写排水量
+        self.assertNotIn("排水体积", self.q)
+        item = next(x for x in json.loads((out / "grading.json").read_text(encoding="utf-8"))["classes"]["scientific"] if x["name"] == "displacement_vs_drawing")
+        self.assertEqual((item["passed"], item["actual"], item["note"]), (True, None, "本次质量报告没有可用的排水量对图比较结果，未比较"))
 
     def test_3_every_node_is_a_printed_cell_and_the_rest_is_reported_missing(self):
         type(self).run_once()

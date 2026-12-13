@@ -487,7 +487,7 @@ def gate_scientific(hull, g):
     b = hull.q.get("横剖线图剖面") or {}
     l = hull.q.get("留一法") or {}
     c = hull.q.get("图线落在模型上") or {}
-    values, malformed = [], []                        # 排水体积：图上没写是“没比”（过），写了可不成数是证据坏（不过）
+    values, malformed = [], []                        # 排水体积：没有可用的比较值是“未比较”（过；图上没写或质量报告里没有这一项都算），写了可不成数是证据坏（不过）
     if isinstance(hull.q.get("排水体积"), dict):
         for k, v in hull.q["排水体积"].items():
             if not isinstance(v, dict):
@@ -509,7 +509,7 @@ def gate_scientific(hull, g):
         item("displacement_vs_drawing", not malformed and (worst is None or worst <= g["displacement_pct"]),
              dict(count=len(malformed), ids=malformed[:20]) if malformed else None if worst is None else round(worst, 4), g["displacement_pct"],
              "图上写了排水量，可质量报告里这些载重情况的差百分比不成数（NaN/Infinity、布尔、别的类型都不行），不能装作没写" if malformed
-             else "图上没写排水量，没比" if worst is None else "%；各载重情况的排水体积对图上写的数，取最差的一个（按水密度 1.000 t/m³ 将模型浸没体积换算为质量再比，比较结果仅在此假设下成立）"),
+             else "本次质量报告没有可用的排水量对图比较结果，未比较" if worst is None else "%；各载重情况的排水体积对图上写的数，取最差的一个（按水密度 1.000 t/m³ 将模型浸没体积换算为质量再比，比较结果仅在此假设下成立）"),
         item("no_blocking_weak", not blocking, blocking, [], "弱项里只能有允许带着假设的那几种；没见过的弱项也算卡"),
     ]
     report = dict(body_sections_max_mm=b.get("最大毫米"), body_sections_within_10mm=b.get("不到10毫米的剖面"), body_sections_drawn=b.get("剖面条数"),

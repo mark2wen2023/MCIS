@@ -247,7 +247,7 @@ class HullOnly(Base):
         code, line, out = grade(self.root, hull_run(self.root, quality=changed(GOOD, 排水体积={})))
         self.assertEqual(line["level"], "scientific")
         item = [x for x in load(out / "grading.json")["classes"]["scientific"] if x["name"] == "displacement_vs_drawing"][0]
-        self.assertEqual((item["passed"], item["actual"], item["note"]), (True, None, "图上没写排水量，没比"))
+        self.assertEqual((item["passed"], item["actual"], item["note"]), (True, None, "本次质量报告没有可用的排水量对图比较结果，未比较"))
 
     def test_a_compared_displacement_item_names_the_density_premise(self):
         """T42（Issue #108 评论 7657750156、7658046001）：比过排水体积和图上写的吨数，说明里要写明换算的水密度；恰为 0% 也是比过。
@@ -708,7 +708,7 @@ class EndToEnd(Fixtures, Base):
         self.assertIn(cli.DISPLACEMENT_ASSUMPTION, (self.root / "note" / "交付说明.md").read_text(encoding="utf-8"))
 
     def test_a_drawing_without_displacement_figures_adds_no_premise_anywhere(self):
-        """图上没写排水量：回执假设、假设清单、定级说明、交付说明里都没有这一句，定级表里照旧写“没比”。"""
+        """图上没写排水量：回执假设、假设清单、定级说明、交付说明里都没有这一句，定级表里照旧记未比较。"""
         src, _ = build(TINY, {}, out=self.root / "gen", name="tiny")
         plain = self.root / "tiny-without-displacement.dxf"
         self.assertGreaterEqual(without_displacement_figures(src, plain), 2)
@@ -718,7 +718,7 @@ class EndToEnd(Fixtures, Base):
         self.assertNotIn(cli.DISPLACEMENT_ASSUMPTION, rec["assumptions"])
         code, line, out = grade(self.root, self.root / "hull")
         item = [x for x in load(out / "grading.json")["classes"]["scientific"] if x["name"] == "displacement_vs_drawing"][0]
-        self.assertEqual((item["passed"], item["note"]), (True, "图上没写排水量，没比"))
+        self.assertEqual((item["passed"], item["note"]), (True, "本次质量报告没有可用的排水量对图比较结果，未比较"))
         self.assertNotIn("t/m³", (out / "grading.md").read_text(encoding="utf-8"))
         self.assertNotIn("水密度", json.dumps(load(out / "assumptions.json"), ensure_ascii=False))
 
