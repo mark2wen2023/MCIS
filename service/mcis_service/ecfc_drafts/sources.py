@@ -239,6 +239,8 @@ def register_sync(ctx, case_id, body):
         intake_digest, raw, historical = got
         if historical:
             ec.reject(409, 'ARCHIVE_HISTORY_ONLY', '恢复后的历史原件登记不能用于新建关联')
+        if body['endByte'] > len(raw):
+            ec.reject(422, 'SPAN_OUT_OF_RANGE', '片段范围超出原文实际长度，未登记')
         try:
             span = raw[body['startByte']:body['endByte']].decode('utf-8', errors='strict')
         except UnicodeError:
@@ -295,9 +297,10 @@ def read_sync(ctx, case_id, body):
             unavailable()
         matches = [a for a in associations(s, case_id) if (a['revision'], a['graphDigest'], a['edgeId'], a['from'], a['to'])
                    == (graph['revision'], graph['digest'], edge['id'], edge['from'], edge['to'])]
-        if len(matches) != 1 or matches[0]['revoked']:
+        active = [a for a in matches if not a['revoked']]
+        if len(active) != 1:
             unavailable()
-        a = matches[0]
+        a = active[0]
         if not source_linked(graph, edge, a['evidenceId']) or ec.check_document_sources(s, ctx, case_id, graph) != 'unchanged':
             unavailable()
         got = original_bytes(ctx, s, case_id, a['evidenceId'])

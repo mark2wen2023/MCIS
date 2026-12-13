@@ -17,7 +17,7 @@ def classify(app):
 def test_current_main_classified(tmp_path):
  a=create_app(Settings(data_dir=tmp_path,seed_demo=False))
  result=verify(a,json.loads(MANIFEST.read_text()))
- assert result['routes']==161 and result['declaredContext']==149
+ assert result['routes']==170 and result['declaredContext']==158
  assert not result['authenticationVerified'] and not result['enforcementPerformed']
 def test_added_hidden_route_fails():
  a=FastAPI();m=classify(a)
@@ -75,3 +75,17 @@ def test_bypass_no_context_is_visible():
  assert not row['declaredContext']
  m=classify(a)
  assert verify(a,m)['authenticationVerified'] is False
+
+ECFC_ROUTES={('GET','/api/v1/cases/{case_id}/ecfc/audit'),('GET','/api/v1/cases/{case_id}/ecfc/context'),
+ ('GET','/api/v1/cases/{case_id}/ecfc/draft'),('POST','/api/v1/cases/{case_id}/ecfc/edge-excerpts:read'),
+ ('GET','/api/v1/cases/{case_id}/ecfc/edge-sources'),('POST','/api/v1/cases/{case_id}/ecfc/edge-sources'),
+ ('POST','/api/v1/cases/{case_id}/ecfc/edge-sources/{association_id}/revoke'),
+ ('POST','/api/v1/cases/{case_id}/ecfc/preview'),('POST','/api/v1/cases/{case_id}/ecfc/save')}
+def test_ecfc_routes_locked(tmp_path):
+ a=create_app(Settings(data_dir=tmp_path,seed_demo=False))
+ rows=[r for r in inspect_routes(a) if '/ecfc/' in r['path']]
+ assert {(r['method'],r['path']) for r in rows}==ECFC_ROUTES and len(rows)==9
+ assert all(r['protocol']=='http' and r['declaredContext'] is True for r in rows)
+ manifest={(r['method'],r['path']):r for r in json.loads(MANIFEST.read_text())['routes'] if '/ecfc/' in r['path']}
+ assert set(manifest)==ECFC_ROUTES
+ assert all(m['scope']=='case' and m['declaredContext'] is True and m['protocol']=='http' for m in manifest.values())
