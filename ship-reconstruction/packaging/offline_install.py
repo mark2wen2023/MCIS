@@ -7,7 +7,7 @@
 依次做，任何一步不过就停，退出码是那一处的；最后总打出一段 JSON（做成了什么、卡在哪、日志在哪）：
   0 参数    先把参数核一遍——环境目录、自检的输出目录都不能已经存在，要登记的项目必须已经存在。这时候什么都还没建
   1 完整性  包里每个文件和 SHA256SUMS 比；dist/ 里的轮包，名字和指纹要和 PACKAGE.json 记的一样；给了 --expect-fingerprint 时，
-            还要和从另外的渠道拿到的“包指纹”对得上（见 verify_package.py）
+            清单外的文件（缓存文件也算）是包不对；给了 --expect-fingerprint 时，还要和从另外的渠道拿到的“包指纹”对得上（见 verify_package.py）
   2 平台    已锁定的 macOS arm64 或 Linux x86_64 CPython 3.13
   3 安装    建全新环境，从包内的 wheelhouse 离线安装（逐个核对指纹、pip check、预检）；装上去的是哪一份候选（源码提交、包指纹、轮包指纹）记在
             环境旁边的 <环境目录>.install-identity.json，装好的工具用 `ship-reconstruction identity` 报出来
@@ -15,6 +15,7 @@
   5 登记    在指定的项目里给智能体写登记入口——自检通过以后才登记；每个宿主里同名的技能按文件系统上的登记谁排在前面，一并列出
 
 日志：每一步的说明、命令、标准输出、标准错误都写进日志文件（缺省是环境目录旁边的 <环境目录>.install.log）。装不上、自检不过，都看它。
+日志在安装包核过以后才建。核的是没改动过的解压件：环境目录、日志放在包目录外面最稳妥——放在包目录里面也行，可装过以后那个目录里多了文件，就不再是原包了。
 装不上时已经建出来的目录和日志都保留；重试要换一个新的环境路径。不需要联网，不改动这个包以外的任何已有安装；
 登记只写新文件，那个位置上已经有内容不同的文件就不动它。
 
@@ -28,6 +29,7 @@
 退出码：0 装好、自检全过、登记的都排在前面；2 参数写错或安装包不对（什么都还没建）；3 登记没有完成，或者排在前面的不是这一次的登记（环境已经装好）；
         其他是自检、安装那一步自己的退出码。"""
 import argparse
+import contextlib
 import importlib.util
 import json
 import os
@@ -39,6 +41,7 @@ import traceback
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.dont_write_bytecode = True                                   # 核的是没改动过的解压件：导入包里的模块不能在包里留下缓存文件（缓存也是清单外的文件）
 sys.path.insert(0, str(HERE))
 import verify_package as VP                                       # noqa: E402 —— 和安装程序放在包根目录的同一个目录里
 
@@ -94,7 +97,7 @@ def existing_ancestor(path):
 
 def check_args(a):
     """第 0 步：参数先核一遍，这时候什么都还没建。有问题抛 Stop(2)。
-    返回 (环境目录, 自检的输出目录, 项目目录或 None, 要登记的宿主, 日志路径)。"""
+    返回 (环境目录, 自检的输出目录, 项目目录或 None, 要登记的宿主, 日志路径)。这里只算出日志路径、不建它：日志等包核过以后才建（open_log）。"""
     said = []
     venv = a.venv.absolute()
     out = (a.selftest_out or venv.with_name(venv.name + "-selftest")).absolute()
@@ -130,13 +133,17 @@ def check_args(a):
     if said:
         raise Stop(2, "参数不对，什么都还没做：\n- " + "\n- ".join(said))
     log = Path(a.log).absolute() if a.log else venv.with_name(venv.name + ".install.log")
+    return venv, out, project, agents, log
+
+
+def open_log(log):
+    """包核过以后才建日志：环境目录或 --log 可以指到包目录里面，先建日志，包里就多出一个清单外的文件。写不了是参数的问题（退出码 2）。"""
     try:
         log.parent.mkdir(parents=True, exist_ok=True)
         with log.open("a", encoding="utf-8"):
             pass
     except OSError as exc:
         raise Stop(2, f"日志写不了：{log}（{exc}）") from exc
-    return venv, out, project, agents, log
 
 
 def integrity(root, a):
@@ -259,6 +266,7 @@ def main(argv=None):
         venv, out, project, agents, log_path = check_args(a)
         result.update(venv=str(venv), log=str(log_path))
         info, key = integrity(root, a)
+        open_log(log_path)
         log = Log(log_path)
         log.note(f"开始：安装包 {root}；包指纹 {info['fingerprint']}" + ("；和外面给的对上了" if info["fingerprint_checked"] else "；没有给 --expect-fingerprint，只核了包内的清单"), show=True)
         result.update(package={k: info[k] for k in ("files", "wheel", "wheel_sha256", "version", "source_commit", "fingerprint", "fingerprint_checked")}, platform=key)
@@ -307,7 +315,8 @@ def main(argv=None):
     except Exception as exc:                                      # noqa: BLE001 —— 安装程序自己出错：不把调用栈甩给人和智能体，栈留在日志里
         result.update(status="failed", exit=1, reason=f"{type(exc).__name__}: {exc}")
         if log is None and "log" in result:
-            log = Log(result["log"])
+            with contextlib.suppress(OSError):                                     # 日志建不了（写不进去）时，调用栈打在标准错误里
+                log = Log(result["log"])
         if log is not None:
             log.note("安装程序自己出错：\n" + traceback.format_exc())
         print(json.dumps(result, ensure_ascii=False, indent=1))

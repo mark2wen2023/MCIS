@@ -2,13 +2,15 @@
 
   python3.13 verify_package.py <包目录> [--expect-fingerprint <包指纹，或放着包指纹的文件>]
 
-做两件事：
-  1. 包里每个文件和 SHA256SUMS 逐个比；dist/ 里的轮包，名字和指纹要和 PACKAGE.json 记的一样；
-  2. 给了 --expect-fingerprint 时，算“包指纹”（SHA256SUMS 文件自己的 SHA-256），和外面给的比。
+做三件事：
+  1. 包里每个文件和 SHA256SUMS 逐个比；
+  2. 清单要盖住包里的每一个文件：多出来的文件（缓存文件也算）是包不对；dist/ 里的轮包，名字和指纹要和 PACKAGE.json 记的一样；
+  3. 给了 --expect-fingerprint 时，算“包指纹”（SHA256SUMS 文件自己的 SHA-256），和外面给的比。
 
-为什么要第 2 件：SHA256SUMS 没有签名。包损坏了、有人改了包里的文件，第 1 件能发现；可是连 SHA256SUMS 一起换掉，第 1 件就发现不了。
+为什么要第 3 件：SHA256SUMS 没有签名。包损坏了、有人改了包里的文件，第 1 件能发现；可是连 SHA256SUMS 一起换掉，第 1 件就发现不了。
 包指纹要包外面的人从另外的渠道拿（交付记录、经手人），不能从包里读。不给它，这里的核对只能说明“包和自己带的清单一致”。
 
+核的是刚解压、没有改动过的那一份：安装的环境目录、日志放在包目录外面，不要往包目录里放东西。
 退出码：0 对得上；2 包不对（原因打在标准错误里）。"""
 import argparse
 import hashlib
@@ -72,6 +74,13 @@ def verify(root, expect=None):
     names = [name for _, name in rows]
     if len(set(names)) != len(names):
         raise Bad("安装包的 SHA256SUMS 里有重复的行")
+    # 清单要盖住包里的每一个文件：多出来的文件（哪怕是个缓存）也是包不对。只除去清单自己——它列不了自己
+    actual = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()} - {"SHA256SUMS"}
+    extra = sorted(actual - set(names))
+    if extra:
+        more = f" 等 {len(extra)} 个" if len(extra) > 5 else ""
+        raise Bad("安装包里有清单没有列的文件（包被改动过，或者解压以后又往里面放了东西；缓存文件也算）：" + "、".join(extra[:5]) + more
+                 + "。重新解压到一个新目录再核；环境目录、日志都放在包目录外面")
     bad = [name for want, name in rows if not (root / name).is_file() or sha(root / name) != want]
     if bad:
         more = f" 等 {len(bad)} 个" if len(bad) > 5 else ""
@@ -109,8 +118,8 @@ def main(argv=None):
     except Bad as exc:
         p.error(str(exc))
     print(json.dumps(info, ensure_ascii=False, indent=1))
-    print("包指纹和外面给的对得上，包里的文件都和清单一致。" if info["fingerprint_checked"] else
-          "包里的文件都和清单一致。没有给 --expect-fingerprint：这只说明包和自己带的清单一致，不能说明它没被整个换过（清单没有签名）。")
+    print("包指纹和外面给的对得上，包里的文件都和清单一致，清单也盖住了包里的每一个文件。" if info["fingerprint_checked"] else
+          "包里的文件都和清单一致，清单也盖住了包里的每一个文件。没有给 --expect-fingerprint：这只说明包和自己带的清单一致，不能说明它没被整个换过（清单没有签名）。")
     return 0
 
 

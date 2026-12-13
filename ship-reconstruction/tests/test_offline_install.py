@@ -53,7 +53,8 @@ class FakePackage:
         sums(self.root)
         spec = importlib.util.spec_from_file_location("offline_install_of_" + base.name, self.root / "offline_install.py")
         self.install = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(self.install)
+        with patch.object(sys, "dont_write_bytecode", True):                                 # 在包目录里导入安装程序：不留缓存文件（缓存也是清单外的文件，会让包核不过）
+            spec.loader.exec_module(self.install)
 
     def write_package_json(self):
         (self.root / "PACKAGE.json").write_text(json.dumps(dict(schema="ship-reconstruction-offline-package/1", version="9.9rc1+test", source_commit="abc123",
@@ -362,6 +363,69 @@ class InstallerTests(unittest.TestCase):
         self.assertNotIn("Traceback", err)
         self.assertIn("Traceback", Path(result["log"]).read_text(encoding="utf-8"))
 
+    def test_a_file_the_sums_do_not_list_is_refused_before_anything_is_built(self):
+        """包里多出来一个清单上没有的文件（普通文件、依赖轮包目录里的占位轮包、缓存文件都一样）：包不对，退出码 2，什么都还没建。
+        删掉多出来的文件就恢复通过。"""
+        for rel in ("多出来的说明.txt", f"wheelhouse/{self.KEY}/numpy-9.9-cp313-cp313.whl", "__pycache__/verify_package.cpython-313.pyc"):
+            with self.subTest(extra=rel):
+                extra = self.pkg.root / rel
+                made = not extra.parent.exists()
+                extra.parent.mkdir(parents=True, exist_ok=True)
+                extra.write_bytes(b"extra")
+                code, result, text, err = self.run_main("--no-selftest")
+                self.assertEqual((code, result["status"], result["exit"]), (2, "stopped", 2), text + err)
+                self.assertIn("清单没有列的文件", err)
+                self.assertIn(rel, err)
+                self.assertFalse(self.venv.exists())
+                self.assertFalse(self.base.joinpath("envs", "ship.install.log").exists())
+                extra.unlink()
+                if made:
+                    extra.parent.rmdir()                                                      # 这个测试自己建的空目录收走；包原有的目录（依赖轮包目录）留着
+                self.assertEqual(VP.verify(self.pkg.root)["files"], 5)
+        code, result, text, err = self.run_main("--no-selftest")
+        self.assertEqual((code, result["status"]), (0, "ok"), text + err)
+
+    def test_the_installer_writes_nothing_into_the_package_and_opens_the_log_only_after_the_package_is_checked(self):
+        """核的是没改动过的解压件，安装程序自己不能在包里多出文件：导入核包模块不留缓存（不靠环境变量，也不加 -B）；
+        日志（环境目录或 --log 可以指到包目录里面）等包核过以后才建。原来允许的路径不禁止：环境目录在包里的照样装得进去，
+        只是装过的那个目录里多了文件，不再是原包。"""
+        env = {k: v for k, v in os.environ.items() if k != "PYTHONDONTWRITEBYTECODE"}
+        p = subprocess.run([sys.executable, str(self.pkg.root / "offline_install.py"), "--venv", str(self.venv), "--expect-fingerprint", "0" * 64],
+                           capture_output=True, text=True, env=env)
+        self.assertEqual(p.returncode, 2, p.stderr)
+        self.assertIn("包指纹和外面给的对不上", p.stderr)                                     # 走到了最后一项核对：这时包里没有多出来的文件
+        self.assertFalse(self.pkg.root.joinpath("__pycache__").exists())
+        self.assertFalse(self.venv.exists())
+        self.assertFalse(self.base.joinpath("envs", "ship.install.log").exists())
+        code, result, text, err = self.run_main("--log", str(self.pkg.root / "logs" / "install.log"), "--expect-fingerprint", "0" * 64)
+        self.assertEqual((code, result["status"]), (2, "stopped"), err)
+        self.assertFalse(self.pkg.root.joinpath("logs").exists())                            # 包不对：日志都没有建
+        inside = self.pkg.root / "venv-inside"
+        code, result, text, err = self.run_main("--no-selftest", "--venv", str(inside))
+        self.assertEqual((code, result["status"]), (0, "ok"), text + err)
+        self.assertTrue(inside.is_dir() and Path(result["log"]).is_file() and Path(result["log"]).is_relative_to(self.pkg.root))
+        with self.assertRaisesRegex(VP.Bad, "清单没有列的文件"):                               # 装过的目录里有环境、日志和身份记录：它已经不是原包
+            VP.verify(self.pkg.root)
+
+    def test_a_log_that_cannot_be_written_is_a_usage_error_and_nothing_is_built(self):
+        """日志写不了（以前在核包以前就报，现在等包核过以后才建日志）：退出码 2，环境没有建；包也不对的时候先说包。"""
+        locked = self.base / "locked"
+        locked.mkdir()
+        locked.chmod(0o500)
+        self.addCleanup(locked.chmod, 0o700)
+        if os.access(locked, os.W_OK):
+            self.skipTest("这个目录写得进去，测不了")
+        code, result, text, err = self.run_main("--log", str(locked / "install.log"))
+        self.assertEqual((code, result["status"]), (2, "stopped"), err)
+        self.assertIn("日志写不了", err)
+        self.assertNotIn("Traceback", err)
+        self.assertFalse(self.venv.parent.exists())
+        self.pkg.wheel.write_bytes("换过的轮包".encode())
+        code, result, text, err = self.run_main("--log", str(locked / "install.log"))
+        self.assertEqual((code, result["status"]), (2, "stopped"), err)
+        self.assertIn("摘要不符", err)
+        self.assertFalse(self.venv.parent.exists())
+
     def test_the_package_verifier_standalone(self):
         p = subprocess.run([sys.executable, str(self.pkg.root / "verify_package.py"), str(self.pkg.root)], capture_output=True, text=True)
         self.assertEqual(p.returncode, 0, p.stderr)
@@ -386,6 +450,29 @@ class StandaloneVerifierTests(unittest.TestCase):
         with self.assertRaisesRegex(VP.Bad, "没有 PACKAGE.json"):
             VP.verify(root)
         self.assertIsNone(VP.verify(root, expect=None) if False else None)
+
+    def test_files_the_sums_do_not_list_are_refused_even_cache_files(self):
+        """清单要盖住目录里的每一个文件：多出来的普通文件、子目录里的占位轮包、缓存文件都拒绝（缓存不放宽）；删掉就恢复通过。
+        这一项排在“没有 PACKAGE.json”前面。"""
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        (root / "a.txt").write_text("a", encoding="utf-8")
+        sums(root)
+        for rel in ("多出来的.txt", "dist/extra.whl", "__pycache__/verify_package.cpython-313.pyc"):
+            with self.subTest(extra=rel):
+                extra = root / rel
+                extra.parent.mkdir(parents=True, exist_ok=True)
+                extra.write_bytes(b"extra")
+                with self.assertRaisesRegex(VP.Bad, "清单没有列的文件"):
+                    VP.verify(root)
+                p = subprocess.run([sys.executable, str(PACKAGING / "verify_package.py"), str(root)], capture_output=True, text=True)
+                self.assertEqual(p.returncode, 2)
+                self.assertIn("清单没有列的文件", p.stderr)
+                self.assertIn(rel, p.stderr)
+                extra.unlink()
+        with self.assertRaisesRegex(VP.Bad, "没有 PACKAGE.json"):                            # 多出来的文件删掉以后，往下走到原来那一项
+            VP.verify(root)
 
     def test_the_fingerprint_may_come_from_a_file_or_be_malformed(self):
         temp = tempfile.TemporaryDirectory()
