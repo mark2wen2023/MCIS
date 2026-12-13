@@ -135,6 +135,7 @@ class ParsedPackage:
     summary: dict
     hfacs_archive: Any = None
     working_archive: Any = None
+    ecfc_archive: Any = None
 
 
 def parse_package(data: bytes, *, validated_hfacs=None) -> ParsedPackage:
@@ -228,6 +229,15 @@ def parse_package(data: bytes, *, validated_hfacs=None) -> ParsedPackage:
             hfacs_archive = validate_hfacs(files[hfacs_path], cid, set(ei))
     allowed = required | {"environment/observations.json", "audit/agent.jsonl"}
     if has_hfacs: allowed.add(hfacs_path)
+    from ..ecfc_drafts.sources import PATH as ecfc_path
+    has_ecfc = ecfc_path in files
+    ecfc_archive = None
+    if has_ecfc:
+        if not has_working or any(n.casefold().startswith('ecfc/') and n != ecfc_path for n in files):
+            fail('ECFC扩展需要完整工作记录包')
+        from ..ecfc_drafts.archive import validate as validate_ecfc
+        ecfc_archive = validate_ecfc(files[ecfc_path], cid, files)
+        allowed.add(ecfc_path)
     if has_working:
         allowed.add(working_path)
         wdata = strict_json(files[working_path])
@@ -354,4 +364,4 @@ def parse_package(data: bytes, *, validated_hfacs=None) -> ParsedPackage:
     summary = {"caseId": cid, "title": case["title"], "files": len(files), "vessels": len(vessels),
                "trackPoints": sum(map(len, tracks.values())), "observations": len(observations), "evidence": len(evidence),
                "auditEvents": len(audit_lines), "custodyEvents": len(custody_lines)}
-    return ParsedPackage(files, manifest, case, vessels, tracks, observations, evidence, audit_lines, custody_lines, summary, hfacs_archive, working_archive)
+    return ParsedPackage(files, manifest, case, vessels, tracks, observations, evidence, audit_lines, custody_lines, summary, hfacs_archive, working_archive, ecfc_archive)

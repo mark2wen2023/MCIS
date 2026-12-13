@@ -202,6 +202,13 @@ def export_case(s: Session, blob_root: Path, case_id: str, operator: str, role: 
             files, working = build_working(s, blob_root, SimpleNamespace(role=role), case_id)
             hfacs = hfacs_archive.build(s, case_id, role)
             if hfacs is not None: files[hfacs_archive.PATH] = hfacs.raw
+            from ..ecfc_drafts import archive as ecfc_archive
+            from ..ecfc_drafts.router import PreviewError as EcfcPreviewError
+            try:
+                ecfc_ext = ecfc_archive.build(s, SimpleNamespace(role=role, operator=operator), case_id, files)
+            except EcfcPreviewError as exc:
+                raise problem(exc.status, exc.code, exc.message) from exc
+            if ecfc_ext is not None: files[ecfc_archive.PATH] = ecfc_ext
             row = s.scalars(select(CaseRow).where(CaseRow.case_id == case_id)).first()
             def assemble_working():
                 files['audit/audit.jsonl'] = _lines(audit.all_lines(s, case_id))
@@ -223,6 +230,10 @@ def export_case(s: Session, blob_root: Path, case_id: str, operator: str, role: 
             if exc.status_code == 422:
                 raise problem(409, 'ARCHIVE_RESTORE_UNSUPPORTED', '此案未通过完整恢复预检，未生成部分案件包') from exc
             raise
+    from ..ecfc_drafts import archive as ecfc_archive
+    if ecfc_archive.has_ecfc(s, case_id):
+        require_content(s, case_id, role)
+        raise problem(409, 'ECFC_ARCHIVE_UNSUPPORTED', 'ECFC草稿及审计尚未纳入此基础案件包，不能导出不完整案件')
     if s.scalar(select(InterviewRequestReceiptRow.request_id).where(InterviewRequestReceiptRow.case_id == case_id).limit(1)) is not None:
         require_content(s, case_id, role)
         raise problem(409, 'INTERVIEW_RECEIPTS_BACKUP_UNSUPPORTED', '此案含人工录入回执，旧案件包不能完整备份，未导出')
@@ -343,7 +354,7 @@ def _load_json(files: dict[str, bytes], rel: str, default: Any) -> Any:
     return json.loads(files[rel].decode("utf-8-sig")) if rel in files else default
 
 
-def import_case(s: Session, blob_root: Path, data: bytes, operator: str, role: str, *, validated_hfacs=None, validated_working=None) -> dict[str, Any]:
+def import_case(s: Session, blob_root: Path, data: bytes, operator: str, role: str, *, validated_hfacs=None, validated_working=None, validated_ecfc=None) -> dict[str, Any]:
     files = read_zip(data)
     from ..working_records_archive.validation import PATH as working_path, ValidatedArchive as WorkingArchive
     namespace = [p for p in files if p.casefold() == 'working-records' or p.casefold().startswith('working-records/')]
@@ -519,10 +530,17 @@ def import_case(s: Session, blob_root: Path, data: bytes, operator: str, role: s
     if validated_hfacs is not None:
         if validated_hfacs.data["caseId"] != case_id: raise problem(422, "HFACS_IMPORT_CASE", "HFACS案件不一致")
         hfacs_archive.restore(s, validated_hfacs)
+    ecfc_ns = [n for n in files if n.casefold() == 'ecfc' or n.casefold().startswith('ecfc/')]
+    if ecfc_ns and (ecfc_ns != ['ecfc/sources.v1.json'] or validated_ecfc is None or validated_ecfc.raw != files['ecfc/sources.v1.json'] or not working_ok):
+        raise problem(422, 'ECFC_IMPORT_ENTRY', 'ECFC原文关联扩展只能通过完整预检恢复')
     if validated_working is not None:
         if validated_working.data['caseId'] != case_id: raise problem(422, 'WORKING_IMPORT_CASE', '工作记录案件不一致')
         from ..working_records_archive.service import restore as restore_working
         restore_working(s, blob_root, validated_working, files)
+    if validated_ecfc is not None:
+        if validated_ecfc.data['caseId'] != case_id: raise problem(422, 'ECFC_IMPORT_CASE', 'ECFC归档案件不一致')
+        from ..ecfc_drafts import archive as ecfc_archive
+        ecfc_archive.restore(s, validated_ecfc)
     s.flush()
     audit.append(s, case_id=case_id, operator=operator, role=role, action="package.import", category="Package",
                  command=f"导入案件包 {case_id}", after=f"{report.get('generatorVersion')}；文件 {len(files)} 个；额外 {len(report['extraFiles'])} 个",

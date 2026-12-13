@@ -196,7 +196,7 @@ def commit_sync(ctx,data):
                     raise problem(409, 'PACKAGE_PATH_EXISTS', '案件文件目录已存在，不覆盖')
                 if s.scalars(select(CaseRow).where(CaseRow.case_id == case_id)).first():
                     raise problem(409, 'CASE_EXISTS', '案件已存在，不覆盖')
-                import_case(s, staged, data, ctx.operator, ctx.role, validated_hfacs=parsed.hfacs_archive, validated_working=parsed.working_archive)
+                import_case(s, staged, data, ctx.operator, ctx.role, validated_hfacs=parsed.hfacs_archive, validated_working=parsed.working_archive, validated_ecfc=parsed.ecfc_archive)
                 case_dir = staged / case_id
                 archive_dir = case_dir / '_package_intake'
                 archive_dir.mkdir(parents=True)

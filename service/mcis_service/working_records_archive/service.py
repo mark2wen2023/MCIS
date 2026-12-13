@@ -26,7 +26,7 @@ BUSINESS_KEYS = (
 ALLOWED_TABLES={'cases','vessels','track_points','evidence_items','custody_events','audit_events','environment_observations',
 'access_policies','interviews','investigation_reports','report_operation_snapshots','interview_request_receipts',
 'archived_manual_interview_receipts','archive_import_history','archive_historical_artifacts','package_intake_receipts',
-'track_local_receipts','hfacs_worksheets','hfacs_worksheet_audit','hfacs_worksheet_requests','hfacs_archived_requests'} | {m.__tablename__ for m, _ in BUSINESS_KEYS}
+'track_local_receipts','ecfc_drafts','ecfc_draft_audit','ecfc_draft_requests','ecfc_edge_sources','ecfc_archived_requests','ecfc_source_archive_state','hfacs_worksheets','hfacs_worksheet_audit','hfacs_worksheet_requests','hfacs_archived_requests'} | {m.__tablename__ for m, _ in BUSINESS_KEYS}
 GLOBALS={'knowledge_cards','knowledge_audit','knowledge_archives','knowledge_audit_snapshots','knowledge_audit_snapshot_epoch','sqlite_sequence'}
 
 
