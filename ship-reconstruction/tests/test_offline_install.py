@@ -427,9 +427,9 @@ class InstallerTests(unittest.TestCase):
         self.assertFalse(self.venv.parent.exists())
 
     def test_a_log_that_is_an_existing_package_file_is_refused_and_nothing_changes(self):
-        """--log 指到包里已有的文件上（清单上的文件、清单自己；经符号链接、带 .. 的写法、大小写不同的写法都一样）：包核过以后再往里写日志，
+        """--log 指到包里已有的文件上（清单上的文件、清单自己；经符号链接、硬链接、带 .. 的写法、大小写不同的写法都一样）：包核过以后再往里写日志，
         刚验过的字节就变了（指到安装用的源码上，安装还会失败）。拒绝，退出码 2；包里的文件和清单一个字节不变；环境、日志都没有建。
-        包里的新日志照旧可用。（Issue #107 评论 7679481210）"""
+        包里的新日志照旧可用。（Issue #107 评论 7679481210、7681332111）"""
         def tree():
             return {f.relative_to(self.pkg.root).as_posix(): sha(f) for f in self.pkg.root.rglob("*") if f.is_file()}
         before, fingerprint = tree(), VP.fingerprint(self.pkg.root)
@@ -437,9 +437,11 @@ class InstallerTests(unittest.TestCase):
         outside.mkdir()
         link = outside / "looks-new.log"
         link.symlink_to(self.pkg.root / "verify_package.py")
+        hard = outside / "hard-link.log"                                                         # 包外的一个硬链接：和核包器是同一个文件，解析以后的路径却不同
+        os.link(self.pkg.root / "verify_package.py", hard)
         cases = [self.pkg.root / "verify_package.py", self.pkg.root / "SHA256SUMS", self.pkg.root / "offline_install.py",
                  self.pkg.root / "ship-reconstruction" / "packaging" / "register_agent.py", self.pkg.wheel,
-                 link, self.pkg.root / "logs" / ".." / "verify_package.py"]
+                 link, hard, self.pkg.root / "logs" / ".." / "verify_package.py"]
         odd_case = self.pkg.root / "VERIFY_PACKAGE.PY"
         if odd_case.exists():                                    # 大小写不敏感的文件系统上，这是同一个文件的另一种写法
             cases.append(odd_case)
@@ -454,11 +456,64 @@ class InstallerTests(unittest.TestCase):
                 self.assertFalse(self.venv.parent.exists())      # 环境没有建
         self.assertTrue(link.is_symlink())                       # 符号链接没有被当成日志写过，也没有被换成别的
         self.assertEqual(os.readlink(link), str(self.pkg.root / "verify_package.py"))
+        self.assertTrue(hard.samefile(self.pkg.root / "verify_package.py"))                 # 硬链接没有被当成日志写过：还是核包器那一个文件（内容见上面逐文件的比较）
         code, result, text, err = self.run_main("--no-selftest", "--log", str(self.pkg.root / "logs" / "install.log"))     # 包里的新日志照旧可用
         self.assertEqual((code, result["status"]), (0, "ok"), text + err)
         after = tree()
         self.assertEqual({k: v for k, v in after.items() if k in before}, before)
         self.assertEqual(sorted(set(after) - set(before)), ["logs/install.log"])
+
+    def test_a_log_on_the_identity_record_path_is_refused_before_anything_is_built(self):
+        """--log 是环境旁边那份身份记录的路径（装好以后要原样写它）：参数那一步就拒绝，退出码 2，什么都没有建；经符号链接、带 .. 的写法一样。
+        换一个名字就照常装，装完身份记录和日志都在。（Issue #107 评论 7681332111）"""
+        record = Path(str(self.venv) + ".install-identity.json")
+        outside = self.base / "outside"
+        outside.mkdir()
+        alias = outside / "alias.log"
+        alias.symlink_to(record)                                                            # 指向还不存在的身份记录：解析以后的路径就是它
+        for log in (record, alias, self.base / "envs" / ".." / "envs" / "ship.install-identity.json"):
+            with self.subTest(log=str(log)):
+                code, result, text, err = self.run_main("--no-selftest", "--log", str(log))
+                self.assertEqual((code, result["status"], result["exit"]), (2, "stopped", 2), text + err)
+                self.assertIn("--log 不能是身份记录的路径", err)
+                self.assertNotIn("Traceback", err)
+                self.assertFalse(self.venv.parent.exists())                                # 环境、日志、身份记录都没有建
+        self.assertTrue(alias.is_symlink())
+        code, result, text, err = self.run_main("--no-selftest", "--log", str(outside / "install.log"))
+        self.assertEqual((code, result["status"]), (0, "ok"), text + err)
+        self.assertTrue(record.is_file() and Path(result["log"]).is_file())
+
+    def test_an_error_before_the_package_is_checked_does_not_open_the_log(self):
+        """包还没核过、日志路径还没核过的时候，安装程序自己出了错（不是核包器报的“包不对”）：不去补开日志——那条路径还没被授权，
+        可能正是包里的文件。调用栈打在标准错误里；包里的文件和清单一个字节不变；环境、日志都没有建。
+        验收方复现的那一种（轮包名写成整数，核包器拼原因时自己出错）现在由核包器按原格式拒绝：退出码 2，清单不变。（Issue #107 评论 7680322691）"""
+        def tree():
+            return {f.relative_to(self.pkg.root).as_posix(): sha(f) for f in self.pkg.root.rglob("*") if f.is_file()}
+        OI = self.pkg.install
+        before, fingerprint = tree(), VP.fingerprint(self.pkg.root)
+        with patch.object(OI.VP, "verify", side_effect=TypeError("模拟的意外错误")):
+            for log in (self.pkg.root / "SHA256SUMS", self.base / "envs" / "ship.install.log"):
+                with self.subTest(log=str(log)):
+                    code, result, text, err = self.run_main("--no-selftest", "--log", str(log))
+                    self.assertEqual((code, result["status"], result["exit"]), (1, "failed", 1), text + err)
+                    self.assertEqual(result["reason"], "TypeError: 模拟的意外错误")
+                    self.assertIn("Traceback", err)                                         # 没有合法打开的日志：调用栈在标准错误里
+                    self.assertNotIn("调用栈在日志里", err)
+                    self.assertFalse(self.venv.parent.exists())                            # 环境没有建；包外那条日志在环境目录旁边，也跟着没有建
+                    self.assertEqual(tree(), before)                                       # 包里的文件（第一条的日志正是清单自己）一个字节没变
+                    self.assertEqual(VP.fingerprint(self.pkg.root), fingerprint)
+        info = json.loads((self.pkg.root / "PACKAGE.json").read_text(encoding="utf-8"))
+        info["wheel"]["file"] = 7
+        (self.pkg.root / "PACKAGE.json").write_text(json.dumps(info), encoding="utf-8")
+        sums(self.pkg.root)
+        before, fingerprint = tree(), VP.fingerprint(self.pkg.root)
+        code, result, text, err = self.run_main("--no-selftest", "--log", str(self.pkg.root / "SHA256SUMS"))
+        self.assertEqual((code, result["status"], result["exit"]), (2, "stopped", 2), text + err)
+        self.assertIn("缺轮包的记录", err)
+        self.assertNotIn("Traceback", err)
+        self.assertEqual(tree(), before)                                                     # 清单（它正是日志要去的地方）一个字节没变
+        self.assertEqual(VP.fingerprint(self.pkg.root), fingerprint)
+        self.assertFalse(self.venv.parent.exists())
 
     def test_the_package_verifier_standalone(self):
         p = subprocess.run([sys.executable, str(self.pkg.root / "verify_package.py"), str(self.pkg.root)], capture_output=True, text=True)
@@ -482,6 +537,10 @@ class StandaloneVerifierTests(unittest.TestCase):
         (root / "a.txt").write_text("a", encoding="utf-8")
         sums(root)
         with self.assertRaisesRegex(VP.Bad, "没有 PACKAGE.json"):
+            VP.verify(root)
+        (root / "PACKAGE.json").write_text(json.dumps(dict(wheel=dict(file=7, sha256="0" * 64))), encoding="utf-8")
+        sums(root)
+        with self.assertRaisesRegex(VP.Bad, "缺轮包的记录"):                              # 轮包的名不是字符串：按原格式拒绝，不让自己拼原因的那一句出错
             VP.verify(root)
         self.assertIsNone(VP.verify(root, expect=None) if False else None)
 

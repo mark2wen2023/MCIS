@@ -39,7 +39,7 @@ python3.13 install.py --venv /绝对路径/一个还不存在的目录 --expect-
 - 登记写在文件系统上，不等于宿主加载了它。安装程序逐个宿主说的只是“按文件系统上的登记，同名的技能谁排在前面”（依据见下面“宿主读哪里、依据什么”），每一行都写明宿主实际加载了没有这里核不了。登记只写新文件：同一个位置上已经有内容不同的文件（别的安装登记过），不覆盖、报出来。
 - 没有登记完、或者排在前面的不是这一次的登记（包括文档没写明先后的宿主两处各有一份、说不清的），退出码 3（环境已经装好）。要在宿主里核“实际加载的是哪一份”：确认它加载的入口路径以后，用 `register_agent.py --check --loaded 宿主=路径` 比内容和指纹，再用 `/环境目录/bin/ship-reconstruction identity` 对工具和安装候选的身份。
 - 不经过安装程序、事后登记或只查：`python3.13 ship-reconstruction/packaging/register_agent.py --project /项目目录 --launcher /环境目录/bin/ship-reconstruction --client codex`（或 `claude`、`zcode`、`hermes`、`qoder-ide`、`qoder-cli`，或 `--skills-dir .zcode/skills`；`--scope user` 写进用户目录；`--check` 只查不写；`--host-version 宿主=版本[:配置文件]` 记下宿主版本；`--json` 结果写成 JSON）。
-- 装了不想立刻自检：`--no-selftest`（这时不能同时登记）。自检的输出目录想另指：`--selftest-out /绝对路径/一个还不存在的目录`。日志想另指：`--log /日志文件`（不能指到包里已有的文件上，比如安装程序自己：指到了就停，退出码 2，原件不动、什么都没有建）。
+- 装了不想立刻自检：`--no-selftest`（这时不能同时登记）。自检的输出目录想另指：`--selftest-out /绝对路径/一个还不存在的目录`。日志想另指：`--log /日志文件`（不能指到包里已有的文件上，比如安装程序自己，也不能是环境旁边那份身份记录的路径：指到了就停，退出码 2，原件不动、什么都没有建）。
 - 宿主不在认识的几个里（例如 OpenCode）：只能指定目录登记（安装时 `--agent-skills-dir`，事后 `register_agent.py … --skills-dir`）。`--check` 的清点里没有这个目录，`--loaded 宿主=路径`、`--host-version 宿主=版本` 也只收认识的宿主名——给它写这个宿主的名字会被拒。登记会照做，并打出入口的实际路径；这个宿主实际加载的是哪一份，照下面“不在名单里的宿主怎么核入口”做。
 
 ## 宿主读哪里、依据什么

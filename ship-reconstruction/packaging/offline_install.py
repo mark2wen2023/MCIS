@@ -17,6 +17,8 @@
 日志：每一步的说明、命令、标准输出、标准错误都写进日志文件（缺省是环境目录旁边的 <环境目录>.install.log）。装不上、自检不过，都看它。
 日志在安装包核过以后才建。核的是没改动过的解压件：环境目录、日志放在包目录外面最稳妥——放在包目录里面也行，可装过以后那个目录里多了文件，就不再是原包了。
 日志不能指到包里已有的文件上（清单上的文件和清单自己，比如安装程序自己）：包核过以后再往里写，刚验过的文件就变了。指到了就停，退出码 2，原件没有动、什么都没有建；换成包目录外面的路径，或者包目录里的新文件名。
+也不能是环境旁边那份身份记录的路径（<环境目录>.install-identity.json）：装好以后要原样写它。
+包还没核过、日志路径还没核过的时候出了错，安装程序不去补开日志；错误和调用栈打在标准错误里。
 装不上时已经建出来的目录和日志都保留；重试要换一个新的环境路径。不需要联网，不改动这个包以外的任何已有安装；
 登记只写新文件，那个位置上已经有内容不同的文件就不动它。
 
@@ -96,6 +98,14 @@ def existing_ancestor(path):
     return p
 
 
+def same_file_path(a, b):
+    """两个（也许还不存在的）路径算不算同一个：按解析以后的写法比，.. 和符号链接都算进去。"""
+    try:
+        return a.resolve() == b.resolve()
+    except OSError:
+        return False
+
+
 def check_args(a):
     """第 0 步：参数先核一遍，这时候什么都还没建。有问题抛 Stop(2)。
     返回 (环境目录, 自检的输出目录, 项目目录或 None, 要登记的宿主, 日志路径)。这里只算出日志路径、不建它：日志等包核过以后才建（open_log）。"""
@@ -131,9 +141,11 @@ def check_args(a):
         said.append(f"--agents 里有不认识的宿主：{'、'.join(bad)}（认识的是 {'、'.join(HOSTS)}）")
     if not a.agent_project and (a.agents or a.agent_skills_dir or a.user_scope):
         said.append("--agents、--agent-skills-dir、--user-scope 要和 --agent-project 一起给")
+    log = Path(a.log).absolute() if a.log else venv.with_name(venv.name + ".install.log")
+    if a.log and same_file_path(log, identity_path(venv)):              # 装好以后身份记录要原样写在这个路径上：日志先占了它，那一步就写不成
+        said.append(f"--log 不能是身份记录的路径（装好以后要写它）：{identity_path(venv)}；换一个日志文件名")
     if said:
         raise Stop(2, "参数不对，什么都还没做：\n- " + "\n- ".join(said))
-    log = Path(a.log).absolute() if a.log else venv.with_name(venv.name + ".install.log")
     return venv, out, project, agents, log
 
 
@@ -280,9 +292,9 @@ def main(argv=None):
     p.add_argument("--user-scope", action="store_true", help="把登记入口写进用户目录（缺省写在项目里；codex、claude、qoder-cli 是用户级的排在前面）")
     p.add_argument("--no-selftest", action="store_true", help="装完不跑自检（这时不能同时登记）")
     p.add_argument("--selftest-out", type=Path, help="自检的输出目录（还不能存在）；不给就是环境目录旁边的 <环境目录>-selftest")
-    p.add_argument("--log", type=Path, help="日志文件；不给就是环境目录旁边的 <环境目录>.install.log")
+    p.add_argument("--log", type=Path, help="日志文件；不给就是环境目录旁边的 <环境目录>.install.log（不能是包里已有的文件，也不能是身份记录的路径）")
     a = p.parse_args(argv)
-    root, log = HERE, None
+    root, log, log_ready = HERE, None, False
     result = dict(venv=str(a.venv.absolute()), research_only=True, engineering_approved=False)
     try:
         venv, out, project, agents, log_path = check_args(a)
@@ -291,6 +303,7 @@ def main(argv=None):
         if log_is_a_package_file(root, log_path):               # 包核过以后才建日志；日志不能落在刚验过的文件上
             raise Stop(2, f"--log 指到了安装包里已有的文件上：{log_path}。包核过以后再往里写日志，刚验过的这个文件就变了。"
                          "换一个包目录外面的路径，或者包目录里的新文件名；原件没有动，什么都没有建，日志也没有建")
+        log_ready = True                                           # 完整性和日志路径的保护都过了：从这一步起，日志这条路才是授权过的
         open_log(log_path)
         log = Log(log_path)
         log.note(f"开始：安装包 {root}；包指纹 {info['fingerprint']}" + ("；和外面给的对上了" if info["fingerprint_checked"] else "；没有给 --expect-fingerprint，只核了包内的清单"), show=True)
@@ -339,13 +352,15 @@ def main(argv=None):
         return exc.code
     except Exception as exc:                                      # noqa: BLE001 —— 安装程序自己出错：不把调用栈甩给人和智能体，栈留在日志里
         result.update(status="failed", exit=1, reason=f"{type(exc).__name__}: {exc}")
-        if log is None and "log" in result:
+        if log is None and log_ready and "log" in result:                          # 包还没核过、日志路径还没核过的时候出的错，不去补开日志：那条路径还没被授权，可能正是包里的文件
             with contextlib.suppress(OSError):                                     # 日志建不了（写不进去）时，调用栈打在标准错误里
                 log = Log(result["log"])
         if log is not None:
             log.note("安装程序自己出错：\n" + traceback.format_exc())
         print(json.dumps(result, ensure_ascii=False, indent=1))
         print(f"安装程序自己出错（{type(exc).__name__}: {exc}）" + (f"，调用栈在日志里：{log.path}" if log is not None else "") + "。已经建出来的目录都保留。", file=sys.stderr)
+        if log is None:                                                            # 没有合法打开的日志：调用栈打在标准错误里
+            print(traceback.format_exc(), file=sys.stderr)
         if log is not None:
             log.file.close()
         return 1

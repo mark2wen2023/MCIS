@@ -90,6 +90,8 @@ def verify(root, expect=None):
     try:
         info = json.loads((root / "PACKAGE.json").read_text(encoding="utf-8"))
         want = dict(file=info["wheel"]["file"], sha256=info["wheel"]["sha256"])
+        if not all(isinstance(want[k], str) and want[k] for k in ("file", "sha256")):     # 轮包的名和指纹要是非空的字符串：不是的话，下面拼原因的那一句自己会出错
+            raise ValueError("wheel.file、wheel.sha256 要写成非空的字符串")
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise Bad(f"安装包的 PACKAGE.json 读不了或缺轮包的记录：{exc}") from exc
     wheels = sorted(p.name for p in (root / "dist").glob("*.whl")) if (root / "dist").is_dir() else []
