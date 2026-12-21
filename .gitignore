@@ -70,7 +70,8 @@ credentials.json
 # Local agent / cloud tool dirs
 .aws/
 .codex/
-.agents/
+.agents/*
+!.agents/environment.json
 
 # OS / editor
 .DS_Store
